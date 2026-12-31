@@ -1,6 +1,6 @@
 # Plan LA — Quiet After Actions (a short done tone instead of a spoken reply, only when everything really got done)
 
-**Status:** 🚧 Built 2026-11-10 — P0–P3 in one PR, every [decision](#decisions-for-greig-taken-2026-11-10)
+**Status:** 🚧 Built 2026-11-10 — P0–P3 in one PR, every [decision](#decisions-for-the-owner-taken-2026-11-10)
 taken as recommended. **Owed:** the P4 device pass, and the string-catalog sync for the new UI strings (its
 own later PR). What was built and where it differs from the design is in
 [As built](#as-built-2026-11-10).
@@ -231,7 +231,7 @@ not to be. Every other turn streams as now.
 - **Live modes.** Out of scope. The provider's voice speaks the reply as it generates it; there is nothing to
   hold back without cutting the provider off.
 
-## Decisions for Greig (taken 2026-11-10)
+## Decisions for the owner (taken 2026-11-10)
 
 All eight taken as recommended.
 

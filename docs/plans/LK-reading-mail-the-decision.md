@@ -1,7 +1,7 @@
 # Plan LK — Reading Mail: the Decision (what it would unlock, what it costs, and the ways to do it)
 
 **Status:** 📝 Drafted 2026-11-11. Nothing built. This is a decision plan, not a build plan: it asks
-[one question](#decisions-for-greig-open) and sketches phases only for the recommended answer.
+[one question](#decisions-for-the-owner-open) and sketches phases only for the recommended answer.
 **Track:** Everyday assistant.
 **Reopens:** Plan [JO](JO-watchers.md) decision 5 ("Mail — not in this plan") and Plan
 [IX](IX-scoped-grants-and-read-only-integrations.md)'s record that there is no mail-reading tool.
@@ -157,7 +157,7 @@ ask for it.**
   confirmation, and its outcome is recorded in the activity trail (Plan IW).
 - **C3 — device pass** with a real OpenClaw or Hermes setup reading a test mailbox.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 1. **Which option.** Recommended: C, with D accepted on the same contract. A stays the default.
 2. **If B1 is chosen later, which provider first.** Recommended: Gmail read-only, after checking Google's current

@@ -248,7 +248,7 @@ ten-check procedure.
 - **Over-trust.** A "passed" can be read as certification. The record says "read from photo" and
   the source, and the PDF footnote says checks are evidence, not inspection.
 
-## Open decisions for Greig
+## Open decisions for the owner
 
 1. **Safety-critical default.** Infer `safety_critical` from a step's `safety_note` (recommended),
    or require authors to set it explicitly.

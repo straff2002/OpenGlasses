@@ -382,7 +382,7 @@ stationary end), watch-location dot. Tests: `WatchWorkoutStateTests`.
 - **HealthKit review** for a navigation app starting workouts: the setting states the reason, and
   nothing is read from Health.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Wearer's dot:** phone-supplied for all cards, watch location only inside the workout phase
    (*recommended*) — or ask for watch location in P1.

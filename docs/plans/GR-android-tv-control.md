@@ -178,7 +178,7 @@ re-pair after the TV forgets remotes.
 - **Local Network prompt** confuses people; the prompt appears only when the wearer taps "Find TVs".
 - **Standby power-on** varies by model and setting.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Direct protocol first, HA backend second (recommended)**, or HA-only (no TLS/cert code, but
    only for HA users).

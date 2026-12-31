@@ -30,7 +30,7 @@ device list).
 Today a user connects to an OpenClaw gateway by pasting a **single shared gateway token**
 (`GatewayConfig.token`, a `SecureField` in `GatewaySettingsView`). Every device that connects
 uses that same secret, so: there's no way to revoke one device without rotating the token for
-all of them; the gateway can't tell "OpenGlasses on Greig's iPhone" from any other client; and
+all of them; the gateway can't tell "OpenGlasses on the owner's iPhone" from any other client; and
 onboarding means copy-pasting a long secret by hand. This plan adds a **per-device pairing**
 model on top of the existing protocol-v3 handshake: scan/enter a short **setup code**, the
 gateway approves the device, and the app stores a **per-device token** scoped to that gateway.

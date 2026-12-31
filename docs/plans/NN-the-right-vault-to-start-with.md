@@ -1,8 +1,8 @@
 # Plan NN — The Right Vault to Start With (company phones use only their own vaults; a Solo user starts from their trade and their own manuals)
 
-**Status:** 🚧 Drafted 2026-11-30. Greig took decisions 1–8 as recommended the same day.
+**Status:** 🚧 Drafted 2026-11-30. The owner took decisions 1–8 as recommended the same day.
 The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of their review (see
-[as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0 is built in
+[as built](#brand-fault-codes-removed-first-the-owner-2026-11-30)). P0 is built in
 [#1298](https://github.com/straff2002/OpenGlasses/pull/1298) (see
 [P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is built in
 [#1306](https://github.com/straff2002/OpenGlasses/pull/1306) (see
@@ -10,7 +10,7 @@ The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of th
 merged in [#1311](https://github.com/straff2002/OpenGlasses/pull/1311) (see
 [P2 as built](#p2-as-built-2026-12-01)). P1's text and the check's two reply lines are translated in
 [#1312](https://github.com/straff2002/OpenGlasses/pull/1312). P3's phone tests are written and
-owed. The TestFlight build goes to testers with all four starters (Greig, 2026-12-01). **The trade
+owed. The TestFlight build goes to testers with all four starters (the owner, 2026-12-01). **The trade
 reviews come before the App Store release.** Both lists are in
 [Field Assist vaults: phone tests and trade reviews](../field-assist-vault-checks.md).
 **Track:** Field Assist, vaults and company setup.
@@ -27,7 +27,7 @@ reviews come before the App Store release.** Both lists are in
 
 A partner sets up customer tests. They asked for the built-in vaults to be replaced by the one vault
 each customer is testing, or for the phone to start empty so they can add it first. Either way, the
-customer tests the intended vault. Greig then asked what a Solo user should start from instead.
+customer tests the intended vault. The owner then asked what a Solo user should start from instead.
 
 No report so far shows a job run in the wrong vault. The jobs in the support report of 2026-11-29 used
 the vault under test. This plan removes the chance of a mix-up; it is not a fix for one that was seen.
@@ -278,7 +278,7 @@ Update the purchase and paywall text with this change, and translate it, so it d
 the user's own manuals and the reference vaults. It must still be true for people with the one-time
 unlock. Any text used in App Store Connect must be updated too.
 
-## Decisions (taken by Greig 2026-11-30, all as recommended)
+## Decisions (taken by the owner 2026-11-30, all as recommended)
 
 1. **A phone with a signed licence but no enrolment.** It could be a customer's test phone or a sole
    trader's, and the claims in codes from the issuer in this repo don't say which. ✅ *Taken as
@@ -308,7 +308,7 @@ unlock. Any text used in App Store Connect must be updated too.
    recommended, 2026-11-30:* explain why and don't switch on the user's behalf. They can choose
    another, unless the company has locked the choice. *Not recommended:* use the only other vault.
 
-### Brand fault codes removed first (Greig, 2026-11-30)
+### Brand fault codes removed first (the owner, 2026-11-30)
 
 **Should the refrigeration vault's brand fault codes be removed before their review?** ✅ *Yes, taken
 as recommended, 2026-11-30.* They had no page references, and this plan hadn't checked whether they
@@ -520,7 +520,7 @@ replaces the whole reply, but its figures and code meanings are still checked. T
 ### P2 — Electrical and IT starters
 
 New `TradeTemplate`s, with starter tests and questions for LW's vault check. The plan had each trade's
-review first. Greig chose on 2026-12-01 to show them to TestFlight testers, so the reviews now come
+review first. The owner chose on 2026-12-01 to show them to TestFlight testers, so the reviews now come
 before the App Store release.
 Each trade can ship on its own. Tests on real manuals happen outside the repo, and no licensed text
 goes into the repo or a PR.

@@ -223,7 +223,7 @@ never block an import; *no recognisable header* still fails, as now.
   there to reuse, and that belongs in the chain's own plan.
 - **Company vaults** take no spreadsheets, so nothing here applies.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Section labels.** *Recommended:* group the review by them and store nothing. *Alternative:* store
    the section on each line, which needs a new field and a place to show it.

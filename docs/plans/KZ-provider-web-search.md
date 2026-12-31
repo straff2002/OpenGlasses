@@ -310,7 +310,7 @@ it keeps our tool as a function. Gemini Live does accept `{google_search:{}}`, b
 (§6) has no place to land mid-voice, and the Live socket closes on a bad setup field. It is a later item once
 decision 6 is taken for Direct mode.
 
-## Decisions for Greig (taken 2026-11-10)
+## Decisions for the owner (taken 2026-11-10)
 
 Recommendations first.
 

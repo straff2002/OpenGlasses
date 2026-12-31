@@ -89,7 +89,7 @@ enum ReplyRoutePolicy {
 /// Plan GU §4 — measured mic switch times, a rolling median per device, persisted.
 ///
 /// A device key is an opaque hash of the port's UID — never its name, which is the wearer's own
-/// ("Greig's Ray-Ban Meta"). Values are seconds from asking for the conversation mic to its first
+/// ("Sam's Ray-Ban Meta"). Values are seconds from asking for the conversation mic to its first
 /// live buffers (`turnMicLive`).
 struct SwitchTimeLedger: Codable, Equatable {
     /// How many recent switches the median is taken over.

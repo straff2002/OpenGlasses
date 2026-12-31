@@ -1,6 +1,6 @@
 # Plan NI — Field Assist Tool Calls in the Support Report (what a rule chain, a table lookup and a manual lookup were asked, and what they answered)
 
-**Status:** 🚧 P0 built 2026-11-27 (headless). D1 taken by Greig 2026-11-27: option 2, as recommended
+**Status:** 🚧 P0 built 2026-11-27 (headless). D1 taken by the owner 2026-11-27: option 2, as recommended
 (arguments and the tool's own words, never the book's). D2–D5 as written. P1 device look owed.
 **Track:** Field Assist support and testing.
 **Builds on:** the support trace (`TurnTrace`, 2026-09-26) and its web-search evidence
@@ -57,7 +57,7 @@ What the three tools return:
 | `table_lookup` | `table`, `row`, `column`, `document` | A refusal, a question back ("more than one row matches…") or a not-found, each listing headings. When it finds the cell: the row's **cells**, the table's **notes** (the book's prose), the page and a `Source:` line. |
 | `manual_lookup` | `query`, `document`, `use_camera`, `queries` | A refusal or a miss with its retry guidance. When it finds something: up to 12,000 characters of **passages**, the book's own words, with their citations. |
 
-## Decision for Greig (taken 2026-11-27: option 2)
+## Decision for the owner (taken 2026-11-27: option 2)
 
 **D1. What does the report show of a `table_lookup` or `manual_lookup` that found something in the
 book?** Testers paste reports into outside AI tools, and these results carry cells, notes and
@@ -86,7 +86,7 @@ cell it read out. The fix for that is to open the page, and the report names it.
 a lookup that doesn't say what it returned (the personal-manuals path, or anything new) is shown
 by size only.
 
-D1 is the only decision. These are taken as written unless Greig says otherwise:
+D1 is the only decision. These are taken as written unless the owner says otherwise:
 
 - **D2.** Caps: the same as a web search. Each argument is cut at 1,024 characters, the returned
   text at 8,192 characters a call, and the returned text a turn keeps (searches and these tools

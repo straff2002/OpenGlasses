@@ -434,7 +434,7 @@ The house rhythm: P0–P4 in one PR, everything device-facing behind `Config.rin
     `connected` or `connecting`, and the next sync runs without the app being opened. Then force-quit
     and check the ring no longer wakes it.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Where readings live.** *Recommend:* Apple Health, read back through the existing seam (§1).
    *Alternative:* Avenkin's own store, which works without Health permission but makes a second

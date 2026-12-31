@@ -199,7 +199,7 @@ holds over a week of real use.
   `NativeToolRegistry` keep the model from silently going stale.
 - **Licensing** of public datasets must be verified per dataset before any row is committed.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Ship the hint at all?** Only if the A/B shows a gain on the real slice. *Recommend yes, conditional.*
 2. **Model family:** maxent vs embedding transfer — decide on the P1 numbers. *Recommend whichever wins

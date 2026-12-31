@@ -319,7 +319,7 @@ other than a chart, and how many charts it finds that we miss, counted and triag
 P0's `ChartCandidateTests` gain a numbered-box flow diagram and a wiring sequence that must not be
 charts.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **When charts are read.** **Taken 2026-11-16 as recommended, on by default (on demand): set for a
    company in the portal, for a solo user on the phone (§8).** *Recommended:* printed words at import on device (free), values on demand

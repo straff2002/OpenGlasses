@@ -4,7 +4,7 @@ import Foundation
 /// Sets, lists, pauses and removes; `WatchRunner` does the checking.
 struct WatchTool: NativeTool {
     let name = "watch"
-    let description = "Watch for something and tell the user by itself when it turns up. 'add' with 'topic' watches news headlines: 'tell me when there's news about the ferry strike'. 'add' with 'waiting_for' looks for something they are waiting on in their calendar and Reminders: 'I'm waiting on a letter from the council'. Also 'list', 'pause', 'resume', 'remove', and 'why' for 'why did you tell me that?'. Not for news now (get_news), a price (price_watch) or a reminder at a time (reminder)."
+    let description = "Watch for something and tell the user by itself when it turns up. 'add' with 'topic' watches news headlines: 'tell me when there's news about the ferry strike'. 'add' with 'waiting_for' looks for something they are waiting on in their calendar, Reminders, and the email and notifications Avenkin is given: 'I'm waiting on a letter from the council'. Also 'list', 'pause', 'resume', 'remove', and 'why' for 'why did you tell me that?'. Not for news now (get_news), a price (price_watch) or a reminder at a time (reminder)."
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [
@@ -26,6 +26,8 @@ struct WatchTool: NativeTool {
     var runner: WatchRunner = .shared
 
     static let promise = "It checks a few times a day. If Avenkin is closed, the phone decides when, so it can be late. Tell the user so."
+    static let handedOver = "Email is looked in only when the daily email check runs, and notifications only from apps the user has "
+        + "read aloud. Both are set up in Settings, under Automation & Agents."
     static let unreadable = "The list of what is being watched can't be read on this phone right now, so nothing was changed."
     static let notificationsOff = "Notifications are off for Avenkin, so it can only tell them while the app is open. "
         + "The user can turn them on in the phone's Settings."
@@ -78,7 +80,7 @@ struct WatchTool: NativeTool {
                 said = ["Watching the news for: \(watcher.words). They'll be told of new headlines from now on, at most once a day."]
             case .expectation:
                 let places = readable == [.calendar] ? "the calendar" : readable == [.reminders] ? "Reminders" : "the calendar and Reminders"
-                said = ["Watching \(places) for: \(watcher.words). Email and messages aren't looked in."]
+                said = ["Watching \(places) for: \(watcher.words).", Self.handedOver]
                 if readable.count == 1 {
                     said.append(readable == [.calendar] ? "Avenkin isn't allowed to read Reminders." : "Avenkin isn't allowed to read the calendar.")
                 }
@@ -127,7 +129,7 @@ struct WatchTool: NativeTool {
         guard !watchers.isEmpty else { return "Nothing is being watched." }
         let conditions = runner.conditions
         return watchers.map { watcher in
-            var line = watcher.kind == .topic ? "News about \(watcher.words)." : "Waiting on \(watcher.words), in the calendar and Reminders."
+            var line = watcher.kind == .topic ? "News about \(watcher.words)." : "Waiting on \(watcher.words)."
             if watcher.isPaused {
                 line += " Paused."
             } else if watcher.kind == .topic, conditions.medical {
@@ -165,9 +167,12 @@ struct WatchTool: NativeTool {
         case .news: place = "a news search" + (last.finding.publisher.map { ", published by \($0)" } ?? "")
         case .calendar: place = "their calendar"
         case .reminders: place = "their Reminders"
+        case .email: place = "an email"
+        case .notification: place = "a notification from another app"
         }
         let request = last.watcher.kind == .topic ? "for news about \(words)" : "to be told when \(words) turns up"
-        return "They were told \(when(last.finding.at)) because \(asked) \(request). Found in \(place): \"\(last.finding.text)\"."
+        return "They were told \(when(last.finding.at)) because \(asked) \(request). Found in \(place)"
+            + (source.isMessage ? ", whose words aren't kept." : ": \"\(last.finding.text)\".")
             + (last.finding.isCertain ? "" : " Only some of their words were in it, so it might not be the one.")
     }
 

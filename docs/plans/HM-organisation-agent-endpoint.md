@@ -15,7 +15,7 @@ Plan [CT](CT-org-configuration-profiles.md) (organisation policy).
 
 ## Trigger
 
-Greig, 2026-10-03: people increasingly ask their own assistant to "find someone who services this"
+The owner, 2026-10-03: people increasingly ask their own assistant to "find someone who services this"
 rather than searching and emailing themselves. An organisation that an assistant can ask directly —
 what do you service, where, can you take this job — gets found; one that only has a web form and an
 inbox gets a stream of machine-written email instead. The useful version has one firm rule: the

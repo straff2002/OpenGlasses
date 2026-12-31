@@ -414,7 +414,7 @@ and the free gallery screen.
 - **Regex cost.** `NSRegularExpression` has no timeout; the pattern rules and 1 MB input cap bound
   it, and P1 fuzzes known catastrophic patterns.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Envelope relation:** separate artifact sharing plumbing, packs later gain a `recipe` binding,
    BX P4 JS retired. *(Recommended.)*

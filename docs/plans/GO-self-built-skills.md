@@ -215,7 +215,7 @@ inbox row with Build it. Tests: `SkillEvolutionAddOnIdeaTests`, store migration 
   approval; the sheet shows the documentation domain; the gallery never lists self-built add-ons.
 - **Cost.** Capped calls per session and sessions per day.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Test consent every time** (recommended) or once per new domain?
 2. **Approval only on the phone sheet** (recommended), or also a spoken "yes, keep it"?

@@ -426,11 +426,11 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// (Plan MO §6) rides the idle session as it is and takes nothing.
     private var heldPauseTookConversationRoute = true
 
-    private func beginPause(takingConversationRoute: Bool = true) async {
+    private func beginPause(takingConversationRoute: Bool = true, forUnpromptedLine: Bool = false) async {
         guard !didHoldPause else { return }
         didHoldPause = true   // set before the await so a concurrent beginPause can't double-hold
         heldPauseTookConversationRoute = takingConversationRoute
-        if takingConversationRoute { await wakeWordService?.pauseOtherAudio() }
+        if takingConversationRoute { await wakeWordService?.pauseOtherAudio(forUnpromptedLine: forUnpromptedLine) }
         coexistToken = AudioSessionCoordinator.shared.beginCoexisting(.textToSpeech)
     }
 
@@ -536,6 +536,9 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// stands: no conversation mic is taken, other audio is not paused (the live-hints session ducks
     /// it), and the output is never moved to the loudspeaker. The caller has already checked the
     /// route is not the phone's speaker.
+    ///
+    /// A line nobody asked for (`SpeechSource.isUnprompted`) pauses a podcast without the conversation
+    /// mic, whenever the session is free for that (`SpokenLineSession`).
     @discardableResult
     func speakReporting(_ text: String, source: SpeechSource, urgency: SpeechUrgency = .low,
                         mirrorToHUD: Bool = true,
@@ -616,7 +619,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         }
 
         isSpeaking = true
-        await beginPause(takingConversationRoute: takesConversationRoute)
+        await beginPause(takingConversationRoute: takesConversationRoute, forUnpromptedLine: source.isUnprompted)
 
         // Wrap the actual speech work in a trackable task
         let task = Task { @MainActor [weak self] in

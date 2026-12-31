@@ -16,7 +16,7 @@ lockdown envelope). The "Export transcript…" file (support ask, 2026-09-26) is
 
 ## Trigger
 
-Greig, 2026-10-02: the work-order PDF may become an invoice, so it has to be safe to hand to a
+The owner, 2026-10-02: the work-order PDF may become an invoice, so it has to be safe to hand to a
 customer — and today it prints every technician and assistant line under a "Transcript" heading.
 Decided the same day:
 

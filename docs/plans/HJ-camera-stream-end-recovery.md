@@ -302,7 +302,7 @@ the strongest available answer to the field report and goes into EO's P2 finding
 - Session-state watcher drives recovery, if P2 finds session ends with no stream `.stopped`.
 - A spoken one-liner when a park happens during an active voice session ("the camera has
   stopped — I'll try again when you open the app"), only if the voice route is up — open question
-  for Greig: is a spoken camera notice welcome, or noise?
+  for the owner: is a spoken camera notice welcome, or noise?
 
 ---
 

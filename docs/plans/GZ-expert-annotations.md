@@ -210,7 +210,7 @@ call, phone locked, a stale frame, a burst from a misbehaving client.
   the call (M3's rule stays intact).
 - **Building ahead of the transport.** P0–P1 are small and transport-free; P2 waits on purpose.
 
-## Open decisions for Greig
+## Open decisions for the owner
 
 1. **Frame identity: freeze handshake (recommended)** or an id on every streamed frame plus a ring.
 2. **Authentication until FX8: HMAC key in the join link's fragment (recommended)**, or trust the

@@ -74,7 +74,7 @@ policy, the settings and the request id. The same request again records nothing.
 office's settings to every profile the company is issued, so a payment, a renewal or a change of edition keeps the Office
 bound. A customer no office has activated encodes exactly as before.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. The value names: `connect`, `knowledge`, `complete` (Office's working names), or the selling names once chosen.
 2. ~~May a partner set the edition through a preset, or only the vendor?~~ Decided 2026-12-06: a partner whose grant the vendor switched on (`officeAllowed`).

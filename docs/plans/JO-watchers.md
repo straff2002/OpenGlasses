@@ -1,10 +1,12 @@
 # Plan JO — Watchers ("tell me the score", "tell me when they announce a show near here", "I'm waiting on a letter")
 
 **Status:** 🚧 The [first build](#first-build-what-goes-in-it-2026-12-31) built 2026-12-31, headless: news on
-a topic, and something awaited in the calendar and Reminders, checked with the app open or closed. Its
+a topic, and something awaited in the calendar and Reminders, checked with the app open or closed.
+What is awaited is also looked for in the [email and notifications](#email-and-notifications-2026-12-31) the
+wearer's own Shortcuts hand over. Its
 [device pass](#as-built-2026-12-31) is owed. Scores, shows, local news, alerts, suggestions, errands and location
 wakes are not built. Drafted 2026-10-21; owner decisions taken the same day,
-see [Decisions](#decisions-for-greig-taken-2026-10-21). Errands and the leaving-home offer added
+see [Decisions](#decisions-for-the-owner-taken-2026-10-21). Errands and the leaving-home offer added
 2026-10-31 as P4; their decisions are still [open](#errand-decisions-open).
 **Builds on:** `AgentScheduler` (typed tasks, as Plan [IW](IW-goals-and-activity-trail.md) P2's goal
 check-ins), `AgentNotificationQueue`, Plan [BZ](BZ-notification-digest.md) (digest, `NotificationPriority`),
@@ -305,7 +307,8 @@ the first build is P0 with that wake, and the part of P3 that needs no new sourc
 **Two sources worth a decision now that they exist.** Plan [OW](OW-a-catalogue-of-shortcuts.md) hands
 Avenkin unread mail once a day and, for apps the wearer picks, each notification as it arrives. An
 expectation could be matched against both on the phone and stored from neither. That is where most awaited
-things turn up. Decision 5 below left mail out, so neither is in this build.
+things turn up. Decision 5 below left mail out of the first build. The owner has since said yes to both, on those
+terms: see [Email and notifications](#email-and-notifications-2026-12-31).
 
 ### As built (2026-12-31)
 
@@ -336,6 +339,30 @@ What the design left open:
 **Device pass, owed:** a topic found with the phone locked and the app closed; the notification in quiet hours;
 an awaited thing added to the calendar on another device; the first question for the calendar and Reminders;
 "why did you tell me that?"; and what a week of hourly calendar checks costs in battery.
+
+### Email and notifications (2026-12-31)
+
+The owner's decision: look in both, matched on the phone, with nothing stored. Avenkin still can't read either. It
+looks in what the wearer's own Shortcuts already hand it (Plan [OW](OW-a-catalogue-of-shortcuts.md)): the unread mail
+in the daily "Avenkin Check Email", and each notification from an app in Read Notifications Aloud. `WatchMessage` reads
+them, `WatchMatcher.look` decides and `WatchRunner.look` tells.
+
+- **What counts.** At least half the telling words in who an email is from and its subject, or more than half anywhere
+  in it. A notification has no such parts, so more than half. "Might be" is said unless every word is there.
+- **What is kept.** That something was found, whether in an email or a notification, and when. No words, and nothing
+  made from them, not even the digest of a title that a calendar entry leaves: Read Notifications Aloud promises that.
+- **Not twice.** With nothing kept to know a message by, the time does it. Mail dated before the wait began, or before
+  the last one told for certain, is not it. At most one is told a day, and a second only when the first was a "might
+  be" and this one has every word.
+- **Told by a notification, never said.** Its words are in that notification and nowhere else: not in the digest, the
+  Watching screen or an answer to "why did you tell me that?". Saying them could send another app's words to a voice
+  service.
+- **No model.** The look comes before the email review, so it works when the review has no model to run on.
+- **Left out.** Anything that looks like a sign-in code, an app switched off in Read Notifications Aloud, and Avenkin's
+  own notifications. The daily message check isn't looked in: that wasn't asked.
+
+**Owed on a phone:** an awaited email found by the daily check with the phone locked, and one found in a real
+notification with Avenkin closed.
 
 ## Phases (one PR each)
 
@@ -388,7 +415,7 @@ phone tier, never a prerequisite for it — every watcher in this plan works pho
   area only, and keep the watcher list on the device.
 - **Expectation false positives.** A weak match is said as "might be"; a match always names where.
 
-## Decisions for Greig (taken 2026-10-21)
+## Decisions for the owner (taken 2026-10-21)
 
 1. **Agent Mode gate — none.** Watchers, suggestions and expectations all work without Agent Mode.
    Suggestions keep their own switch ("suggest things to watch") so they can be turned off alone.
@@ -399,7 +426,8 @@ phone tier, never a prerequisite for it — every watcher in this plan works pho
 4. **Hyper-local — the same, regional:** local news for the suburb from the country's news feed plus
    the official alert feeds the catalogue lists (seeded from the WMO register); no police-scanner or
    crime-report aggregators.
-5. **Mail — not in this plan.** No mail source and no mail phase; expectations and digging use
+5. **Mail — not in this plan.** *Changed 2026-12-31: looked in when the wearer's own Shortcut hands it over, see
+   [above](#email-and-notifications-2026-12-31).* No mail source and no mail phase; expectations and digging use
    calendar, reminders and the gateway's events.
 6. **Daily cap — 3** spoken findings a day, ≥ 60 min apart, the rest in the digest.
 7. **Always-on tier — its own plan later**, after P2's device pass shows what the phone tier delivers.
@@ -415,5 +443,6 @@ phone tier, never a prerequisite for it — every watcher in this plan works pho
 ## Out of scope
 
 Inferring watchers without asking; reading other apps' notifications (iOS does not allow it);
-live play-by-play; ticket purchase; scanner/crime feeds; any model call on a routine check; reading mail;
+live play-by-play; ticket purchase; scanner/crime feeds; any model call on a routine check; a mail source of the
+app's own;
 the always-on tier (see above).

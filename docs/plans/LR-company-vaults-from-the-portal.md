@@ -15,7 +15,7 @@ could be laid into its vault on any phone or iPad. The containment check standar
 refused as `missingFile`; it is now decided from the path's own components. And the hardened HTTP client
 refused any response whose first read brought the headers with more than 32 KB of body as `badResponse`; only
 the headers count against that limit now. All five
-[decisions](#decisions-for-greig) taken 2026-11-13: decision 1 (manuals may be uploaded, with size limits) while
+[decisions](#decisions-for-the-owner) taken 2026-11-13: decision 1 (manuals may be uploaded, with size limits) while
 drafting, decisions 2–5 as recommended.
 **Track:** Field Assist — fleet. The organisation profile, vault packs, manuals.
 **Builds on:** Plan [CT](CT-org-configuration-profiles.md) (the signed profile, the daily renewal, *Managed by
@@ -129,7 +129,7 @@ the portal shows the `minAppBuild` the company's phones need.
   `packInstallError` is today.
 - **Never mid-job.** An update or removal that would change a vault while `activeJobId` is set waits. A *new*
   vault, or a new manual in a vault the job isn't using, may install during a job.
-- **Wi-Fi for manuals** by default ([decision 3](#decisions-for-greig)). A *Download now* on the row uses
+- **Wi-Fi for manuals** by default ([decision 3](#decisions-for-the-owner)). A *Download now* on the row uses
   cellular once. The company's *Manuals on any network* setting, set by the partner in the portal, lifts the
   Wi-Fi wait for every phone in that company. Vault core files use any network.
 - **Space:** before a manual set, the plan needs its size × 2 plus 1 GB free; otherwise it names the shortfall.
@@ -147,7 +147,7 @@ Upload or replace manuals into a vault, by the partner or, in a later phase, the
 Each upload states that the uploader may give the file to that company's technicians. Every change raises the
 generation. A per-company storage meter, and the limits below, enforced before anything is stored.
 
-### Size limits ([decision 2](#decisions-for-greig))
+### Size limits ([decision 2](#decisions-for-the-owner))
 
 | What | Limit | Why that number |
 |---|---|---|
@@ -165,7 +165,7 @@ again, because a signed catalog is not a reason to trust a size.
 
 The daily seat renewal (JS P2) could also carry the vault ids and versions installed, so the portal shows
 *"7 of 9 phones on version 4"*. That is a new disclosed field, so the privacy manifest and in-app copy change in
-the same PR ([decision 4](#decisions-for-greig)). Assigning a vault to specific phones rather than the whole
+the same PR ([decision 4](#decisions-for-the-owner)). Assigning a vault to specific phones rather than the whole
 company hangs off the same seat identity, a seat-scoped catalog. Not planned until a pilot needs it.
 
 ## Phases
@@ -185,12 +185,12 @@ useless until the service's first phase is deployed.
   v1 → v2 with an open job (waits, then installs), a manual added (only it moves), a manual replaced, a vault
   removed, a tampered manual refused, a replayed catalog refused, not enough space named.
 - **P2 — the fleet view.** Installed versions on the seat renewal, with the disclosure in the same PR
-  ([decision 4](#decisions-for-greig): yes, after P1).
+  ([decision 4](#decisions-for-the-owner): yes, after P1).
 - **P3 — device pass.** Two phones on different networks, one enrolled fresh from the activation key: every
   vault and manual arrives; v2 uploaded mid-job installs after the job; a 100 MB manual waits for Wi-Fi, then
   *Download now* on cellular; airplane mode mid-download resumes at the next foreground.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Manuals in company vaults.** *Given 2026-11-13:* the partner or the customer may upload their own manuals,
    with size limits. They are delivered sealed to that company's phones only, never through the public catalog,

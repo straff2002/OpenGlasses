@@ -1,6 +1,6 @@
 # Plan LL — Always-On: a Home Agent Beside the Phone (the tier JO left for later)
 
-**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-greig-open) are recommendations and
+**Status:** 📝 Drafted 2026-11-11. Nothing built. The [decisions](#decisions-for-the-owner-open) are recommendations and
 are still open.
 **Track:** Everyday assistant. Agent Mode only.
 **Builds on:** `OpenClawEventClient` (the gateway's `heartbeat`/`cron` events), Plan
@@ -219,7 +219,7 @@ Depends on CR's reference backend.
   for a week. Count results delivered, results dropped as stale, and time from finding to the wearer hearing it,
   with the phone in a pocket, at home and away.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 
