@@ -120,7 +120,7 @@ enum CloudActionClaim {
         "watch": ["Not set", "Not changed", "The list of what", "Nothing is being watched", "Nothing watched has",
                   "Which one? Nothing was changed", "Unknown action"],
         "set_timer": ["Missing timer duration", "Timer must be"],
-        "set_alarm": ["No time provided", "Couldn't parse time", "Couldn't set"],
+        "set_alarm": ["No time provided", "Couldn't parse time", "Couldn't set", "Nothing was cancelled", "No alarms to cancel"],
     ]
 
     /// What the conversation did before this turn, for a later mention of it.

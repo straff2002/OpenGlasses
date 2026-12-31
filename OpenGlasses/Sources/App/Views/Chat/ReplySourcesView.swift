@@ -9,6 +9,10 @@ struct ReplyAttachmentsView: View {
     var body: some View {
         if !attachments.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
+                // First: Google asks for its sources directly after the answer.
+                if let use = attachments.googleMaps {
+                    GoogleMapsSourcesView(use: use)
+                }
                 if !attachments.sources.isEmpty {
                     WebSourcesButton(sources: attachments.sources)
                 }
@@ -17,6 +21,75 @@ struct ReplyAttachmentsView: View {
                     SearchSuggestionsView(suggestions: suggestions)
                 }
             }
+        }
+    }
+}
+
+/// Google Maps, named the way Google asks: its own words, regular weight, on one line.
+struct GoogleMapsCredit: View {
+    var name = GoogleMapsAnswer.name
+
+    var body: some View {
+        Text(verbatim: name)
+            .font(.footnote.weight(.regular))
+            .foregroundStyle(Color(.label))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+    }
+}
+
+/// Under a reply that used Google Maps: who it came from, the sources one tap away, and the notice.
+struct GoogleMapsSourcesView: View {
+    let use: GoogleMapsUse
+    @State private var showing = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            GoogleMapsCredit()
+            if !use.sources.isEmpty {
+                Button {
+                    showing = true
+                } label: {
+                    Label("Sources (\(use.sources.count))", systemImage: "mappin.and.ellipse")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .accessibilityHint(Text("Lists the Google Maps sources of this answer"))
+            }
+            Text(GoogleMapsNotice.text)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .sheet(isPresented: $showing) {
+            NavigationStack {
+                List(use.sources, id: \.self) { source in
+                    if let url = source.url.flatMap(URL.init(string:)) {
+                        Link(destination: url) { row(source) }
+                    } else {
+                        row(source)
+                    }
+                }
+                .ogFormStyle()
+                .navigationTitle("Sources")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { showing = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+    }
+
+    private func row(_ source: GoogleMapsSource) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: source.title)
+                .font(.body)
+                .foregroundStyle(Color(.label))
+            GoogleMapsCredit(name: source.credit)
         }
     }
 }

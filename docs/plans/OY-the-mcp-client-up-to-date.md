@@ -22,6 +22,9 @@ out of the editor; the run against real servers is owed (see "As built" under P4
 "Decisions"). "What exists" below describes the code as it was read on `main` @ `041bb6d3e`,
 before that pull request. The specification was read on the web the same day;
 what could not be confirmed is listed under "Could not confirm".
+**Thirteen more entries (2026-12-31, at the owner's request)**: see "More entries" under P3. Five of
+them sign in, and nobody has signed in to any of them with Avenkin. **Google Maps, the same day**, with
+the sources, notices and limits its terms ask for: see "Google Maps" there. No real key has been used.
 **Track:** Every build that has outside tool servers (Settings › MCP Servers). Not the
 developer-only local server, and not the relay for outside agents.
 **Comes from:** the owner, 2026-12-26: should the older MCP piece be brought up to date? Yes, for
@@ -584,6 +587,8 @@ a `client_id` for a server that has no other way. A version 1 reader ignores bot
 | Slack (own server) | as now | A pasted token | No change. |
 | Graph Memory (own server) | as now | A pasted token, Agent Mode | No change. |
 
+*The table above is as of P3. "More entries" under P3 lists what was added on 2026-12-31.*
+
 **An entry is switched to "Install and sign in" only after that server has been seen to sign in
 and list its tools from a phone.** Until then it keeps the wording that is true: a pasted token.
 *Set aside for Notion by the owner, 2026-12-28: switched untested, while the app is on TestFlight.
@@ -1144,6 +1149,64 @@ catalogue entry is repaired (2026-12-26, [#1598](https://github.com/straff2002/O
 A server already saved from the old entry keeps the old type, is sent nothing, and its row shows the
 line until its address is changed in the editor.
 
+#### More entries (2026-12-31)
+
+The owner asked for TickTick, Google Maps and any others worth having. About sixty hosted servers
+were asked, from a Mac, what they need: their public metadata, and for the open ones their tool
+list and at most one search. Nothing was signed in to and no app was registered anywhere.
+
+**Added, under headings (`group` in the file, `MCPCatalog.groups` in the list):**
+
+| Way in | Entries | What was seen |
+|---|---|---|
+| A token, pasted | TickTick, Airtable | Both services document it. |
+| Install and sign in | Todoist, Granola, Fireflies, Cal.com, OpenStax | The sign-in page opened for Avenkin's published client id and refused a made-up one. Nobody signed in. |
+| Nothing | Exa, Kiwi.com, trivago, Semantic Scholar, Microsoft Learn, DeepWiki | Each listed its tools with no account, and all but trivago answered one call. `ToolDefinitionScanner` passes every tool they have. |
+
+The rule above, that an entry signs in only after that server has been seen to sign in from a phone,
+is **not met** by the five. Merging them is the owner's decision to set it aside again.
+
+**Left out, and why:**
+
+- **ClickUp, Dropbox, Atlassian.** They take only the apps on their own lists. Avenkin has to ask.
+- **Asana, HubSpot, Box.** They take only an app registered with them by hand.
+- **Supabase, Miro, Coda.** Their sign-in expects a secret, which an app on a phone cannot keep.
+- **TickTick's own sign-in.** It names its sign-in server with a final slash in one document and
+  without it in the other, and `MCPAuthServerMetadata` asks for the same spelling. The check stays.
+- **monday.com, Basecamp, HEY, Evernote, Readwise, Calendly, Zapier, IFTTT, Otter and others.** They
+  may well work. Whether they take Avenkin shows only by registering or signing in.
+- **Context7 and Parallel.** They work with no account, but the scanner marks them: Context7's
+  descriptions read to it as a hidden instruction, and Parallel's `web_search` has our own tool's
+  name. A one-tap entry should not arrive with a warning, and Exa and DeepWiki do the same jobs.
+- **Anything that trades, pays or moves money, and tools for running websites and servers.**
+
+#### Google Maps (2026-12-31)
+
+The owner asked for the source links and notices, so that it could go in. Read the same day: Google's
+attribution page for the Maps Experience agent tools and its service-specific terms. The rules go by
+the server's address (`GoogleMapsAnswer.host`), so a server added by hand gets them too.
+
+| What Google asks | What the app does |
+|---|---|
+| The sources directly after the answer, one tap away | `GoogleMapsUse` is saved with the reply and drawn first under it: "Google Maps", then **Sources (n)**, each with Google's title and link |
+| "Google Maps" not translated, recased or wrapped | `GoogleMapsCredit` |
+| A notice on the screen whenever it is used, or a spoken one the first time and every six months | Both: under the reply and as the last line of the lens card every time; spoken after the first reply and again after 150 days, counted only when heard to the end |
+| A standing explanation in settings | On the MCP Servers screen while such a server is there |
+| The assistant can say where an answer came from | A line on each of the server's tools, and a note with the reply when the conversation is replayed |
+| A written record of a spoken conversation, with the sources | Only a turn that is saved may ask (`GoogleMapsTurn`). Live voice, private conversations, tasks that run by themselves, photo questions and conversations with history off are refused before anything is sent |
+| Kept only in the wearer's own conversation, two years at most | Not passed to the memory of facts; refused while a job is open, because a job's record is handed on; the reply is deleted after 700 days with any summary written from it |
+
+**Not covered by code:**
+
+- **Google forbids models that train on what they are sent.** The app cannot see an account's terms
+  with its AI provider. The entry says to check.
+- **A later answer that draws on an earlier one** without asking Google Maps again has no sources of
+  its own. The model still knows where the first came from.
+- **The wearer asking for an answer to be saved elsewhere,** such as in a note. The model is told not
+  to; nothing stops it.
+
+**Owed:** a run with a real key (the owner's), on a phone and on glasses, spoken and typed.
+
 ### P5 — The pass on a phone
 
 Everything above that says "needs a phone", in one sitting, with the glasses on for the spoken
@@ -1168,7 +1231,7 @@ Two things seen on build 858 during the Home Assistant check (2026-12-26), to lo
   change notices.** The client declares none of them.
 - **Signing in with a code typed on another device, sign-in managed by an organisation, and
   machine-to-machine credentials.**
-- **A catalogue fetched from the network,** and new catalogue entries.
+- **A catalogue fetched from the network.** (New entries were out of scope too, until 2026-12-31.)
 - **The old HTTP+SSE connection** (decision 5).
 
 ## Decisions (all nine taken by the owner, 2026-12-26, as recommended)

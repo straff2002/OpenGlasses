@@ -291,7 +291,7 @@
               "type" : "string"
             },
             "device" : {
-              "description" : "A Home Assistant speaker's name, when the wearer names one ('kitchen', 'living room')",
+              "description" : "A Home Assistant speaker, when the wearer names one ('kitchen')",
               "type" : "string"
             },
             "level" : {
@@ -299,11 +299,11 @@
               "type" : "number"
             },
             "provider" : {
-              "description" : "Only when the wearer names a service: 'apple_music', 'home_assistant', or the service they said (e.g. 'spotify')",
+              "description" : "Only when the wearer names one: 'apple_music', 'home_assistant', or the service they said ('spotify')",
               "type" : "string"
             },
             "query" : {
-              "description" : "What to play, search for or add: a song, artist, album, playlist or station name, optionally 'by <artist>'",
+              "description" : "A song, artist, album, playlist or station to play, find or add, optionally 'by <artist>'",
               "type" : "string"
             }
           },
@@ -314,7 +314,7 @@
         }
       },
       "reminder" : {
-        "description" : "Create, list, or complete Apple Reminders. Creation accepts an ISO-8601 due_at value; completion can target an exact reminder ID or an unambiguous title. In or out of the car: use car_reminder. To ask again until done: use keep_asking.",
+        "description" : "Create, list, or complete Apple Reminders. Completion takes an exact reminder id or an unambiguous title. In or out of the car: use car_reminder. To ask again until done: use keep_asking.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -322,19 +322,19 @@
               "type" : "string"
             },
             "due_at" : {
-              "description" : "Optional absolute ISO-8601 due date/time for create, e.g. '2026-08-30T17:00:00+12:00'. Convert the user's words to this absolute value before calling the tool.",
+              "description" : "For create: an absolute ISO-8601 time, from the user's words, e.g. '2026-08-30T17:00:00+12:00'.",
               "type" : "string"
             },
             "id" : {
-              "description" : "Stable reminder ID for exact completion.",
+              "description" : "The reminder's id, for complete.",
               "type" : "string"
             },
             "offset" : {
-              "description" : "For list: how many reminders to skip, when the previous reply said there are more.",
+              "description" : "For list: how many to skip, when the last reply said there are more.",
               "type" : "integer"
             },
             "search" : {
-              "description" : "Title to resolve for complete when no stable ID is available.",
+              "description" : "For complete without an id: the title.",
               "type" : "string"
             },
             "title" : {
@@ -349,23 +349,27 @@
         }
       },
       "set_alarm" : {
-        "description" : "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: It is NOT an alarm in the iPhone's Clock app and never appears there. If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. This tool cannot make an alarm in the Clock app. If they want one there, use a Shortcut tool that makes Clock alarms if you have one; otherwise tell them to set it there or ask Siri.",
+        "description" : "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: It is NOT an alarm in the iPhone's Clock app and never appears there. It rings once, or with 'repeat' on the days you name. If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. This tool cannot make an alarm in the Clock app. If they want one there, use a Shortcut tool that makes Clock alarms if you have one; otherwise tell them to set it there or ask Siri.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'set' to create alarm, 'list' to show pending alarms, 'cancel_all' to remove all alarms. Defaults to 'set'.",
+              "description" : "set (default), list, cancel (one alarm: give its time or label), or cancel_all, only when the user asks for all of them.",
               "type" : "string"
             },
             "date" : {
-              "description" : "Date for the alarm: 'tomorrow', 'today', or 'YYYY-MM-DD'. Defaults to next occurrence of the time.",
+              "description" : "'tomorrow', 'today' or 'YYYY-MM-DD'. Default: its next time. Leave out with 'repeat'. With 'cancel', only a day the user named.",
               "type" : "string"
             },
             "label" : {
-              "description" : "Label for the alarm, e.g. 'Wake up', 'Take medicine'",
+              "description" : "e.g. 'Wake up', 'Take medicine'",
+              "type" : "string"
+            },
+            "repeat" : {
+              "description" : "'every day', 'weekdays', 'weekends' or 'Monday, Wednesday'. Leave out to ring once.",
               "type" : "string"
             },
             "time" : {
-              "description" : "The time for the alarm, e.g. '7:00 AM', '6:30', '22:00'",
+              "description" : "e.g. '7:00 AM', '6:30', '22:00'. With 'cancel', which alarm.",
               "type" : "string"
             }
           },
@@ -523,14 +527,14 @@
     "apple.prompt.everyday" : "9ac5295faa9c44c32fe34547aad1927f5658325b2e6a668eb9737676fbd8abe7",
     "apple.prompt.fieldAssist" : "aef1969bc077d49139f46f4bdab0efed86baee53b9ee422513f18e1a49c3dae3",
     "apple.prompt.job" : "d9648dbcc80ca71e1bbe06bc39d0a20a8f202c9daed1473c2c62ebb10923d5e5",
-    "apple.tools.everyday" : "f99c6b023d587ecef5d947607ad8850a870cc732b981165eaf53d80db405e8a8",
+    "apple.tools.everyday" : "69a3ccb7eabeb9d439cb016fb2f77ed3ab7bff780d877c663c01fa7946f79e29",
     "apple.tools.fieldAssist" : "4e6b35c1e51f1c85b2beecd1354e70abd86c56b7ebcbb66972a7bd2e2757e21c",
-    "apple.tools.offline" : "4e7a9c8d04496696cb5af11f8075c7cb265ddea22dafdec98574e36c8b880410",
+    "apple.tools.offline" : "7203cf14fd19fb3f0c34f46ef7e858df8dca8387803cd0f0ba233ab205aa4b58",
     "cloud.prompt.directStable" : "e0dce4e6622ba2bf150caa9813a9568c218583f7b3c0f432b41b0912581ad6e0",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
-    "cloud.tools.anthropic" : "80424411c9ab819d2db5ad7534eb54a3f1a4a68e918a9eb43a57185e51ca2467",
-    "cloud.tools.gemini" : "779dcd15a0740ae89a22eda8680b64cc6b0a487414b506c4ae8f5bb50b5c7d08",
-    "cloud.tools.openai" : "1964c303f8a7a9734d0948ee06623e5f050bbfecce40765c726432b1d638e674",
+    "cloud.tools.anthropic" : "8051c0ffbfe5bd8e9ac608019f1de3f832735627462e53dff464d6e19136f58b",
+    "cloud.tools.gemini" : "a6973cb963c27d572bf1516d13e3d7a45308fec04de140983c692e2a8877ddb8",
+    "cloud.tools.openai" : "096516e142b0107ff54d7a3df7527be481c3f0abeb4c2d41989bca38f9dc5497",
     "local.qualificationFixture" : "49d31bd87e9f563a9188521b1286ed0ffafd9473bdc77f829ab71b4640fbb9be",
     "speaker.app" : "2b27b47e69cb420f609f754f88322e6ddb8e2973db1fa54b2ee64830f6d5ce66",
     "speaker.named" : "460459888245622204465c989cb831eb0736a95fe577684ad3d5ef7b7214601f"

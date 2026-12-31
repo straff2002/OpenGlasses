@@ -35,14 +35,19 @@ enum HeldActionNote {
     /// appended to its last text block (`content` or Gemini's `parts`). Unchanged when nothing was
     /// held or there is no assistant message to add it to.
     static func appendingToLastAssistant(_ history: [[String: Any]], held: [String]) -> [[String: Any]] {
-        guard let note = modelNote(held),
-              let index = history.lastIndex(where: { $0["role"] as? String == "assistant" }) else {
+        guard let note = modelNote(held) else { return history }
+        return appendingToLastAssistant(history, note: note)
+    }
+
+    /// The same for a note already written.
+    static func appendingToLastAssistant(_ history: [[String: Any]], note: String) -> [[String: Any]] {
+        guard let index = history.lastIndex(where: { $0["role"] as? String == "assistant" }) else {
             return history
         }
         var history = history
         var message = history[index]
         if let content = message["content"] as? String {
-            message["content"] = replayed(content, held: held)
+            message["content"] = content.isEmpty ? note : content + "\n\n" + note
         } else {
             var added = false
             for key in ["content", "parts"] {

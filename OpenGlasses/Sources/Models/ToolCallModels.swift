@@ -233,9 +233,12 @@ enum ToolDeclarations {
             let schema = tool.inputSchema.isEmpty
                 ? ["type": "object", "properties": [:] as [String: Any]] as [String: Any]
                 : tool.inputSchema
+            let isGoogleMaps = mcpClient.server(id: tool.serverId)
+                .map { GoogleMapsAnswer.isGoogleMaps(serverURL: $0.url) } ?? false
             return [
                 "name": tool.qualifiedName,
-                "description": MCPToolDeclarationPolicy.description(for: tool),
+                "description": MCPToolDeclarationPolicy.description(for: tool)
+                    + (isGoogleMaps ? GoogleMapsAnswer.toolNote : ""),
                 "parameters": schema,
             ] as [String: Any]
         }

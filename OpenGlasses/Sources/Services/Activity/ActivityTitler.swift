@@ -182,7 +182,8 @@ enum ActivityTitler {
             "finish": "Tried to complete a reminder",
         ], reads: ["list", "show"]),
         "set_alarm": .init("Tried to set an alarm for you", actions: [
-            "cancel_all": "Tried to cancel your alarms", "cancel": "Tried to cancel your alarms",
+            "cancel_all": "Tried to cancel your alarms", "cancel": "Tried to cancel an alarm",
+            "remove": "Tried to cancel an alarm", "delete": "Tried to cancel an alarm",
             "clear": "Tried to cancel your alarms",
         ], reads: ["list", "show"]),
         "set_timer": .init("Tried to start a timer for you"),
