@@ -7,6 +7,8 @@ cache, delivery policy, phraser), `LocationService`, `PedometerTool`.
 **Reuses:** `ScanAssistPolicy` (clock-driven cue machine, Plan [FB](FB-scan-assist.md)),
 `NavigationCuePolicy`/`DistanceFormatter` (Plan [CA](CA-walking-navigation.md)), `MotionActivityProvider`
 (Plan [W](W-presence-aware-agent-throttle.md)), `StructuredVisionService` (schema-validated vision).
+**First piece:** Plan [PU](PU-pace-cues-on-a-run.md) (drafted 2027-01-01): step-rate and heart-rate cues,
+which need no location. Part A's session should use its rules for "above your target".
 **Related:** Plan [GM](GM-watch-map-and-list-surfaces.md) P3 (a watch `HKWorkoutSession` — the
 watch half of a guided workout, not built), Plan [GL](GL-cycling-driving-navigation-and-road-alerts.md)
 P2 (the `location` background mode — the same gap bites here), Plan [DY](DY-my-day-everyday-briefing.md)
