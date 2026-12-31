@@ -220,7 +220,7 @@ enum ProcessingSummary {
             switch facts.voiceEngine {
             case .system:
                 return .onDevice
-            case .kokoro:
+            case .neutts, .kokoro:
                 // No `unavailable` case here: `TTSEngineSelector` has already fallen back to the
                 // iOS voice when the model is absent, so this row reports what will actually
                 // speak. The missing download is named in the offline line instead, where it is
@@ -286,8 +286,8 @@ enum ProcessingSummary {
             switch row.kind {
             case .transcription where !facts.speechRecognitionAssetPresent:
                 missing.append(facts.speechRecognitionAssetName)
-            case .spokenVoice where !facts.kokoroInstalled:
-                missing.append(facts.kokoroAssetName)
+            case .spokenVoice where !facts.onDeviceVoiceInstalled:
+                missing.append(facts.onDeviceVoiceAssetName)
             default:
                 break
             }

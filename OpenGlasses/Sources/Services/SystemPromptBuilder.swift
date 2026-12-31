@@ -152,7 +152,7 @@ enum SystemPromptBuilder {
         You run inside the \(appName) app on the user's iPhone, and the app's own Settings tab is where you are set up. \
         When asked how to change something about you, give the path below. These settings are NOT in the iPhone's \
         Settings app\(companionApp) or Siri — never send the user there for them.
-        - Your voice (voice engine, the ElevenLabs, Murf, Inworld, OpenAI, xAI or Gemini cloud voice and its key, on-device Kokoro voice, built-in iOS voice): Settings > \(title(.intelligence)) > Voice.
+        - Your voice (voice engine, the ElevenLabs, Murf, Inworld, OpenAI, xAI or Gemini cloud voice and its key, on-device NeuTTS or Kokoro voice, built-in iOS voice): Settings > \(title(.intelligence)) > Voice.
         - Your name, the wake phrase, push-to-talk and hands-free triggers: Settings > \(title(.voice)).
         - The AI model, personas and system prompt: Settings > \(title(.intelligence)).
         - Working on your own (scheduled tasks, check-ins), coding agents, agent servers and tool servers: Settings > \(title(.automation)).

@@ -414,6 +414,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// *and* the `KOKORO_ENABLED` binary is compiled in, so in the shipped build `isReady` is false
     /// and the selector falls through to ElevenLabs/AVSpeech exactly as before.
     let kokoroEngine = KokoroTTSEngine()
+    /// The NeuTTS on-device voice (Plan PP). Not ready until its model is downloaded.
+    let neuTTSEngine = NeuTTSEngine()
 
     /// Coexisting hold with the audio-session coordinator for the span of TTS playback. TTS is an
     /// output rider under the current owner (it ducks other apps via `pauseOtherAudio`, it doesn't
@@ -772,6 +774,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
                 case .gemini:
                     pendingCloudVoiceRejection = nil
                     try await speakWithGemini(text: text, apiKey: geminiSpeechKey())
+                case .neutts:
+                    try await speakWithNeuTTS(text: text)
                 case .kokoro:
                     try await speakWithKokoro(text: text)
                 case .system:
@@ -869,7 +873,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
                 savedModels: savedModels, accountConnected: XAIOAuthService.shared.isConnected) != .none),
             geminiReady: ready(.gemini, hasCredential: !(keys[.gemini] ?? "").isEmpty),
             murfReady: ready(.murf, hasCredential: !(keys[.murf] ?? "").isEmpty),
-            inworldReady: ready(.inworld, hasCredential: !(keys[.inworld] ?? "").isEmpty)
+            inworldReady: ready(.inworld, hasCredential: !(keys[.inworld] ?? "").isEmpty),
+            neuTTSReady: neuTTSEngine.isReady
         )
         return TTSEngineSelector.chain(
             preference: Config.ttsEnginePreference,
@@ -885,6 +890,13 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// binary isn't compiled in) or synthesis fails, so the caller falls through to the next engine.
     private func speakWithKokoro(text: String) async throws {
         let data = try await kokoroEngine.synthesize(text)
+        try Task.checkCancellation()
+        try await playAudioData(data)
+    }
+
+    /// The same for NeuTTS. It also throws for a language NeuTTS does not speak.
+    private func speakWithNeuTTS(text: String) async throws {
+        let data = try await neuTTSEngine.synthesize(text)
         try Task.checkCancellation()
         try await playAudioData(data)
     }
@@ -2273,6 +2285,8 @@ extension TextToSpeechService: StreamedSpeechBackend, StreamedReplySpeaking {
                 }
                 throw StreamedSynthesisFailure(lineToAppend: line)
             }
+        case .neutts:
+            return .audio(try await neuTTSEngine.synthesize(spoken))
         case .kokoro:
             return .audio(try await kokoroEngine.synthesize(spoken))
         case .system:
@@ -2289,7 +2303,7 @@ extension TextToSpeechService: StreamedSpeechBackend, StreamedReplySpeaking {
         case .openAI: return try await fetchOpenAIAudio(text: text, apiKey: openAISpeechKey())
         case .xai: return try await fetchXAIAudio(text: text, credential: await xaiSpeechCredential())
         case .gemini: return try await fetchGeminiAudio(text: text, apiKey: geminiSpeechKey())
-        case .kokoro, .system: throw TTSError.audioPlaybackFailed   // not a cloud voice
+        case .neutts, .kokoro, .system: throw TTSError.audioPlaybackFailed   // not a cloud voice
         }
     }
 

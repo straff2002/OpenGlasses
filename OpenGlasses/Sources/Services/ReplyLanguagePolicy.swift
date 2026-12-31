@@ -45,6 +45,7 @@ enum ReplyLanguagePolicy {
     ///   (the xAI request says `"language": "auto"`, the Gemini model detects it).
     /// - Inworld detects the language too. Murf's voices each read a list; a reply in a language the
     ///   chosen one does not read goes to the next voice (`MurfVoiceLanguage`), so it limits nothing.
+    /// - NeuTTS reads eight languages; a reply in any other goes to the next voice, so it limits nothing.
     /// - Kokoro: the languages of the bundle's lexicons.
     static func languages(of voice: Voice,
                           elevenLabsModel: String = TextToSpeechService.elevenLabsModelID,
@@ -54,7 +55,7 @@ enum ReplyLanguagePolicy {
             return .any
         case .engine(let engine):
             switch engine {
-            case .system, .openAI, .xai, .gemini, .murf, .inworld:
+            case .system, .openAI, .xai, .gemini, .murf, .inworld, .neutts:
                 return .any
             case .elevenLabs:
                 let model = elevenLabsModel.lowercased()
@@ -81,21 +82,24 @@ enum ReplyLanguagePolicy {
     }
 
     /// The engine expected to speak a Direct-mode reply, from the settings alone: a chosen voice
-    /// is that voice; Auto is the first cloud voice with a credential on file, else Kokoro when its
-    /// model is installed, else the iOS voice. Network, consent and quota are left out on purpose —
+    /// is that voice; Auto is the first cloud voice with a credential on file, else NeuTTS
+    /// or Kokoro when its model is installed, else the iOS voice. Network, consent and quota are left out on purpose —
     /// they change without the setting changing, and the prompt head must not move with them.
     static func expectedEngine(preference: TTSEnginePreference, configuredCloudVoices: [TTSEngine],
-                               kokoroReady: Bool) -> TTSEngine {
+                               kokoroReady: Bool, neuTTSReady: Bool = false) -> TTSEngine {
+        let onDevice: TTSEngine = neuTTSReady ? .neutts : (kokoroReady ? .kokoro : .system)
         switch preference {
         case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             return preference.cloudEngine ?? .system
+        case .neutts:
+            return onDevice
         case .kokoro:
             return kokoroReady ? .kokoro : .system
         case .system:
             return .system
         case .auto:
             if let cloud = TTSEngine.cloudVoices.first(where: configuredCloudVoices.contains) { return cloud }
-            return kokoroReady ? .kokoro : .system
+            return onDevice
         }
     }
 
@@ -114,8 +118,10 @@ enum ReplyLanguagePolicy {
         }
         if !CloudVoiceCredentials.geminiKey(savedModels: saved).isEmpty { configured.append(.gemini) }
         let kokoroReady = KokoroTTSEngine.isCompiledIn && KokoroModelStore.shared.isModelPresent
+        let neuTTSReady = NeuTTSEngine.isOffered && NeuTTSModelStore.shared.isModelPresent
         return .engine(expectedEngine(preference: Config.ttsEnginePreference,
-                                      configuredCloudVoices: configured, kokoroReady: kokoroReady))
+                                      configuredCloudVoices: configured, kokoroReady: kokoroReady,
+                                      neuTTSReady: neuTTSReady))
     }
 
     // MARK: - When nothing was said

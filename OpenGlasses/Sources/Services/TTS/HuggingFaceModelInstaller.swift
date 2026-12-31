@@ -37,7 +37,7 @@ struct HuggingFaceModelInstaller {
 
     /// Fetch `files` of any bundle's repo into `destination`, preserving sub-paths and reporting
     /// cumulative-byte progress. Shared by every tier that hosts unpacked files on HuggingFace.
-    static func fetch<B: DownloadableModelBundle>(_ listed: [HuggingFaceFile], of bundle: B, into destination: URL,
+    static func fetch<B: HuggingFaceModelBundle>(_ listed: [HuggingFaceFile], of bundle: B, into destination: URL,
                                                   progress: @escaping ModelDownloader<B>.ProgressHandler,
                                                   downloadFile: FileDownloader) async throws {
         try await fetch(listed, of: bundle, into: destination, progress: progress) { url, dest, _ in
@@ -52,7 +52,7 @@ struct HuggingFaceModelInstaller {
     /// `fetch`, with progress inside each file too: a bundle whose weights are one large file
     /// (the search model's is 89% of it) otherwise sits at 0% until that file lands. Progress is
     /// reported in whole-percent steps.
-    static func fetch<B: DownloadableModelBundle>(_ listed: [HuggingFaceFile], of bundle: B, into destination: URL,
+    static func fetch<B: HuggingFaceModelBundle>(_ listed: [HuggingFaceFile], of bundle: B, into destination: URL,
                                                   progress: @escaping ModelDownloader<B>.ProgressHandler,
                                                   downloadFile: ProgressingFileDownloader) async throws {
         let files = listed.filter { !$0.path.hasSuffix("/") }
@@ -137,7 +137,7 @@ struct HuggingFaceModelInstaller {
     }
 
     /// The production repo listing for any bundle, through `purpose`'s route.
-    static func liveListing<B: DownloadableModelBundle>(of bundle: B, for purpose: NetworkRoute) async throws -> [HuggingFaceFile] {
+    static func liveListing<B: HuggingFaceModelBundle>(of bundle: B, for purpose: NetworkRoute) async throws -> [HuggingFaceFile] {
         let listing = try EndpointPolicy.requireOpenable(url: bundle.huggingFaceTreeAPIURL, for: purpose)
         let (data, response) = try await URLSession.shared.data(from: listing)
         try checkOK(response)

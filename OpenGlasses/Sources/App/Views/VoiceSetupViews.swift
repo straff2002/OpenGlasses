@@ -6,7 +6,7 @@ import AVFoundation
 /// voice's download. The choice itself is `ModelRolePickerScreen`'s.
 struct VoiceSetupSections: View {
     @ObservedObject var appState: AppState
-    /// The voice chosen above. Kokoro's download moves to the top while it is the one chosen.
+    /// The voice chosen above. An on-device voice's download is at the top while it is the one chosen.
     let chosen: TTSEnginePreference
     /// A key was added, changed or removed, so the list above may offer different voices.
     let onKeyChange: () -> Void
@@ -69,6 +69,7 @@ struct VoiceSetupSections: View {
             if let missingKeyNote {
                 Section { Text(missingKeyNote).font(.footnote).foregroundStyle(.secondary) }
             }
+            if chosen == .neutts, NeuTTSEngine.isOffered { NeuTTSVoiceSection(speech: appState.speechService) }
             if chosen == .kokoro { KokoroVoiceSection() }
 
             // MARK: ElevenLabs
@@ -299,6 +300,7 @@ struct VoiceSetupSections: View {
                 installedVoicesGeneration += 1
             }
 
+            if chosen != .neutts, NeuTTSEngine.isOffered { NeuTTSVoiceSection(speech: appState.speechService) }
             if chosen != .kokoro { KokoroVoiceSection() }
         }
     }
@@ -456,11 +458,75 @@ enum KokoroVoiceDownload {
     static let shared = KokoroModelDownloader()
 }
 
+/// NeuTTS's download, shared for the same reason.
+@MainActor
+enum NeuTTSVoiceDownload {
+    static let shared = NeuTTSModelDownloader()
+}
+
+/// The NeuTTS voice: which voice speaks the app's language, then the download (Plan PP).
+private struct NeuTTSVoiceSection: View {
+    let speech: TextToSpeechService
+    @ObservedObject private var downloader = NeuTTSVoiceDownload.shared
+    @State private var voiceID = ""
+
+    /// The app's language where NeuTTS speaks it, else English.
+    private var language: String {
+        let app = MurfVoiceLanguage.code(Config.preferredLanguageCode)
+        return NeuTTSVoiceCatalog.languages.contains(app) ? app : "en"
+    }
+
+    var body: some View {
+        Section {
+            if downloader.state == .ready {
+                Picker("Voice", selection: $voiceID) {
+                    ForEach(NeuTTSVoiceCatalog.voices(for: language)) { voice in
+                        Text(verbatim: voice.name).tag(voice.id)
+                    }
+                }
+                .onChange(of: voiceID) { _, id in
+                    guard !id.isEmpty else { return }
+                    Config.setNeuTTSVoice(id, for: language)
+                }
+            }
+            VoiceDownloadRows(downloader: downloader, download: "Download Model (~79 MB)") {
+                speech.neuTTSEngine.release()
+            }
+        } header: {
+            Text("On-Device Voice (NeuTTS)")
+        } footer: {
+            Text("Speaks English, French, German, Spanish, Portuguese, Italian, Korean and Chinese. The iOS voice says anything else.")
+        }
+        .onAppear {
+            downloader.refreshState()
+            voiceID = NeuTTSVoiceCatalog.voice(for: language, chosen: Config.neuTTSVoices)?.id ?? ""
+        }
+    }
+}
+
 private struct KokoroVoiceSection: View {
     @ObservedObject private var downloader = KokoroVoiceDownload.shared
 
     var body: some View {
         Section {
+            VoiceDownloadRows(downloader: downloader, download: "Download Model (~185 MB)")
+        } header: {
+            Text("On-Device Voice (Kokoro)")
+        } footer: {
+            Text("A free, offline neural voice that can speak even when the app is in the background. Downloads \(KokoroModelBundle.active.displayName) (~185 MB) over Wi-Fi; until it's installed, on-device speech falls back to the iOS voice.")
+        }
+        .onAppear { downloader.refreshState() }
+    }
+}
+
+/// An on-device voice's download: installed with a way to remove it, on its way, or offered.
+private struct VoiceDownloadRows<Model: DownloadableModelBundle>: View {
+    @ObservedObject var downloader: ModelDownloader<Model>
+    let download: LocalizedStringKey
+    var onRemove: () -> Void = {}
+
+    var body: some View {
+        Group {
             switch downloader.state {
             case .ready:
                 HStack {
@@ -469,6 +535,7 @@ private struct KokoroVoiceSection: View {
                     Text("Installed").foregroundStyle(.secondary)
                 }
                 Button("Remove Download", role: .destructive) {
+                    onRemove()
                     downloader.deleteModel()
                 }
             case .downloading(let progress):
@@ -484,20 +551,15 @@ private struct KokoroVoiceSection: View {
                 }
             case .failed(let reason):
                 Text(reason).font(.caption).foregroundStyle(OGTheme.errorLabel)
-                Button("Download Model (~185 MB)") {
+                Button(download) {
                     Task { await downloader.download() }
                 }
             case .notDownloaded:
-                Button("Download Model (~185 MB)") {
+                Button(download) {
                     Task { await downloader.download() }
                 }
             }
-        } header: {
-            Text("On-Device Voice (Kokoro)")
-        } footer: {
-            Text("A free, offline neural voice that can speak even when the app is in the background. Downloads \(KokoroModelBundle.active.displayName) (~185 MB) over Wi-Fi; until it's installed, on-device speech falls back to the iOS voice.")
         }
-        .onAppear { downloader.refreshState() }
     }
 }
 

@@ -28,6 +28,14 @@ struct AttributionsView: View {
             role: String(localized: "On-device neural text-to-speech voice tier."),
             license: "Apache 2.0"),
         Attribution(
+            name: "NeuTTS Mini 1",
+            role: String(localized: "On-device neural text-to-speech voice tier. Copyright 2025-2026 Neuphonic Limited; includes parts of Qwen3-TTS (Apache 2.0). The licence is installed with the model."),
+            license: "NeuTTS Open License 1.1"),
+        Attribution(
+            name: String(localized: "NeuTTS voices"),
+            role: String(localized: "Made from recordings in FLEURS (Google) and the VCTK Corpus (University of Edinburgh), encoded by the model."),
+            license: "CC BY 4.0"),
+        Attribution(
             name: "SenseVoice ASR",
             role: String(localized: "On-device speech recognition tier."),
             license: "Apache 2.0"),
@@ -46,6 +54,10 @@ struct AttributionsView: View {
             name: "sherpa-onnx",
             role: String(localized: "On-device speech runtime behind the Kokoro and SenseVoice tiers (k2-fsa)."),
             license: "Apache 2.0"),
+        Attribution(
+            name: "NeuTTS",
+            role: String(localized: "Engine behind the NeuTTS voices, built without usage reporting. Includes ggml, ICU and others; their notices are inside the app."),
+            license: "NeuTTS Open License 1.1"),
         Attribution(
             name: "ONNX Runtime",
             role: String(localized: "Inference engine backing sherpa-onnx (Microsoft)."),

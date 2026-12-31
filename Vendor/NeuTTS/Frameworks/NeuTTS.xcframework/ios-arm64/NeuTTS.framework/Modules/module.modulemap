@@ -1,0 +1,4 @@
+framework module NeuTTS {
+    umbrella header "neutts.h"
+    export *
+}
