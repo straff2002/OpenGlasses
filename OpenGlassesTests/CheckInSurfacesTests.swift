@@ -519,6 +519,62 @@ final class CheckInOfferTests: XCTestCase {
         await merged.evaluate(now: F.at(21, 1))
         XCTAssertEqual(slots(), [.evening], "the evening's words, delivered as the evening")
     }
+
+    // MARK: A tap on the notification
+
+    /// Coming to the front finds the wearer idle and leaves the list on the phone, marked said. The
+    /// tap still says all of it, with the offer, and takes the notification away.
+    func testATapSaysTheListThatComingToTheFrontDeliveredInSilence() async {
+        let (checkIn, _) = checkIn([P2.approval, P2.reminder])
+        let (service, texts, runs, _) = delivery(checkIn, settings: P2.settings())
+        service.presence = { .idle }
+        await service.evaluate(now: F.at(21, 20))
+        XCTAssertEqual(runs(), [Run(dayKey: "2026-11-14", delivered: true, spoke: false)])
+
+        await service.openTapped(.checkIn, dayKey: "2026-11-14", now: F.at(21, 20))
+        XCTAssertEqual(runs().last, Run(dayKey: "2026-11-14", delivered: true, spoke: true))
+        XCTAssertTrue(texts().last?.contains("Renew the registration") ?? false)
+        XCTAssertTrue(texts().last?.hasSuffix(offer) ?? false)
+
+        await service.openTapped(.checkIn, dayKey: "2026-11-14", now: F.at(21, 25))
+        XCTAssertEqual(texts().count, 2, "a second tap doesn't say it again")
+    }
+
+    func testATapOnAMergedDeliverySaysBothParts() async {
+        let chosen = P2.settings(evening: true, eveningMinutes: 20 * 60 + 45)
+        let (checkIn, _) = checkIn([P2.reminder], settings: chosen)
+        let (service, texts, _, slots) = delivery(checkIn, settings: chosen)
+        service.presence = { .idle }
+        await service.evaluate(now: F.at(21, 1))
+        await service.openTapped(.checkIn, dayKey: "2026-11-14", now: F.at(21, 1))
+        XCTAssertEqual(slots(), [.checkIn, .checkIn])
+        XCTAssertEqual(texts().last, texts().first, "the evening's part too")
+    }
+
+    /// With the app closed all evening, an evening briefing still owed doesn't answer for the check-in.
+    func testATapIsAnsweredByTheCheckInAndNotByAnOwedEvening() async {
+        let chosen = P2.settings(evening: true, eveningMinutes: 19 * 60 + 30)
+        let (checkIn, _) = checkIn([P2.reminder], settings: chosen)
+        let (service, _, runs, slots) = delivery(checkIn, settings: chosen)
+        service.presence = { .idle }
+        await service.openTapped(.checkIn, dayKey: "2026-11-14", now: F.at(21, 5))
+        XCTAssertEqual(slots(), [.checkIn])
+        XCTAssertEqual(runs(), [Run(dayKey: "2026-11-14", delivered: true, spoke: true)])
+        XCTAssertEqual(Config.myDayLastEveningDeliveryDay, "")
+    }
+
+    func testATapWhileDrivingOrHoursLaterIsNotSpoken() async {
+        let (driving, _) = checkIn([P2.reminder])
+        let (car, _, carRuns, _) = delivery(driving, settings: P2.settings(), motion: .automotive)
+        await car.openTapped(.checkIn, dayKey: "2026-11-14", now: F.at(21, 5))
+        XCTAssertEqual(carRuns().map(\.spoke), [false])
+
+        Config.myDayLastCheckInDeliveryDay = ""
+        let (late, _) = checkIn([P2.reminder])
+        let (service, texts, _, _) = delivery(late, settings: P2.settings())
+        await service.openTapped(.checkIn, dayKey: "2026-11-14", now: F.at(23, 30))
+        XCTAssertEqual(texts(), [])
+    }
 }
 
 // MARK: - The lens and the wrist

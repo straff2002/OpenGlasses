@@ -92,14 +92,17 @@ final class EveningCheckInService: ObservableObject {
     ///
     /// `mayOffer` (P2) is whether this delivery may end with "Want to deal with the first one now?":
     /// only when it is spoken and is the last thing said (not merged ahead of the evening briefing).
-    func scheduledText(now: Date = Date(), mayOffer: Bool = false) async -> String? {
+    ///
+    /// `includingSaid` is for a tap on its notification: all that is waiting, whatever was said
+    /// already, because a delivery left on the phone counts as said and may never have been heard.
+    func scheduledText(now: Date = Date(), mayOffer: Bool = false, includingSaid: Bool = false) async -> String? {
         let readings = await read(now: now)
         let dismissed = store.dismissed(on: now)
         latest = OpenLoopCollector.collect(readings: readings, dismissed: dismissed, now: now,
                                            calendar: calendar())
         latestAt = now
         let unsaid = OpenLoopCollector.collect(readings: readings, dismissed: dismissed,
-                                               said: store.said(on: now), now: now, calendar: calendar())
+                                               said: includingSaid ? [:] : store.said(on: now), now: now, calendar: calendar())
         let offer = mayOffer && offersAfterScheduled() ? self.offer(for: unsaid, now: now) : nil
         guard let phrase = OpenLoopPhraser.phrase(unsaid, channel: .scheduled,
                                                   fieldAssist: fieldAssistOn(), offerFirst: offer != nil) else {

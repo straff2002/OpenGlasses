@@ -225,7 +225,7 @@ final class MorningBriefingTapTests: XCTestCase {
 
     func testATapSaysItAfterANightUntouched() async {
         let (service, delivered, ran) = delivery()
-        await service.openMorning(dayKey: day, now: F.at(8, 20))
+        await service.openTapped(.morning, dayKey: day, now: F.at(8, 20))
         XCTAssertEqual(delivered(), [true])
         XCTAssertEqual(ran(), [true])
         XCTAssertEqual(Config.myDayLastMorningDeliveryDay, day)
@@ -236,7 +236,7 @@ final class MorningBriefingTapTests: XCTestCase {
         let (service, delivered, _) = delivery()
         await service.evaluate(now: F.at(8, 20))
         XCTAssertEqual(delivered(), [false])
-        await service.openMorning(dayKey: day, now: F.at(8, 20))
+        await service.openTapped(.morning, dayKey: day, now: F.at(8, 20))
         XCTAssertEqual(delivered(), [false, true])
     }
 
@@ -246,7 +246,7 @@ final class MorningBriefingTapTests: XCTestCase {
         let (service, delivered, _) = delivery(sources: sources)
         let look = Task { await service.evaluate(now: F.at(8, 20)) }
         while sources.held == nil { await Task.yield() }
-        let tap = Task { await service.openMorning(dayKey: self.day, now: F.at(8, 20)) }
+        let tap = Task { await service.openTapped(.morning, dayKey: self.day, now: F.at(8, 20)) }
         for _ in 0..<20 { await Task.yield() }
         XCTAssertEqual(delivered(), [])
         sources.release()
@@ -257,27 +257,27 @@ final class MorningBriefingTapTests: XCTestCase {
 
     func testASecondTapDoesNotSayItAgain() async {
         let (service, delivered, _) = delivery()
-        await service.openMorning(dayKey: day, now: F.at(8, 20))
-        await service.openMorning(dayKey: day, now: F.at(8, 25))
+        await service.openTapped(.morning, dayKey: day, now: F.at(8, 20))
+        await service.openTapped(.morning, dayKey: day, now: F.at(8, 25))
         XCTAssertEqual(delivered(), [true])
     }
 
     func testATapSaysNothingWhenSpeechIsOffOrThePhoneMustStayQuiet() async {
         let (off, offDelivered, _) = delivery(morningSettings(speech: false))
-        await off.openMorning(dayKey: day, now: F.at(8, 20))
+        await off.openTapped(.morning, dayKey: day, now: F.at(8, 20))
         XCTAssertEqual(offDelivered(), [false], "ready on the page")
 
         Config.myDayLastMorningDeliveryDay = ""
         let (route, routeDelivered, _) = delivery(maySpeak: false)
-        await route.openMorning(dayKey: day, now: F.at(8, 20))
+        await route.openTapped(.morning, dayKey: day, now: F.at(8, 20))
         XCTAssertEqual(routeDelivered(), [false])
     }
 
     func testALateTapOrYesterdaysOnlyOpensThePage() async {
         let (service, delivered, _) = delivery()
-        await service.openMorning(dayKey: day, now: F.at(15))
+        await service.openTapped(.morning, dayKey: day, now: F.at(15))
         XCTAssertEqual(delivered(), [], "hours later it would be stale")
-        await service.openMorning(dayKey: "2026-11-13", now: F.at(6))
+        await service.openTapped(.morning, dayKey: "2026-11-13", now: F.at(6))
         XCTAssertEqual(delivered(), [])
     }
 }

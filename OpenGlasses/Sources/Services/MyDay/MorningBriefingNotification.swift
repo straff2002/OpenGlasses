@@ -4,7 +4,7 @@ import Foundation
 //
 // Content-free, always: it is scheduled in advance, so a briefing in it would be stale, and a lock
 // screen is no place for the day's events. Tapping it opens My Day and says the briefing
-// (`MyDayScheduledDeliveryService.openMorning`).
+// (`MyDayScheduledDeliveryService.openTapped`).
 
 enum MorningBriefingNotificationPolicy: MyDayNotificationRules {
 

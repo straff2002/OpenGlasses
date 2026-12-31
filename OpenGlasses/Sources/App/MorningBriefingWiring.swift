@@ -19,6 +19,6 @@ extension AppState {
     func openMorningBriefingFromNotification(dayKey: String) {
         requestedTab = .voice
         myDayPageRequested = true
-        Task { @MainActor [weak self] in await self?.myDayDelivery.openMorning(dayKey: dayKey) }
+        Task { @MainActor [weak self] in await self?.myDayDelivery.openTapped(.morning, dayKey: dayKey) }
     }
 }
