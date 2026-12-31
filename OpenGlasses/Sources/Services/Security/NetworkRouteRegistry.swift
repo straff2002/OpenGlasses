@@ -163,6 +163,11 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// its speech models come from the key's own model list.
     case geminiSpeechSynthesis
     case geminiSpeechModelCatalog
+    /// Plan PN: the Murf and Inworld voices, each with a key of its own.
+    case murfSpeechSynthesis
+    case murfVoiceCatalog
+    case inworldSpeechSynthesis
+    case inworldVoiceCatalog
 
     // MARK: Realtime and translation
     case openAIRealtimeSession
@@ -310,6 +315,10 @@ extension NetworkRoute {
         case .xaiVoiceCatalog: return "List the voices the xAI key or sign-in may use, for the voice picker."
         case .geminiSpeechSynthesis: return "Send the assistant's reply text to Google's Gemini speech model with the Gemini key and play back the returned audio."
         case .geminiSpeechModelCatalog: return "List the models the Gemini key may use, to offer its speech models in the voice picker."
+        case .murfSpeechSynthesis: return "Send the assistant's reply text to Murf's speech endpoint with the Murf key and play back the returned audio."
+        case .murfVoiceCatalog: return "List the voices the Murf key may use, for the voice picker."
+        case .inworldSpeechSynthesis: return "Send the assistant's reply text to Inworld's speech endpoint with the Inworld key and play back the returned audio."
+        case .inworldVoiceCatalog: return "List the voices the Inworld key may use, for the voice picker."
         case .openAIRealtimeSession: return "Hold a live speech-to-speech session, streaming audio and optional frames both ways."
         case .openAILiveSession: return "Create a GPT-Live session with the wearer's OpenAI key, then stream audio and optional camera video both ways."
         case .openAICompatibleRealtimeSession: return "Hold a live session with the OpenAI-compatible server explicitly configured by the wearer."
@@ -390,9 +399,9 @@ extension NetworkRoute {
         case .openAIDictation:
             return [.audio, .transcript, .credential]
         case .elevenLabsSpeechSynthesis, .openAISpeechSynthesis, .xaiSpeechSynthesis,
-             .geminiSpeechSynthesis:
+             .geminiSpeechSynthesis, .murfSpeechSynthesis, .inworldSpeechSynthesis:
             return [.transcript, .credential]
-        case .elevenLabsVoiceCatalog, .xaiVoiceCatalog, .geminiSpeechModelCatalog,
+        case .elevenLabsVoiceCatalog, .xaiVoiceCatalog, .murfVoiceCatalog, .inworldVoiceCatalog, .geminiSpeechModelCatalog,
              .geminiLiveModelCatalog, .providerModelCatalog,
              .gatewayConnectionTest, .fhirConnectionTest:
             return [.credential]
@@ -486,6 +495,7 @@ extension NetworkRoute {
              .elevenLabsSpeechSynthesis, .elevenLabsVoiceCatalog,
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
              .geminiSpeechSynthesis, .geminiSpeechModelCatalog,
+             .murfSpeechSynthesis, .murfVoiceCatalog, .inworldSpeechSynthesis, .inworldVoiceCatalog,
              .openAIRealtimeSession, .openAILiveSession, .geminiLiveSession, .geminiLiveModelCatalog,
              .cloudTranslationCaptions, .llmCompletion, .intentClassification,
              .providerModelCatalog, .conversationRecallSummary, .connectivityProbe,
@@ -595,7 +605,9 @@ extension NetworkRoute {
         case .openAIDictation: return ["OpenAIDictationService"]
         case .elevenLabsSpeechSynthesis, .elevenLabsVoiceCatalog,
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
-             .geminiSpeechSynthesis, .geminiSpeechModelCatalog: return ["TextToSpeechService"]
+             .geminiSpeechSynthesis, .geminiSpeechModelCatalog,
+             .murfSpeechSynthesis, .murfVoiceCatalog,
+             .inworldSpeechSynthesis, .inworldVoiceCatalog: return ["TextToSpeechService"]
         case .openAIRealtimeSession: return ["RealtimeJSONSessionService"]
         case .openAILiveSession: return ["GPTLiveSessionService"]
         case .openAICompatibleRealtimeSession: return []

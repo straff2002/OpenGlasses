@@ -216,7 +216,9 @@ enum ProcessingFactsProvider {
                 xaiReady: CloudVoiceCredentials.xaiSource(
                     savedModels: Config.savedModels,
                     accountConnected: XAIOAuthService.shared.isConnected) != .none,
-                geminiReady: !CloudVoiceCredentials.geminiKey(savedModels: Config.savedModels).isEmpty))
+                geminiReady: !CloudVoiceCredentials.geminiKey(savedModels: Config.savedModels).isEmpty,
+                murfReady: !Config.murfAPIKey.isEmpty,
+                inworldReady: !Config.inworldAPIKey.isEmpty))
 
         // Tools on other machines. Gated by Agent Mode like every other autonomous capability, so
         // a configured gateway with Agent Mode off reads as switched off — which is what it is.

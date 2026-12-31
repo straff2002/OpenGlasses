@@ -87,6 +87,10 @@ enum CloudServiceCatalog {
         switch engine {
         case .elevenLabs:
             return CloudServiceRoute(name: "ElevenLabs", url: "https://api.elevenlabs.io", scope: .speechOutput)
+        case .murf:
+            return CloudServiceRoute(name: "Murf", url: KeyedVoiceRequests.murfSpeechURL.absoluteString, scope: .speechOutput)
+        case .inworld:
+            return CloudServiceRoute(name: "Inworld", url: KeyedVoiceRequests.inworldSpeechURL.absoluteString, scope: .speechOutput)
         case .openAI:
             return CloudServiceRoute(name: "OpenAI", url: CloudVoiceRequests.openAISpeechURL.absoluteString, scope: .speechOutput)
         case .xai:

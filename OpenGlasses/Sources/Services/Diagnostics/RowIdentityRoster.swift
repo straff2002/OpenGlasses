@@ -184,14 +184,8 @@ enum RowIdentityRoster {
             .init(.deduplicated, #"addReplyWebSources skips a source whose url is already kept (LLMService.swift:3817)"#),
         #"RingSettingsView.swift|actionOptions|\.self"#:
             .init(.picker, #"A clench Picker; distinct builtIns, quick actions by unique id, trigger added only if missing (RingSettingsView.swift:264)"#),
-        #"ServicesSettingsView.swift|CloudVoiceRequests.geminiVoices|\.self"#:
-            .init(.picker, #"Gemini Voice Picker; static literal list of 30 distinct voice names (CloudVoiceRequests.swift:114)"#),
-        #"ServicesSettingsView.swift|CloudVoiceRequests.openAIVoices|\.self"#:
-            .init(.picker, #"OpenAI Voice Picker; static literal list of 13 distinct voice names (CloudVoiceRequests.swift:19)"#),
         #"ServicesSettingsView.swift|GoLiveGuide.phoneCameraNotes|\.self"#:
             .init(.notARow, #"inside a DisclosureGroup in one row; fixed per-build list of different sentences (GoLiveGuide.swift:56)"#),
-        #"ServicesSettingsView.swift|iosVoices|\.identifier"#:
-            .init(.picker, #"iOS Voice Picker; system speechVoices identifiers, saved voice added only if missing (TextToSpeechService.swift:1749)"#),
         #"SettingsHubRowScreen.swift|children|\.self"#:
             .init(.distinct, #"a row's fixed children list filtered to visible categories (SettingsHubRow.swift:168)"#),
         #"SettingsScreens.swift|Self.savedModelWarnings(model)|\.self"#:

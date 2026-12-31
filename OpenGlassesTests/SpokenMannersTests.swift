@@ -247,6 +247,52 @@ final class SpokenMannersTests: XCTestCase {
         XCTAssertTrue(limited.contains("quoting their original words"))
     }
 
+    // MARK: - When nothing was said
+
+    private let kokoro = ReplyLanguagePolicy.Clause.limited(speaks: ["en", "zh"], fallback: "en")
+
+    func testAnEnglishAppsPromptSaysNothingMore() {
+        XCTAssertNil(ReplyLanguagePolicy.ownLanguage(for: .followUser, appLanguageCode: "en"))
+        XCTAssertEqual(ReplyLanguagePolicy.text(.followUser, appLanguageCode: "en"),
+                       "Answer in the language the user spoke, unless they ask for another.")
+        XCTAssertEqual(ReplyLanguagePolicy.photoRequest("Describe what you see.", clause: .followUser, appLanguageCode: "en"),
+                       "Describe what you see.")
+    }
+
+    func testTheAppsLanguageIsTheFallbackAndNotTheRule() {
+        let german = ReplyLanguagePolicy.text(.followUser, appLanguageCode: "de")
+        XCTAssertTrue(german.hasPrefix("Answer in the language the user spoke, unless they ask for another."))
+        XCTAssertTrue(german.contains("The user's own language is German: use it when they haven't spoken"))
+        XCTAssertEqual(ReplyLanguagePolicy.shortText(.followUser, appLanguageCode: "de"),
+                       "Answer in the language the user spoke, or in German when that isn't clear.")
+    }
+
+    func testChineseNamesItsScript() {
+        XCTAssertEqual(ReplyLanguagePolicy.ownLanguage(for: .followUser, appLanguageCode: "zh", chineseScript: .simplified),
+                       "Simplified Chinese")
+        XCTAssertEqual(ReplyLanguagePolicy.ownLanguage(for: .followUser, appLanguageCode: "zh", chineseScript: .traditionalTaiwan),
+                       "Traditional Chinese")
+    }
+
+    /// Naming a language the voice can't say would have it read out as English sounds.
+    func testAVoiceThatCannotSayTheAppsLanguageIsNotAskedTo() {
+        XCTAssertNil(ReplyLanguagePolicy.ownLanguage(for: kokoro, appLanguageCode: "de"))
+        XCTAssertEqual(ReplyLanguagePolicy.photoRequest("Describe what you see.", clause: kokoro, appLanguageCode: "de"),
+                       "Describe what you see.")
+    }
+
+    func testAPhotoRequestTheAppWroteNamesTheLanguage() {
+        for request in [TalkAboutViewTurn.describePrompt, QuickVisionMode.translate.prompt, QuickVisionMode.read.prompt] {
+            XCTAssertEqual(ReplyLanguagePolicy.photoRequest(request, clause: .followUser, appLanguageCode: "fr"),
+                           request + " Answer in French, unless this asks for another language.")
+        }
+    }
+
+    func testAPhotoRequestTheUserWroteInAnotherLanguageIsLeftAlone() {
+        let own = "Beschreibe bitte genau, was du auf diesem Bild siehst."
+        XCTAssertEqual(ReplyLanguagePolicy.photoRequest(own, clause: .followUser, appLanguageCode: "fr"), own)
+    }
+
     func testTheExpectedVoiceComesFromTheSettingsAlone() {
         XCTAssertEqual(ReplyLanguagePolicy.expectedEngine(preference: .system, configuredCloudVoices: [.elevenLabs],
                                                           kokoroReady: true), .system)

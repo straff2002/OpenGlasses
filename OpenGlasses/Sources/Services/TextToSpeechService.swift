@@ -262,6 +262,31 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         return try CloudVoiceRequests.parseGeminiSpeechModels(data)
     }
 
+    /// Fetch the voices the Murf key may use, for the picker (Plan PN).
+    static func fetchMurfVoices(apiKey: String) async throws -> [ListedCloudVoice] {
+        try MedicalEgressGuard.check(.murfVoiceCatalog)
+        return try KeyedVoiceRequests.parseMurfVoices(
+            await voiceCatalog(KeyedVoiceRequests.murfVoiceCatalog(apiKey: apiKey), engine: .murf))
+    }
+
+    /// Fetch the voices the Inworld key may use, for the picker (Plan PN).
+    static func fetchInworldVoices(apiKey: String) async throws -> [ListedCloudVoice] {
+        try MedicalEgressGuard.check(.inworldVoiceCatalog)
+        return try KeyedVoiceRequests.parseInworldVoices(
+            await voiceCatalog(KeyedVoiceRequests.inworldVoiceCatalog(apiKey: apiKey), engine: .inworld))
+    }
+
+    private static func voiceCatalog(_ request: URLRequest, engine: TTSEngine) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            PrivacyLog.tts(.voicesRequestFailed, engine: PrivacyToken(engine.rawValue),
+                           bytes: data.count, status: code)
+            throw CloudVoiceRequestRejected.reading(engine: engine, statusCode: code, body: data)
+        }
+        return data
+    }
+
     /// A voice list for the picker, through the key latch (Plan KL P3): a key this voice already
     /// refused fetches nothing, and a list refused for the key latches it, so synthesis does not
     /// ask again either. `key` is what the latch is keyed on — the xAI sign-in has none the picker
@@ -732,6 +757,12 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
                 case .elevenLabs:
                     pendingCloudVoiceRejection = nil
                     try await speakWithElevenLabs(text: text, apiKey: elevenLabsKey)
+                case .murf:
+                    pendingCloudVoiceRejection = nil
+                    try await speakWithMurf(text: text, apiKey: Config.murfAPIKey)
+                case .inworld:
+                    pendingCloudVoiceRejection = nil
+                    try await speakWithInworld(text: text, apiKey: Config.inworldAPIKey)
                 case .openAI:
                     pendingCloudVoiceRejection = nil
                     try await speakWithOpenAI(text: text, apiKey: openAISpeechKey())
@@ -811,12 +842,17 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         // sign-in has no key here; its refused token is stopped before sending instead.
         let keys: [TTSEngine: String] = [
             .elevenLabs: Config.elevenLabsAPIKey,
+            .murf: Config.murfAPIKey,
+            .inworld: Config.inworldAPIKey,
             .openAI: CloudVoiceCredentials.openAIKey(savedModels: savedModels, legacyKey: Config.openAIAPIKey),
             .xai: CloudVoiceCredentials.xaiModelKey(savedModels: savedModels),
             .gemini: CloudVoiceCredentials.geminiKey(savedModels: savedModels)
         ]
         func ready(_ engine: TTSEngine, hasCredential: Bool) -> Bool {
-            let origins: [TTSEngine: String] = [.elevenLabs: "https://api.elevenlabs.io", .openAI: "https://api.openai.com",
+            let origins: [TTSEngine: String] = [.elevenLabs: "https://api.elevenlabs.io",
+                                                .murf: KeyedVoiceRequests.murfSpeechURL.absoluteString,
+                                                .inworld: KeyedVoiceRequests.inworldSpeechURL.absoluteString,
+                                                .openAI: "https://api.openai.com",
                                                 .xai: "https://api.x.ai", .gemini: "https://generativelanguage.googleapis.com"]
             if Config.ttsEnginePreference.rawValue != engine.rawValue, let origin = origins[engine], let url = URL(string: origin),
                !CloudProcessingConsent.shared.hasApproval(url: url, scope: .speechOutput) { return false }
@@ -831,7 +867,9 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             openAIReady: ready(.openAI, hasCredential: !(keys[.openAI] ?? "").isEmpty),
             xaiReady: ready(.xai, hasCredential: CloudVoiceCredentials.xaiSource(
                 savedModels: savedModels, accountConnected: XAIOAuthService.shared.isConnected) != .none),
-            geminiReady: ready(.gemini, hasCredential: !(keys[.gemini] ?? "").isEmpty)
+            geminiReady: ready(.gemini, hasCredential: !(keys[.gemini] ?? "").isEmpty),
+            murfReady: ready(.murf, hasCredential: !(keys[.murf] ?? "").isEmpty),
+            inworldReady: ready(.inworld, hasCredential: !(keys[.inworld] ?? "").isEmpty)
         )
         return TTSEngineSelector.chain(
             preference: Config.ttsEnginePreference,
@@ -1497,7 +1535,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             CloudVoiceRequestRejected(
                 engine: engine, statusCode: statusCode,
                 rejection: CloudVoiceRejection.classify(statusCode: statusCode,
-                                                        body: String(data: body, encoding: .utf8) ?? ""))
+                                                        body: String(data: body, encoding: .utf8) ?? "",
+                                                        engine: engine))
         }
 
         /// Said as the plain API error always was, so a voice list's failure reads the same.
@@ -1605,6 +1644,85 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .speechOutput)
         return try cloudVoiceAudio(engine: .elevenLabs, key: apiKey, data: data, response: response,
                                    startedAt: startTime)
+    }
+
+    // MARK: - Murf and Inworld TTS (Plan PN)
+
+    func speakWithMurf(text: String, apiKey: String) async throws {
+        try await speakCloudAudio { try await self.fetchMurfAudio(text: text, apiKey: apiKey) }
+    }
+
+    /// One utterance's audio from Murf. A reply in a language the chosen voice does not read is not
+    /// sent, so the next voice says it. Throws `CloudVoiceRequestRejected` for a non-200.
+    func fetchMurfAudio(text: String, apiKey: String) async throws -> Data {
+        let voice = Config.murfTTSVoice
+        guard case .read(let locale) = MurfVoiceLanguage.decide(
+            text: text, language: Self.confidentLanguage(of: text), native: voice.locale, locales: voice.locales) else {
+            throw TTSError.languageNotSpoken
+        }
+        return try await fetchKeyedVoiceAudio(.murf, route: .murfSpeechSynthesis, text: text, apiKey: apiKey,
+                                              limit: KeyedVoiceRequests.murfTextLimit) { piece, format in
+            try KeyedVoiceRequests.murfSpeech(text: piece, apiKey: apiKey, voice: voice.id, locale: locale,
+                                              format: format)
+        }
+    }
+
+    func speakWithInworld(text: String, apiKey: String) async throws {
+        try await speakCloudAudio { try await self.fetchInworldAudio(text: text, apiKey: apiKey) }
+    }
+
+    /// One utterance's audio from Inworld, which detects the language itself. Throws
+    /// `CloudVoiceRequestRejected` for a non-200, and an `InworldFailure` for a 200 with no audio.
+    func fetchInworldAudio(text: String, apiKey: String) async throws -> Data {
+        let voice = Config.inworldTTSVoice
+        return try await fetchKeyedVoiceAudio(.inworld, route: .inworldSpeechSynthesis, text: text, apiKey: apiKey,
+                                              limit: KeyedVoiceRequests.inworldTextLimit,
+                                              audio: KeyedVoiceRequests.inworldAudio) { piece, format in
+            try KeyedVoiceRequests.inworldSpeech(text: piece, apiKey: apiKey, voice: voice, format: format)
+        }
+    }
+
+    /// The text's audio from a voice with a limit on each request: one MP3, or for a longer text
+    /// the pieces' WAVs fetched in order and joined, so it is all there before any of it plays.
+    private func fetchKeyedVoiceAudio(_ engine: TTSEngine, route: NetworkRoute, text: String, apiKey: String,
+                                      limit: Int, audio: (Data) throws -> Data = { $0 },
+                                      request: (String, KeyedVoiceRequests.Format) throws -> URLRequest) async throws -> Data {
+        // Defence in depth, as for ElevenLabs: the chain already drops this voice in local-only
+        // mode, but the request is built here, so the refusal belongs here too.
+        try MedicalEgressGuard.check(route)
+        guard !apiKey.isEmpty else {
+            throw CloudVoiceRequestRejected(engine: engine, statusCode: 0, rejection: nil)
+        }
+        try refuseLatchedKey(engine, key: apiKey)
+        let pieces = KeyedVoiceRequests.pieces(of: text, limit: limit)
+        var answers: [Data] = []
+        for piece in pieces {
+            let built = try request(piece, pieces.count > 1 ? .wav : .mp3)
+            PrivacyLog.tts(.requested, engine: PrivacyToken(engine.rawValue), characters: piece.count)
+            let startTime = Date()
+            let (data, response) = try await URLSession.shared.consentedData(for: built, scope: .speechOutput)
+            let answer = try cloudVoiceAudio(engine: engine, key: apiKey, data: data, response: response,
+                                             startedAt: startTime)
+            do {
+                answers.append(try audio(answer))
+            } catch {
+                PrivacyLog.tts(.engineFailed, engine: PrivacyToken(engine.rawValue), error: SafeErrorSummary(error))
+                throw error
+            }
+        }
+        return try SpeechWAVJoiner.join(answers)
+    }
+
+    /// The language `text` is in, when there is enough of it for the recognizer to be sure.
+    nonisolated static func confidentLanguage(of text: String) -> String? {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        guard let language = recognizer.dominantLanguage else { return nil }
+        let detected = TTSVoiceResolver.DetectedLanguage(
+            code: language.rawValue, confidence: recognizer.languageHypotheses(withMaximum: 2)[language] ?? 0)
+        let (letters, logographic) = TTSVoiceResolver.letterCount(of: text)
+        return TTSVoiceResolver.wantsLanguageSwitch(chosenLanguage: nil, detected: detected, letters: letters,
+                                                    logographic: logographic) ? language.rawValue : nil
     }
 
     // MARK: - OpenAI and xAI TTS (Plan ID item 5)
@@ -2137,7 +2255,7 @@ extension TextToSpeechService: StreamedSpeechBackend, StreamedReplySpeaking {
         let spoken = SpokenSymbolExpander.spokenForm(of: text)
         guard !spoken.isEmpty else { throw TTSError.audioPlaybackFailed }
         switch engine {
-        case .elevenLabs, .openAI, .xai, .gemini:
+        case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             do {
                 return .audio(try await fetchCloudAudio(spoken, engine: engine))
             } catch is CloudProcessingRefusal {
@@ -2166,6 +2284,8 @@ extension TextToSpeechService: StreamedSpeechBackend, StreamedReplySpeaking {
     private func fetchCloudAudio(_ text: String, engine: TTSEngine) async throws -> Data {
         switch engine {
         case .elevenLabs: return try await fetchElevenLabsAudio(text: text, apiKey: Config.elevenLabsAPIKey)
+        case .murf: return try await fetchMurfAudio(text: text, apiKey: Config.murfAPIKey)
+        case .inworld: return try await fetchInworldAudio(text: text, apiKey: Config.inworldAPIKey)
         case .openAI: return try await fetchOpenAIAudio(text: text, apiKey: openAISpeechKey())
         case .xai: return try await fetchXAIAudio(text: text, credential: await xaiSpeechCredential())
         case .gemini: return try await fetchGeminiAudio(text: text, apiKey: geminiSpeechKey())

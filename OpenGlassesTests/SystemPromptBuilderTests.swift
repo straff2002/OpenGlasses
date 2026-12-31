@@ -82,9 +82,8 @@ final class SystemPromptBuilderTests: XCTestCase {
 
     func testTheGuideSaysWhereTheVoiceIsChangedInTheHubsOwnWords() {
         let guide = SystemPromptBuilder.appGuide(appName: "Avenkin")
-        let connections = SettingsHub.path(to: .connections)
         XCTAssertTrue(guide.contains("Your voice"))
-        XCTAssertTrue(guide.contains("Settings > \(connections) > Services & Integrations"))
+        XCTAssertTrue(guide.contains("Settings > \(SettingsHub.path(to: .intelligence)) > Voice."))
         XCTAssertTrue(guide.contains("Avenkin app"))
     }
 

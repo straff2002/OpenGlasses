@@ -7617,7 +7617,7 @@ class AppState: ObservableObject, AppStateProtocol {
         do {
             TurnRecorder.mark(.commit)
             let rawResponse = try await llmService.sendMessageCascading(
-                prompt,
+                ReplyLanguagePolicy.photoRequest(prompt),
                 locationContext: locationService.locationContext,
                 imageData: imageData,
                 memoryContext: memoryContextForPrompt(query: prompt),
@@ -7694,7 +7694,7 @@ class AppState: ObservableObject, AppStateProtocol {
             try PictureCheck.requireSomethingToSee(photoData)   // Plan PF
             stageAnswerPicture(photoData)   // Plan LC §5
             let rawResponse = try await llmService.sendMessageCascading(
-                prompt,
+                ReplyLanguagePolicy.photoRequest(prompt),
                 locationContext: locationService.locationContext,
                 imageData: photoData,
                 memoryContext: memoryContextForPrompt(query: prompt),
@@ -8072,7 +8072,7 @@ class AppState: ObservableObject, AppStateProtocol {
             try PictureCheck.requireSomethingToSee(photoData)   // Plan PF
             stageAnswerPicture(photoData)   // Plan LC §5
             let rawResponse = try await llmService.sendMessageCascading(
-                prompt,
+                ReplyLanguagePolicy.photoRequest(prompt),
                 locationContext: locationService.locationContext,
                 imageData: photoData,
                 memoryContext: memoryContextForPrompt(query: prompt),
@@ -9724,7 +9724,9 @@ class AppState: ObservableObject, AppStateProtocol {
 
                             return try await PhotoLogTool.$existingVoicePhoto.withValue(photoFilingLine) {
                                 try await self.llmService.sendMessageCascading(
-                                    PhotoShapePolicy.prompt(prompt, savedAsLandscape: savedAsLandscape),
+                                    PhotoShapePolicy.prompt(prompt == TalkAboutViewTurn.describePrompt
+                                                                ? ReplyLanguagePolicy.photoRequest(prompt) : prompt,
+                                                            savedAsLandscape: savedAsLandscape),
                                     locationContext: self.locationService.locationContext,
                                     imageData: photoData,
                                     memoryContext: self.memoryContextForPrompt(query: prompt),
