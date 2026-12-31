@@ -546,6 +546,9 @@ Airplane mode, Apple's model, Field Assist on, starting with no job open:
 
 ## P1 — planned
 
+The first two are taken over by [Plan PO](PO-room-for-more-tools.md) (drafted 2026-12-31), which has the
+counts from Apple's tokenizer.
+
 - **Per-tool on-device descriptions.** Condensing is mechanical; the field tools would do better
   with a hand-written short form (an optional `onDeviceDescription` on `NativeTool`) that names the
   actions a technician says rather than the first 360 characters of the cloud text.
