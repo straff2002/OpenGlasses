@@ -433,8 +433,13 @@ other 74 were not run on any short wording until it was settled. Each phrase ran
   first thing to look at on the phone.
 - **Still mixed up:** the calendar with reminders ("I need to remember to pay the rent on Friday") and
   with alarms ("What alarms have I got?"), and remembering a scene with searching memory.
-- **After the held-out runs** four arguments lost their example values, for the 720 mm reason above. All
-  the phrases are being run once more with that wording; it is not a held-out result.
+- **After those runs** four arguments lost their example values, for the 720 mm reason above, and all the
+  phrases ran again. Those are the words that ship: 42 of 46, 18 of 21 and 49 of 60 for the right tool,
+  with the details right too for 39, 15 and 42, and 3 of the 14 that need none. The 2 m gap came back
+  as 2.
+- **Sizes are still weak.** The model passes them without the unit, and once added a width and a height
+  nobody gave. The tool asks for a missing unit instead of answering, so none of these would have
+  been called a fit.
 
 As before: one run of each phrase, one author, English, a Mac. The Field Assist list was counted and
 not run.
