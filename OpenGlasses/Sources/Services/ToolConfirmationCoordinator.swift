@@ -432,7 +432,9 @@ final class ToolConfirmationCoordinator: ObservableObject {
         case .wholeHome: option = pending.alwaysOptions.first(where: \.isWholeHome)
         }
         if let option {
-            onSpeakPrompt?(resolveAlways(option) ? Self.alwaysLine(option) : Self.asksEveryTimeLine)
+            // Answered first, on its own line: inside the call it would be skipped with nobody to speak.
+            let kept = resolveAlways(option)
+            onSpeakPrompt?(kept ? Self.alwaysLine(option) : Self.asksEveryTimeLine)
         } else {
             resolve(true)
             onSpeakPrompt?(Self.asksEveryTimeLine)

@@ -368,7 +368,7 @@ final class SettingsIndexTests: XCTestCase {
         "category-everyday", "user-memory", "what-avenkin-remembers", "conversation-history",
         "remember-earlier", "conversation-notes", "memory-suggestions", "goals", "activity",
         "memory-enrichment", "my-day", "my-day-on-home", "my-day-contents", "ready-to-send-cards",
-        "scheduled-delivery", "scheduled-tasks", "price-watches", "walking-navigation", "parking", "smart-home-control",
+        "scheduled-delivery", "scheduled-tasks", "price-watches", "keep-asking", "walking-navigation", "parking", "smart-home-control",
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
