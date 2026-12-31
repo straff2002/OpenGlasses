@@ -67,6 +67,8 @@ enum ScenarioNeed: Hashable, Sendable {
     case fieldJobOpen
     /// A home the app can reach: Apple Home with a home in it, or Home Assistant.
     case homeControl
+    /// Home Assistant set up, and an iPhone that can have its notifications read out.
+    case homeAlerts
     /// My Manuals bought, with at least one manual in it.
     case myManuals
 }
@@ -243,6 +245,14 @@ enum ScenarioCatalog {
                      icon: "lightbulb", kind: .prompt,
                      prompt: String(localized: "List the lights and rooms you can control at home, then ask me which ones to turn off."),
                      needs: [.tool("smart_home"), .homeControl], topics: [.home]),
+            // Home Assistant does the watching: an iPhone app can't promise to run when a wash ends.
+            // The prompt carries the steps, so the answer is the way that works and not a guess.
+            Scenario(id: "home-finished", intent: .everyday,
+                     title: String(localized: "When the washing is done", comment: "Things to try: title for being told aloud when a home appliance finishes."),
+                     situation: String(localized: "Hear it when something at home finishes.", comment: "Things to try: one line for being told aloud when a home appliance finishes."),
+                     icon: "washer", kind: .prompt,
+                     prompt: String(localized: "Help me hear when something at home finishes, like the washing machine. Ask me what it is and look for its sensor in Home Assistant. Then take me through the steps one at a time: a Home Assistant automation that sends a notification to this iPhone when it finishes, then Read Notifications Aloud in Settings, under Automation & Agents, for the Home Assistant app. Don't change anything at home.", comment: "Things to try: the request, said as the wearer. “Read Notifications Aloud” and “Automation & Agents” are screens in this app; use the same words as there."),
+                     needs: [.tool("home_assistant"), .homeAlerts], topics: [.home]),
             Scenario(id: "goal-make", intent: .everyday,
                      title: String(localized: "Something you want done"),
                      situation: String(localized: "Turn it into a goal with a few steps."),

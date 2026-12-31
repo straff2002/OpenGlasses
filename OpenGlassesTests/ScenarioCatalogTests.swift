@@ -120,6 +120,7 @@ final class ScenarioCatalogTests: XCTestCase {
             "quick-research", "focus-session", "ask-my-manual", "study-deck",
             "field-start-job", "field-ask-vault", "field-nameplate", "field-log-reading",
             "field-van-stock", "field-safety",
+            "home-finished",
         ]
         let ids = Set(ScenarioCatalog.all.map(\.id))
         XCTAssertEqual(pinned.filter { !ids.contains($0) }, [])
@@ -206,6 +207,16 @@ final class ScenarioCatalogTests: XCTestCase {
     /// where the wearer is standing.
     func testTheArrivalReminderAsksForAnAddress() throws {
         XCTAssertTrue(try scenario("arrive-reminder").prompt.lowercased().contains("address"))
+    }
+
+    /// Home Assistant watches and the phone reads its notification out. The prompt has to say both,
+    /// or the model offers to watch by itself, which nothing here can do.
+    func testTheHomeAlertNamesTheWayThatWorks() throws {
+        let prompt = try scenario("home-finished").prompt
+        XCTAssertTrue(prompt.contains("Home Assistant automation"))
+        XCTAssertTrue(prompt.contains(ReadNotificationsView.screenTitle))
+        XCTAssertTrue(prompt.contains(SettingsCatalog.category(.automation).title))
+        XCTAssertTrue(prompt.contains("Don't change anything"))
     }
 
     func testAnActingToolIsLeftToTheWearer() throws {
@@ -323,6 +334,22 @@ final class ScenarioCatalogTests: XCTestCase {
         XCTAssertEqual(try readiness("lights") { $0.homeControlAvailable = false }, .needsSetup(.setUpHome))
         XCTAssertEqual(try readiness("ask-my-manual") { $0.myManualsHaveContent = false }, .needsSetup(.addManual))
         XCTAssertEqual(try readiness("meeting-summary") { $0.captionHistoryExists = false }, .needsSetup(.runCaptions))
+    }
+
+    /// Apple Home alone, an iPhone before iOS 27, or a closed Automation page: no card, because
+    /// the steps it leads to would stop short.
+    func testTheHomeAlertNeedsHomeAssistantAndItsSettingsPage() throws {
+        XCTAssertEqual(try readiness("home-finished"), .hidden)
+        XCTAssertEqual(try readiness("home-finished") { $0.homeAlertsPossible = true }, .ready)
+        XCTAssertEqual(try readiness("home-finished") {
+            $0.homeAlertsPossible = true
+            $0.unreachableSettings = [.automation]
+        }, .hidden)
+        XCTAssertEqual(try readiness("home-finished") {
+            $0.homeAlertsPossible = true
+            $0.availableTools.remove("home_assistant")
+            $0.toolsTurnedOff = ["home_assistant"]
+        }, .needsSetup(.turnOnTool))
     }
 
     /// A paid feature is not a setup step: a card is not a place to sell one.
