@@ -26,6 +26,8 @@ struct ScenarioContext: Equatable, Sendable {
     var modelCanSee = true
     var isOnline = true
     var homeControlAvailable = false
+    /// Home Assistant is set up, and this iPhone can read out the notifications it sends.
+    var homeAlertsPossible = false
     var myManualsPermitted = false
     var myManualsHaveContent = false
     /// Hub categories this phone does not show: Simple Mode's, and whatever an organisation locked.
@@ -110,6 +112,9 @@ enum ScenarioReadiness: Equatable, Sendable {
             case .glasses where !context.glassesAdded: return true
             case .fieldAssist where !context.fieldAssistActive: return true
             case .fieldJobOpen where !context.fieldJobOpen: return true
+            // The last step is on the Automation & Agents page.
+            case .homeAlerts where !context.homeAlertsPossible
+                || context.unreachableSettings.contains(.automation): return true
             case .myManuals where !context.myManualsPermitted || context.hipaaMode: return true
             default: continue
             }

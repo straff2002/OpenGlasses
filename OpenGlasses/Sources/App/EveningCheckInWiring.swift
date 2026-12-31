@@ -55,7 +55,7 @@ extension AppState {
         // §5: tonight's notification, settled whenever the check-in runs with the app alive.
         let notifications = checkInNotifications
         myDayDelivery.onCheckInRan = { dayKey, delivered, spoke in
-            Task { @MainActor in await notifications.checkInRan(dayKey: dayKey, delivered: delivered, spoke: spoke) }
+            Task { @MainActor in await notifications.ran(dayKey: dayKey, delivered: delivered, spoke: spoke) }
         }
         notifications.start()
         BackgroundRefreshCoordinator.shared.add(notifications.backgroundParticipant())
@@ -71,12 +71,12 @@ extension AppState {
     }
 
     /// §5: the wearer tapped the check-in's notification. My Day opens on the Waiting on you section,
-    /// and the delivery policy runs: inside the window, and outside quiet hours, the check-in is said
-    /// if tonight's has not been; otherwise the list is on the page.
+    /// and the check-in is said if scheduled briefings are spoken, inside the window and outside quiet
+    /// hours; otherwise the list is on the page.
     func openCheckInFromNotification(dayKey: String) {
         requestedTab = .voice
         myDayPageRequested = true
-        Task { @MainActor [weak self] in await self?.myDayDelivery.evaluate() }
+        Task { @MainActor [weak self] in await self?.myDayDelivery.openTapped(.checkIn, dayKey: dayKey) }
     }
 
     /// §8: the scheduled check-in, spoken, also goes on the lens as one card through the answer
@@ -160,14 +160,14 @@ extension AppState {
     }
 
     /// The notification a scheduled delivery leaves on the phone. Content-free: it names the slot,
-    /// never what is in it. The check-in's own is posted by `CheckInNotificationScheduler` (P2), with
-    /// the same words.
+    /// never what is in it. The check-in's and the morning's own are posted by their
+    /// `MyDayNotificationScheduler`, with the same words.
     static func myDayDeliveryNotificationBody(_ slot: MyDayDeliverySlot) -> String {
         switch slot {
         case .checkIn:
             return CheckInNotificationPolicy.body
         case .morning:
-            return String(localized: "Your morning briefing is ready.")
+            return MorningBriefingNotificationPolicy.body
         case .evening:
             return String(localized: "Your evening briefing is ready.")
         }

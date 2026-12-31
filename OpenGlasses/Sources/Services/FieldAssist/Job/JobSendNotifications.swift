@@ -93,6 +93,9 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
     /// Where a tap on the evening check-in's notification lands (Plan LE §5): My Day, and the
     /// check-in run if it is still owed tonight. The day key is the evening it was scheduled for.
     var openCheckIn: ((_ dayKey: String) -> Void)?
+    /// Where a tap on the morning briefing's notification lands (Plan PS P0): My Day, and the briefing
+    /// said. The day key is the morning it was scheduled for.
+    var openMorningBriefing: ((_ dayKey: String) -> Void)?
     /// Where a tap on the daily allowance's notification lands (Plan NH): the subscription sheet.
     var openSubscription: (() -> Void)?
     /// Where a tap on a notification that names a place in the Jobs tab lands: the weekly stock
@@ -126,6 +129,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
                 openTour(tourId)
             } else if let dayKey = CheckInNotificationPolicy.dayKey(from: userInfo), let openCheckIn {
                 openCheckIn(dayKey)
+            } else if let dayKey = MorningBriefingNotificationPolicy.dayKey(from: userInfo), let openMorningBriefing {
+                openMorningBriefing(dayKey)
             } else if let card = PreparedCardNotificationPolicy.cardID(from: userInfo),
                PreparedCardStagingPolicy.isStaged(userInfo), let openStagedCard {
                 openStagedCard(card)
@@ -159,7 +164,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
             || identifier.hasPrefix(GeofenceTool.notificationPrefix) { return [.banner, .list, .sound] }
         // So has a My Day briefing or check-in.
         if !remindersAreSaid, identifier.hasPrefix(MyDayScheduledDeliveryService.notificationPrefix)
-            || CheckInNotificationPolicy.isCheckIn(identifier: identifier) { return [.banner, .list, .sound] }
+            || CheckInNotificationPolicy.owns(identifier: identifier)
+            || MorningBriefingNotificationPolicy.owns(identifier: identifier) { return [.banner, .list, .sound] }
         // So has a car reminder. A saved parking spot is only a confirmation, so it makes no sound.
         if !remindersAreSaid, identifier.hasPrefix(CarReminderService.notificationPrefix) { return [.banner, .list, .sound] }
         if !remindersAreSaid, identifier == ParkingCaptureService.notificationIdentifier { return [.banner, .list] }

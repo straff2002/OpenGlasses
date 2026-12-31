@@ -58,6 +58,7 @@ enum ScenarioEnvironment {
         // home set up is not told to go and set one up.
         context.homeControlAvailable = !Config.homeAssistantURL.isEmpty || HomeKitTool.knownHomeCount > 0
             || !HomeDataAsk.hasAsked()
+        context.homeAlertsPossible = homeAlertsPossible
         context.myManualsPermitted = PersonalManualLibrary.permitted
         context.myManualsHaveContent = PersonalManualLibrary.permitted
             && !PersonalManualLibrary.shared.manuals.isEmpty
@@ -65,6 +66,13 @@ enum ScenarioEnvironment {
             simpleMode: Config.simpleModeEnabled, in: AdminGate.shared.settingsContext).map(\.id))
         context.unreachableSettings = Set(SettingsCategoryID.allCases).subtracting(shown)
         return context
+    }
+
+    /// Reading out another app's notification needs a Shortcut that starts itself, which iOS 27 added.
+    private static var homeAlertsPossible: Bool {
+        guard #available(iOS 27, *) else { return false }
+        return !Config.homeAssistantURL.isEmpty && !Config.homeAssistantToken.isEmpty
+            && ReadNotificationsShortcut.file() != nil
     }
 
     private static func apply(tools: Set<String>, to context: inout ScenarioContext) {

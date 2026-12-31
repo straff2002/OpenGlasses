@@ -155,7 +155,7 @@ enum MyDayDeliveryPolicy {
         if due != .morning,
            settings.eveningEnabled, lastEveningDayKey != dayKey,
            settings.checkInEnabled, lastCheckInDayKey != dayKey,
-           abs(eveningMinutes - checkInMinutes) <= mergeMinutes,
+           mergesEvening(settings),
            minute - eveningMinutes <= deliveryWindowMinutes,
            minute - checkInMinutes <= deliveryWindowMinutes {
             slot = .checkIn
@@ -189,6 +189,11 @@ enum MyDayDeliveryPolicy {
         return .deliver(slot: slot, dayKey: dayKey, speak: speak, alsoDelivers: alsoDelivers)
     }
 
+    /// Whether the evening briefing and the check-in are close enough to be delivered as one.
+    static func mergesEvening(_ settings: MyDayDeliverySettings) -> Bool {
+        abs(bounded(settings.eveningMinutes) - bounded(settings.resolvedCheckInMinutes)) <= mergeMinutes
+    }
+
     static func dayKey(for date: Date, calendar: Calendar) -> String {
         let components = calendar.dateComponents([.year, .month, .day], from: date)
         return String(
@@ -199,7 +204,7 @@ enum MyDayDeliveryPolicy {
         )
     }
 
-    private static func minuteOfDay(for date: Date, calendar: Calendar) -> Int {
+    static func minuteOfDay(for date: Date, calendar: Calendar) -> Int {
         let components = calendar.dateComponents([.hour, .minute], from: date)
         return (components.hour ?? 0) * 60 + (components.minute ?? 0)
     }
@@ -207,9 +212,12 @@ enum MyDayDeliveryPolicy {
     /// Whether `date` falls in the wearer's quiet hours, when they are on. Shared with the cards'
     /// notifications (Plan KT §5.3), which quiet hours hold back the same way.
     static func isQuiet(at date: Date, calendar: Calendar, settings: MyDayDeliverySettings) -> Bool {
+        isQuiet(minute: minuteOfDay(for: date, calendar: calendar), settings: settings)
+    }
+
+    static func isQuiet(minute: Int, settings: MyDayDeliverySettings) -> Bool {
         guard settings.quietHoursEnabled else { return false }
-        return isQuiet(minute: minuteOfDay(for: date, calendar: calendar),
-                       start: bounded(settings.quietStartMinutes), end: bounded(settings.quietEndMinutes))
+        return isQuiet(minute: minute, start: bounded(settings.quietStartMinutes), end: bounded(settings.quietEndMinutes))
     }
 
     static func isQuiet(minute: Int, start: Int, end: Int) -> Bool {
@@ -218,7 +226,7 @@ enum MyDayDeliveryPolicy {
         return minute >= start || minute < end
     }
 
-    private static func bounded(_ minutes: Int) -> Int {
+    static func bounded(_ minutes: Int) -> Int {
         min(23 * 60 + 59, max(0, minutes))
     }
 }
@@ -238,19 +246,25 @@ final class MyDayScheduledDeliveryService: ObservableObject {
     /// False when a delivery would be said through the phone's own speaker with Speaker Mode off
     /// (`AgentSpeechRoute`). It is then delivered as one that isn't spoken: a notification.
     var maySpeak: () -> Bool = { AgentSpeechRoute.maySpeakNow }
-    /// Leads a morning or evening delivery's notification identifier.
+    /// Leads an evening delivery's notification identifier.
     nonisolated static let notificationPrefix = "my-day-"
     /// The Evening Check-in's content (Plan LE P1). Nil — no check-in to deliver — until wired.
     var checkIn: EveningCheckInService?
     var onDelivery: ((MyDayDeliverySlot, String, Bool, String) -> Void)?
     /// The check-in ran (Plan LE P2): its day key, whether it had anything to say, and whether it was
-    /// spoken. `CheckInNotificationScheduler.checkInRan` settles tonight's notification from it.
+    /// spoken. `MyDayNotificationScheduler.ran` settles tonight's notification from it.
     var onCheckInRan: ((_ dayKey: String, _ delivered: Bool, _ spoke: Bool) -> Void)?
+    /// The morning briefing ran (Plan PS P0): its day key and whether it was spoken.
+    var onMorningRan: ((_ dayKey: String, _ spoke: Bool) -> Void)?
 
     private let myDayService: MyDayService
     private let calendarProvider: () -> Calendar
     private var timer: Timer?
     private var checkInFlight = false
+    /// Taps waiting for the look that is running to finish.
+    private var waitingForFlight: [CheckedContinuation<Void, Never>] = []
+    /// The day each was last said aloud in this process, so a second tap doesn't say it again.
+    private var spokenDays: [MyDayDeliverySlot: String] = [:]
 
     init(
         myDayService: MyDayService,
@@ -276,14 +290,69 @@ final class MyDayScheduledDeliveryService: ObservableObject {
     func evaluate(now: Date = Date()) async {
         guard !checkInFlight else { return }
         checkInFlight = true
-        defer { checkInFlight = false }
+        defer { endFlight() }
 
-        let decision = MyDayDeliveryPolicy.decide(
+        let decision = decide(now: now, presence: presence())
+        guard case .deliver(let slot, let dayKey, let spoken, let alsoDelivers) = decision else { return }
+        let speak = spoken && maySpeak()
+
+        guard slot == .checkIn else {
+            await deliverBriefing(slot, dayKey: dayKey, speak: speak, now: now)
+            return
+        }
+
+        await deliverCheckIn(dayKey: dayKey, alsoDelivers: alsoDelivers, speak: speak, now: now)
+    }
+
+    /// The wearer tapped the notification of the morning briefing (Plan PS P0) or the evening check-in
+    /// (Plan LE §5). A tap is them asking for it, so it is said even when nothing else shows they are
+    /// here: after a while untouched the app reads as idle, and coming to the front has usually just
+    /// delivered it in silence. Everything else a spoken delivery needs still holds, its window
+    /// included; otherwise it is on the page.
+    func openTapped(_ slot: MyDayDeliverySlot, dayKey: String, now: Date = Date()) async {
+        while checkInFlight {
+            await withCheckedContinuation { waitingForFlight.append($0) }
+        }
+        guard spokenDays[slot] != dayKey,
+              case .deliver(slot, dayKey, true, let alsoDelivers) = decideTapped(slot, dayKey: dayKey, now: now),
+              maySpeak() else {
+            await evaluate(now: now)
+            return
+        }
+        checkInFlight = true
+        defer { endFlight() }
+        if slot == .checkIn {
+            await deliverCheckIn(dayKey: dayKey, alsoDelivers: alsoDelivers, speak: true, now: now, tapped: true)
+        } else {
+            await deliverBriefing(slot, dayKey: dayKey, speak: true, now: now)
+        }
+    }
+
+    /// The decision with the wearer here and the tapped delivery still owed. For the check-in no other
+    /// slot may answer in its place, and the evening briefing comes with it only when the two are
+    /// delivered as one, in which case whatever silenced one silenced both.
+    private func decideTapped(_ slot: MyDayDeliverySlot, dayKey: String, now: Date) -> MyDayDeliveryDecision {
+        switch slot {
+        case .morning:
+            return decide(now: now, presence: .active, lastMorningDayKey: "")
+        case .checkIn:
+            return decide(now: now, presence: .active, lastMorningDayKey: dayKey,
+                          lastEveningDayKey: MyDayDeliveryPolicy.mergesEvening(settings()) ? "" : dayKey,
+                          lastCheckInDayKey: "")
+        case .evening:
+            return .notDue
+        }
+    }
+
+    private func decide(now: Date, presence: EngagementMode, lastMorningDayKey: String = Config.myDayLastMorningDeliveryDay,
+                        lastEveningDayKey: String = Config.myDayLastEveningDeliveryDay,
+                        lastCheckInDayKey: String = Config.myDayLastCheckInDeliveryDay) -> MyDayDeliveryDecision {
+        MyDayDeliveryPolicy.decide(
             now: now,
             calendar: calendarProvider(),
             settings: settings(),
             context: .init(
-                presence: presence(),
+                presence: presence,
                 power: power(),
                 isOnline: isOnline(),
                 isBusy: isBusy(),
@@ -291,32 +360,30 @@ final class MyDayScheduledDeliveryService: ObservableObject {
                 isProtectedDataAvailable: protectedDataAvailable(),
                 motion: motion()
             ),
-            lastMorningDayKey: Config.myDayLastMorningDeliveryDay,
-            lastEveningDayKey: Config.myDayLastEveningDeliveryDay,
-            lastCheckInDayKey: Config.myDayLastCheckInDeliveryDay
+            lastMorningDayKey: lastMorningDayKey,
+            lastEveningDayKey: lastEveningDayKey,
+            lastCheckInDayKey: lastCheckInDayKey
         )
-        guard case .deliver(let slot, let dayKey, let spoken, let alsoDelivers) = decision else { return }
-        let speak = spoken && maySpeak()
+    }
 
-        guard slot == .checkIn else {
-            let text = await myDayService.spokenBriefing(now: now, channel: .scheduled)
-            consume(slot, dayKey: dayKey)
-            onDelivery?(slot, text, speak, "\(Self.notificationPrefix)\(slot.rawValue)-\(dayKey)")
-            return
-        }
-
+    /// `tapped`: the wearer asked for it, so it says all that is waiting, not only what is new since
+    /// a delivery they may never have heard.
+    private func deliverCheckIn(dayKey: String, alsoDelivers: MyDayDeliverySlot?, speak: Bool, now: Date,
+                                tapped: Bool = false) async {
         // Plan LE P1: the check-in's list first, then — merged inside 30 minutes — the evening's
         // look at tomorrow. Each slot's day key is consumed whether or not it had anything to say:
         // an empty check-in is silent (decision 4), and silent means not later in the window either.
         var parts: [String] = []
         // P2: the offer only when the list is spoken and is the last thing said.
-        let checkInText = await checkIn?.scheduledText(now: now, mayOffer: speak && alsoDelivers == nil)
+        let checkInText = await checkIn?.scheduledText(now: now, mayOffer: speak && alsoDelivers == nil,
+                                                         includingSaid: tapped)
         if let checkInText { parts.append(checkInText) }
         consume(.checkIn, dayKey: dayKey)
         if alsoDelivers == .evening {
             parts.append(await myDayService.spokenBriefing(now: now, channel: .scheduled))
             consume(.evening, dayKey: dayKey)
         }
+        if speak { spokenDays[.checkIn] = dayKey }
         // P2: the check-in's notification for tonight is settled here, said or silent (§5).
         onCheckInRan?(dayKey, checkInText != nil, speak)
         guard !parts.isEmpty else { return }
@@ -324,6 +391,23 @@ final class MyDayScheduledDeliveryService: ObservableObject {
         // as the evening, so its notification names the evening, not the check-in.
         let delivered: MyDayDeliverySlot = checkInText == nil ? .evening : .checkIn
         onDelivery?(delivered, parts.joined(separator: " "), speak, "\(Self.notificationPrefix)\(delivered.rawValue)-\(dayKey)")
+    }
+
+    private func deliverBriefing(_ slot: MyDayDeliverySlot, dayKey: String, speak: Bool, now: Date) async {
+        let text = await myDayService.spokenBriefing(now: now, channel: .scheduled)
+        consume(slot, dayKey: dayKey)
+        if slot == .morning {
+            if speak { spokenDays[.morning] = dayKey }
+            onMorningRan?(dayKey, speak)
+        }
+        onDelivery?(slot, text, speak, "\(Self.notificationPrefix)\(slot.rawValue)-\(dayKey)")
+    }
+
+    private func endFlight() {
+        checkInFlight = false
+        let waiting = waitingForFlight
+        waitingForFlight = []
+        waiting.forEach { $0.resume() }
     }
 
     private func consume(_ slot: MyDayDeliverySlot, dayKey: String) {

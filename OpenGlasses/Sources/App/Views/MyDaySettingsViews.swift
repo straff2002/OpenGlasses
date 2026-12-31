@@ -140,7 +140,7 @@ struct MyDayDeliverySettingsView: View {
             } header: {
                 Text("Scheduled Delivery")
             } footer: {
-                Text("The evening check-in says what from today is still waiting on you, and stays quiet when nothing is. Delivered while Avenkin is active. Open My Day once to resolve Calendar and Reminders access before scheduled delivery. Speech is private-by-default: it only plays while you are present, outside quiet hours, online, and out of power reserve.")
+                Text("The evening check-in says what from today is still waiting on you, and stays quiet when nothing is. With Avenkin closed, a notification says the morning briefing or the check-in is ready. The evening preparation comes only while Avenkin is active. Open My Day once to resolve Calendar and Reminders access before scheduled delivery. Speech is private-by-default: it only plays while you are present, outside quiet hours, online, and out of power reserve.")
             }
 
             Section {
