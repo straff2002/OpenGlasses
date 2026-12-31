@@ -3,7 +3,7 @@
 **Status:** 🚧 Built 2026-11-10, P0–P2 in one branch ([As built](#as-built-2026-11-10)), headless. Owed:
 P0's small device pass (the frame-cadence reading at high and medium, in a live session and in a recording,
 and whether the capture light is lit for each), P3's device pass, and the catalog sync. Every
-[decision](#decisions-for-greig-open) below was taken as recommended.
+[decision](#decisions-for-the-owner-open) below was taken as recommended.
 **Track:** Everyday and Field Assist. Off by default.
 **Builds on:** `CameraService` and `MetaCameraBackend`, Plan [CP](CP-outbound-frame-privacy.md)
 (`OutboundFrameRelay`, the `OutboundFrameConsumer` roster, `PrivacyFilterScope.recording`), Plan
@@ -263,7 +263,7 @@ frames flash past and then the picture freezes. That would be true today of `Vid
 - **If they don't:** arrival time is kept everywhere, and the analyser stays as a check that can be re-run on
   each glasses firmware.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The choices Plan MM leaves to the owner, each taken at the plan's recommendation and kept here
-/// so that changing one is a one-line edit (Plan MM, "Decisions for Greig"). Decision 1 (which
+/// so that changing one is a one-line edit (Plan MM, "Decisions for the owner"). Decision 1 (which
 /// system comes first) is taken, and its adapter lives in a subfolder of its own: nothing directly
 /// in this folder names a vendor (`StockSystemAdapterSeamTests`).
 ///

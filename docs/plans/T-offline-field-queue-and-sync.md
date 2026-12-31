@@ -54,7 +54,7 @@ the same durable queue.
 ended one again; see "Decided" below. **Phone checks owed:** listed in that section.
 
 **A held item no longer holds back job recordings (2026-12-01):** see "What goes before a job recording"
-below. It lets recordings that only a held item was stopping leave phones, which Greig approved on 2026-12-01.
+below. It lets recordings that only a held item was stopping leave phones, which the owner approved on 2026-12-01.
 **Phone checks owed:** listed with the others.
 
 **Still deferred — re-scoped 2026-07-10:** a real **networked sink, now with a concrete v1 target:

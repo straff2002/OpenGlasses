@@ -212,7 +212,7 @@ P0–P1 are one PR, P2–P3 another, P4 a device report.
 
 ---
 
-## Decisions for Greig
+## Decisions for the owner
 
 All seven taken 2026-11-19 as recommended; the recommended option in each is now the plan.
 

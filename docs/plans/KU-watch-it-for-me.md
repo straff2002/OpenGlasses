@@ -1,7 +1,7 @@
 # Plan KU — Watch It for Me (a camera that waits quietly and speaks when the gauge, the light or the job gets there)
 
 **Status:** 📝 Drafted 2026-11-08. Nothing built. The owner asked for it after asking how a camera that waits
-could help Field Assist, and whether the glasses could be the camera. The [decisions](#decisions-for-greig-open)
+could help Field Assist, and whether the glasses could be the camera. The [decisions](#decisions-for-the-owner-open)
 below are recommendations and are still open.
 **Track:** Field Assist first (evacuation, decay and pressure tests, recovery, readings settling, indicator
 lights). The general kinds ("tell me when it boils", "tell me when it finishes") work outside Field Assist too.
@@ -255,7 +255,7 @@ instead. The existing scan test is extended to cover them.
   ("tell me when the recovery machine stops", using the system sound classifier); the on-device yes/no check
   from §5; two watches at once.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first.
 

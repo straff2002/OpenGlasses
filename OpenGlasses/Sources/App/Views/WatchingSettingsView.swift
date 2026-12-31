@@ -159,7 +159,7 @@ struct WatcherRow: Identifiable, Equatable {
 
     let id: UUID
     let words: String
-    /// "News headlines", "Calendar and Reminders".
+    /// "News headlines", or the places something awaited is looked for.
     let looksIn: String
     /// "Checked Thu 5 Mar, 3:00 PM", or why it isn't.
     let status: String
@@ -172,7 +172,8 @@ struct WatcherRow: Identifiable, Equatable {
         isPaused = watcher.isPaused
         switch watcher.kind {
         case .topic: looksIn = String(localized: "News headlines", comment: "Watching: where this one is looked for.")
-        case .expectation: looksIn = String(localized: "Calendar and Reminders", comment: "Watching: where this one is looked for. Apple's two apps.")
+        case .expectation: looksIn = String(localized: "Calendar, Reminders, and the email and notifications Avenkin is given",
+                                              comment: "Watching: where this one is looked for. Calendar and Reminders are Apple's apps.")
         }
         func when(_ date: Date) -> String { WatchPhraser.when(date, hasTime: true, now: now, calendar: calendar) }
         if watcher.isPaused {

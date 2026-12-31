@@ -12,7 +12,7 @@ Avenkin is an AI assistant on an iPhone, used by voice, on screen, from an Apple
 
 **Some of it can stay on the phone.** On-device AI models, speech recognition and voices keep those steps on the phone, and with an on-device model the conversation does not leave it. In Medical Compliance mode, "Local LLM Only" refuses a request rather than send it to the cloud.
 
-Other services are used only once someone sets them up: a natural voice (ElevenLabs), telling speakers apart (Deepgram), web search, live streaming, and remote expert calls through a signalling server your organisation runs. The [privacy notice](https://avenkin.com/privacy.html) lists every one, with what it receives and when.
+Other services are used only once someone sets them up: a natural voice (such as ElevenLabs, Murf or Inworld), telling speakers apart (Deepgram), web search, live streaming, and remote expert calls through a signalling server your organisation runs. The [privacy notice](https://avenkin.com/privacy.html) lists every one, with what it receives and when.
 
 ## 2. What the EU AI Act asks of you today
 

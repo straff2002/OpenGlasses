@@ -260,7 +260,9 @@ final class TTSEngineSelectorTests: XCTestCase {
             kokoroReady: true,
             openAIReady: cloudReady(.openAI, medical: .localOnly),
             xaiReady: cloudReady(.xai, medical: .localOnly),
-            geminiReady: cloudReady(.gemini, medical: .localOnly))
+            geminiReady: cloudReady(.gemini, medical: .localOnly),
+            murfReady: cloudReady(.murf, medical: .localOnly),
+            inworldReady: cloudReady(.inworld, medical: .localOnly))
         XCTAssertEqual(chain(.auto, medical), [.kokoro, .system])
         XCTAssertEqual(chain(.openAI, medical), [.kokoro, .system])
         XCTAssertEqual(chain(.xai, medical), [.kokoro, .system])
@@ -277,7 +279,7 @@ final class TTSEngineSelectorTests: XCTestCase {
     }
 
     func testEachCloudVoiceNamesItsVendorAndRoute() {
-        XCTAssertEqual(TTSEngine.cloudVoices, [.elevenLabs, .openAI, .xai, .gemini])
+        XCTAssertEqual(TTSEngine.cloudVoices, [.elevenLabs, .murf, .inworld, .openAI, .xai, .gemini])
         XCTAssertEqual(TTSEngine.gemini.speechRoute, .geminiSpeechSynthesis)
         XCTAssertEqual(TTSEngine.gemini.vendorName, "Gemini")
         XCTAssertTrue(TTSEngine.gemini.isCloud)

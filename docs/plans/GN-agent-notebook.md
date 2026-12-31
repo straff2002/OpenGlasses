@@ -162,7 +162,7 @@ Device (owed): how often iOS actually grants refresh for this app over a week.
   foreground passes alone.
 - **Privacy.** Summaries of recent threads go to the cloud model in each pass; the setting says so.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Agent-Mode gate** plus a default-off toggle (recommended, per house rule) — or allow a
    read-only "notice but never speak" notebook without Agent Mode?

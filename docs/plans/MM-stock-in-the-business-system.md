@@ -603,7 +603,7 @@ said "van", "counted" or a number for an unknown.
 - `NetworkRouteRegistryTests`, `PrivacyManifestReconciliationTests`, `DataStoreRegistryTests` and
   the profile secret-disjointness test updated for the new route, store and key.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. ✅ **Taken 2026-11-20 (owner): Square and Simpro**, built against fixtures from each vendor's
    public reference and qualified against a live account later, as Workiz was. *Recommended had

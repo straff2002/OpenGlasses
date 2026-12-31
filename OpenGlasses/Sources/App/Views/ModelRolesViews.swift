@@ -84,6 +84,14 @@ struct ModelRolePickerScreen: View {
             if let errorMessage {
                 Section { OGStatusLabel(errorMessage, kind: .error) }
             }
+
+            // Plan PN: a voice's key, its list and its download are set where it is chosen.
+            if role == .voice {
+                VoiceSetupSections(appState: appState, chosen: state.voice) {
+                    reload()
+                    onChange()
+                }
+            }
         }
         .navigationTitle(role.title)
         .navigationBarTitleDisplayMode(.inline)

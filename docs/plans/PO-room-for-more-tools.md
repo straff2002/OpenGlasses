@@ -1,7 +1,7 @@
 # Plan PO — Room for More Tools (every tool counted properly, a short description for the small models, and a test that says when one is dropped)
 
 **Status:** 🚧 Drafted 2026-12-31; the owner took the recommended answer to all seven decisions the
-same day. P0 (count and guard) and P1 (short definitions) built 2026-12-31, headless, not merged.
+same day. P0 (count and guard) and P1 (short definitions) built 2026-12-31, headless; P0 merged.
 Neither has run on a phone. See [P0](#p0-as-built) and [P1](#p1-as-built).
 **Track:** Assistant core. On-device models first; cloud and live models after.
 **Builds on:** [Plan JD](JD-apple-intelligence-tools.md) (tools on Apple's model; its P1 "per-tool

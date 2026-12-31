@@ -96,6 +96,40 @@ enum WatchMatcher {
         return (watcher, finding)
     }
 
+    /// Look for what is awaited in emails or a notification just handed over. The words to show are
+    /// given back beside the finding, which holds none of them.
+    ///
+    /// There are far more of these than calendar entries, so more is asked of one: half the telling
+    /// words in who it is from and what it is about, or more than half anywhere in it. One is told a
+    /// day, and a second only when the first was a "might be" and this one has every word. Nothing
+    /// made from a message is kept to know it by, so it is known by when it came: what came before
+    /// the wearer began to wait, or before the last one told, is not it.
+    static func look(for watcher: Watcher, in messages: [WatchMessage], from source: WatchSource, now: Date,
+                     calendar: Calendar) -> (watcher: Watcher, finding: WatchFinding, shown: String)? {
+        let words = WatchWords.telling(watcher.words)
+        guard watcher.kind == .expectation, !watcher.isPaused, !words.isEmpty else { return nil }
+        let met: [(message: WatchMessage, found: Int)] = messages.compactMap { message in
+            if let date = message.date, date <= watcher.toldThrough { return nil }
+            let head = WatchWords.Text(message.head), all = WatchWords.Text("\(message.head) \(message.rest)")
+            let inHead = words.filter { WatchWords.contains($0, in: head) }.count
+            let found = words.filter { WatchWords.contains($0, in: all) }.count
+            guard found * 2 > words.count || (inHead > 0 && inHead * 2 >= words.count) else { return nil }
+            return (message, found)
+        }
+        guard let best = met.max(by: { $0.found < $1.found }) else { return nil }
+        let isCertain = best.found == words.count
+        let today = watcher.findings.filter { $0.source?.isMessage == true && calendar.isDate($0.at, inSameDayAs: now) }
+        guard today.isEmpty || (isCertain && !today.contains(where: \.isCertain)) else { return nil }
+
+        var watcher = watcher
+        // A "might be" leaves what came since still to be looked in: the real one may be there.
+        let through = isCertain ? now : met.compactMap(\.message.date).max()
+        watcher.toldThrough = max(watcher.toldThrough, min(through ?? watcher.toldThrough, now))
+        let finding = WatchFinding(id: UUID(), at: now, source: source, text: "", others: met.count - 1, isCertain: isCertain)
+        watcher.add(finding)
+        return (watcher, finding, best.message.shown)
+    }
+
     /// The question asked once, when an expectation has run for 30 days.
     static func stillWaiting(_ watcher: Watcher, now: Date) -> (watcher: Watcher, finding: WatchFinding)? {
         guard watcher.kind == .expectation, !watcher.askedStillWaiting,

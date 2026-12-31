@@ -105,7 +105,7 @@ final class AppHelpTests: XCTestCase {
         context.managed = true
         let answer = AppHelp.answer(.topic("voice"), context: context, settingsPath: { _ in nil })
         XCTAssertTrue(answer.contains("Your organisation manages access"))
-        XCTAssertFalse(answer.contains("Services & Integrations"))
+        XCTAssertFalse(answer.contains("download the on-device voice"))
     }
 
     func testHelpSettingIDsAreCurrent() {

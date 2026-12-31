@@ -67,7 +67,7 @@ enum ModelRole: String, CaseIterable, Identifiable, Sendable {
         case .vision:
             return String(localized: "The model that looks at photos you ask about. It answers that question itself; the rest of the conversation stays with the assistant. With Automatic, the assistant looks if it can, otherwise the first model in your fallback order that can see photos.")
         case .voice:
-            return String(localized: "The voice that speaks replies. A cloud voice is sent the text of each reply and uses that provider's key. Voices and speech models are set under Assistant, then Voice & Triggers.")
+            return String(localized: "The voice that speaks replies. A cloud voice is sent the text of each reply and uses that provider's key.")
         case .live:
             return String(localized: "The model Live mode talks to. In Live mode your voice, and the camera when you share it, stream to that provider on its key. Add or edit live models under Realtime Models.")
         case .dictation:
@@ -710,7 +710,7 @@ enum ModelRoleCatalog {
         switch preference {
         case .auto: return String(localized: "A cloud voice if one is set up, otherwise on this phone")
         case .kokoro, .system: return String(localized: "On this phone")
-        case .elevenLabs, .openAI, .xai, .gemini:
+        case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             let vendor = preference.cloudEngine?.vendorName ?? ""
             return String(localized: "The text of each reply goes to \(vendor)")
         }
@@ -737,6 +737,8 @@ extension ModelRoleInputs {
         let saved = Config.savedModels
         var voices: Set<TTSEngine> = []
         if !Config.elevenLabsAPIKey.isEmpty { voices.insert(.elevenLabs) }
+        if !Config.murfAPIKey.isEmpty { voices.insert(.murf) }
+        if !Config.inworldAPIKey.isEmpty { voices.insert(.inworld) }
         if !CloudVoiceCredentials.openAIKey(savedModels: saved, legacyKey: Config.openAIAPIKey).isEmpty {
             voices.insert(.openAI)
         }

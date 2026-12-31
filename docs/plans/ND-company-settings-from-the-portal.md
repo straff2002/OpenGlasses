@@ -1,7 +1,7 @@
 # Plan ND — Company Settings from the Portal (the administrator sets them once, every phone that joins follows)
 
 **Status:** 🚧 P0–P3 built 2026-11-24, and P4 (the phone and the portal) and P5 2026-11-25 (see
-[As built](#as-built)), on the recommended answer to each of the 15 [decisions](#decisions-for-greig), which stay
+[As built](#as-built)), on the recommended answer to each of the 15 [decisions](#decisions-for-the-owner), which stay
 the owner's to change. Owed: P6, the device pass, with its [checklist](#p6--the-device-pass-checklist-owed).
 **Track:** Field Assist — fleet. The organisation profile, the licence portal, onboarding, Managed App
 Configuration.
@@ -132,12 +132,12 @@ who asks.
 | **Starting values** | All of them: Field Assist on, the default vault (among the company's own and the preset's), the default mode, refrigeration units, trades, accent, support address, pilot reports and their recipients | — |
 | **Company-owned values** | Display name, report channel and recipients, transcript rules for reports, expert list and handover rules, customer report shows expert time, the locked accent, photographed-manual policy, manual search model, stock place and clinical flag, the stock system's on/off, connector, send-back and reason, Workiz on/off and field names | `organizationJobSigningKey` (a key: it decides which job files the phone trusts; it comes from the company's office or the vendor), `organizationToolDefinitionsMode` (an engineering setting) |
 | **Per-person values** | Never company-wide | `technicianFullName`, `technicianDisplayName`, `technicianID`: these belong to a per-person enrolment (Plan FP P3), and a company-wide profile carrying them would name every technician after one person |
-| **Ceilings** (`ceiling`, `stringCeiling`) | Not in the first cut ([decision 2](#decisions-for-greig)) | All of them, from the preset. They only subtract, and some protect the wearer or a bystander |
+| **Ceilings** (`ceiling`, `stringCeiling`) | Not in the first cut ([decision 2](#decisions-for-the-owner)) | All of them, from the preset. They only subtract, and some protect the wearer or a bystander |
 | **AI** | `aiModel` among the preset's allowed providers and models; `aiChoices` (below) | Any provider or base URL the preset does not list |
-| **Lockdown** | `lockdown.open` / `lockdown.lock` among the preset's categories; the pinned-open categories (Accessibility, Look & Feel, Diagnostics, Assisting) never ([decision 3](#decisions-for-greig)) | `lockdown.closedTools` |
+| **Lockdown** | `lockdown.open` / `lockdown.lock` among the preset's categories; the pinned-open categories (Accessibility, Look & Feel, Diagnostics, Assisting) never ([decision 3](#decisions-for-the-owner)) | `lockdown.closedTools` |
 | **Everything else** | — | `edition`, `leaseDays`, `eraseAfterLapseDays`, `undeliveredEraseDays`, `licenceCode`, `officeAuthority`, `revokedEnrolmentIds` (seats are JS P2's), `vaultPack`, `skillPacks`, `keyId`, `profileId`. The passcode keeps its own setup link (JS) |
 
-Credentials are not settings. The Workiz key, and the company's AI key if [decision 9](#decisions-for-greig) is
+Credentials are not settings. The Workiz key, and the company's AI key if [decision 9](#decisions-for-the-owner) is
 taken, keep the sealed-credential path they already use.
 
 ### An edit becomes a signed profile
@@ -187,7 +187,7 @@ refusals, the revalidation rule, and the conditional fetch below.
 - **`ProfileGenerationGate`**: stored high-water mark and incoming generation → *apply*, *same* or
   *refuse as stale*.
 - **Between jobs.** With a job open, a newer generation is verified, stored as pending, and applied when the job
-  closes ([decision 5](#decisions-for-greig)), as LR holds a vault update. A revocation still applies at once,
+  closes ([decision 5](#decisions-for-the-owner)), as LR holds a vault update. A revocation still applies at once,
   and the lease renews from the verified fetch either way. The row says *"Company settings updated. They apply
   after this job."*
 - **Owned values and ceilings** follow the profile at once (once between jobs). They are clamped on read, so
@@ -216,7 +216,7 @@ The **first enrolment** is unchanged: every starting value is written, and prior
 differs from it, the key is treated as the person's choice, and kept.
 
 A company that needs everyone on one value locks it, where the app has a locked form (the accent has both), and
-the person's own choice comes back when the lock lifts. A default stays a default ([decision 4](#decisions-for-greig)).
+the person's own choice comes back when the lock lifts. A default stays a default ([decision 4](#decisions-for-the-owner)).
 
 ### The minimum per-person setup on a managed phone
 
@@ -229,13 +229,13 @@ edition uses glasses → the pages in order) replaces `OrgFirstRun`'s page arith
    person may pick: `openai` (with an API key the company gives them) and `local` (the on-device model,
    downloaded now). Until 2026-12-29 this was `chatgpt`, a person's own sign-in, now for personal phones
    only (Plan [MH](MH-app-store-compliance-gaps.md) P3). The portal sets both for a new company. Absent, the page is today's full provider list, so
-   existing profiles change nothing ([decision 8](#decisions-for-greig)). A pinned key provider with the key
-   sealed in the profile ([decision 9](#decisions-for-greig)) asks nothing.
+   existing profiles change nothing ([decision 8](#decisions-for-the-owner)). A pinned key provider with the key
+   sealed in the profile ([decision 9](#decisions-for-the-owner)) asks nothing.
 3. **Permissions**, as today: only the person can grant them, and no MDM can grant camera or microphone access
    to an app on iOS.
 4. **Language**: one line, *"Avenkin speaks English, like your phone."* with **Change**, which opens the app's
    language in iOS Settings. Usually it is one tap on Continue. The company sets no language
-   ([decision 10](#decisions-for-greig)).
+   ([decision 10](#decisions-for-the-owner)).
 5. **Glasses**, only when the edition uses them, and *Not now* ends it: Meta AI's approval cannot be given from a
    portal.
 6. **Ready**.
@@ -250,7 +250,7 @@ and the assistant keeps its default name, which the person can change in Setting
 | Key | Value | Meaning |
 |---|---|---|
 | `orgProfile` | the signed profile, or the HTTPS address it is hosted at (recommended) | The same signed document as every other path. CT's rule stands: **never raw settings**, one trust path, one verification |
-| `activationKey` | the company's short key | Optional. Opens the sealed activation file, so the company's sealed credentials and manuals open without anyone typing the key ([decision 11](#decisions-for-greig)) |
+| `activationKey` | the company's short key | Optional. Opens the sealed activation file, so the company's sealed credentials and manuals open without anyone typing the key ([decision 11](#decisions-for-the-owner)) |
 
 Anything else in the dictionary is ignored and named once in the event log.
 
@@ -264,10 +264,10 @@ Anything else in the dictionary is ignored and named once in the event log.
 - **Renewal.** The address form renews like a link, with the generation rules above. An inline document has no
   address: its lease runs from each push, and the portal's MDM page says so.
 - **Removal.** When `orgProfile` disappears, the phone leaves the company only after the key has been absent at
-  two reads at least 10 minutes apart, or across a relaunch ([decision 12](#decisions-for-greig)), so one empty
+  two reads at least 10 minutes apart, or across a relaunch ([decision 12](#decisions-for-the-owner)), so one empty
   read during an MDM sync does not erase a fleet's manuals. Leaving then runs CT PR 4's owner removal (records
   delivered first). *Remove Profile* is still not offered on the phone.
-- **Feedback to the MDM** ([decision 13](#decisions-for-greig)): the app writes `profileId`,
+- **Feedback to the MDM** ([decision 13](#decisions-for-the-owner)): the app writes `profileId`,
   `profileGeneration`, `enrolmentState` and its build to `com.apple.feedback.managed`, so the company's own MDM
   console shows which version each phone is on. Nothing goes to the vendor.
 - **For MDM administrators**, `Contracts/company-settings.md` carries the dictionary and an AppConfig-style
@@ -279,7 +279,7 @@ A **Settings** page grouped like the phone's own Settings, showing only what the
 administrator-editable table allow, each value with the preset's choices. **Publish** re-signs with the next
 generation. **History** lists generations with when, what changed and by whom (kept in the service, never sent to
 a phone). **Revert** to any earlier generation. **Preview** shows what a phone will show on its *Managed by
-⟨company⟩* page, and what an older build will drop. If [decision 14](#decisions-for-greig) is taken, it also
+⟨company⟩* page, and what an older build will drop. If [decision 14](#decisions-for-the-owner) is taken, it also
 shows *"7 of 9 phones on version 13"*.
 
 ## Phases
@@ -310,7 +310,7 @@ generation, and the P0 contract is what the service builds against.
   phone follows, changed phone keeps), v13 → v12 replayed (refused, lease not renewed), v14 mid-job (held, then
   applied), a `304` (nothing renewed).
 - **P2 — the short first run.** `ManagedOnboardingPlan` wired into `OnboardingView`; the assistant page offering
-  `aiChoices`; the language line; the sealed AI key if [decision 9](#decisions-for-greig) is taken.
+  `aiChoices`; the language line; the sealed AI key if [decision 9](#decisions-for-the-owner) is taken.
   **Exit:** a UI test from a fresh install to Ready on a managed fixture.
 - **P3 — the MDM reader.** `ManagedConfigIngress`, the observation, the activation key, the removal rule, the
   feedback dictionary, and the in-app privacy line about the feedback in the same PR. **Exit:** a synthetic
@@ -318,7 +318,7 @@ generation, and the P0 contract is what the service builds against.
   company's profile under management.
 - **P4 — the portal (private repository, outlined).** The administrator's Settings page, Publish, History,
   Revert, Preview, the generation on every re-sign, the `ETag` / `304` on the profile address and its edge copy,
-  the MDM page. If [decision 14](#decisions-for-greig) is taken, the app sends its applied generation on the seat
+  the MDM page. If [decision 14](#decisions-for-the-owner) is taken, the app sends its applied generation on the seat
   check-in, with the privacy manifest and in-app copy in the same PR.
 - **P5 — catalog sync** for the new strings (the *Managed by* rows, the onboarding pages).
 - **P6 — device pass.** Two phones on the same company: publish a change, foreground within 15 minutes, check it
@@ -326,7 +326,7 @@ generation, and the P0 contract is what the service builds against.
   fresh install, timed; one device enrolled from an MDM trial with the address form, then the key removed in the
   console.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Who edits.** *Recommended:* the company's administrator edits within the preset, narrowed by
    `administratorEditable`. The partner can edit the same set on the company's behalf. The vendor alone writes
@@ -538,7 +538,7 @@ data-store registry's organisation record names the two new stores.
 
 ### P4, the phone half (2026-11-25)
 
-[Decision 14](#decisions-for-greig), the fleet view. The seat renewal carries `profileGeneration`, the highest
+[Decision 14](#decisions-for-the-owner), the fleet view. The seat renewal carries `profileGeneration`, the highest
 settings generation the phone has applied (`OrgEnrolmentRecord.profileGenerationHighWater`), beside the installed
 vaults. It is absent on a phone that has applied none, so that renewal is the bytes it was. A request too large
 for its vaults drops the vaults, never the version.

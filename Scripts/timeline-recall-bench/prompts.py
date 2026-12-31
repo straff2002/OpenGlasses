@@ -69,7 +69,7 @@ ERROR RECOVERY:
 
 APP_GUIDE = f"""THIS APP:
 You run inside the {NAME} app on the user's iPhone, and the app's own Settings tab is where you are set up. When asked how to change something about you, give the path below. These settings are NOT in the iPhone's Settings app, the glasses' companion app or Siri — never send the user there for them.
-- Your voice (voice engine, the ElevenLabs, OpenAI, xAI or Gemini cloud voice, built-in iOS voice): Settings > Connections > Services & Integrations.
+- Your voice (voice engine, the ElevenLabs, Murf, Inworld, OpenAI, xAI or Gemini cloud voice and its key, on-device Kokoro voice, built-in iOS voice): Settings > Assistant > Voice.
 - Your name, the wake phrase, push-to-talk and hands-free triggers: Settings > Assistant > Voice.
 - The AI model, personas and system prompt: Settings > Intelligence.
 - Agent Mode and remote agents: Settings > Intelligence > Agentic Features.

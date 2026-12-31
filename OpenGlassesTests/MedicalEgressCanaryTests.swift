@@ -66,6 +66,8 @@ final class MedicalEgressCanaryTests: XCTestCase {
             ("https://api.elevenlabs.io", .speechOutput),
             ("https://api.openai.com", .speechOutput),
             ("https://api.x.ai", .speechOutput),
+            ("https://global.api.murf.ai", .speechOutput),
+            ("https://api.inworld.ai", .speechOutput),
             ("https://generativelanguage.googleapis.com", .speechOutput)
         ])
     }
@@ -250,6 +252,39 @@ final class MedicalEgressCanaryTests: XCTestCase {
         XCTAssertEqual(EgressCanaryURLProtocol.seen.count, 1,
                        "with the guard off the same drive must reach the transport")
         XCTAssertEqual(EgressCanaryURLProtocol.seen.first?.host, "generativelanguage.googleapis.com")
+    }
+
+    /// Plan PN: Murf's and Inworld's voices, and their voice lists.
+    func testMurfAndInworldNeverReachTheTransportInLocalOnly() async {
+        let service = TextToSpeechService()
+        let drives: [(route: NetworkRoute, host: String, drive: () async throws -> Void)] = [
+            (.murfSpeechSynthesis, "global.api.murf.ai", {
+                try await service.speakWithMurf(text: "vitals are stable", apiKey: "canary-key") }),
+            (.inworldSpeechSynthesis, "api.inworld.ai", {
+                try await service.speakWithInworld(text: "vitals are stable", apiKey: "canary-key") }),
+            (.murfVoiceCatalog, "api.murf.ai", {
+                _ = try await TextToSpeechService.fetchMurfVoices(apiKey: "canary-key") }),
+            (.inworldVoiceCatalog, "api.inworld.ai", {
+                _ = try await TextToSpeechService.fetchInworldVoices(apiKey: "canary-key") }),
+        ]
+        for (route, host, drive) in drives {
+            EgressCanaryURLProtocol.end()
+            EgressCanaryURLProtocol.begin()
+            setMode(.localOnly)
+            do {
+                try await drive()
+                XCTFail("\(route) was allowed in local-only mode")
+            } catch let refusal as MedicalEgressRefusal {
+                XCTAssertEqual(refusal.route, route)
+            } catch {
+                XCTFail("expected a MedicalEgressRefusal, got \(error)")
+            }
+            XCTAssertEqual(EgressCanaryURLProtocol.seen, [], "\(route) reached the transport")
+
+            setMode(.off)
+            try? await drive()
+            XCTAssertEqual(EgressCanaryURLProtocol.seen.map(\.host), [host], "\(route) with the guard off")
+        }
     }
 
     func testXAIVoiceCatalogNeverReachesTheTransportInLocalOnly() async {

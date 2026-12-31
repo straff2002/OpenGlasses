@@ -1,6 +1,6 @@
 # Plan GU — Wake Word Without the Call-Quality Link (phone-mic listening, speech gate, clean hand-back)
 
-**Status:** 🚧 Core shipped 2026-10-02 (build 447) — P0 deterministic core and P1 wiring built; "Reply audio" (§4, P3 per Greig's answer 4) built as a setting with its routing, default *Call quality*; speech gate wired behind `Config.wakeSpeechGateEnabled`, default off. **Owed (device):** the whole P2 script below, including the full-quality reply routing and the gate. Not built: the reserve-posture Home card (§6). See *Implementation notes* for deviations.
+**Status:** 🚧 Core shipped 2026-10-02 (build 447) — P0 deterministic core and P1 wiring built; "Reply audio" (§4, P3 per the owner's answer 4) built as a setting with its routing, default *Call quality*; speech gate wired behind `Config.wakeSpeechGateEnabled`, default off. **Owed (device):** the whole P2 script below, including the full-quality reply routing and the gate. Not built: the reserve-posture Home card (§6). See *Implementation notes* for deviations.
 **Depends on:** the glasses link-state PR (branch `fix/glasses-true-link-state`, read at `65eb417e`):
 `GlassesConnectionPhase`, `GlassesUse` (`inUse`, `stoodDown`, `voiceInputAvailable`), worn state on
 `GlassesConnectionSnapshot`, `GlassesSleepPolicy`, `GlassesAudioHandoffPolicy`, `TalkEntryPolicy`,
@@ -134,7 +134,7 @@ listener is active (device-pending).
   `.bluetoothHighQualityRecording` so supported models stay full-bandwidth.
 - **Phone-only users:** listen and talk on the phone as now; they gain the A2DP output option and
   the gate, and never touch HFP. The link-state branch turns the always-on wake word on for them at
-  launch; whichever default Greig keeps, GU makes it cheaper (Open question 5).
+  launch; whichever default the owner keeps, GU makes it cheaper (Open question 5).
 
 With the phone as the idle input, silence no longer means "glasses in the case": the plan reports
 `silenceMeansGlassesIdle == false` for `.phone`, and `onSilenceDetected` → `glassesIdle` is skipped
@@ -207,7 +207,7 @@ time, threshold, Display/realtime/CarPlay exclusions → `.holdCallLink` / `.ful
   - *Automatic* — full quality only when the measured switch time (rolling median of the last
     N switches on this pair, persisted per device) is under the threshold; otherwise call quality.
 - **"Switch time limit"** (shown only for *Automatic*): a slider, 0.3–2.0 s, default **0.7 s**.
-- The default stays *Call quality* until P2 measures the switch on Greig's glasses; P3 may change
+- The default stays *Call quality* until P2 measures the switch on the owner's glasses; P3 may change
   the default to *Automatic* if the measurement supports it.
 
 ### 5. Speech gate — `WakeSpeechGate`
@@ -267,7 +267,7 @@ DAT 1.0.0 and unpublishable. Worn state comes from the stable `DeviceState`, via
 
 ## Settings (glasses section only)
 
-Settings → Hardware & Privacy, as the first row of the glasses section (prominent — Greig wants to flip it per situation): **"Listen for the wake word on"** — *iPhone*
+Settings → Hardware & Privacy, as the first row of the glasses section (prominent — the owner wants to flip it per situation): **"Listen for the wake word on"** — *iPhone*
 (default) / *Same as Microphone*. Footer: "iPhone keeps music and podcasts on your glasses in full
 quality and saves their battery. Choose Same as Microphone if your phone is usually in a bag." The
 "Microphone" picker keeps its meaning for the conversation itself. Nothing appears outside the
@@ -308,7 +308,7 @@ never told to resume. `wakeListenMic` defaults to **iPhone**; the setting is the
 speech gate ships behind `Config.wakeSpeechGateEnabled`, **default off**, with a Developer panel
 toggle, until P2 shows no missed wakes.
 
-**P2 — Device tuning (owed; Greig).** Capture the log for each step.
+**P2 — Device tuning (owed; the owner).** Capture the log for each step.
 1. Podcast on the glasses, wake word on, phone on a desk: 2 min idle — full quality (no mono or
    muffle)? Say the wake phrase 10 times at normal voice: hits out of 10, wake→tone ms (log).
 2. Same with the phone in a front pocket, then in a bag: hits out of 10; gate opens per minute
@@ -372,7 +372,7 @@ What shipped, by phase:
   listening-off turns on the shared consumer engine, released at the end; silence no longer stops a
   phone-mic listener; the settings rows; the Developer gate toggle; the switch-time measurement
   (rolling median of 7 per device, keyed by a hash of the port UID) feeding `ReplyRoutePolicy`.
-- **Greig's answer 2:** `GlassesSleepPolicy`'s doff and silence rules now run only while the idle listener
+- **The owner's answer 2:** `GlassesSleepPolicy`'s doff and silence rules now run only while the idle listener
   holds the glasses' own mic (`holdsGlassesMic`); the wearer's Disconnect still closes voice input.
 
 Deviations and decisions made while building:
@@ -476,7 +476,7 @@ starts by itself (a My Day refresh, a job card) only read it.
 6. Settings stay in the **glasses section**.
 7. **No DAT experimental** APIs.
 
-## Answered by Greig (2026-10-01)
+## Answered by the owner (2026-10-01)
 
 1. **Idle mic for glasses wearers:** a setting, defaulting to the iPhone, placed prominently — first
    row of the glasses section, not buried under Microphone — so it can be flipped per situation

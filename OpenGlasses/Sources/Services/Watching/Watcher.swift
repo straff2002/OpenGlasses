@@ -7,7 +7,8 @@ struct Watcher: Codable, Equatable, Identifiable, Sendable {
     enum Kind: String, Codable, Sendable {
         /// News headlines that name every word of it.
         case topic
-        /// Something awaited, looked for in the calendar and Reminders.
+        /// Something awaited, looked for in the calendar and Reminders, and in the email and
+        /// notifications the wearer's own Shortcuts hand over.
         case expectation
     }
 
@@ -33,7 +34,7 @@ struct Watcher: Codable, Equatable, Identifiable, Sendable {
     /// The sources that have been read once. The first reading of one is where it starts from, and
     /// tells nothing.
     var started: Set<WatchSource> = []
-    /// Topics: headlines published up to here are done with.
+    /// Headlines published, and emails that came, up to here are done with.
     var toldThrough: Date
     /// Expectations: fingerprints of the entries already met.
     var seen: [String] = []
@@ -62,7 +63,11 @@ struct Watcher: Codable, Equatable, Identifiable, Sendable {
 
 /// Where a finding came from.
 enum WatchSource: String, Codable, Hashable, Sendable, CaseIterable {
-    case news, calendar, reminders
+    case news, calendar, reminders, email, notification
+
+    /// Handed over by the wearer's own Shortcut rather than read by the app. Only that something was
+    /// found, where and when is kept: no words, and nothing made from them.
+    var isMessage: Bool { self == .email || self == .notification }
 }
 
 /// One thing told to the wearer, or tried to be.
@@ -71,7 +76,7 @@ struct WatchFinding: Codable, Equatable, Identifiable, Sendable {
     let at: Date
     /// Nil for the question after 30 days, which was found nowhere.
     let source: WatchSource?
-    /// The headline or the entry's title: text from outside, or empty.
+    /// The headline or the entry's title: text from outside. Empty for an email or a notification.
     let text: String
     /// Who published the headline, as the news feed names them.
     var publisher: String?
@@ -92,7 +97,7 @@ struct WatchFinding: Codable, Equatable, Identifiable, Sendable {
 
     var isStillWaiting: Bool { source == nil }
     /// What they were waiting for, by every word they gave.
-    var isUrgent: Bool { (source == .calendar || source == .reminders) && isCertain }
+    var isUrgent: Bool { source != nil && source != .news && isCertain }
 }
 
 /// The wearer's words as they are compared.

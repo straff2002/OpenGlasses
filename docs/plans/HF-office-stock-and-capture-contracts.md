@@ -409,7 +409,7 @@ within the time budget from the ledger.
 - **Price in a snapshot.** Optional in the schema so a firm can use it; a field a technician might
   read to a customer needs the organisation's say first.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. Domain strings and kind names as tabled above, or fold query and answer into one domain with a
    `kind` discriminator? *Recommend separate domains, as the existing contracts do.*

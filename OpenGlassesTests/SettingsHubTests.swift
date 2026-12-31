@@ -110,6 +110,7 @@ final class SettingsHubTests: XCTestCase {
         // Plan OO: a sound for each moment of a conversation.
         ("SoundsSettingsView", .voice, ["VoiceTriggersSettingsScreen"]),
         // AI & Personality.
+        ("ModelRolePickerScreen", .intelligence, ["AIPersonalitySettingsScreen", "ModelRolesSection"]),
         ("PersonasView", .intelligence, ["AIPersonalitySettingsScreen"]),
         ("PromptPresetsView", .intelligence, ["AIPersonalitySettingsScreen"]),
         ("SmartRoutingView", .intelligence, ["AIPersonalitySettingsScreen"]),

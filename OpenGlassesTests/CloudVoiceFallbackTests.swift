@@ -219,13 +219,13 @@ final class CloudVoiceFallbackTests: XCTestCase {
             for rejection in CloudVoiceRejection.allCases {
                 let told = notice(rejection, from: engine)
                 // The OpenAI, xAI and Gemini keys are saved on the model, so a refused one is
-                // checked there; everything else, and the ElevenLabs key, under Tools & Skills.
-                let onModel = rejection == .keyNotAccepted && engine != .elevenLabs
-                XCTAssertTrue(told.spokenLine.contains(onModel ? CloudVoiceNotice.modelKeysPath : "Tools and Skills"),
+                // checked there; everything else is on Assistant › Voice.
+                let onModel = rejection == .keyNotAccepted && !engine.hasOwnKey
+                XCTAssertTrue(told.spokenLine.contains(onModel ? "model in the app's Settings" : "under Assistant, then Voice."),
                               "\(engine) \(rejection)")
                 XCTAssertTrue(told.spokenLine.contains("built-in voice"), "\(engine) \(rejection)")
                 XCTAssertTrue(told.banner.contains(onModel ? CloudVoiceNotice.modelKeysPath
-                                                   : SettingsHub.path(to: .connections)),
+                                                   : "Settings › Assistant › Voice."),
                               "\(engine) \(rejection)")
             }
         }
@@ -245,12 +245,11 @@ final class CloudVoiceFallbackTests: XCTestCase {
         }
     }
 
-    /// The ElevenLabs wording is the one it has always had.
-    func testTheElevenLabsWordingIsUnchanged() {
+    func testTheElevenLabsWording() {
         XCTAssertEqual(notice(.outOfCredit).spokenLine,
-                       "By the way, your ElevenLabs credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Tools and Skills, then Services and Integrations.")
+                       "By the way, your ElevenLabs credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Assistant, then Voice.")
         XCTAssertEqual(notice(.refused).banner,
-                       "ElevenLabs refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Tools & Skills › Services & Integrations.")
+                       "ElevenLabs refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Assistant › Voice.")
     }
 
     /// With another cloud voice taking over, "the built-in voice" would be untrue.

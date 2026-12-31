@@ -43,6 +43,8 @@ enum ReplyLanguagePolicy {
     ///   multilingual; only an English-only model would limit it.
     /// - OpenAI, xAI and Gemini: their speech models read the text in whatever language it is in
     ///   (the xAI request says `"language": "auto"`, the Gemini model detects it).
+    /// - Inworld detects the language too. Murf's voices each read a list; a reply in a language the
+    ///   chosen one does not read goes to the next voice (`MurfVoiceLanguage`), so it limits nothing.
     /// - Kokoro: the languages of the bundle's lexicons.
     static func languages(of voice: Voice,
                           elevenLabsModel: String = TextToSpeechService.elevenLabsModelID,
@@ -52,7 +54,7 @@ enum ReplyLanguagePolicy {
             return .any
         case .engine(let engine):
             switch engine {
-            case .system, .openAI, .xai, .gemini:
+            case .system, .openAI, .xai, .gemini, .murf, .inworld:
                 return .any
             case .elevenLabs:
                 let model = elevenLabsModel.lowercased()
@@ -85,7 +87,7 @@ enum ReplyLanguagePolicy {
     static func expectedEngine(preference: TTSEnginePreference, configuredCloudVoices: [TTSEngine],
                                kokoroReady: Bool) -> TTSEngine {
         switch preference {
-        case .elevenLabs, .openAI, .xai, .gemini:
+        case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             return preference.cloudEngine ?? .system
         case .kokoro:
             return kokoroReady ? .kokoro : .system
@@ -102,6 +104,8 @@ enum ReplyLanguagePolicy {
         let saved = Config.savedModels
         var configured: [TTSEngine] = []
         if !Config.elevenLabsAPIKey.isEmpty { configured.append(.elevenLabs) }
+        if !Config.murfAPIKey.isEmpty { configured.append(.murf) }
+        if !Config.inworldAPIKey.isEmpty { configured.append(.inworld) }
         if !CloudVoiceCredentials.openAIKey(savedModels: saved, legacyKey: Config.openAIAPIKey).isEmpty {
             configured.append(.openAI)
         }
@@ -112,6 +116,40 @@ enum ReplyLanguagePolicy {
         let kokoroReady = KokoroTTSEngine.isCompiledIn && KokoroModelStore.shared.isModelPresent
         return .engine(expectedEngine(preference: Config.ttsEnginePreference,
                                       configuredCloudVoices: configured, kokoroReady: kokoroReady))
+    }
+
+    // MARK: - When nothing was said
+
+    /// The language to use when the user's words don't say which, named for the prompt: the app's,
+    /// or the voice's fallback when the voice can't speak it. Nil for English, which is what an
+    /// English prompt gets without being asked.
+    ///
+    /// The app's language rather than the phone's: iOS lets one app be set apart from the phone.
+    static func ownLanguage(for clause: Clause, appLanguageCode: String = Config.preferredLanguageCode,
+                            chineseScript: Config.ChineseScript = Config.preferredChineseScript) -> String? {
+        let code: String
+        switch clause {
+        case .followUser: code = appLanguageCode
+        case .limited(_, let fallback): code = fallback
+        }
+        guard code != "en" else { return nil }
+        return PictureDescription.languageName(code: code, chineseScript: chineseScript)
+    }
+
+    /// A photo request the app wrote (the photo button, a Shortcut, a tile), as the model gets it.
+    /// Its English is the app's, not the user's, so it has to name the language to answer in. One
+    /// the user wrote in another language is left alone.
+    static func photoRequest(_ request: String, clause: Clause,
+                             appLanguageCode: String = Config.preferredLanguageCode,
+                             chineseScript: Config.ChineseScript = Config.preferredChineseScript) -> String {
+        guard let own = ownLanguage(for: clause, appLanguageCode: appLanguageCode, chineseScript: chineseScript),
+              TurnReplyLanguage.detect(request, appChineseScript: chineseScript) == nil else { return request }
+        return request + " Answer in \(own), unless this asks for another language."
+    }
+
+    /// `photoRequest` for the voice that will say the answer.
+    @MainActor static func photoRequest(_ request: String) -> String {
+        photoRequest(request, clause: clause(for: directModeVoice()))
     }
 
     // MARK: - The words
@@ -128,11 +166,16 @@ enum ReplyLanguagePolicy {
         return names.dropLast().joined(separator: ", ") + " and " + (names.last ?? "")
     }
 
-    /// The line in the full block. Fixed per outcome.
-    static func text(_ clause: Clause) -> String {
+    /// The line in the full block. Fixed per outcome and app language.
+    static func text(_ clause: Clause, appLanguageCode: String = Config.preferredLanguageCode,
+                     chineseScript: Config.ChineseScript = Config.preferredChineseScript) -> String {
         switch clause {
         case .followUser:
-            return "Answer in the language the user spoke, unless they ask for another."
+            let rule = "Answer in the language the user spoke, unless they ask for another."
+            guard let own = ownLanguage(for: clause, appLanguageCode: appLanguageCode,
+                                        chineseScript: chineseScript) else { return rule }
+            return rule + " The user's own language is \(own): use it when they haven't spoken or it isn't clear "
+                + "which language they used, and for translations unless they name another."
         case .limited(let speaks, let fallback):
             let fallbackName = languageName(fallback)
             if speaks.count <= 1 {
@@ -145,10 +188,15 @@ enum ReplyLanguagePolicy {
     }
 
     /// The same rule in a few words, for the on-device short form.
-    static func shortText(_ clause: Clause) -> String {
+    static func shortText(_ clause: Clause, appLanguageCode: String = Config.preferredLanguageCode,
+                          chineseScript: Config.ChineseScript = Config.preferredChineseScript) -> String {
         switch clause {
         case .followUser:
-            return "Answer in the language the user spoke."
+            guard let own = ownLanguage(for: clause, appLanguageCode: appLanguageCode,
+                                        chineseScript: chineseScript) else {
+                return "Answer in the language the user spoke."
+            }
+            return "Answer in the language the user spoke, or in \(own) when that isn't clear."
         case .limited(let speaks, let fallback):
             let fallbackName = languageName(fallback)
             if speaks.count <= 1 { return "Answer in \(fallbackName), quoting other-language words as said." }

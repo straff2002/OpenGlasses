@@ -223,7 +223,7 @@ same `KeepAskingStore` API, never by calling the model, and is listed as their c
 Everything is on the phone: EventKit reads, a local store, local notifications. No network and no model call
 on any check. Notification text is the wearer's own title, and follows iOS's preview setting (decision 8).
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 Recommendations first. **4–8 were taken as recommended for keep asking (2026-12-31).** 1–3 belong to the rhythm
 and are open.

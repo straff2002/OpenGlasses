@@ -193,7 +193,7 @@ growth, relaunch-after-kill sweep.
 - **Social risk.** Always-on capture is sensitive even when local; off by default, visible, and
   hard-disabled in clinical settings.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Ring shape: (B) raw local ring with filtered exits (recommended) or (A) relay-fed.** B adds a
    new exempt scope with the "local, private, expiring storage is not egress" argument; A is simpler

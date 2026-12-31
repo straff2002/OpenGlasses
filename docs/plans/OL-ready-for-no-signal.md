@@ -2,7 +2,7 @@
 
 **Status:** 🚧 P0 built 2026-12-21 (headless, draft PR; CI and a Release build owed). Decisions 2 and 5
 used as recommended for P0, still open for the owner. The other five decisions open (§ Decisions for
-Greig).
+The owner).
 Order: P0, then P1–P3 in any order, then P4, then P5. Each phase is its own PR.
 **Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get the same
 answers with no signal as with it.
@@ -244,7 +244,7 @@ and gets a route. The two riders run in the model suite. Recorded as a phone che
 - P4: one PR, medium (a screen).
 - P5: a phone pass, no code unless it finds something.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. **Rates for everyone.** *Recommended: keep every rate fetched, for every wearer, and answer with
    no signal from it, saying its age. Fetch the trip's currencies ahead only in a trip window.*

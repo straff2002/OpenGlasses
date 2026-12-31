@@ -1,10 +1,14 @@
 import Foundation
 
-/// One of the TTS engines OpenGlasses can speak through: four cloud voices, the on-device neural
+/// One of the TTS engines OpenGlasses can speak through: six cloud voices, the on-device neural
 /// Kokoro, and the built-in AVSpeechSynthesizer.
 enum TTSEngine: String, CaseIterable, Equatable {
     /// ElevenLabs cloud TTS — best quality, paid, needs a key + network.
     case elevenLabs
+    /// Murf's fast speech model — paid, with a key of its own (Plan PN).
+    case murf
+    /// Inworld's fast speech model — paid, with a key of its own (Plan PN).
+    case inworld
     /// OpenAI's speech endpoint — paid API credit on the OpenAI key the LLM already uses.
     case openAI
     /// xAI's speech endpoint — the saved xAI key, or the connected xAI account.
@@ -17,9 +21,13 @@ enum TTSEngine: String, CaseIterable, Equatable {
     /// iOS `AVSpeechSynthesizer` — robotic but always available (no key, no model, no network).
     case system
 
-    /// The cloud voices, in the order `.auto` tries them. Gemini comes last (Plan JZ): each is
-    /// tried only with its key saved, so a Gemini key turns the Gemini voice on.
-    static let cloudVoices: [TTSEngine] = [.elevenLabs, .openAI, .xai, .gemini]
+    /// The cloud voices, in the order `.auto` tries them. The voices with a key of their own come
+    /// first (Plan PN): someone who added one wants it, while the OpenAI, xAI and Gemini keys were
+    /// saved for chat. Gemini comes last (Plan JZ). Each is tried only with its key saved.
+    static let cloudVoices: [TTSEngine] = [.elevenLabs, .murf, .inworld, .openAI, .xai, .gemini]
+
+    /// Whether this voice's key is typed in the voice settings, rather than saved with a chat model.
+    var hasOwnKey: Bool { [.elevenLabs, .murf, .inworld].contains(self) }
 
     /// Whether this engine sends the reply text off the phone.
     var isCloud: Bool { Self.cloudVoices.contains(self) }
@@ -28,6 +36,8 @@ enum TTSEngine: String, CaseIterable, Equatable {
     var vendorName: String? {
         switch self {
         case .elevenLabs: return "ElevenLabs"
+        case .murf: return "Murf"
+        case .inworld: return "Inworld"
         case .openAI: return "OpenAI"
         case .xai: return "xAI"
         case .gemini: return "Gemini"
@@ -39,6 +49,8 @@ enum TTSEngine: String, CaseIterable, Equatable {
     var speechRoute: NetworkRoute? {
         switch self {
         case .elevenLabs: return .elevenLabsSpeechSynthesis
+        case .murf: return .murfSpeechSynthesis
+        case .inworld: return .inworldSpeechSynthesis
         case .openAI: return .openAISpeechSynthesis
         case .xai: return .xaiSpeechSynthesis
         case .gemini: return .geminiSpeechSynthesis
@@ -55,6 +67,10 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
     case auto
     /// Prefer the ElevenLabs cloud voice (graceful fallback to Kokoro then system).
     case elevenLabs
+    /// Prefer the Murf cloud voice (graceful fallback to Kokoro then system).
+    case murf
+    /// Prefer the Inworld cloud voice (graceful fallback to Kokoro then system).
+    case inworld
     /// Prefer the OpenAI cloud voice (graceful fallback to Kokoro then system).
     case openAI
     /// Prefer the xAI cloud voice (graceful fallback to Kokoro then system).
@@ -72,6 +88,8 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .auto: return String(localized: "Auto")
         case .elevenLabs: return String(localized: "Cloud (ElevenLabs)")
+        case .murf: return String(localized: "Cloud (Murf)")
+        case .inworld: return String(localized: "Cloud (Inworld)")
         case .openAI: return String(localized: "Cloud (OpenAI)")
         case .xai: return String(localized: "Cloud (xAI)")
         case .gemini: return String(localized: "Cloud (Gemini)")
@@ -85,8 +103,10 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
 
     func detail(now: Date) -> String {
         switch self {
-        case .auto: return String(localized: "Use the best voice available: a cloud voice if one is set up (ElevenLabs, then OpenAI, then xAI, then Gemini), then on-device Kokoro, then the iOS voice.")
+        case .auto: return String(localized: "Use the best voice available: a cloud voice if one is set up (ElevenLabs, then Murf, Inworld, OpenAI, xAI and Gemini), then on-device Kokoro, then the iOS voice.")
         case .elevenLabs: return String(localized: "Prefer ElevenLabs cloud voices. Falls back to on-device or the iOS voice when unavailable.")
+        case .murf: return String(localized: "Prefer the Murf cloud voice. Falls back to on-device or the iOS voice when unavailable — never another paid cloud.")
+        case .inworld: return String(localized: "Prefer the Inworld cloud voice. Falls back to on-device or the iOS voice when unavailable — never another paid cloud.")
         case .openAI:
             let detail = String(localized: "Prefer the OpenAI cloud voice, paid from your OpenAI API credit. Falls back to on-device or the iOS voice when unavailable — never another paid cloud.")
             return OpenAIVoiceRetirement.pickerNote(now: now).map { "\(detail) \($0)" } ?? detail
@@ -101,6 +121,8 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
     var cloudEngine: TTSEngine? {
         switch self {
         case .elevenLabs: return .elevenLabs
+        case .murf: return .murf
+        case .inworld: return .inworld
         case .openAI: return .openAI
         case .xai: return .xai
         case .gemini: return .gemini
@@ -112,7 +134,7 @@ enum TTSEnginePreference: String, CaseIterable, Identifiable, Codable {
 /// Pure engine-selection policy for `TextToSpeechService` (Additional Capabilities #1 — the headline
 /// Kokoro tier). Given what's *available* (each cloud voice's credential + online, Kokoro model
 /// present), the user's preference, and the utterance urgency, it produces the ordered fallback chain
-/// the service walks (`ElevenLabs → OpenAI → xAI → Gemini → Kokoro → AVSpeech` at most), trying each engine
+/// the service walks (`ElevenLabs → Murf → Inworld → OpenAI → xAI → Gemini → Kokoro → AVSpeech` at most), trying each engine
 /// until one succeeds.
 ///
 /// No `TextToSpeechService` / SDK / audio state is touched here — it's a value computation, so the
@@ -133,19 +155,28 @@ enum TTSEngineSelector {
         var xaiReady: Bool
         /// A Gemini key on Google's own host present **and** online **and** not quota-exhausted.
         var geminiReady: Bool
+        /// Murf key present **and** online **and** not latched off.
+        var murfReady: Bool
+        /// Inworld key present **and** online **and** not latched off.
+        var inworldReady: Bool
 
         init(elevenLabsReady: Bool, kokoroReady: Bool,
-             openAIReady: Bool = false, xaiReady: Bool = false, geminiReady: Bool = false) {
+             openAIReady: Bool = false, xaiReady: Bool = false, geminiReady: Bool = false,
+             murfReady: Bool = false, inworldReady: Bool = false) {
             self.elevenLabsReady = elevenLabsReady
             self.kokoroReady = kokoroReady
             self.openAIReady = openAIReady
             self.xaiReady = xaiReady
             self.geminiReady = geminiReady
+            self.murfReady = murfReady
+            self.inworldReady = inworldReady
         }
 
         func isReady(_ engine: TTSEngine) -> Bool {
             switch engine {
             case .elevenLabs: return elevenLabsReady
+            case .murf: return murfReady
+            case .inworld: return inworldReady
             case .openAI: return openAIReady
             case .xai: return xaiReady
             case .gemini: return geminiReady
@@ -181,7 +212,7 @@ enum TTSEngineSelector {
         switch preference {
         case .auto:
             order = TTSEngine.cloudVoices + [.kokoro, .system]
-        case .elevenLabs, .openAI, .xai, .gemini:
+        case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             // A chosen cloud voice falls back to the phone, never to a different paid cloud: the
             // wearer picked whose account pays for the voice.
             order = [preference.cloudEngine ?? .elevenLabs, .kokoro, .system]

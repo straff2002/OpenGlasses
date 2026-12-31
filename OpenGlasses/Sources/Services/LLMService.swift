@@ -1004,7 +1004,7 @@ class LLMService: ObservableObject {
             IDENTIFY & OCR:
             When the user asks to "identify", "read", "OCR", or "what does this say", carefully read ALL text visible in what they are looking at.
             - For signs, menus, labels, documents: transcribe the text accurately.
-            - For foreign language text (e.g. Japanese, Chinese, Korean, Arabic, etc.): first transcribe the original text, then provide a translation into the user's language (English by default). Format as: "[Original text] — [Translation]".
+            - For foreign language text (e.g. Japanese, Chinese, Korean, Arabic, etc.): first transcribe the original text, then provide a translation into the user's language (\(ReplyLanguagePolicy.ownLanguage(for: replyLanguage) ?? "English") by default). Format as: "[Original text] — [Translation]".
             - For objects, products, landmarks: describe what you see and identify it.
             - For barcodes/QR codes: note their presence even if you can't decode them.
             """

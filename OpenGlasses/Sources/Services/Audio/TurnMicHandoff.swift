@@ -42,7 +42,7 @@ enum TurnMicHandoff {
     ///
     /// - The conversation mic is the phone → phone.
     /// - Glasses the wearer stood down from, or has taken off (worn == false), are not where the
-    ///   request will come from → phone directly, no waiting (Greig, 2026-10-01: off the face with
+    ///   request will come from → phone directly, no waiting (the owner, 2026-10-01: off the face with
     ///   the link up, replies go to the phone).
     /// - The route's port is not there at all (glasses away, earbuds in their case) → phone
     ///   directly: waiting two seconds for a device that is not in the list helps nobody.

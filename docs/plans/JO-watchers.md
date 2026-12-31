@@ -1,10 +1,13 @@
 # Plan JO — Watchers ("tell me the score", "tell me when they announce a show near here", "I'm waiting on a letter")
 
 **Status:** 🚧 The [first build](#first-build-what-goes-in-it-2026-12-31) built 2026-12-31, headless: news on
-a topic, and something awaited in the calendar and Reminders, checked with the app open or closed. Its
+a topic, and something awaited in the calendar and Reminders, checked with the app open or closed.
+What is awaited is also looked for in the [email and notifications](#email-and-notifications-2026-12-31) the
+wearer's own Shortcuts hand over. Its
 [device pass](#as-built-2026-12-31) is owed. Scores, shows, local news, alerts, suggestions, errands and location
-wakes are not built. Drafted 2026-10-21; owner decisions taken the same day,
-see [Decisions](#decisions-for-greig-taken-2026-10-21). Errands and the leaving-home offer added
+wakes are not built. A [score provider](#scores-the-provider-proposed-2027-01-01) was proposed 2027-01-01 and
+waits for the owner. Drafted 2026-10-21; owner decisions taken the same day,
+see [Decisions](#decisions-for-the-owner-taken-2026-10-21). Errands and the leaving-home offer added
 2026-10-31 as P4; their decisions are still [open](#errand-decisions-open).
 **Builds on:** `AgentScheduler` (typed tasks, as Plan [IW](IW-goals-and-activity-trail.md) P2's goal
 check-ins), `AgentNotificationQueue`, Plan [BZ](BZ-notification-digest.md) (digest, `NotificationPriority`),
@@ -305,7 +308,8 @@ the first build is P0 with that wake, and the part of P3 that needs no new sourc
 **Two sources worth a decision now that they exist.** Plan [OW](OW-a-catalogue-of-shortcuts.md) hands
 Avenkin unread mail once a day and, for apps the wearer picks, each notification as it arrives. An
 expectation could be matched against both on the phone and stored from neither. That is where most awaited
-things turn up. Decision 5 below left mail out, so neither is in this build.
+things turn up. Decision 5 below left mail out of the first build. The owner has since said yes to both, on those
+terms: see [Email and notifications](#email-and-notifications-2026-12-31).
 
 ### As built (2026-12-31)
 
@@ -336,6 +340,102 @@ What the design left open:
 **Device pass, owed:** a topic found with the phone locked and the app closed; the notification in quiet hours;
 an awaited thing added to the calendar on another device; the first question for the calendar and Reminders;
 "why did you tell me that?"; and what a week of hourly calendar checks costs in battery.
+
+### Email and notifications (2026-12-31)
+
+The owner's decision: look in both, matched on the phone, with nothing stored. Avenkin still can't read either. It
+looks in what the wearer's own Shortcuts already hand it (Plan [OW](OW-a-catalogue-of-shortcuts.md)): the unread mail
+in the daily "Avenkin Check Email", and each notification from an app in Read Notifications Aloud. `WatchMessage` reads
+them, `WatchMatcher.look` decides and `WatchRunner.look` tells.
+
+- **What counts.** At least half the telling words in who an email is from and its subject, or more than half anywhere
+  in it. A notification has no such parts, so more than half. "Might be" is said unless every word is there.
+- **What is kept.** That something was found, whether in an email or a notification, and when. No words, and nothing
+  made from them, not even the digest of a title that a calendar entry leaves: Read Notifications Aloud promises that.
+- **Not twice.** With nothing kept to know a message by, the time does it. Mail dated before the wait began, or before
+  the last one told for certain, is not it. At most one is told a day, and a second only when the first was a "might
+  be" and this one has every word.
+- **Told by a notification, never said.** Its words are in that notification and nowhere else: not in the digest, the
+  Watching screen or an answer to "why did you tell me that?". Saying them could send another app's words to a voice
+  service.
+- **No model.** The look comes before the email review, so it works when the review has no model to run on.
+- **Left out.** Anything that looks like a sign-in code, an app switched off in Read Notifications Aloud, and Avenkin's
+  own notifications. The daily message check isn't looked in: that wasn't asked.
+
+**Owed on a phone:** an awaited email found by the daily check with the phone locked, and one found in a real
+notification with Avenkin closed.
+
+## Scores: the provider, proposed (2027-01-01)
+
+Not built. This is the terms-and-coverage check decision 2 asked for, New Zealand first. Prices, terms and scores were
+read on 2027-01-01. It needs the owner's yes, and one reply from the provider, before any code.
+
+**Proposal: TheSportsDB, on its Small Business plan ($20 a month).** Its terms are the only ones read that clearly
+allow a paid App Store app:
+
+- A Premium or Business subscription may be used commercially, including in an app sold on an app store. The free key
+  may not be used in a published app.
+- Results may be kept in our own store. There is no limit on how many people use the app, only on requests: 120 a minute
+  for the whole app on this plan.
+- Crediting them is welcome and not required. Team badges need a licence each, so none are shown.
+- The API may not be resold, "including by ... charging others to access our API through a proxy".
+
+| Provider | Price | Why or why not |
+|---|---|---|
+| **TheSportsDB** | $9 or $20 a month | Terms allow it. Covers the New Zealand competitions below. Its scores are entered by volunteers. |
+| Goalserve | Rugby $150 a month; all sports $800 a month | Lists Super Rugby and the NRL. Its terms don't mention apps, showing scores or keeping them. |
+| Sportmonks | Cricket from €29 a month | Terms allow only personal, non-commercial use without written consent. |
+| API-Sports | Not read | Its site refused the check. Lists the NPC and Super Rugby Aupiki in search results. |
+
+**What was there on the day**, from its public test key, which shows home games only:
+
+| Team or competition | Last result found | Score |
+|---|---|---|
+| All Blacks | 10 October 2026, Australia | 50–19 |
+| Warriors (NRL) | 20 September 2026, Knights | 10–12 |
+| NPC | 26 October 2026 | Yes |
+| Super Rugby | 20 June 2026 | Yes. Next season starts 12 February 2027 |
+| A-League | 31 December 2026 | 2–5 |
+| Netball, ANZ Premiership | 14 June 2026, Steel v Tactix | 56–54 |
+| Super Smash | 30 December 2026 | 160–224 |
+| **Black Caps** | 26 November 2026, India | **None, and no "finished" mark** |
+| **Silver Ferns** | No team found | **None** |
+
+So rugby, league, football and netball clubs can be offered. Black Caps and Silver Ferns can't be promised from this
+source.
+
+**How it would work.** The phone never calls the provider. A small service of ours reads each league every five minutes
+while it has games on, and publishes one file a league: fixtures and final scores, nothing else.
+
+- The provider's key never ships in the app, where anyone could read it out.
+- The phone fetches a whole league, so neither the provider nor our service learns which team someone follows.
+- Requests depend on the number of leagues, not the number of people. Twenty leagues every five minutes is 4 a minute.
+
+**Final scores only.** The live scores it sells are listed for football, American football, basketball, baseball and ice
+hockey, not rugby, league or netball. Half-time scores come out of the first version.
+
+**A wrong score is worse than a late one.** A score is told only when the game is marked finished and both numbers are
+there, and are the same on two readings ten minutes apart. If it isn't there three hours after the start, asking gets "I
+don't have the score yet", and nothing is guessed from headlines.
+
+**Children's games.** No provider has them. The team's own calendar gives the time and when to leave, which My Day and
+reminders already do. Scores would come from the team app's notifications, through Read Notifications Aloud. The
+app never offers to watch for one.
+
+**Before paying:**
+
+1. Ask the provider in writing whether a service that passes cached results to our own app's customers is allowed. The
+   proxy sentence above is about reselling, but it is close enough to ask.
+2. Measure how long after full time a score appears, for ten games. The A-League and Super Smash are being played now;
+   rugby and league start in February.
+3. Confirm with a paid key that away games come through.
+
+**Decisions (open):**
+
+- **S1. This provider, at $20 a month, if those three checks pass?** Recommend yes.
+- **S2. Our own service in between?** Recommend yes, for the key and for privacy.
+- **S3. Which competitions first?** Recommend Super Rugby, NRL, NPC, All Blacks tests, the A-League and the ANZ Premiership.
+- **S4. Other countries?** Recommend none until New Zealand has worked through one season's start.
 
 ## Phases (one PR each)
 
@@ -388,7 +488,7 @@ phone tier, never a prerequisite for it — every watcher in this plan works pho
   area only, and keep the watcher list on the device.
 - **Expectation false positives.** A weak match is said as "might be"; a match always names where.
 
-## Decisions for Greig (taken 2026-10-21)
+## Decisions for the owner (taken 2026-10-21)
 
 1. **Agent Mode gate — none.** Watchers, suggestions and expectations all work without Agent Mode.
    Suggestions keep their own switch ("suggest things to watch") so they can be turned off alone.
@@ -399,7 +499,8 @@ phone tier, never a prerequisite for it — every watcher in this plan works pho
 4. **Hyper-local — the same, regional:** local news for the suburb from the country's news feed plus
    the official alert feeds the catalogue lists (seeded from the WMO register); no police-scanner or
    crime-report aggregators.
-5. **Mail — not in this plan.** No mail source and no mail phase; expectations and digging use
+5. **Mail — not in this plan.** *Changed 2026-12-31: looked in when the wearer's own Shortcut hands it over, see
+   [above](#email-and-notifications-2026-12-31).* No mail source and no mail phase; expectations and digging use
    calendar, reminders and the gateway's events.
 6. **Daily cap — 3** spoken findings a day, ≥ 60 min apart, the rest in the digest.
 7. **Always-on tier — its own plan later**, after P2's device pass shows what the phone tier delivers.
@@ -415,5 +516,6 @@ phone tier, never a prerequisite for it — every watcher in this plan works pho
 ## Out of scope
 
 Inferring watchers without asking; reading other apps' notifications (iOS does not allow it);
-live play-by-play; ticket purchase; scanner/crime feeds; any model call on a routine check; reading mail;
+live play-by-play; ticket purchase; scanner/crime feeds; any model call on a routine check; a mail source of the
+app's own;
 the always-on tier (see above).

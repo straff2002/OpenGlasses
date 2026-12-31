@@ -391,6 +391,8 @@ All settings are in-app — no source code editing needed.
 | DeepSeek | DeepSeek LLM | [platform.deepseek.com](https://platform.deepseek.com/) |
 | Mistral AI | Mistral LLM | [admin.mistral.ai](https://admin.mistral.ai/plateforme/api-keys) |
 | ElevenLabs | Natural TTS | [elevenlabs.io](https://elevenlabs.io/) |
+| Murf | Natural TTS (Falcon 2.1; key starts `ap2_`) | [murf.ai/api](https://murf.ai/api/dashboard) |
+| Inworld | Natural TTS (TTS-2 Flash) | [platform.inworld.ai](https://platform.inworld.ai/api-keys) |
 | Perplexity | Web search | [perplexity.ai/settings/api](https://perplexity.ai/settings/api) |
 
 ### ChatGPT subscription sign-in
@@ -417,11 +419,19 @@ API, so the model works like a keyed one — photos and tools included — and *
 models** lists the chat models the account can use. A key typed into the model is always used
 instead of the sign-in. The account credentials are stored in Keychain on this device only.
 
-### Services (Settings → Connections → Services & Integrations)
+### Voice (Settings → Assistant → Voice)
+
+| Voice | Settings |
+|---------|----------|
+| **ElevenLabs, Murf, Inworld** | API key + voice list, or a voice ID |
+| **OpenAI, xAI, Gemini** | Voice; the key is the one saved with the chat model |
+| **Kokoro** | On-device download (~185 MB) |
+| **iOS voice** | Any installed system voice |
+
+### Services (Settings → Tools & Skills → Services & Integrations)
 
 | Service | Settings |
 |---------|----------|
-| **ElevenLabs** | API key + voice selection (24 voices) |
 | **Web Search** | Optional Perplexity / Tavily / Brave keys + SearXNG instance URL. Order: Perplexity → Tavily → Brave → SearXNG → Tavily free tier (keyless) → DuckDuckGo |
 | **Live Streaming** | Platform + RTMP URL + stream key + chat read-aloud (Twitch channel, rate, mentions-only) |
 | **OpenClaw** | Enable + connection mode + host/port + token |

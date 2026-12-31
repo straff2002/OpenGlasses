@@ -254,7 +254,7 @@ LE's or LG's handler) and lists each press with the app's state when it arrived 
 since launch: `background` a few seconds after launch means the press woke a killed app, which also
 answers check 1 for a notification launch. Added 2026-11-12, before the device pass.
 
-## Decisions for Greig (open)
+## Decisions for the owner (open)
 
 1. **Ask for a wake only when a participant wants one** (no request at all otherwise)?
    *Recommend yes:* a wake with nothing to do costs battery and earns nothing.

@@ -36,7 +36,7 @@ assignment), [`office-folders.md`](../../Contracts/office-folders.md),
 
 ## Trigger
 
-Greig, 2026-10-04: "how near are we to sending jobs, notes and manuals to phones, and job reports
+The owner, 2026-10-04: "how near are we to sending jobs, notes and manuals to phones, and job reports
 and transcripts back to the office from the device?" The pieces exist as contracts, a Go
 transport and verifiers, but they are spread over several plans and none of them reaches a
 technician yet. This plan puts them in one order, says what each step needs before it can start,
@@ -74,7 +74,7 @@ transcript, and the office imports them by hand.
 Each phase is one PR, pure core first, and ends at its exit test. A phase marked *contract first*
 does not start in Swift until its contract and fixtures are merged in `Contracts/`.
 
-**Sequence (decided by Greig, 2026-10-04).** The phase letters are kept so other documents'
+**Sequence (decided by the owner, 2026-10-04).** The phase letters are kept so other documents'
 references stay true; the order of work is:
 
 1. **P0** — built.
@@ -727,13 +727,13 @@ relaunch and a route change in the middle of each.
 ## What this plan does not do
 
 - When written, it did not make the transport part of the default build. **Changed 2026-12-07
-  (Greig):** every build links it, store builds included, ahead of a device run, and it stays idle
+  (the owner):** every build links it, store builds included, ahead of a device run, and it stays idle
   until the phone joins an office. `OPENGLASSES_OFFICE_TRANSPORT=0` leaves it out of a checkout.
   The encryption record is [`docs/encryption-export.md`](../encryption-export.md).
 - It promises no background delivery: a phone exchanges files when the app is allowed to run.
 - It does not design the office side; requirements on the office are in the contracts.
 
-## Decisions (Greig, 2026-10-04)
+## Decisions (the owner, 2026-10-04)
 
 1. **Job attachments travel in `bulk`,** after the job. Manuals must be able to come with a job
    when the phone does not already hold them, so the `bulk` folder and manuals are brought

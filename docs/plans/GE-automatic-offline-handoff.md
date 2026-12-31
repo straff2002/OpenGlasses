@@ -245,7 +245,7 @@ mid-sentence; lift/tunnel flapping; captive portal; phone locked in pocket for e
   `answeredOnDevice` note lets the cloud model correct it on return.
 - **Probe privacy.** The probe carries no user content and goes only to the host already in use.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. Return hysteresis: **20 s stable + one probe** (recommended) vs. faster return.
 2. Background ladder: allow the llama.cpp CPU tier at all, pending device numbers? *Recommend

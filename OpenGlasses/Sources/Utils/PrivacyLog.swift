@@ -1660,7 +1660,7 @@ enum PrivacyLog {
     // Route, format and interruption events are public operation class, and this app's audio
     // graph is genuinely hard to diagnose without them — half the hard-won behaviour in the
     // capture path was found by reading these lines off a device. Port *names* are the exception:
-    // "Greig's Ray-Ban Meta" names a person and their hardware, so a device is a fingerprint
+    // "Sam's Ray-Ban Meta" names a person and their hardware, so a device is a fingerprint
     // while its port *type* (`BluetoothLE`, `BuiltInMic`) is a token.
 
     enum AudioSubsystem: String {

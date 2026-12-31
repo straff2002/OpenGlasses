@@ -142,7 +142,7 @@ forget requires confirmation).
   content-free digest tombstone per forgotten fact (like `ToolDefinitionDigestStore`) so inferred
   writes of the same fact are dropped; told-me writes still win.
 
-## Decisions for Greig
+## Decisions for the owner
 
 1. Confirm GG as DX's first cut (DX keeps conversation search and export). *Recommended.*
 2. Tombstones to stop re-inference of forgotten facts — yes (recommended) or no.
@@ -154,7 +154,7 @@ forget requires confirmation).
 
 ## Implementation notes (2026-10-01)
 
-Decisions taken (Greig: the plan's recommendations): GG is DX's first cut; tombstones yes; forgetting
+Decisions taken (the owner: the plan's recommendations): GG is DX's first cut; tombstones yes; forgetting
 *offers* to delete the originating conversation, never automatically; inferred diary observations
 under Other with an "inferred" badge; voice summary = counts + three recent facts.
 
