@@ -1,12 +1,31 @@
 {
   "apple" : {
     "definitions" : {
+      "activity" : {
+        "description" : "Jobs this assistant did, will do, or needs the user for.",
+        "parameters" : {
+          "properties" : {
+            "action" : {
+              "enum" : [
+                "today",
+                "next",
+                "waiting"
+              ],
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "action"
+          ],
+          "type" : "object"
+        }
+      },
       "brightness" : {
-        "description" : "Adjust the device screen brightness. Set to a specific level or use presets like 'max', 'min', 'half', 'dim', 'bright'.",
+        "description" : "Make the phone's screen brighter or dimmer.",
         "parameters" : {
           "properties" : {
             "level" : {
-              "description" : "Brightness level: a number 0-100, or preset: 'max', 'min', 'half', 'dim', 'bright', 'up', 'down'",
+              "description" : "0 to 100, up or down",
               "type" : "string"
             }
           },
@@ -17,11 +36,11 @@
         }
       },
       "calculate" : {
-        "description" : "Evaluate a mathematical expression. Supports +, -, *, /, parentheses, and decimal numbers.",
+        "description" : "Work out a sum or percentage.",
         "parameters" : {
           "properties" : {
             "expression" : {
-              "description" : "The math expression to evaluate, e.g. '(45 * 2) + 100 / 4'",
+              "description" : "e.g. 240 * 0.18",
               "type" : "string"
             }
           },
@@ -32,50 +51,45 @@
         }
       },
       "calendar" : {
-        "description" : "The user's iPhone calendar: read what's on, and add, move, change or delete events, or undo the last change. To change one, give words from its title in 'search'. If several fit, nothing changes and you get their ids. A task to be reminded of is 'reminder'.",
+        "description" : "Read or change the calendar.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "today, tomorrow, next, upcoming, create, move (day or time), update (title, place, length), delete or undo.",
-              "type" : "string"
-            },
-            "current_date" : {
-              "description" : "Day that event is on now, to narrow search. Never the new day.",
-              "type" : "string"
-            },
-            "date" : {
-              "description" : "New event's day, or the day to move to: '2026-03-18', 'tomorrow' or a weekday.",
-              "type" : "string"
-            },
-            "duration_minutes" : {
-              "description" : "60 if not given for a new event.",
-              "type" : "integer"
-            },
-            "event_id" : {
-              "description" : "An id you were given.",
-              "type" : "string"
-            },
-            "location" : {
-              "type" : "string"
-            },
-            "scope" : {
-              "description" : "Repeating event: this one (default), or it and later ones.",
+              "description" : "upcoming: next 7 days",
               "enum" : [
-                "this",
-                "future"
+                "today",
+                "tomorrow",
+                "next",
+                "upcoming",
+                "create",
+                "move",
+                "update",
+                "delete",
+                "undo"
               ],
               "type" : "string"
             },
+            "current_date" : {
+              "description" : "Day that one is on now",
+              "type" : "string"
+            },
+            "date" : {
+              "description" : "New day: tomorrow, Friday or YYYY-MM-DD",
+              "type" : "string"
+            },
+            "duration_minutes" : {
+              "type" : "integer"
+            },
             "search" : {
-              "description" : "Event to change: words from its title now.",
+              "description" : "To change one: its title",
               "type" : "string"
             },
             "start_time" : {
-              "description" : "Start, or new start: '15:00' or '3pm'.",
+              "description" : "e.g. 3pm",
               "type" : "string"
             },
             "title" : {
-              "description" : "A new event's title, or the new title.",
+              "description" : "New event's title",
               "type" : "string"
             }
           },
@@ -86,11 +100,11 @@
         }
       },
       "deliver_report" : {
-        "description" : "Send the job report for the active Field Assist session — \"send the job report to base\", \"email this to the office\", \"message the job to Dave\", \"share the report\". Pass 'channel' (email, messages, whatsapp, telegram, share, endpoint, workiz) when the technician names one; omit it to use Workiz for an eligible finished job with no named recipient, or the organisation's default otherwise. Workiz receives report text. Pass 'to' with a contact name, email address or phone number when they name somebody; leave it out to use the configured recipients. The report is the deterministic work record — the same one 'read back the job' speaks — with the work order PDF and the JSON record attached on channels that can carry a file; WhatsApp and Telegram get the short summary and the job reference. The composer opens on the technician's phone with everything filled in and **they** tap Send; nothing leaves the device until they do. Parts requests included in the report are marked sent once it goes. Clips chosen at close travel as files of their own where the channel can take them; one that is over that channel's size limit is named in the report and offered through the share sheet instead of being dropped. If the channel is not allowed for this job, the tool says so and names the ones that are. Works on the open job, or — when none is open — on the job just closed in this conversation, as long as its report has not gone yet, so \"close the job and send the report\" works in either order. It never reopens a closed job. A parts order is not the job report: to email the office an order for a part, call parts_request with action 'send' instead.",
+        "description" : "Send the job's report.",
         "parameters" : {
           "properties" : {
             "channel" : {
-              "description" : "How to send it. Omit for the eligible Workiz job or the organisation's default.",
+              "description" : "Only if named",
               "enum" : [
                 "email",
                 "messages",
@@ -103,7 +117,7 @@
               "type" : "string"
             },
             "to" : {
-              "description" : "Who to send it to — a contact name, an email address, or a phone number. Omit to use the configured recipients.",
+              "description" : "Name, email or phone number, if said",
               "type" : "string"
             }
           },
@@ -113,92 +127,41 @@
           "type" : "object"
         }
       },
+      "device_info" : {
+        "description" : "The phone's battery level and storage.",
+        "parameters" : {
+          "properties" : {
+
+          },
+          "required" : [
+
+          ],
+          "type" : "object"
+        }
+      },
       "field_session" : {
-        "description" : "Start, pause, resume, end, update, or query a Field Assist session for grounded, domain-specific technical support including installed custom vaults. Sessions load a knowledge vault and emit an audit log. Use 'start' when the technician begins work on equipment, 'set_job_reference' whenever the technician gives or corrects a job/work-order number, 'set_job_details' when they name or rename the open job (\"call it…\", \"name it…\", \"the job name is…\"), and 'end' only when they say to end, close, finish or cancel the job. Only confirm that a job reference was recorded after this tool action succeeds. Use 'recall' to retrieve older technician reports, readings and task results for the current equipment when they are absent from the working context. Reports are not independently verified. Read subsequent records for corrections; paginate until the relevant record is complete. For the user's default vault, omit vault or use 'default'. Use 'vaults' to discover installed vault IDs, names and the configured default. Never substitute another vault after a failure without the user's choice. An equipment/asset name does not select its knowledge vault. The default applies to new jobs only, and an open job keeps its vault: never end a job to change its vault or its name — ask the technician; a different vault applies to their next job. 'next_unit' when the technician moves to another machine on the same job (\"next unit\", \"now the second furnace\") — pass 'unit' with its model if they say it, as said; work from then on is recorded against that unit. 'separate_earlier_work' when the technician says work done before the first unit was identified was on a different machine (\"that was a different unit\", \"the earlier work was on the other furnace\"): the earlier work stays on an unidentified unit of its own and the identified machine becomes a separate unit. Only after an identification reply said earlier work was attached to it. Jobs ahead: 'add_upcoming_job' records a job the technician describes before going there (\"next job: 1007, no heat, Smith Street\") — pass only the fields they actually said, word for word, and never fill one in; 'brief_next_job' has the app read the cited brief aloud; 'brief_more' reads one section of it in full. For directions to it, use get_directions with next_job.",
+        "description" : "Start, pause, resume or end a Field Assist job. End only when told to.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'start' to begin a new session, 'set_job_reference' to record or correct its job/work-order number, 'set_job_details' to name or rename the open job (and optionally its job_reference), 'next_unit' to move to another machine on the same job, 'separate_earlier_work' when work recorded before the first identification was on a different machine, 'pause' to pause billing, 'resume' to continue, 'end' to finish (only when the technician asks to end, close, finish or cancel the job), 'status' to query the active session, 'list' for history, 'recall' for older current-equipment records, 'vaults' for installed vault IDs/names and the configured default, 'escalate' to flag the session for a human expert (only when the technician asks for a person or says yes to your offer), 'export' to produce a work-order PDF + audit JSON, 'add_upcoming_job' to record a job ahead, 'brief_next_job' to have the app read the next job's brief aloud, 'brief_more' to read one section of it in full.",
+              "enum" : [
+                "start",
+                "pause",
+                "resume",
+                "end",
+                "status"
+              ],
               "type" : "string"
-            },
-            "address" : {
-              "description" : "On add_upcoming_job: the site address, exactly as said. Never looked up or completed.",
-              "type" : "string"
-            },
-            "asset_id" : {
-              "description" : "Optional equipment/asset identifier (e.g. 'Unit 47B', 'Carrier 30RB s/n 1234').",
-              "type" : "string"
-            },
-            "contact" : {
-              "description" : "On add_upcoming_job: the site contact, exactly as said.",
-              "type" : "string"
-            },
-            "customer" : {
-              "description" : "On add_upcoming_job: the customer's name, exactly as said.",
-              "type" : "string"
-            },
-            "fault_report" : {
-              "description" : "On add_upcoming_job: the fault as the technician relayed it (\"no heat, showing E200\"), verbatim.",
-              "type" : "string"
-            },
-            "format" : {
-              "description" : "On 'export': 'pdf', 'json', or 'both' (default). 'pdf' is the customer-facing work order; 'json' is the structured audit record.",
-              "type" : "string"
-            },
-            "job_reference" : {
-              "description" : "The technician's exact job or work-order number. Required on 'set_job_reference'; optional on 'set_job_details', and on 'start' when they already said it (\"start job 1005\"). Pass only a number they actually gave. Do not invent or normalize it, and never take it from an asset id.",
-              "type" : "string"
-            },
-            "mode" : {
-              "description" : "Session mode: 'ai_only' (default) or 'human_assisted' (requires expert escalation infra; reserved).",
-              "type" : "string"
-            },
-            "model" : {
-              "description" : "On add_upcoming_job: a machine model they named. Omit unless said.",
-              "type" : "string"
-            },
-            "name" : {
-              "description" : "On 'set_job_details': the job's name, exactly as the technician said it.",
-              "type" : "string"
-            },
-            "notes" : {
-              "description" : "On add_upcoming_job: anything else they asked to note.",
-              "type" : "string"
-            },
-            "offset" : {
-              "description" : "On recall: character offset from the previous page's continuation, default 0. Keep the same query.",
-              "type" : "integer"
             },
             "outcome" : {
-              "description" : "On 'end': 'resolved' (default) — fixed; 'unresolved' — the technician says the job failed, wasn't or couldn't be fixed, and closes it with no return visit and no handover; 'deferred' — not fixed, someone is coming back; 'escalated' — not fixed, handed on to someone else; or 'cancelled'. Use the outcome the technician said.",
-              "type" : "string"
-            },
-            "query" : {
-              "description" : "On recall: phrase or source ID to find. Empty retrieves all current-equipment records chronologically.",
-              "type" : "string"
-            },
-            "reason" : {
-              "description" : "On 'escalate': human-readable reason for the escalation.",
-              "type" : "string"
-            },
-            "section" : {
-              "description" : "On brief_more: which part of the brief — 'site', 'equipment', 'fault', 'crew' or 'parts'.",
-              "type" : "string"
-            },
-            "serial" : {
-              "description" : "On add_upcoming_job: a serial number they read out. Omit unless said.",
-              "type" : "string"
-            },
-            "test_result" : {
-              "description" : "On 'end': what the technician said about the final test or check, in their words (\"test run fine, furnace is working\"). Omit when they said nothing about one.",
-              "type" : "string"
-            },
-            "unit" : {
-              "description" : "On next_unit: the next machine's model, exactly as the technician said it. Omit when they did not say one.",
-              "type" : "string"
-            },
-            "vault" : {
-              "description" : "Installed vault ID or full display name when starting. Omit or use 'default' for the configured default. Use action 'vaults' to discover choices; do not guess a generic domain instead of a custom vault.",
+              "description" : "For end, as said",
+              "enum" : [
+                "resolved",
+                "unresolved",
+                "deferred",
+                "escalated",
+                "cancelled"
+              ],
               "type" : "string"
             }
           },
@@ -209,26 +172,29 @@
         }
       },
       "flashlight" : {
-        "description" : "Turn the device flashlight (torch) on or off.",
+        "description" : "Turn the phone's torch on or off.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'on', 'off', or 'toggle'. Defaults to toggle.",
+              "enum" : [
+                "on",
+                "off"
+              ],
               "type" : "string"
             }
           },
           "required" : [
-
+            "action"
           ],
           "type" : "object"
         }
       },
       "get_datetime" : {
-        "description" : "Get the current date, time, and day of week. Optionally specify a timezone.",
+        "description" : "The date and time now.",
         "parameters" : {
           "properties" : {
             "timezone" : {
-              "description" : "IANA timezone identifier, e.g. 'America/New_York', 'Europe/London'. Defaults to device timezone.",
+              "description" : "If elsewhere, e.g. Europe/London",
               "type" : "string"
             }
           },
@@ -239,20 +205,12 @@
         }
       },
       "get_weather" : {
-        "description" : "Get the weather from Apple Weather for the user's current location or a named place: current conditions, today's high and low, whether rain starts or stops within the next hour (where available), any active severe-weather alerts, and the next six days by name (enough for this weekend or next week). Use this for any weather, rain, umbrella or what-to-wear question.",
+        "description" : "Weather, rain and forecast.",
         "parameters" : {
           "properties" : {
-            "latitude" : {
-              "description" : "Latitude (optional, defaults to user's current location)",
-              "type" : "number"
-            },
             "location" : {
-              "description" : "A place name to get the weather for, e.g. 'Paris' (optional; omit for the user's current location)",
+              "description" : "Place, only if named",
               "type" : "string"
-            },
-            "longitude" : {
-              "description" : "Longitude (optional, defaults to user's current location)",
-              "type" : "number"
             }
           },
           "required" : [
@@ -262,16 +220,13 @@
         }
       },
       "health_summary" : {
-        "description" : "Read-only summary from Apple Health, spoken as one or two short sentences. metric: 'heart_rate' (the latest reading and today's resting rate), 'sleep' (last night's time asleep, deep and REM sleep, and how often the wearer woke), 'steps' (today's count compared with the wearer's usual by this time of day) or 'overview'. Use it for questions like \"how did I sleep?\", \"what's my heart rate?\" or \"am I behind on steps?\". It reports numbers and never interprets them. When the wearer has not allowed Health data to be shared with the AI, the tool speaks the answer to the wearer itself and returns only a receipt without the numbers.",
+        "description" : "The user's heart rate, or last night's sleep.",
         "parameters" : {
           "properties" : {
             "metric" : {
-              "description" : "Which summary: heart_rate, sleep, steps, or overview (at most two sentences covering all three).",
               "enum" : [
                 "heart_rate",
-                "sleep",
-                "steps",
-                "overview"
+                "sleep"
               ],
               "type" : "string"
             }
@@ -282,28 +237,30 @@
           "type" : "object"
         }
       },
-      "music_control" : {
-        "description" : "Play and control music. Apple Music on the phone is the default; the wearer can make a Home Assistant speaker the default in Settings. Play-by-name searches the whole Apple Music catalogue when the wearer subscribes to Apple Music, and only their own library otherwise — the tool says which. Actions: play (with 'query' to play something by name), pause, toggle, next, previous, shuffle, now_playing, search, play_song, play_artist, play_album, play_playlist, play_station, add_to_library (the playing song, or 'query'), volume_up, volume_down, volume_set ('level' 0-100, speakers only), devices (list speakers). 'device' names a Home Assistant speaker ('kitchen'). It cannot control Spotify or other apps; never promise that — pass provider 'spotify' and it explains. The one Spotify thing it does: play with a 'query' on Spotify opens Spotify's own search for those words, and the wearer taps what to play. Podcasts go to play_podcast: 'play' here starts the Music app, never a podcast, so to carry on a paused podcast use play_podcast with action 'resume'.",
+      "keep_asking" : {
+        "description" : "Keep asking the user until something is done.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "play, pause, toggle, next, previous, shuffle, now_playing, search, play_song, play_artist, play_album, play_playlist, play_station, add_to_library, volume_up, volume_down, volume_set, devices",
+              "description" : "add to start",
+              "enum" : [
+                "add",
+                "list",
+                "done",
+                "stop_today",
+                "remove"
+              ],
               "type" : "string"
             },
-            "device" : {
-              "description" : "A Home Assistant speaker, when the wearer names one ('kitchen')",
+            "first_ask" : {
+              "description" : "Start time, if said",
               "type" : "string"
             },
-            "level" : {
-              "description" : "Volume for volume_set, 0-100",
-              "type" : "number"
+            "interval_minutes" : {
+              "type" : "integer"
             },
-            "provider" : {
-              "description" : "Only when the wearer names one: 'apple_music', 'home_assistant', or the service they said ('spotify')",
-              "type" : "string"
-            },
-            "query" : {
-              "description" : "A song, artist, album, playlist or station to play, find or add, optionally 'by <artist>'",
+            "title" : {
+              "description" : "What to ask about",
               "type" : "string"
             }
           },
@@ -313,32 +270,81 @@
           "type" : "object"
         }
       },
-      "reminder" : {
-        "description" : "Create, list, or complete Apple Reminders. Completion takes an exact reminder id or an unambiguous title. In or out of the car: use car_reminder. To ask again until done: use keep_asking.",
+      "memory_search" : {
+        "description" : "Recall something from an earlier day.",
+        "parameters" : {
+          "properties" : {
+            "query" : {
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "query"
+          ],
+          "type" : "object"
+        }
+      },
+      "music_control" : {
+        "description" : "Play, pause or skip music.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "Action: 'create', 'list', or 'complete'.",
+              "description" : "next: skip",
+              "enum" : [
+                "play",
+                "pause",
+                "next",
+                "previous",
+                "now_playing",
+                "volume_up",
+                "volume_down"
+              ],
+              "type" : "string"
+            },
+            "query" : {
+              "description" : "Song, artist or playlist",
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "action"
+          ],
+          "type" : "object"
+        }
+      },
+      "remember_scene" : {
+        "description" : "Remember what the user is looking at now, by camera.",
+        "parameters" : {
+          "properties" : {
+            "note" : {
+              "description" : "The user's own words for it",
+              "type" : "string"
+            }
+          },
+          "required" : [
+
+          ],
+          "type" : "object"
+        }
+      },
+      "reminder" : {
+        "description" : "Reminders and to-dos.",
+        "parameters" : {
+          "properties" : {
+            "action" : {
+              "enum" : [
+                "create",
+                "list",
+                "complete"
+              ],
               "type" : "string"
             },
             "due_at" : {
-              "description" : "For create: an absolute ISO-8601 time, from the user's words, e.g. '2026-08-30T17:00:00+12:00'.",
-              "type" : "string"
-            },
-            "id" : {
-              "description" : "The reminder's id, for complete.",
-              "type" : "string"
-            },
-            "offset" : {
-              "description" : "For list: how many to skip, when the last reply said there are more.",
-              "type" : "integer"
-            },
-            "search" : {
-              "description" : "For complete without an id: the title.",
+              "description" : "ISO 8601, if said",
               "type" : "string"
             },
             "title" : {
-              "description" : "Reminder text for create, or an exact title for complete.",
+              "description" : "What to remember",
               "type" : "string"
             }
           },
@@ -349,27 +355,28 @@
         }
       },
       "set_alarm" : {
-        "description" : "Set an alarm for a specific time. Unlike a timer, an alarm fires at a clock time (e.g. '7:00 AM'). Supports 'tomorrow', specific dates, or today by default. The alarm rings on this iPhone like a Clock alarm — through silent mode and Focus, with a Stop button — but it belongs to this app: It is NOT an alarm in the iPhone's Clock app and never appears there. It rings once, or with 'repeat' on the days you name. If the user asks where to see it, say the app's alarm list (ask me to list alarms); never say it is in the Clock app. This tool cannot make an alarm in the Clock app. If they want one there, use a Shortcut tool that makes Clock alarms if you have one; otherwise tell them to set it there or ask Siri.",
+        "description" : "Alarms at a clock time, or to wake up.",
         "parameters" : {
           "properties" : {
             "action" : {
-              "description" : "set (default), list, cancel (one alarm: give its time or label), or cancel_all, only when the user asks for all of them.",
+              "enum" : [
+                "set",
+                "list",
+                "cancel",
+                "cancel_all"
+              ],
               "type" : "string"
             },
             "date" : {
-              "description" : "'tomorrow', 'today' or 'YYYY-MM-DD'. Default: its next time. Leave out with 'repeat'. With 'cancel', only a day the user named.",
-              "type" : "string"
-            },
-            "label" : {
-              "description" : "e.g. 'Wake up', 'Take medicine'",
+              "description" : "tomorrow or YYYY-MM-DD",
               "type" : "string"
             },
             "repeat" : {
-              "description" : "'every day', 'weekdays', 'weekends' or 'Monday, Wednesday'. Leave out to ring once.",
+              "description" : "every day, weekdays or day names",
               "type" : "string"
             },
             "time" : {
-              "description" : "e.g. '7:00 AM', '6:30', '22:00'. With 'cancel', which alarm.",
+              "description" : "e.g. 7:00 AM",
               "type" : "string"
             }
           },
@@ -380,15 +387,11 @@
         }
       },
       "set_timer" : {
-        "description" : "Set a timer that will notify the user after the specified duration.",
+        "description" : "Count down for a length of time.",
         "parameters" : {
           "properties" : {
-            "label" : {
-              "description" : "Optional label for the timer, e.g. 'pasta' or 'break time'",
-              "type" : "string"
-            },
             "seconds" : {
-              "description" : "Timer duration in seconds",
+              "description" : "10 minutes is 600",
               "type" : "integer"
             }
           },
@@ -398,8 +401,38 @@
           "type" : "object"
         }
       },
+      "size_check" : {
+        "description" : "Work out if an item fits a gap or doorway. Only sizes the user said, with units.",
+        "parameters" : {
+          "properties" : {
+            "item_depth" : {
+              "type" : "string"
+            },
+            "item_height" : {
+              "type" : "string"
+            },
+            "item_width" : {
+              "type" : "string"
+            },
+            "space_depth" : {
+              "type" : "string"
+            },
+            "space_height" : {
+              "type" : "string"
+            },
+            "space_width" : {
+              "description" : "e.g. 720 mm",
+              "type" : "string"
+            }
+          },
+          "required" : [
+
+          ],
+          "type" : "object"
+        }
+      },
       "step_count" : {
-        "description" : "Get today's step count, walking distance, and floors climbed.",
+        "description" : "Steps, distance walked and floors climbed today.",
         "parameters" : {
           "properties" : {
 
@@ -411,23 +444,23 @@
         }
       },
       "table_lookup" : {
-        "description" : "Read one value from a table printed in the manuals or code books loaded on this phone: the cell at a row and a column, with its row and column headings, units, the notes it refers to, and the page it is printed on. Pass 'table' (its number as printed, e.g. \"Table 99\", or words of its title), 'row' (the row's heading, e.g. a size, a type or a range, or a number to find), and 'column' (the column's heading, e.g. \"Rating group 2\" or a path such as \"Rating group 2 › Band B\"); leave 'column' out to read the whole row. Pass 'document' when the technician names the book. If the number asked for falls between two rows it returns both rows and says so: say both, and never interpolate, round, or pick the next row yourself. If it asks which row, column, table or book, ask the technician. Read the value out as printed with its row, column and page, and repeat the Source line. A value from a table printed as a picture comes back marked \"read from a picture of the table\": say so, read it back for the technician to check, and offer the page, and a cell the picture did not show clearly is never given, so never supply it yourself. Uses your loaded manuals, or the active Field Assist session. In a personal library, name the manual when several are loaded; camera lookup requires Field Assist.",
+        "description" : "Read one value from a table in the manuals. Say it exactly as printed, with its page.",
         "parameters" : {
           "properties" : {
             "column" : {
-              "description" : "Optional: the column heading, or a path of headings separated by ›. Leave out to read the whole row.",
+              "description" : "Column heading",
               "type" : "string"
             },
             "document" : {
-              "description" : "Optional: the manual or code book the technician named, by title or part of it.",
+              "description" : "Book, if named",
               "type" : "string"
             },
             "row" : {
-              "description" : "The row: its heading as printed, a number to find, or words of the heading.",
+              "description" : "Row heading",
               "type" : "string"
             },
             "table" : {
-              "description" : "The table: its number as printed (\"Table 99\") or words of its title.",
+              "description" : "Number or title",
               "type" : "string"
             }
           },
@@ -438,14 +471,25 @@
           "type" : "object"
         }
       },
-      "where_am_i" : {
-        "description" : "Describe the user's current location with a reverse-geocoded place name and GPS coordinates. Also shows it as a map card on the wearer's Apple Watch; set show_on_watch when they asked to see it there.",
+      "web_search" : {
+        "description" : "Search the web for news, prices, scores, opening hours. Not for facts you know.",
         "parameters" : {
           "properties" : {
-            "show_on_watch" : {
-              "description" : "True when the wearer asked to see it on their watch.",
-              "type" : "boolean"
+            "query" : {
+              "type" : "string"
             }
+          },
+          "required" : [
+            "query"
+          ],
+          "type" : "object"
+        }
+      },
+      "where_am_i" : {
+        "description" : "The user's street address or suburb.",
+        "parameters" : {
+          "properties" : {
+
           },
           "required" : [
 
@@ -476,7 +520,15 @@
         "flashlight",
         "brightness",
         "music_control",
-        "step_count"
+        "step_count",
+        "health_summary",
+        "device_info",
+        "activity",
+        "remember_scene",
+        "memory_search",
+        "size_check",
+        "keep_asking",
+        "web_search"
       ],
       "fieldAssist" : [
         "field_session",
@@ -485,8 +537,20 @@
         "get_datetime",
         "get_weather",
         "where_am_i",
+        "calendar",
+        "reminder",
         "set_timer",
-        "calculate"
+        "set_alarm",
+        "calculate",
+        "flashlight",
+        "brightness",
+        "music_control",
+        "step_count",
+        "health_summary",
+        "device_info",
+        "activity",
+        "remember_scene",
+        "memory_search"
       ],
       "offline" : [
         "get_datetime",
@@ -500,7 +564,13 @@
         "brightness",
         "music_control",
         "step_count",
-        "health_summary"
+        "health_summary",
+        "device_info",
+        "activity",
+        "remember_scene",
+        "memory_search",
+        "size_check",
+        "keep_asking"
       ]
     }
   },
@@ -524,28 +594,35 @@
   },
   "dateTimePlaceholder" : "{{DATE_TIME}}",
   "digests" : {
-    "apple.offered.everyday" : "93f088d5f4c33d935b8b6c53089e39b61fb3d0f0eb02303daaa41677bfb28f6d",
-    "apple.offered.fieldAssist" : "48dcccd4fffec79653a99cd971179411f99a39dd50ca65e2b8558ead4e80b1da",
-    "apple.offered.offline" : "94112b57c53e61ab4897194b80e8727d3e7209f9eee1d3f7e573bf5894894723",
+    "apple.offered.everyday" : "8f00ad77746838582f8abd2b5ffcaaedfae89f4f64fcfefc75d43b64fc4a7974",
+    "apple.offered.fieldAssist" : "f69ca00e0cdbc116e8e13437416640040919c0f2dc6692df73046e5442025e28",
+    "apple.offered.offline" : "c572c98649950cdab26b95f86340c7836c452c498d886b24aefde661eb4af870",
     "apple.prompt.everyday" : "9ac5295faa9c44c32fe34547aad1927f5658325b2e6a668eb9737676fbd8abe7",
     "apple.prompt.fieldAssist" : "aef1969bc077d49139f46f4bdab0efed86baee53b9ee422513f18e1a49c3dae3",
     "apple.prompt.job" : "d9648dbcc80ca71e1bbe06bc39d0a20a8f202c9daed1473c2c62ebb10923d5e5",
-    "apple.tool.brightness" : "407f5c2ff658113e774d396060a4c9b3003834cb68b01baa961bb0240cb66b21",
-    "apple.tool.calculate" : "44ac20d749d08213c4d50517130a927425a54e600ea3c7edf0fe86ec5795df85",
-    "apple.tool.calendar" : "5c8f4a75afd17407a41c8dbfb3f8e4140dda041de1bf67660cb087b474bcdbaa",
-    "apple.tool.deliver_report" : "646308bcc5a4079f4ea4627833e09ee7ed68a2aa6213e0692255e212193a9f4a",
-    "apple.tool.field_session" : "2e472efca7f011f4f53e62da445510238f2848e107e095f54c960e62e8546be8",
-    "apple.tool.flashlight" : "881ac684cf491571a9df27a6667b7bf49058ab8d53f0b0130cf8a41fbc77dd7c",
-    "apple.tool.get_datetime" : "30906b1d6c3fe5958bca3f124733a1539b015c6ead6848255400897d0d13f984",
-    "apple.tool.get_weather" : "5fe6e71ab910c5bd9fc420fccaa76427b77506464aeaab4fd24d2c577d8f90a9",
-    "apple.tool.health_summary" : "6e5c6d2b85f04115a8807c9275a852ebe00850944eca84545ab8d3f495bc8af9",
-    "apple.tool.music_control" : "7a6dbfd550a082cd05db8f9aa8e3dbefbed879fd67cacc034796806173883f99",
-    "apple.tool.reminder" : "aad4eb05103fc10d5c91a542f1c563b5067d4bcf0f96168a30cc551f9c04ab14",
-    "apple.tool.set_alarm" : "e486f627fd5af10a49b89da4d0e967c5a342b4e4b699f5fab9304f1bcf76ebb4",
-    "apple.tool.set_timer" : "2f0343ba00eb50361d170196dfa448eddd2f2990808fc3acb1f8a04a6aa657be",
-    "apple.tool.step_count" : "e3e585f60ee6df219acfd3e4ebd230448865c22a6c5e4e6a8aa893ee386ede0e",
-    "apple.tool.table_lookup" : "98d022eff9e1f0069bb30325683531cec046e1da002a21de9f98b7cd0bf49307",
-    "apple.tool.where_am_i" : "c797c9cbae5560ef4846eb66c9e3bdd69b9d80aa3efa75dd45cc089cda885673",
+    "apple.tool.activity" : "87d1612f68c9589c62a60e44e17c3e032d87f26ed33ec324717002d028b41ab7",
+    "apple.tool.brightness" : "69ad6c4ae78084fe0be982126fce63b689d46ef504fbae8b4c34fdcc36e08d2a",
+    "apple.tool.calculate" : "1191effdde0e47033f113afa4a9a46be5ad4f64a49c83d5ec4d76760185f21e3",
+    "apple.tool.calendar" : "e2c67ad3e95edd2d59ce22a81d77cb100615d5efa877bac84c894f47213b9eab",
+    "apple.tool.deliver_report" : "654be8b1b66e36098f56a9f0fc09311a25e5979a4f5c18462e1aa08aad48471f",
+    "apple.tool.device_info" : "7ee206f284a4428630e2ae94886da78f9036b7b91b3ecdbbb818a08ada36926d",
+    "apple.tool.field_session" : "19ba40464b6a92c4ccfe3b2373573be1287892cf36d56d521d3456756ede67c9",
+    "apple.tool.flashlight" : "a6319b667fa1dc6d08f02f3d5f4fb4bf7583d699d10fc4599bf81ad0502a461d",
+    "apple.tool.get_datetime" : "5ac09d7d59a344318efdd4f528b73020afd1892bf5126c386dea9d3e2e9ebb61",
+    "apple.tool.get_weather" : "6d026655573ff7f0f5338e99d261bc670c3d3ad1dd500ddd3c63a0009aba8d7f",
+    "apple.tool.health_summary" : "b18bccf0f7724e7adb888cd75bb8321e593533b7e82e9815be2f3a477f49324a",
+    "apple.tool.keep_asking" : "27db6f486bc85e3db32d5d34780cd4ad135aabe8f572359116785835e2e1eeb0",
+    "apple.tool.memory_search" : "b7c51fe8441f747688527e5e2bd46c0953022898832742661448f547139698a4",
+    "apple.tool.music_control" : "ec350982a7c82c29ad3702813feaeabc8d183dd24412a3d36b5338f9ebd6d0eb",
+    "apple.tool.remember_scene" : "b6575c3a33c46a60dbd79bcf7ab205b0e854995d7df63eccd37962ebd788d342",
+    "apple.tool.reminder" : "7f8bbc48bf6d3c58c22b40fb6b1408b6b353d7be25b6925e7740448883c44290",
+    "apple.tool.set_alarm" : "ed590bc4a478046b932da01886f697cedafe4274dd2407f958ddeafff9c25d7d",
+    "apple.tool.set_timer" : "8cece0d40fdfc379b23fbefe94cba220a2723e4c7246a86ea1455810c422efbb",
+    "apple.tool.size_check" : "a6b3d200e5228671d486b64cb7ab919490ef0d52b2ac590fbdbf5f103c653f9a",
+    "apple.tool.step_count" : "3f3a2e35edb6aed4a9bfb19c557c3bbac7b1aacac1e7197acc5a1ebb868d44ea",
+    "apple.tool.table_lookup" : "370e9d8e29a9a6c7d4d4e6173ce18115c34ec2c1a2212daf77294be1687c2163",
+    "apple.tool.web_search" : "7751c43a233cf9fa9c38097e30eb6cb6c6e6a0994f8026e17c2f44ffb483b0fb",
+    "apple.tool.where_am_i" : "797db070ab6da82f6223cbd3f738b7db2e8b81a649d354b8b8b4e5f8378ad206",
     "cloud.prompt.directStable" : "e0dce4e6622ba2bf150caa9813a9568c218583f7b3c0f432b41b0912581ad6e0",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
     "cloud.tool.calculate" : "3a606b76f977e2495f3d1dd71c75e1ee480f04245d2dc308810dfa7961453223",

@@ -67,16 +67,4 @@ final class AppleOnDeviceToolSetTests: XCTestCase {
         XCTAssertEqual(AppleOnDeviceToolSet.fit(candidates, budget: 0), [])
         XCTAssertEqual(AppleOnDeviceToolSet.fit([], budget: 1_500), [])
     }
-
-    @MainActor
-    func testTheHeadlineToolsFitTheBudgetTogether() {
-        // The invariant that makes the feature work: the field session tool (with its large schema)
-        // and the everyday essentials fit the definition budget at once, after condensing.
-        let session = FieldSessionTool()
-        let root = AppleToolSchema.root(toolName: session.name, parameters: session.parametersSchema)
-        let sessionTokens = AppleToolSchema.estimatedTokens(
-            name: session.name, description: AppleToolSchema.toolDescription(session.description), root: root)
-        XCTAssertLessThan(sessionTokens, AppleOnDeviceToolSet.definitionBudgetTokens / 2,
-                          "field_session alone must leave room for the everyday set")
-    }
 }

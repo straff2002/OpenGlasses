@@ -6555,12 +6555,13 @@ class LLMService: ObservableObject {
         for name in names {
             guard let tool = registry.tool(named: name) else { continue }
             do {
+                let shown = OnDeviceToolDefinitions.shown(name: name, description: tool.description,
+                                                          parameters: tool.parametersSchema)
                 let adapter = try AppleToolBridge.adapter(
-                    name: name, description: tool.description,
-                    parameters: tool.parametersSchema, dispatch: dispatch)
-                let root = AppleToolSchema.root(toolName: name, parameters: tool.parametersSchema)
-                let tokens = AppleToolSchema.estimatedTokens(
-                    name: name, description: adapter.description, root: root)
+                    name: name, description: shown.description,
+                    parameters: shown.parameters, dispatch: dispatch)
+                let tokens = AppleToolSize.tokens(
+                    name: name, fullDescription: shown.description, parameters: shown.parameters)
                 candidates.append((.init(name: name, estimatedTokens: tokens), adapter))
             } catch {
                 PrivacyLog.model(.toolsPayloadRejected, provider: PrivacyToken("appleOnDevice"),

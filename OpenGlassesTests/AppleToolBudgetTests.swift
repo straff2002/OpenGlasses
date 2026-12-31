@@ -5,8 +5,8 @@ import XCTest
 /// tool's name in it, not a tool that quietly stops being offered.
 ///
 /// `states` says, by hand, what each state offers and what it leaves out. A longer description, a
-/// new parameter or a new tool that pushes one off the list fails here and names it. The lists are
-/// what the app does today, gaps included: every name under `leftOut` is a gap Plan PO P1 closes.
+/// new parameter or a new tool that pushes one off the list fails here and names it. What is under
+/// `leftOut` is still offered when the turn's words name it (`AppleEverydayAction.hintedTools`).
 @MainActor
 final class AppleToolBudgetTests: XCTestCase {
 
@@ -22,45 +22,49 @@ final class AppleToolBudgetTests: XCTestCase {
     private static let states: [State] = [
         State(name: "everyday",
               offered: ["get_datetime", "get_weather", "where_am_i", "calendar", "reminder", "set_timer", "set_alarm",
-                        "calculate", "flashlight", "brightness", "music_control", "step_count"],
-              leftOut: ["health_summary", "device_info", "activity", "remember_scene", "memory_search",
-                        "size_check", "keep_asking", "web_search"]),
+                        "calculate", "flashlight", "brightness", "music_control", "step_count", "health_summary",
+                        "device_info", "activity", "remember_scene", "memory_search", "size_check", "keep_asking",
+                        "web_search"],
+              leftOut: []),
         State(name: "Field Assist", fieldAssist: true,
               offered: ["field_session", "deliver_report", "table_lookup", "get_datetime", "get_weather",
-                        "where_am_i", "set_timer", "calculate"],
-              leftOut: ["calendar", "reminder", "set_alarm", "flashlight", "brightness", "music_control",
-                        "step_count", "health_summary", "device_info", "activity", "remember_scene",
-                        "memory_search", "size_check", "keep_asking", "web_search"]),
+                        "where_am_i", "calendar", "reminder", "set_timer", "set_alarm", "calculate", "flashlight",
+                        "brightness", "music_control", "step_count", "health_summary", "device_info", "activity",
+                        "remember_scene", "memory_search"],
+              leftOut: ["size_check", "keep_asking", "web_search"]),
         State(name: "offline", offline: true,
               offered: ["get_datetime", "where_am_i", "calendar", "reminder", "set_timer", "set_alarm", "calculate",
-                        "flashlight", "brightness", "music_control", "step_count", "health_summary"],
-              leftOut: ["device_info", "activity", "remember_scene", "memory_search", "size_check", "keep_asking"]),
+                        "flashlight", "brightness", "music_control", "step_count", "health_summary", "device_info",
+                        "activity", "remember_scene", "memory_search", "size_check", "keep_asking"],
+              leftOut: []),
         State(name: "Field Assist, offline", fieldAssist: true, offline: true,
-              offered: ["field_session", "table_lookup", "get_datetime", "where_am_i", "calendar", "reminder"],
-              leftOut: ["set_timer", "set_alarm", "calculate", "flashlight", "brightness", "music_control",
+              offered: ["field_session", "table_lookup", "get_datetime", "where_am_i", "calendar", "reminder",
+                        "set_timer", "set_alarm", "calculate", "flashlight", "brightness", "music_control",
                         "step_count", "health_summary", "device_info", "activity", "remember_scene", "memory_search",
-                        "size_check", "keep_asking"]),
+                        "size_check"],
+              leftOut: ["keep_asking"]),
         State(name: "My Manuals", manuals: true,
               offered: ["table_lookup", "manual_figure", "show_source", "get_datetime", "get_weather", "where_am_i",
-                        "calendar", "reminder", "set_timer", "calculate"],
-              leftOut: ["set_alarm", "flashlight", "brightness", "music_control", "step_count", "health_summary",
-                        "device_info", "activity", "remember_scene", "memory_search", "size_check", "keep_asking",
-                        "web_search"]),
+                        "calendar", "reminder", "set_timer", "set_alarm", "calculate", "flashlight", "brightness",
+                        "music_control", "step_count", "health_summary", "device_info", "activity", "remember_scene",
+                        "memory_search", "web_search"],
+              leftOut: ["size_check", "keep_asking"]),
         State(name: "Field Assist with My Manuals", fieldAssist: true, manuals: true,
-              offered: ["field_session", "deliver_report", "table_lookup", "manual_figure", "get_datetime", "where_am_i"],
-              leftOut: ["show_source", "get_weather", "calendar", "reminder", "set_timer", "set_alarm", "calculate",
-                        "flashlight", "brightness", "music_control", "step_count", "health_summary", "device_info",
-                        "activity", "remember_scene", "memory_search", "size_check", "keep_asking", "web_search"]),
+              offered: ["field_session", "deliver_report", "table_lookup", "manual_figure", "show_source",
+                        "get_datetime", "get_weather", "where_am_i", "calendar", "reminder", "set_timer", "set_alarm",
+                        "calculate", "flashlight", "brightness", "music_control", "step_count", "health_summary",
+                        "device_info", "activity"],
+              leftOut: ["remember_scene", "memory_search", "size_check", "keep_asking", "web_search"]),
         State(name: "My Manuals, offline", offline: true, manuals: true,
               offered: ["table_lookup", "manual_figure", "show_source", "get_datetime", "where_am_i", "calendar",
-                        "reminder", "set_timer", "calculate", "flashlight", "brightness", "step_count"],
-              leftOut: ["set_alarm", "music_control", "health_summary", "device_info", "activity", "remember_scene",
-                        "memory_search", "size_check", "keep_asking"]),
+                        "reminder", "set_timer", "set_alarm", "calculate", "flashlight", "brightness",
+                        "music_control", "step_count", "health_summary", "device_info", "activity", "remember_scene",
+                        "memory_search", "keep_asking"],
+              leftOut: ["size_check"]),
     ]
 
-    /// The most any state's list may take, by the corrected rule. Today's lists sit just under it,
-    /// more than half the window. It only ever goes down: Plan PO P1 brings it to 1,850.
-    private static let mostTokens = 2_260
+    /// The most any state's list may take: the limit, with room kept for the next two or three tools.
+    private static let mostTokens = AppleOnDeviceToolSet.limitTokens - AppleOnDeviceToolSet.reserveTokens
 
     private var previousEntitlement: FieldAssistEntitlementProvider!
     private var previousEnabled: Any?
@@ -107,17 +111,19 @@ final class AppleToolBudgetTests: XCTestCase {
     private func kept(_ names: [String], _ tools: [String: any NativeTool]) -> [String] {
         AppleOnDeviceToolSet.fit(names.compactMap { name in
             tools[name].map { tool in
-                .init(name: name, estimatedTokens: AppleToolSchema.estimatedTokens(
-                    name: name, description: AppleToolSchema.toolDescription(tool.description),
-                    root: AppleToolSchema.root(toolName: name, parameters: tool.parametersSchema)))
+                .init(name: name, estimatedTokens: tokens(tool))
             }
         }).map(\.name)
     }
 
     private func size(_ names: [String], _ tools: [String: any NativeTool]) -> Int {
-        AppleToolSize.total(names.compactMap { tools[$0] }.map {
-            AppleToolSize.tokens(name: $0.name, fullDescription: $0.description, parameters: $0.parametersSchema)
-        })
+        AppleToolSize.total(names.compactMap { tools[$0] }.map(tokens))
+    }
+
+    private func tokens(_ tool: any NativeTool) -> Int {
+        let shown = OnDeviceToolDefinitions.shown(name: tool.name, description: tool.description,
+                                                  parameters: tool.parametersSchema)
+        return AppleToolSize.tokens(name: tool.name, fullDescription: shown.description, parameters: shown.parameters)
     }
 
     func testEachStateOffersWhatItSays() {
@@ -138,7 +144,7 @@ final class AppleToolBudgetTests: XCTestCase {
         }
     }
 
-    func testNoStateTakesMoreOfTheWindowThanToday() {
+    func testEveryStateKeepsTheReserveFree() {
         let tools = allTools()
         for state in Self.states {
             let offered = kept(names(state, registered: Array(tools.keys)), tools)
@@ -148,22 +154,35 @@ final class AppleToolBudgetTests: XCTestCase {
         }
     }
 
-    /// A tool left out of the everyday list is offered when the turn's words name it. These three
-    /// have no such words, so Apple's model never gets them (closed by Plan PO P1).
-    func testOnlyTheKnownThreeAreNeverOffered() {
-        let turns = ["What's my heart rate?", "How much battery is left?", "Will it fit in the gap?",
-                     "Keep asking me until I say it's done", "What's in the news?",
-                     "What did you do for me today?", "Remember what I'm looking at",
-                     "What did I tell you about the cafe?"]
+    /// Every tool is offered with no words pointing at it, on a phone with no Field Assist and no
+    /// manuals. Running out of room there is what this plan was for.
+    func testNothingEverydayIsLeftOut() {
         let tools = allTools()
-        let everyday = Self.states[0]
-        var reached = Set(kept(names(everyday, registered: Array(tools.keys)), tools))
-        for turn in turns {
-            let hinted = AppleEverydayAction.hintedTools(turn: turn)
-            reached.formUnion(kept(names(everyday, registered: Array(tools.keys), hinted: hinted), tools))
+        for state in Self.states where !state.fieldAssist && !state.manuals {
+            XCTAssertEqual(state.leftOut, [], state.name)
+            let listed = names(state, registered: Array(tools.keys))
+            XCTAssertEqual(kept(listed, tools), listed, state.name)
         }
-        let list = Set(AppleOnDeviceToolSet.everydayPriority + AppleOnDeviceToolSet.networkPriority)
-        XCTAssertEqual(list.subtracting(reached), ["activity", "remember_scene", "memory_search"])
+    }
+
+    /// What a state leaves out is offered when the turn's words name it, and takes nothing the owner
+    /// said is always offered with Field Assist on (2026-12-31).
+    func testTheRestIsOfferedWhenTheTurnAsksForIt() {
+        let turns = ["size_check": "Will it fit in the gap?", "keep_asking": "Keep asking me until I say it's done",
+                     "web_search": "What's in the news?", "remember_scene": "Remember what I'm looking at",
+                     "memory_search": "What did I tell you about the cafe?", "activity": "What have you done for me today?"]
+        let always = ["get_datetime", "get_weather", "where_am_i", "calendar", "reminder", "set_timer", "set_alarm"]
+        let tools = allTools()
+        for state in Self.states {
+            for name in state.leftOut {
+                guard let turn = turns[name] else { XCTFail("\(name) is left out and no words bring it back"); continue }
+                let hinted = AppleEverydayAction.hintedTools(turn: turn)
+                let listed = names(state, registered: Array(tools.keys), hinted: hinted)
+                let offered = kept(listed, tools)
+                XCTAssertTrue(offered.contains(name), "\(name), asked for: \(state.name)")
+                XCTAssertEqual(always.filter { listed.contains($0) && !offered.contains($0) }, [], "\(state.name): \(turn)")
+            }
+        }
     }
 
     // MARK: - The rule

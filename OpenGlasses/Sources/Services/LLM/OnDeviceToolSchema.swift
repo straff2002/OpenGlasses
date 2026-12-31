@@ -195,9 +195,9 @@ enum OnDeviceToolSchema {
 
     /// A rough token count for one converted tool: name, description, and every property's name,
     /// description, type and choices, at four characters a token plus a per-field overhead for the
-    /// framework's rendering. **Too low** for Apple's model: its own count is about 30 % higher for
-    /// a middling tool (`AppleToolSize`, Plan PO). It still chooses the tools, with a budget set
-    /// against it, until the short definitions arrive.
+    /// framework's rendering. **Too low** for Apple's model, whose own count is about 30 % higher for
+    /// a middling tool: that path uses `AppleToolSize` (Plan PO). A downloaded model's single shot
+    /// still chooses with this one.
     static func estimatedTokens(name: String, description: String, root: Node) -> Int {
         let size = size(name: name, description: description, root: root)
         return size.characters / 4 + size.fields * 6
