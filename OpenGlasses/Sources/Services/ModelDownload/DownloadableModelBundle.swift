@@ -20,9 +20,6 @@ protocol DownloadableModelBundle: Equatable, Sendable {
     /// Sub-directory under Application Support that holds the installed model files.
     var directoryName: String { get }
 
-    /// The HuggingFace repo id hosting the bundle's files, e.g. `csukuangfj/kokoro-int8-multi-lang-v1_1`.
-    var huggingFaceRepo: String { get }
-
     /// Rough total download size, for the Settings status row / a "this will use ~N MB" prompt.
     var approxDownloadBytes: Int64 { get }
 
@@ -45,6 +42,16 @@ extension DownloadableModelBundle {
 
     /// Flat-file tiers don't need directories.
     var requiredDirectories: [String] { [] }
+}
+
+/// A bundle whose files are hosted, unpacked, in a HuggingFace repo.
+protocol HuggingFaceModelBundle: DownloadableModelBundle {
+
+    /// The HuggingFace repo id hosting the bundle's files, e.g. `csukuangfj/kokoro-int8-multi-lang-v1_1`.
+    var huggingFaceRepo: String { get }
+}
+
+extension HuggingFaceModelBundle {
 
     /// The HuggingFace tree API URL listing every file in the repo (recursive), for installers that
     /// enumerate what to fetch and compute the total size.

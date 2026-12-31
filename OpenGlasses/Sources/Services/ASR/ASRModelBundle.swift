@@ -12,7 +12,7 @@ typealias ASRModelDownloader = ModelDownloader<ASRModelBundle>
 /// Capabilities #8). Unlike the Kokoro TTS bundle, SenseVoice is just two flat files
 /// (`model.int8.onnx` + `tokens.txt`, hosted unpacked on HuggingFace), so the live installer fetches
 /// them directly — no repo-tree enumeration, no extraction, no required directories.
-struct ASRModelBundle: DownloadableModelBundle {
+struct ASRModelBundle: HuggingFaceModelBundle {
 
     /// Stable identifier (also the upstream repo's model name).
     let id: String

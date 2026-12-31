@@ -425,6 +425,7 @@ instead of the sign-in. The account credentials are stored in Keychain on this d
 |---------|----------|
 | **ElevenLabs, Murf, Inworld** | API key + voice list, or a voice ID |
 | **OpenAI, xAI, Gemini** | Voice; the key is the one saved with the chat model |
+| **NeuTTS** | On-device download (~79 MB) |
 | **Kokoro** | On-device download (~185 MB) |
 | **iOS voice** | Any installed system voice |
 

@@ -111,6 +111,11 @@ packages:
   # tier (Additional Capabilities #1). Local package; binaries under Vendor/SherpaOnnx/Frameworks.
   SherpaOnnx:
     path: Vendor/SherpaOnnx
+  # Vendored NeuTTS library for the on-device NeuTTS voice (Plan PP). Local package; the binary is
+  # committed under Vendor/NeuTTS/Frameworks, built by Scripts/build-neutts-framework.sh from the
+  # pins in Vendor/NeuTTS/REVISION, without usage reporting.
+  NeuTTS:
+    path: Vendor/NeuTTS
   # Vendored MediaPipe Tasks Vision (Plan CK fingerspelling landmark pipeline). Local
   # package; binaries under Vendor/MediaPipeTasks/Frameworks are FETCHED, not committed —
   # run Scripts/fetch-mediapipe-frameworks.sh once after cloning (CI does it post-clone).
@@ -267,7 +272,8 @@ targets:
         # Compiles the real on-device sherpa-onnx inference paths — Kokoro TTS (Additional
         # Capabilities #1, `#if KOKORO_ENABLED`) and SenseVoice ASR (#8, `#if SHERPA_ONNX_ENABLED`).
         # The vendored sherpa-onnx binary (Vendor/SherpaOnnx) provides the C API for both.
-        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D SHERPA_ONNX_ENABLED $(AVENKIN_OFFICE_TRANSPORT_FLAGS) $(AVENKIN_ROKID_FLAGS) $(AVENKIN_EXPERIMENTAL_FLAGS)"
+        # NEUTTS_ENABLED does the same for the NeuTTS voice (Plan PP), from Vendor/NeuTTS.
+        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D NEUTTS_ENABLED -D SHERPA_ONNX_ENABLED $(AVENKIN_OFFICE_TRANSPORT_FLAGS) $(AVENKIN_ROKID_FLAGS) $(AVENKIN_EXPERIMENTAL_FLAGS)"
         SKIP_INSTALL: "NO"
       configs:
         # MediaPipe looks up graphs/calculators by name, so ordinary archive linking loses
@@ -310,6 +316,8 @@ targets:
         product: WebRTC
       - package: SherpaOnnx
         product: SherpaOnnxWrapper
+      - package: NeuTTS
+        product: NeuTTS
       - package: MediaPipeTasks
         product: MediaPipeTasksShim
       - package: LlamaCpp

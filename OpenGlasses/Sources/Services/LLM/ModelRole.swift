@@ -109,6 +109,8 @@ struct ModelRoleInputs: Equatable {
     var realtimeModels: [RealtimeModelConfig] = []
     /// Cloud voices whose key or sign-in is saved.
     var voiceCredentials: Set<TTSEngine> = []
+    /// Whether this phone may use the NeuTTS voice: off for an organisation that has not switched it on (Plan PP).
+    var neuTTSOffered: Bool = true
     /// Cloud recognisers whose key is saved.
     var dictationCredentials: Set<CloudDictationProvider> = []
     /// A Gemini key that can run a live session, for the Translation role.
@@ -378,6 +380,7 @@ enum ModelRoleCatalog {
         case .voice:
             return TTSEnginePreference.allCases.compactMap { preference in
                 if let engine = preference.cloudEngine, !inputs.voiceCredentials.contains(engine) { return nil }
+                if preference == .neutts, !inputs.neuTTSOffered { return nil }
                 return ModelRoleOption(choice: .voice(preference), title: preference.displayName,
                                        subtitle: voiceSubtitle(preference),
                                        leavesPhone: preference == .auto ? !inputs.voiceCredentials.isEmpty
@@ -481,6 +484,7 @@ enum ModelRoleCatalog {
            !options(for: role, inputs: inputs).contains(where: { $0.choice == stored }) {
             return .dictation(.auto)
         }
+        if role == .voice, stored == .voice(.neutts), !inputs.neuTTSOffered { return .voice(.auto) }
         if role == .translation, let stored,
            !options(for: role, inputs: inputs).contains(where: { $0.choice == stored }) {
             return .translation(.automatic)
@@ -709,7 +713,7 @@ enum ModelRoleCatalog {
     private static func voiceSubtitle(_ preference: TTSEnginePreference) -> String? {
         switch preference {
         case .auto: return String(localized: "A cloud voice if one is set up, otherwise on this phone")
-        case .kokoro, .system: return String(localized: "On this phone")
+        case .neutts, .kokoro, .system: return String(localized: "On this phone")
         case .elevenLabs, .murf, .inworld, .openAI, .xai, .gemini:
             let vendor = preference.cloudEngine?.vendorName ?? ""
             return String(localized: "The text of each reply goes to \(vendor)")
@@ -760,7 +764,8 @@ extension ModelRoleInputs {
             LocalModelSelection.modelForTurn(configured: config.model).map { (config.id, LocalModelUse.name(of: $0)) }
         }
         return ModelRoleInputs(savedModels: saved, realtimeModels: Config.savedRealtimeModels,
-                               voiceCredentials: voices, dictationCredentials: recognisers,
+                               voiceCredentials: voices, neuTTSOffered: NeuTTSEngine.isOffered,
+                               dictationCredentials: recognisers,
                                geminiLiveReady: Config.isGeminiLiveConfigured,
                                restrictions: restrictions,
                                localModelNames: Dictionary(localNames, uniquingKeysWith: { first, _ in first }))
