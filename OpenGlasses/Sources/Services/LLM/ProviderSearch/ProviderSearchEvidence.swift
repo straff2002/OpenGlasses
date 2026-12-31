@@ -390,22 +390,24 @@ enum SearchSuggestionsLinkPolicy {
     }
 }
 
-/// What an assistant reply carries under it in the conversation thread: its web sources, the
-/// recordings it rests on and, for a grounded Gemini reply, Google's Search Suggestions. A user
-/// turn carries none of them.
+/// What an assistant reply carries under it in the conversation thread: its Google Maps sources,
+/// its web sources, the recordings it rests on and, for a grounded Gemini reply, Google's Search
+/// Suggestions. A user turn carries none of them.
 struct ReplyAttachments: Equatable {
     let sources: [WebSource]
     let suggestions: SearchSuggestions?
     let recordings: [RecordingCitation]
+    let googleMaps: GoogleMapsUse?
 
     init(message: ConversationMessage) {
         let isReply = message.role == "assistant"
         sources = isReply ? message.sources : []
         suggestions = isReply ? message.searchSuggestions : nil
         recordings = isReply ? message.recordingCitations ?? [] : []
+        googleMaps = isReply ? message.googleMaps : nil
     }
 
-    var isEmpty: Bool { sources.isEmpty && suggestions == nil && recordings.isEmpty }
+    var isEmpty: Bool { sources.isEmpty && suggestions == nil && recordings.isEmpty && googleMaps == nil }
 
     /// Each reply's attachments by message id, for the thread view.
     static func byMessage(_ messages: [ConversationMessage]) -> [String: ReplyAttachments] {

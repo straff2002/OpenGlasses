@@ -55,6 +55,9 @@ enum ConversationTurnRunner {
         /// Plan MV P1: where `send` leaves the pieces of a reply the app wrote with safety notes in
         /// it. No tail is looked for in that reply. Nil for a turn that says none apart.
         var manualReply: ManualReplyScope.Box? = nil
+        /// Where answers from Google Maps leave their sources. Nil for a turn whose reply cannot
+        /// carry them, and then Google Maps is not asked.
+        var googleMaps: GoogleMapsTurn? = nil
     }
 
     @MainActor
@@ -69,7 +72,9 @@ enum ConversationTurnRunner {
             TurnRecorder.mark(.commit)
             let sent = try await TurnUtteranceScope.$current.withValue(deps.utterance) {
                 try await ManualReplyScope.$current.withValue(deps.manualReply) {
-                    try await deps.send()
+                    try await GoogleMapsTurn.$current.withValue(deps.googleMaps) {
+                        try await deps.send()
+                    }
                 }
             }
             TurnRecorder.mark(.generationDone)

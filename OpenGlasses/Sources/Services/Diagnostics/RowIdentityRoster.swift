@@ -178,6 +178,8 @@ enum RowIdentityRoster {
             .init(.picker, #"Filter Picker; availableDomains is a sorted Set of entity domains (QuickActionsSettingsView.swift:723)"#),
         #"QuickActionsSettingsView.swift|iconOptions|\.symbol"#:
             .init(.notARow, #"horizontal ScrollView HStack of icon buttons; static curated list of distinct symbols (SpeedDialEditor.swift:54)"#),
+        #"ReplySourcesView.swift|use.sources|\.self"#:
+            .init(.deduplicated, #"GoogleMapsAnswer.merged keeps each source once (GoogleMapsAnswer.swift)"#),
         #"ReplySourcesView.swift|sources|\.url"#:
             .init(.deduplicated, #"addReplyWebSources skips a source whose url is already kept (LLMService.swift:3817)"#),
         #"RingSettingsView.swift|actionOptions|\.self"#:

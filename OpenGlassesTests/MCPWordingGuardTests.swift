@@ -182,11 +182,17 @@ final class MCPWordingGuardTests: XCTestCase {
 
         // The file's real content was read, so the scan below can't pass on an empty one.
         XCTAssertEqual(servers.map { $0["id"] as? String },
-                       ["home_assistant", "slack", "notion", "github", "graph_memory"])
+                       ["notion", "ticktick", "todoist", "granola", "fireflies",
+                        "airtable", "calcom", "github", "google_maps", "kiwi",
+                        "trivago", "exa", "semantic_scholar", "openstax", "microsoft_learn",
+                        "deepwiki", "home_assistant", "slack", "graph_memory"])
         for server in servers {
             let id = server["id"] as? String ?? "<no id>"
             let auth = try XCTUnwrap(server["auth"] as? [String: Any], "\(id) has no auth")
-            XCTAssertFalse(try XCTUnwrap(auth["hint"] as? String, "\(id) has no hint").isEmpty, id)
+            // A server that asks for nothing has nothing to hint at.
+            if auth["kind"] as? String != "none" {
+                XCTAssertFalse(try XCTUnwrap(auth["hint"] as? String, "\(id) has no hint").isEmpty, id)
+            }
             XCTAssertFalse(try XCTUnwrap(server["notes"] as? String, "\(id) has no notes").isEmpty, id)
         }
 
@@ -207,7 +213,7 @@ final class MCPWordingGuardTests: XCTestCase {
         XCTAssertEqual(Set(catalogue.keys), ["servers", "version"])
         XCTAssertEqual(catalogue["version"] as? Int, 2)
 
-        let serverKeys: Set<String> = ["id", "label", "transport", "url_template", "auth", "fields",
+        let serverKeys: Set<String> = ["id", "label", "group", "transport", "url_template", "auth", "fields",
                                        "scopes", "icon", "notes", "requires_agent_mode",
                                        "sign_in_hosts", "client_id"]
         let authKeys: Set<String> = ["kind", "hint", "header"]
