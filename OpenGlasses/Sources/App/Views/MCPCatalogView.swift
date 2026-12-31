@@ -19,25 +19,32 @@ struct MCPCatalogView: View {
         Group {
             if let catalog, !catalog.entries.isEmpty {
                 List {
-                    Section {
-                        ForEach(catalog.entries) { entry in
-                            // A gated entry stays visible but unreachable: the wearer should be
-                            // able to see what is on offer and why it isn't available, which a
-                            // hidden row cannot say.
-                            let gated = entry.requiresAgentMode && !agentModeOn
-                            NavigationLink {
-                                MCPCatalogInstallView(entry: entry) { server in
-                                    onInstall(server)
-                                    // Back to the list of servers, whose row says how the sign-in goes.
-                                    if entry.signsIn { dismiss() }
+                    let groups = catalog.groups
+                    ForEach(groups) { group in
+                        Section {
+                            ForEach(group.entries) { entry in
+                                // A gated entry stays visible but unreachable: the wearer should be
+                                // able to see what is on offer and why it isn't available, which a
+                                // hidden row cannot say.
+                                let gated = entry.requiresAgentMode && !agentModeOn
+                                NavigationLink {
+                                    MCPCatalogInstallView(entry: entry) { server in
+                                        onInstall(server)
+                                        // Back to the list of servers, whose row says how the sign-in goes.
+                                        if entry.signsIn { dismiss() }
+                                    }
+                                } label: {
+                                    entryRow(entry, gated: gated)
                                 }
-                            } label: {
-                                entryRow(entry, gated: gated)
+                                .disabled(gated)
                             }
-                            .disabled(gated)
+                        } header: {
+                            if !group.title.isEmpty { Text(verbatim: group.title) }
+                        } footer: {
+                            if group == groups.last {
+                                Text("Every install lands on the \"Redact\" data policy and is screened by the egress + tool-poisoning checks before the AI can use its tools. Open Safety & Trust to review or change a server's policy.")
+                            }
                         }
-                    } footer: {
-                        Text("Every install lands on the \"Redact\" data policy and is screened by the egress + tool-poisoning checks before the AI can use its tools. Open Safety & Trust to review or change a server's policy.")
                     }
                 }
             } else {

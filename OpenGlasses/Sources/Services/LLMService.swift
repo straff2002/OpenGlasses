@@ -8010,6 +8010,12 @@ class LLMService: ObservableObject {
         conversationHistory = HeldActionNote.appendingToLastAssistant(conversationHistory, held: held)
     }
 
+    /// Tell the model, with the reply it just gave, that it rested on Google Maps.
+    func noteGoogleMapsUse() {
+        conversationHistory = HeldActionNote.appendingToLastAssistant(conversationHistory,
+                                                                      note: GoogleMapsAnswer.replayNote)
+    }
+
     func injectSystemMessage(_ message: String) {
         cancelOffConversationRun()
         conversationHistory.append(["role": "user", "content": message])

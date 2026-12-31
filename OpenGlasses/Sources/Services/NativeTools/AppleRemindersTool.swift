@@ -5,7 +5,7 @@ import Foundation
 /// when multiple reminders match instead of silently completing the first substring.
 final class AppleRemindersTool: NativeTool, @unchecked Sendable {
     let name = "reminder"
-    let description = "Create, list, or complete Apple Reminders. Creation accepts an ISO-8601 due_at value; completion can target an exact reminder ID or an unambiguous title. In or out of the car: use car_reminder. To ask again until done: use keep_asking."
+    let description = "Create, list, or complete Apple Reminders. Completion takes an exact reminder id or an unambiguous title. In or out of the car: use car_reminder. To ask again until done: use keep_asking."
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [
@@ -13,11 +13,11 @@ final class AppleRemindersTool: NativeTool, @unchecked Sendable {
             "title": ["type": "string", "description": "Reminder text for create, or an exact title for complete."],
             "due_at": [
                 "type": "string",
-                "description": "Optional absolute ISO-8601 due date/time for create, e.g. '2026-08-30T17:00:00+12:00'. Convert the user's words to this absolute value before calling the tool."
+                "description": "For create: an absolute ISO-8601 time, from the user's words, e.g. '2026-08-30T17:00:00+12:00'."
             ],
-            "id": ["type": "string", "description": "Stable reminder ID for exact completion."],
-            "search": ["type": "string", "description": "Title to resolve for complete when no stable ID is available."],
-            "offset": ["type": "integer", "description": "For list: how many reminders to skip, when the previous reply said there are more."]
+            "id": ["type": "string", "description": "The reminder's id, for complete."],
+            "search": ["type": "string", "description": "For complete without an id: the title."],
+            "offset": ["type": "integer", "description": "For list: how many to skip, when the last reply said there are more."]
         ],
         "required": ["action"]
     ]

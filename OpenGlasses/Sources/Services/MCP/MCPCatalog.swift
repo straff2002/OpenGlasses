@@ -48,6 +48,8 @@ struct MCPCatalogAuth: Decodable, Equatable {
 struct MCPCatalogEntry: Decodable, Identifiable, Equatable {
     let id: String
     let label: String
+    /// The heading this entry sits under in the list; empty for none.
+    var group: String = ""
     let transport: MCPTransportKind
     let urlTemplate: String
     let auth: MCPCatalogAuth
@@ -66,7 +68,7 @@ struct MCPCatalogEntry: Decodable, Identifiable, Equatable {
     var clientID: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, label, transport
+        case id, label, group, transport
         case urlTemplate = "url_template"
         case auth, fields, scopes, icon, notes
         case requiresAgentMode = "requires_agent_mode"
@@ -81,6 +83,7 @@ struct MCPCatalogEntry: Decodable, Identifiable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id          = try c.decodeIfPresent(String.self, forKey: .id) ?? ""
         label       = try c.decodeIfPresent(String.self, forKey: .label) ?? ""
+        group       = try c.decodeIfPresent(String.self, forKey: .group) ?? ""
         transport   = try c.decode(MCPTransportKind.self, forKey: .transport)
         urlTemplate = try c.decodeIfPresent(String.self, forKey: .urlTemplate) ?? ""
         auth        = try c.decode(MCPCatalogAuth.self, forKey: .auth)
@@ -198,6 +201,23 @@ extension MCPCatalogEntry {
 struct MCPCatalog: Equatable {
     let version: Int
     let entries: [MCPCatalogEntry]
+
+    struct Group: Identifiable, Equatable {
+        let title: String
+        var entries: [MCPCatalogEntry]
+        var id: String { title }
+    }
+
+    /// The entries under their headings, both in the order the file has them.
+    var groups: [Group] {
+        entries.reduce(into: []) { groups, entry in
+            if let index = groups.firstIndex(where: { $0.title == entry.group }) {
+                groups[index].entries.append(entry)
+            } else {
+                groups.append(Group(title: entry.group, entries: [entry]))
+            }
+        }
+    }
 
     /// Decode + validate a catalogue from JSON `{ "version": Int, "servers": [...] }`. Throws only
     /// if the top-level shape is un-decodable; individual malformed/duplicate entries are dropped

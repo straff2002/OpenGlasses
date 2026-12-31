@@ -150,6 +150,8 @@ final class HUDAnswerCard {
     /// Search Suggestions; both are on the phone, and the card says so in one line.
     private var turnWebSourceCount = 0
     private var turnHasSearchSuggestions = false
+    /// The open turn's reply used Google Maps, so the card says so.
+    private var turnUsedGoogleMaps = false
     /// The card's turn staged a page: its Actions offer **Page** while the lens can show it.
     private(set) var hasPage = false
     /// Plan LC §5: whether the open turn's answer is the wearer's (they spoke or pressed). Only a
@@ -312,6 +314,7 @@ final class HUDAnswerCard {
         turnWearerLed = true
         turnWebSourceCount = 0
         turnHasSearchSuggestions = false
+        turnUsedGoogleMaps = false
     }
 
     // MARK: - Live modes (Plan LC §5)
@@ -439,6 +442,14 @@ final class HUDAnswerCard {
         update()
     }
 
+    /// The open turn's reply used Google Maps: the final card ends by saying so.
+    func offerGoogleMaps() {
+        guard turn != nil else { return }
+        turnUsedGoogleMaps = true
+        guard let open = turn, open.isFinished else { return }
+        update()
+    }
+
     /// The card's closing line for a reply's web sources and suggestions, or nil.
     static func webSourcesLine(count: Int, hasSearchSuggestions: Bool) -> String? {
         switch (count, hasSearchSuggestions) {
@@ -453,10 +464,10 @@ final class HUDAnswerCard {
 
     /// What the pager lays out: the answer, and once it is final, the sources line under it.
     private func cardText(for turn: HUDAnswerTurn) -> String {
-        guard turn.isFinished,
-              let line = Self.webSourcesLine(count: turnWebSourceCount,
-                                             hasSearchSuggestions: turnHasSearchSuggestions) else { return turn.text }
-        return turn.text + "\n\n" + line
+        guard turn.isFinished else { return turn.text }
+        let lines = [turnUsedGoogleMaps ? GoogleMapsNotice.lensLine : nil,
+                     Self.webSourcesLine(count: turnWebSourceCount, hasSearchSuggestions: turnHasSearchSuggestions)]
+        return ([turn.text] + lines.compactMap { $0 }).joined(separator: "\n\n")
     }
 
     /// A line the speech service is about to say as an answer. True when the card took it (shown,

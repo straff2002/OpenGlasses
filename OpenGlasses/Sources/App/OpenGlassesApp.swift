@@ -10986,6 +10986,7 @@ class AppState: ObservableObject, AppStateProtocol {
         let quietEnding = QuietEndingBox()
         // Plan MV P1: a reply the app wrote with safety notes in it, in pieces, for saying it.
         let manualReply = ManualReplyScope.Box()
+        let mapsTurn = googleMapsTurn(isSaved: turnPersists)
         let ledgerGenerationAtStart = llmService.turnToolLedger.generation
 
         // Run the turn inside a tracked, cancellable task (Plan BG P2). Barge-in / stop / cancel
@@ -11120,6 +11121,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     // Plan KZ: and the card's line pointing at the sources on the phone.
                     hudAnswerCard.offerWebSources(count: llmService.replyWebSources.count,
                                                   hasSearchSuggestions: llmService.replySearchSuggestions != nil)
+                    if mapsTurn?.use != nil { hudAnswerCard.offerGoogleMaps() }
                     nowPlayingAtStart = nil  // consumed for this turn
                     return settlePhoneModelReply(rawResponse, query: query, answeredOnPhone: answeredOnPhone)
                 },
@@ -11163,13 +11165,15 @@ class AppState: ObservableObject, AppStateProtocol {
                     // and to the model with its words, so "which Shortcut?" has an answer later.
                     let heldActions = nativeToolRouter.takeTurnUnrunActions()
                     llmService.noteHeldActions(heldActions)
+                    let mapsUse = mapsTurn?.use
+                    if mapsUse != nil { llmService.noteGoogleMapsUse() }
 
                     // Plan LA §2: the judge runs once, on the final reply, before any of it is said.
                     // A brain that keeps no ledger (the Hermes agent runs its own tools) left the
                     // ledger as an earlier turn's: nothing is concluded from it, and the reply speaks.
                     let ledgerIsThisTurns = llmService.turnToolLedger.generation != ledgerGenerationAtStart
                     // A reply with safety notes is never ended with a tone (Plan MV P1).
-                    quietEnding.verdict = !ledgerIsThisTurns || manualReply.hasNotes ? nil : judgeQuietEnding(
+                    quietEnding.verdict = !ledgerIsThisTurns || manualReply.hasNotes || mapsTurn?.use != nil ? nil : judgeQuietEnding(
                         utterance: query, reply: response,
                         hasFollowUps: !llmService.replyFollowUps.isEmpty || quietEnding.sawFollowUps)
 
@@ -11190,12 +11194,14 @@ class AppState: ObservableObject, AppStateProtocol {
                             endedQuietly: quietEnding.verdict?.isQuiet == true,
                             heldActions: heldActions,
                             recordingCitations: RecallService.shared.takeReplyRecordings(),
+                            googleMaps: mapsUse,
                             toThread: turnThreadId)
                     }
 
                     // Memory loop (Phase 3), on the spoken path as on the typed one: a stated fact
                     // or a repeated request is worth an offer whichever way it arrived.
-                    MemoryLoopService.shared.observeTurn(userText: query, assistantText: response,
+                    // What Google Maps said stays in the conversation: it is not remembered elsewhere.
+                    MemoryLoopService.shared.observeTurn(userText: query, assistantText: mapsUse == nil ? response : "",
                                                          toolNames: usedToolNames)
 
                     // Plan KK P2: write up what has left the request, after the reply, unawaited.
@@ -11227,12 +11233,14 @@ class AppState: ObservableObject, AppStateProtocol {
                         // A streamed reply reports no outcome: away from the screen on the
                         // phone's own speaker, it counts as unheard, and the conversation holds it.
                         noteReplySpoken(.streamed(stoppedByWearer: replyStream.wasStopped))
+                        if !replyStream.wasStopped { await sayGoogleMapsNotice(after: mapsTurn) }
                         return
                     }
                     // Start wake word listener during TTS so user can say "stop"
                     startStopListener()
                     let outcome = await sayReply(response, manual: manualReply.reply, messageID: manualReply.messageID,
                                                  source: .reply)
+                    if outcome == .completed { await sayGoogleMapsNotice(after: mapsTurn) }
                     stopStopListener()
                     noteReplySpoken(.reported(outcome))
                 },
@@ -11278,7 +11286,8 @@ class AppState: ObservableObject, AppStateProtocol {
                     quietEnding.sawFollowUps = true
                     hudAnswerCard.offerFollowUps(questions)
                 },
-                manualReply: manualReply
+                manualReply: manualReply,
+                googleMaps: mapsTurn
             ))
         }
     }
@@ -11467,6 +11476,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan KP P1: a spoken reply collects into one answer card, as on the voice path.
         if speakResponse { hudAnswerCard.beginTurn(question: turnUtterance) }
         let manualReply = ManualReplyScope.Box()   // Plan MV P1: as on the voice path
+        let mapsTurn = googleMapsTurn(isSaved: turnPersists)
 
         // Typed turns run the same skeleton as voice turns, tracked in `currentLLMTask` so
         // barge-in / cancel stops a typed turn too (Plan BG P2: every turn is cancellable).
@@ -11513,6 +11523,7 @@ class AppState: ObservableObject, AppStateProtocol {
                         hudAnswerCard.offerFollowUps(llmService.replyFollowUps)
                         hudAnswerCard.offerWebSources(count: llmService.replyWebSources.count,
                                                       hasSearchSuggestions: llmService.replySearchSuggestions != nil)
+                        if mapsTurn?.use != nil { hudAnswerCard.offerGoogleMaps() }
                     }
                     return settlePhoneModelReply(reply, query: query, answeredOnPhone: answeredOnPhone)
                 },
@@ -11528,7 +11539,7 @@ class AppState: ObservableObject, AppStateProtocol {
                         PrivacyLog.app(.utteranceStaleDropped, detail: PrivacyToken("conversationReset"))
                         return
                     }
-                    lastResponse = response
+                    lastResponse = speakResponse ? response : addingGoogleMapsNotice(to: response, turn: mapsTurn)
                     streamingTurn = nil  // clear before persisting so the live bubble doesn't duplicate the saved message
                     // A held question is not an answer: the cloud answers it on return.
                     if answeredOnPhone, !llmService.lastLocalTurnMissed {
@@ -11539,6 +11550,8 @@ class AppState: ObservableObject, AppStateProtocol {
                     // What the turn held and did not run goes with the reply (see the spoken path).
                     let heldActions = nativeToolRouter.takeTurnUnrunActions()
                     llmService.noteHeldActions(heldActions)
+                    let mapsUse = mapsTurn?.use
+                    if mapsUse != nil { llmService.noteGoogleMapsUse() }
                     if !turnPersists {
                         notePrivateTurn(role: "assistant", content: response)
                     } else {
@@ -11552,12 +11565,14 @@ class AppState: ObservableObject, AppStateProtocol {
                             searchSuggestions: attachments.suggestions,
                             heldActions: heldActions,
                             recordingCitations: RecallService.shared.takeReplyRecordings(),
+                            googleMaps: mapsUse,
                             toThread: turnThreadId)
                     }
 
                     // Memory loop (Phase 3): spot a durable fact or a repeated multi-step request and
                     // offer to remember it (or silently save it in Agent Mode).
-                    MemoryLoopService.shared.observeTurn(userText: query, assistantText: response,
+                    // What Google Maps said stays in the conversation: it is not remembered elsewhere.
+                    MemoryLoopService.shared.observeTurn(userText: query, assistantText: mapsUse == nil ? response : "",
                                                          toolNames: usedToolNames)
 
                     // ...and, if the wearer has asked for it, one structured pass over the same
@@ -11566,9 +11581,11 @@ class AppState: ObservableObject, AppStateProtocol {
                     // something to wait for. It refuses itself when the conditions aren't met.
                     let enrichedTurn = CompletedTurn(userText: query, assistantText: response)
                     let enrichedSession = turnThreadId
-                    Task {
-                        await MemoryLoopService.shared.enrich(turn: enrichedTurn,
-                                                              sessionID: enrichedSession)
+                    if mapsUse == nil {
+                        Task {
+                            await MemoryLoopService.shared.enrich(turn: enrichedTurn,
+                                                                  sessionID: enrichedSession)
+                        }
                     }
 
                     // Plan KK P2: write up what has left the request, after the reply, unawaited.
@@ -11585,10 +11602,13 @@ class AppState: ObservableObject, AppStateProtocol {
                         hudAnswerCard.finishTurn(reply: response)
                         await replyStream.finish(reply: response, pageCorrections: llmService.citedPageReplacements)
                         releaseReplyStreamStopListener(replyStream)
+                        if !replyStream.wasStopped { await sayGoogleMapsNotice(after: mapsTurn) }
                         return
                     }
                     startStopListener()
-                    await sayReply(response, manual: manualReply.reply, messageID: manualReply.messageID, source: .reply)
+                    let outcome = await sayReply(response, manual: manualReply.reply, messageID: manualReply.messageID,
+                                                 source: .reply)
+                    if outcome == .completed { await sayGoogleMapsNotice(after: mapsTurn) }
                     stopStopListener()
                 },
                 onCancelled: { [self] in
@@ -11633,7 +11653,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 onFollowUps: { [self] questions in
                     if speakResponse { hudAnswerCard.offerFollowUps(questions) }
                 },
-                manualReply: manualReply
+                manualReply: manualReply,
+                googleMaps: mapsTurn
             ))
         }
         currentLLMTask = turn
