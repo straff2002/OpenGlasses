@@ -343,8 +343,9 @@ final class TableLookupTests: XCTestCase {
     @MainActor
     func testTableLookupFitsTheOnDeviceBudgetBesideTheSessionTool() {
         func tokens(_ tool: NativeTool) -> Int {
-            AppleToolSchema.estimatedTokens(name: tool.name, description: AppleToolSchema.toolDescription(tool.description),
-                                            root: AppleToolSchema.root(toolName: tool.name, parameters: tool.parametersSchema))
+            let shown = OnDeviceToolDefinitions.shown(name: tool.name, description: tool.description,
+                                                      parameters: tool.parametersSchema)
+            return AppleToolSize.tokens(name: tool.name, fullDescription: shown.description, parameters: shown.parameters)
         }
         let lookup = tokens(TableLookupTool(documentStore: nil))
         XCTAssertLessThan(tokens(FieldSessionTool()) + lookup, AppleOnDeviceToolSet.definitionBudgetTokens,

@@ -77,9 +77,10 @@ final class ModelSuiteFixtureTests: XCTestCase {
         var candidates: [AppleOnDeviceToolSet.Candidate] = []
         for name in names {
             guard let tool = registry.tool(named: name) else { continue }
-            let root = AppleToolSchema.root(toolName: name, parameters: tool.parametersSchema)
-            candidates.append(.init(name: name, estimatedTokens: AppleToolSchema.estimatedTokens(
-                name: name, description: AppleToolSchema.toolDescription(tool.description), root: root)))
+            let shown = OnDeviceToolDefinitions.shown(name: name, description: tool.description,
+                                                      parameters: tool.parametersSchema)
+            candidates.append(.init(name: name, estimatedTokens: AppleToolSize.tokens(
+                name: name, fullDescription: shown.description, parameters: shown.parameters)))
         }
         return AppleOnDeviceToolSet.fit(candidates).map(\.name)
     }
@@ -133,8 +134,10 @@ final class ModelSuiteFixtureTests: XCTestCase {
         var definitions: [String: Any] = [:]
         for name in Set(appleToolSets.values.flatMap { $0 }) {
             let tool = try XCTUnwrap(registry.tool(named: name))
-            XCTAssertTrue(JSONSerialization.isValidJSONObject(tool.parametersSchema), "\(name)'s schema is JSON")
-            definitions[name] = ["description": tool.description, "parameters": tool.parametersSchema] as [String: Any]
+            let shown = OnDeviceToolDefinitions.shown(name: name, description: tool.description,
+                                                      parameters: tool.parametersSchema)
+            XCTAssertTrue(JSONSerialization.isValidJSONObject(shown.parameters), "\(name)'s schema is JSON")
+            definitions[name] = ["description": shown.description, "parameters": shown.parameters] as [String: Any]
         }
         let speakerLines = [
             "app": SpeakerLine.text(name: nil, device: .phone, assistantName: Config.assistantName),

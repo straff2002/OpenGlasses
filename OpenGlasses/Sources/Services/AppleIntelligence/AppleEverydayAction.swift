@@ -80,6 +80,10 @@ enum AppleEverydayAction {
         ("calculate", regex(#"\bcalculate\b|\bpercent\b|\d\s*%|\d\s*(?:x|×|\*|/|\+|times|divided by|plus|minus)\s*\d"#)),
         ("web_search", regex(#"\bnews\b|\bheadlines?\b|\bprices?\b|\bhow much (?:is|are|does)\b|\bopen (?:now|today|until|on)\b|"#
                              + #"\bopening hours\b|\bclose[sd]? (?:at|today)\b|\bwho won\b|\bscores?\b|\blatest\b|\bsearch\b|\blook (?:it )?up\b|\bgoogle\b"#)),
+        // Past the end of the list with Field Assist on, so without words here they are never offered.
+        ("activity", regex(#"\b(?:have|did) you (?:done?|been)\b|\bwaiting (?:on|for) me\b|\bwhat(?:'s| is) next\b|\bwhile i was (?:away|out|gone)\b"#)),
+        ("remember_scene", regex(#"\b(?:remember|save) (?:this|what i(?:'m| am) looking at|the label)\b"#)),
+        ("memory_search", regex(#"\bdo you remember\b|\b(?:did|have) i (?:say|said|tell|told)\b|\bi told you\b|\b(?:your|my) memory\b"#)),
         ("get_datetime", regex(#"\bwhat time\b|\bthe time\b|\bwhat(?:'s| is) the date\b|\bwhat day\b|\bdays until\b|\bhow long until\b"#)),
     ]
 

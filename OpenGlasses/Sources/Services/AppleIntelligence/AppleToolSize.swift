@@ -7,9 +7,8 @@ import Foundation
 /// use, because CI has no Apple model. The phone counts for itself and logs the number, which is
 /// what says whether this rule still holds.
 ///
-/// The choice of tools still uses `OnDeviceToolSchema.estimatedTokens` and its 1,500, which are
-/// about a third too low. Holding today's wording to this count would drop a third of the everyday
-/// tools, so the choice moves over when the short definitions do (Plan PO P1).
+/// The choice of tools is made with this count (`AppleOnDeviceToolSet.definitionBudgetTokens`), over
+/// the short definitions this model is shown (`OnDeviceToolDefinitions`, Plan PO P1).
 enum AppleToolSize {
 
     /// Paid once, for having any tool at all.
