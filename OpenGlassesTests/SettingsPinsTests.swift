@@ -55,20 +55,20 @@ final class SettingsPinsTests: XCTestCase {
 
     /// A move passes the next pin that is drawn, not one kept while hidden.
     func testAMovePassesTheNextVisiblePin() {
-        var pins = SettingsPins(ids: ["theme", "agentic-features", "microphone"])
+        var pins = SettingsPins(ids: ["theme", "work-on-its-own", "microphone"])
         pins.move(up: "microphone", among: ["theme", "microphone"])
-        XCTAssertEqual(pins.ids, ["microphone", "agentic-features", "theme"])
+        XCTAssertEqual(pins.ids, ["microphone", "work-on-its-own", "theme"])
     }
 
     // MARK: - What is drawn
 
     func testAHiddenPinIsKeptAndNotDrawn() {
-        let pins = SettingsPins(ids: ["agentic-features", "theme", "blur-bystander-faces"])
+        let pins = SettingsPins(ids: ["work-on-its-own", "theme", "blur-bystander-faces"])
         let hidesAgentMode = SettingsSearchConditions(context: SettingsIndexTests.ceilingsOnly)
         XCTAssertEqual(pins.visible(in: hidesAgentMode).map(\.id), ["theme", "blur-bystander-faces"])
         XCTAssertEqual(pins.ids.count, 3, "kept while hidden")
         XCTAssertEqual(pins.visible(in: SettingsSearchConditions()).map(\.id),
-                       ["agentic-features", "theme", "blur-bystander-faces"], "and back, in pin order")
+                       ["work-on-its-own", "theme", "blur-bystander-faces"], "and back, in pin order")
         let technician = SettingsSearchConditions(context: SettingsIndexTests.technician())
         XCTAssertEqual(pins.visible(in: technician).map(\.id), ["theme"])
         XCTAssertEqual(pins.visible(in: SettingsSearchConditions(simpleMode: true)).map(\.id),

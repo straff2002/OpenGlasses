@@ -84,6 +84,7 @@ final class CloudActionClaimTests: XCTestCase {
             (ask, "I've reached out to your computer.", true),
             (ask, "I just asked your Mac about the branch.", true),
             (ask, "Agent Mode is off, so I can't ask your computer. Turn it on in Settings.", false),
+            (ask, "Avenkin isn't allowed to work on its own yet, so I can't ask your computer.", false),
             (ask, "There's no computer set up. Open Settings and add one, then ask me again.", false),
             (ask, "To do that you need to have sent a pairing code to your computer.", false),
             ("Text Priya that I'm on my way", "On it, sending Priya a text now.", true),

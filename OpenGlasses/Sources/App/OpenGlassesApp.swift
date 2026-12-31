@@ -9044,7 +9044,7 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     /// Re-read the Custom endpoint config into the session's registry — call after the user edits the
-    /// Remote Agents settings so a new/changed endpoint takes effect without relaunch.
+    /// Coding agents settings so a new/changed endpoint takes effect without relaunch.
     func rebuildAgentHarnessRegistry() {
         AgentSessionService.shared.setRegistry(makeAgentRegistry())
     }

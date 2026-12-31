@@ -141,7 +141,7 @@ class OpenClawEventClient {
     func startPairing(gatewayId: String, setupCode: String) {
         guard Config.agentModeEnabled else {
             PrivacyLog.gatewayConnection(.inactive)
-            onPairingStatusChange?(.error("Agent Mode is off"))
+            onPairingStatusChange?(.error("Avenkin isn't allowed to work on its own yet"))
             return
         }
         guard SetupCode.decode(setupCode) != nil,

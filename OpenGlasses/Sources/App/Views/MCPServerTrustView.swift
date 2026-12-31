@@ -44,7 +44,7 @@ struct MCPServerTrustView: View {
             // MARK: Discovered tools + trust badges
             Section {
                 if mcpClient.discoveredTools.isEmpty {
-                    Text("No tools discovered yet. Run “Discover Tools” on the MCP Servers screen.")
+                    Text("No tools discovered yet. Run “Discover Tools” on the Tool servers it can use screen.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else {

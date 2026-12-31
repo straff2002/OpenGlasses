@@ -67,8 +67,9 @@ final class AgentRelayWiring {
     /// How often a background wake is asked for. iOS decides when one comes.
     static let backgroundInterval: TimeInterval = 30 * AgentRelayLimits.minute
 
-    /// Agent Mode and "Connect your own agents" on, and not Medical Compliance.
-    static var computersAllowed: Bool { Config.agentModeEnabled && !Config.hipaaMode && Config.agentAddressesEnabled }
+    /// Agent Mode on, and not Medical Compliance. "Connect your own agents" is the relay's switch and
+    /// no part of this: a computer is paired by its own code and reached over the wearer's network.
+    static var computersAllowed: Bool { Config.agentModeEnabled && !Config.hipaaMode }
 
     private weak var app: AppState?
     private let environment: LiveAgentRelayEnvironment

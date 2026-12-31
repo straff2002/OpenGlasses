@@ -1,8 +1,11 @@
 import SwiftUI
 
+#if DEBUG
 /// Settings for the developer-only MCP Glasses server (Plan E). Lets a Claude Code session on the
 /// same network see through the glasses and push text/TTS. Requires Agent Mode to be on.
-/// Only a Debug build links to it (`LocalServiceExposurePolicy`).
+///
+/// Not in a Release build, and no row or search entry opens it in a Debug one (owner, 2026-12-31).
+/// The server refuses to listen in a Release build whatever is saved (`LocalServiceExposurePolicy`).
 @MainActor
 struct MCPServerSettingsView: View {
     @EnvironmentObject private var appState: AppState
@@ -35,7 +38,7 @@ struct MCPServerSettingsView: View {
                     if agentModeOn {
                         Text("Exposes the glasses camera and TTS to a Claude Code session on your network. Developer-only.")
                     } else {
-                        Text("Requires Agent Mode. Enable Agent Mode first, then turn this on.")
+                        Text("Avenkin has to be allowed to work on its own first. Turn that on in Settings, Automation & Agents, then turn this on.")
                     }
                 }
             }
@@ -72,8 +75,9 @@ struct MCPServerSettingsView: View {
                 }
             }
         }
-        .navigationTitle("MCP Server")
+        .navigationTitle("Let other apps use this phone")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
     }
 }
+#endif

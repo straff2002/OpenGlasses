@@ -92,7 +92,7 @@ struct PairedComputerAgents {
             watch.change = nil
             throw AgentHarnessError.transport("\(name) didn't answer.")
         } catch ComputerClientError.pairAgain {
-            throw AgentHarnessError.transport("\(name) doesn't know this phone any more. Pair it again in Settings, Agentic Features, Your computer.")
+            throw AgentHarnessError.transport("\(name) doesn't know this phone any more. Pair it again in Settings, Automation & Agents, Your computer.")
         } catch let error as ComputerClientError {
             throw AgentHarnessError.transport(error == .refused
                 ? "\(name) gave an answer this phone couldn't read."

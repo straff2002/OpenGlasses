@@ -114,7 +114,7 @@ final class OpenClawAgentGateTests: XCTestCase {
         var tool = OpenClawSkillsTool()
         tool.openClawBridge = bridge
         let reply = try await tool.execute(args: ["action": "list_skills"])
-        XCTAssertTrue(reply.contains("Agent Mode is off"), "got: \(reply)")
+        XCTAssertTrue(reply.contains("isn't allowed to work on its own yet"), "got: \(reply)")
     }
 }
 

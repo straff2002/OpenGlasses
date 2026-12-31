@@ -82,10 +82,16 @@ final class VaultLinkScreenshotTests: AccessibilityAuditCase {
     private func openCustomVaults(_ app: XCUIApplication) {
         openTab("Settings", in: app)
         awaitScreen(app.navigationBars["Settings"], named: "The settings hub")
-        // The Connections row's page draws the tools sections after the connections ones, so
-        // Custom Vaults is below the fold, and a `Form` builds only the rows it has reached.
-        tapRow(startingWith: "Connections", in: app)
-        awaitScreen(app.navigationBars["Connections"], named: "Connections")
+        // Custom Vaults is in the second section of the Tools & Skills page, so it can be below the fold, and a `Form` builds only the rows it has reached.
+        // The row is the fifth on the hub and rests under the bottom strip on a small phone, where a
+        // tap lands on the strip, so it is scrolled clear first.
+        let row = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Tools & Skills")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 60), "No Tools & Skills row on the settings hub")
+        scrollClearOfTheBottomStrip(row, in: app)
+        XCTAssertTrue(isClearOfTheBottomStrip(row, in: app), "The Tools & Skills row never came into reach")
+        row.tap()
+        awaitScreen(app.navigationBars["Tools & Skills"], named: "Tools & Skills")
         let vaults = app.buttons["Custom Vaults"]
         scrollClearOfTheBottomStrip(vaults, in: app)
         XCTAssertTrue(isClearOfTheBottomStrip(vaults, in: app),

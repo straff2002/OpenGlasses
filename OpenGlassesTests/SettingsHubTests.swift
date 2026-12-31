@@ -12,6 +12,7 @@ final class SettingsHubTests: XCTestCase {
             "AI & Personality",
             "Voice & Triggers",
             "Everyday",
+            "Automation & Agents",
             "Devices & Privacy",
             "Accessibility",
             "Field Assist",
@@ -33,7 +34,8 @@ final class SettingsHubTests: XCTestCase {
     /// The raw values are what an organisation profile names; they must not drift.
     func testCategoryIdsAreStable() {
         XCTAssertEqual(SettingsCategoryID.allCases.map(\.rawValue), [
-            "intelligence", "voice", "everyday", "devices", "accessibility", "field-assist", "assisting", "my-manuals",
+            "intelligence", "voice", "everyday", "automation", "devices", "accessibility", "field-assist", "assisting",
+            "my-manuals",
             "look-and-feel", "tools", "connections", "capture", "display", "advanced", "diagnostics",
         ])
     }
@@ -42,9 +44,11 @@ final class SettingsHubTests: XCTestCase {
     func testEverydayAddedNothingButItself() {
         let before = ["intelligence", "voice", "devices", "accessibility", "field-assist", "my-manuals",
                       "look-and-feel", "tools", "connections", "capture", "display", "advanced", "diagnostics"]
-        // Plan KW added `assisting` after Field Assist, the same way.
-        XCTAssertEqual(SettingsCategoryID.allCases.map(\.rawValue).filter { $0 != "everyday" && $0 != "assisting" }, before)
+        // Plan KW added `assisting` after Field Assist, and Plan PL `automation` after Everyday, the same way.
+        let added: Set<String> = ["everyday", "assisting", "automation"]
+        XCTAssertEqual(SettingsCategoryID.allCases.map(\.rawValue).filter { !added.contains($0) }, before)
         XCTAssertEqual(SettingsCategoryID.allCases[2], .everyday)
+        XCTAssertEqual(SettingsCategoryID.allCases[3], .automation)
     }
 
     func testTitlesAndIconsAreUniqueAndPresent() {
@@ -110,7 +114,17 @@ final class SettingsHubTests: XCTestCase {
         ("PromptPresetsView", .intelligence, ["AIPersonalitySettingsScreen"]),
         ("SmartRoutingView", .intelligence, ["AIPersonalitySettingsScreen"]),
         ("LLMImageSettingsView", .intelligence, ["AIPersonalitySettingsScreen"]),
-        ("AgenticFeaturesView", .intelligence, ["AIPersonalitySettingsScreen"]),
+        // Plan PL: Automation & Agents is its own category, and its screen holds these.
+        ("AgenticFeaturesView", .automation, []),
+        ("AutomationChecksView", .automation, ["AgenticFeaturesView"]),
+        ("ReadNotificationsView", .automation, ["AgenticFeaturesView"]),
+        ("DigestSettingsView", .automation, ["AgenticFeaturesView"]),
+        ("DescribeScreenshotsView", .automation, ["AgenticFeaturesView"]),
+        ("DescribeScreenshotsView", .accessibility, ["AccessibilitySettingsView"]),
+        ("SafetyRulesView", .automation, ["AgenticFeaturesView"]),
+        ("ShortcutCatalogueView", .automation, ["AgenticFeaturesView", "ShortcutCatalogueLink"]),
+        ("AgentQuickQuestionsView", .automation, ["AgenticFeaturesView"]),
+        ("AgentHarnessSettingsView", .automation, ["AgenticFeaturesView"]),
         // Plan KH P2: Everyday, and the rows that moved to it. Plan IW P2's goals and activity came
         // with Memory, along with the Memory screen's way to the goals, under "Unfinished things".
         ("EverydaySettingsScreen", .everyday, []),
@@ -121,12 +135,12 @@ final class SettingsHubTests: XCTestCase {
         ("MyDayContentsSettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("MyDayDeliverySettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("ScheduledTasksView", .everyday, ["EverydaySettingsScreen"]),
-        ("ScheduledTasksView", .intelligence, ["AIPersonalitySettingsScreen", "AgenticFeaturesView"]),
+        ("ScheduledTasksView", .automation, ["AgenticFeaturesView"]),
         ("PriceWatchesSettingsView", .everyday, ["EverydaySettingsScreen"]),
-        ("YourAgentsView", .intelligence,
-         ["AIPersonalitySettingsScreen", "AgenticFeaturesView", "ExperimentalSection", "ExperimentalRows", "OwnAgentsRows"]),
-        ("AgentActivityView", .intelligence,
-         ["AIPersonalitySettingsScreen", "AgenticFeaturesView", "ExperimentalSection", "ExperimentalRows", "OwnAgentsRows"]),
+        ("YourAgentsView", .automation,
+         ["AgenticFeaturesView", "ExperimentalSection", "ExperimentalRows", "OwnAgentsRows"]),
+        ("AgentActivityView", .automation,
+         ["AgenticFeaturesView", "ExperimentalSection", "ExperimentalRows", "OwnAgentsRows"]),
         ("NavigationSettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("ParkingSettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("MusicSettingsView", .everyday, ["EverydaySettingsScreen"]),
@@ -161,18 +175,17 @@ final class SettingsHubTests: XCTestCase {
         ("DeckListView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("ReadingStatsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("HealthVaultEditorView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
-        ("CustomToolsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
+        ("CustomToolsView", .automation, ["AgenticFeaturesView"]),
         ("SkillPacksSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("SiriExposureView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
-        ("MCPServerSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("PlaybooksSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("ClawHubBrowserView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("VoiceSkillsManagerView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
-        ("SuggestedSkillsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
+        ("SuggestedSkillsView", .automation, ["AgenticFeaturesView"]),
         // Connections.
         ("ServicesSettingsView", .connections, ["ConnectionsSettingsScreen", "ConnectionsSections"]),
-        ("GatewaySettingsView", .connections, ["ConnectionsSettingsScreen", "ConnectionsSections"]),
-        ("MCPServersView", .connections, ["ConnectionsSettingsScreen", "ConnectionsSections"]),
+        ("GatewaySettingsView", .automation, ["AgenticFeaturesView"]),
+        ("MCPServersView", .automation, ["AgenticFeaturesView"]),
         ("WeatherDataAboutView", .connections, ["ConnectionsSettingsScreen", "ConnectionsSections", "AppleIntegrationsSettingsScreen"]),
         // Capture & Streaming. (Services is Connections' screen; Capture keeps a shortcut to it.)
         ("RecordingsView", .capture, ["CaptureStreamingSettingsScreen", "CaptureStreamingSections"]),
@@ -231,6 +244,27 @@ final class SettingsHubTests: XCTestCase {
         XCTAssertTrue(try structBody("GlassesPrivacySettingsScreen").contains("SettingsInlineSections("))
         XCTAssertTrue(try structBody("AIPersonalitySettingsScreen").contains("id: .voice"))
         XCTAssertTrue(try structBody("DiagnosticsSupportView").contains("id: .advanced"))
+    }
+
+    /// Plan PL P1: the page left Assistant for a row of its own, and nothing links to it from there.
+    func testAssistantNoLongerLinksToAutomationAndAgents() throws {
+        XCTAssertFalse(try structBody("AIPersonalitySettingsScreen").contains("AgenticFeaturesView("))
+        XCTAssertTrue(try structBody("EverydaySettingsScreen").contains("id: .automation"),
+                      "Scheduled Tasks goes there while they are off")
+    }
+
+    /// Plan PL P3: each link has one home.
+    func testTheMovedLinksLeftTheirOldPages() throws {
+        let tools = try structBody("ToolsActionsSections")
+        for gone in ["CustomToolsView(", "MCPServerSettingsView(", "SuggestedSkillsView("] {
+            XCTAssertFalse(tools.contains(gone), gone)
+        }
+        let connections = try structBody("ConnectionsSections")
+        for gone in ["GatewaySettingsView(", "MCPServersView("] { XCTAssertFalse(connections.contains(gone), gone) }
+        XCTAssertFalse(try structBody("ServicesSettingsView").contains("DigestSettingsView("))
+        for header in ["What it can do", "Your library", "Skills"] {
+            XCTAssertTrue(tools.contains("Text(\"\(header)\")"), header)
+        }
     }
 
     /// A link out of a merged page goes through the lock, like a hub row.

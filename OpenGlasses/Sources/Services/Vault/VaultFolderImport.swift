@@ -1,6 +1,6 @@
 import Foundation
 
-/// Importing a vault folder, as Settings › Connections › Custom Vaults › "Import Vault Folder…"
+/// Importing a vault folder, as Settings › Tools & Skills › Custom Vaults › "Import Vault Folder…"
 /// does it: the importer's validation and install under the vault's lock, the registry reloaded,
 /// approved team learnings put back into the vault's namespace, and any learnings bundle the folder
 /// carries staged (never applied) for acceptance. The screen shows what this returns and starts the

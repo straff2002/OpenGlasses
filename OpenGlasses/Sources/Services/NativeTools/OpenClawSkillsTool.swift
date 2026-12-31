@@ -41,10 +41,10 @@ struct OpenClawSkillsTool: NativeTool {
 
         // BK P0: the gateway is an agentic capability — needs Agent Mode on, not just configured.
         guard Config.isOpenClawConfigured else {
-            return "OpenClaw is not configured. Set it up in Settings → Connections → Gateways and provide a gateway token."
+            return "OpenClaw is not configured. Set it up in Settings → Automation & Agents → Your own agent server and provide a gateway token."
         }
         guard Config.agentModeEnabled else {
-            return "Agent Mode is off, so the OpenClaw gateway is disabled. Turn it on in Settings → Assistant → Agentic Features to use it."
+            return "Avenkin isn't allowed to work on its own yet, so the OpenClaw gateway can't be used. Turn that on in Settings, Automation & Agents."
         }
 
         switch action {

@@ -906,8 +906,9 @@ Still owed for it, on a phone:
 - iOS 26, where the screen says to run it by hand.
 
 **Read Notifications, as built (2026-12-30).** When a notification arrives from an app the wearer chose, Avenkin
-says it in the glasses or headphones. No model is involved. It is under Agentic Features, beside Email and Message
-Checks, so it shows with Agent Mode on, and it is neither in the catalogue nor a tool.
+says it in the glasses or headphones. No model is involved. It is under Automation & Agents, beside Email and Message
+Checks, and needs no switch (Plan PL, 2026-12-31; it was built under Agentic Features, where it showed only
+with Agent Mode on). It is neither in the catalogue nor a tool.
 `Scripts/make-shortcut-notifications.py` makes the Shortcut. It hands the words, on one line, and the app's name
 to `ReadNotificationIntent`. What looks like a sign-in code stays in Shortcuts, by the pattern Read Messages uses;
 the title and subtitle are looked at too, for a code whose words are in one and digits in the other. Run by hand it
