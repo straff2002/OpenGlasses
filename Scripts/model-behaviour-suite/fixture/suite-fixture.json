@@ -270,20 +270,6 @@
           "type" : "object"
         }
       },
-      "memory_search" : {
-        "description" : "Recall what the user told you on an earlier day.",
-        "parameters" : {
-          "properties" : {
-            "query" : {
-              "type" : "string"
-            }
-          },
-          "required" : [
-            "query"
-          ],
-          "type" : "object"
-        }
-      },
       "music_control" : {
         "description" : "Play, pause or skip music.",
         "parameters" : {
@@ -308,21 +294,6 @@
           },
           "required" : [
             "action"
-          ],
-          "type" : "object"
-        }
-      },
-      "remember_scene" : {
-        "description" : "Save or remember what the user is looking at now.",
-        "parameters" : {
-          "properties" : {
-            "note" : {
-              "description" : "The user's own words for it",
-              "type" : "string"
-            }
-          },
-          "required" : [
-
           ],
           "type" : "object"
         }
@@ -524,8 +495,6 @@
         "health_summary",
         "device_info",
         "activity",
-        "remember_scene",
-        "memory_search",
         "size_check",
         "keep_asking",
         "web_search"
@@ -549,8 +518,7 @@
         "health_summary",
         "device_info",
         "activity",
-        "remember_scene",
-        "memory_search"
+        "size_check"
       ],
       "offline" : [
         "get_datetime",
@@ -567,8 +535,6 @@
         "health_summary",
         "device_info",
         "activity",
-        "remember_scene",
-        "memory_search",
         "size_check",
         "keep_asking"
       ]
@@ -594,9 +560,9 @@
   },
   "dateTimePlaceholder" : "{{DATE_TIME}}",
   "digests" : {
-    "apple.offered.everyday" : "8f00ad77746838582f8abd2b5ffcaaedfae89f4f64fcfefc75d43b64fc4a7974",
-    "apple.offered.fieldAssist" : "f69ca00e0cdbc116e8e13437416640040919c0f2dc6692df73046e5442025e28",
-    "apple.offered.offline" : "c572c98649950cdab26b95f86340c7836c452c498d886b24aefde661eb4af870",
+    "apple.offered.everyday" : "9a94ac35f1766b88d5946adc47b1f0c72c1446c3c98926783cd848e9f4bdf5a7",
+    "apple.offered.fieldAssist" : "23d820c999075b79400466b0d2be96fc36b7576c459e0c6e958c18877d11cae7",
+    "apple.offered.offline" : "a6ae3814ae1ac569ff9a85b9906b8aa401beb0223a657a6b49660eca366727ff",
     "apple.prompt.everyday" : "9ac5295faa9c44c32fe34547aad1927f5658325b2e6a668eb9737676fbd8abe7",
     "apple.prompt.fieldAssist" : "aef1969bc077d49139f46f4bdab0efed86baee53b9ee422513f18e1a49c3dae3",
     "apple.prompt.job" : "d9648dbcc80ca71e1bbe06bc39d0a20a8f202c9daed1473c2c62ebb10923d5e5",
@@ -612,9 +578,7 @@
     "apple.tool.get_weather" : "6d026655573ff7f0f5338e99d261bc670c3d3ad1dd500ddd3c63a0009aba8d7f",
     "apple.tool.health_summary" : "b18bccf0f7724e7adb888cd75bb8321e593533b7e82e9815be2f3a477f49324a",
     "apple.tool.keep_asking" : "9b55a40732bf9526596e9956ef78e40cd8cdc615594fd2b5cf5ae644bebc7105",
-    "apple.tool.memory_search" : "c9f2199df78690d29d85b8ad099a7a9b93bbc0aca24cb2e51da129aee37a0b77",
     "apple.tool.music_control" : "850d8604e7ec1cb403f0224f4d7b5d7112691ac7a55a8918b1093e8ec2225ae3",
-    "apple.tool.remember_scene" : "97057fb9f80de0a18ce33985bba785d64dbb2fba99d26c7550260f8c796b3b55",
     "apple.tool.reminder" : "9a0dc67838bd87eafed1c7fe0aedd1c0ca9c6ce18bc30f871daf3307139a8b56",
     "apple.tool.set_alarm" : "525e27f8d95f9aa0f87d75685419a40e3b146c69fedca8d7915f6976169b1283",
     "apple.tool.set_timer" : "a500e33a89c0eb93454bda7701f678e4f47cadee40d5bbd6ea5d56de0072c9f1",

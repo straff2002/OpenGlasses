@@ -412,6 +412,9 @@ Ours works with every provider, and the chat keeps its cache.
 - **No example is a size or a time.** Told "e.g. 720 mm", the model gave 720 as the width of a gap the
   user had said was 2 m. A test holds that.
 
+- **The model suite's fixture** lists 18 everyday tools, not 20: its bare registry has no camera or
+  memory, so `remember_scene` and `memory_search` aren't in it. `AppleToolBudgetTests` adds them.
+
 ### The wording, tried on the Mac's model
 
 The 54 phrases above were used to choose the wording. Another 95 were written to judge it. Early results
