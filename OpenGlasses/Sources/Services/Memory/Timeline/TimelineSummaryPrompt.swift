@@ -170,7 +170,7 @@ enum TimelineSummaryReply {
         guard let choice = (json["choices"] as? [[String: Any]])?.first,
               let message = choice["message"] as? [String: Any] else { throw TimelineSummaryError.unreadable }
         if let refusal = message["refusal"] as? String, !refusal.isEmpty { throw TimelineSummaryError.declined }
-        return .init(text: message["content"] as? String ?? "",
+        return .init(text: ChatMessageContent.text(message["content"]) ?? "",
                      finishedNormally: choice["finish_reason"] as? String == "stop")
     }
 

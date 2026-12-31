@@ -165,8 +165,9 @@ class IntentClassifier {
                 ["role": "user", "content": userMessage]
             ]
         ]
-        // A Groq `gpt-oss` model reasons before its one word, inside the same cap: five tokens
-        // would be spent before the answer began and the reply would come back empty.
+        // A model that always reasons (Groq `gpt-oss`, Mistral 5) does so before its one word,
+        // inside the same cap: five tokens would be spent before the answer began and the reply
+        // would come back empty.
         LLMService.applyOneShotReasoning(to: &body, config: config)
         LLMService.applyOpenAITokenLimitShape(to: &body, provider: provider, baseURL: baseURL)
         if LLMService.usesMaxCompletionTokens(provider: provider, baseURL: baseURL) {
@@ -187,7 +188,7 @@ class IntentClassifier {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let choices = json["choices"] as? [[String: Any]],
               let message = choices.first?["message"] as? [String: Any],
-              let content = message["content"] as? String else {
+              let content = ChatMessageContent.text(message["content"]) else {
             throw IntentClassifierError.invalidResponse
         }
 

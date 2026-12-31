@@ -120,6 +120,27 @@ final class LLMStreamingTests: XCTestCase {
 
     // MARK: - OpenAI stream parsing
 
+    /// Mistral's reasoning stream (reasoning guide, 2027-01-01): lists while it thinks, one list
+    /// that closes the thinking and opens the answer, then plain strings.
+    func testMistralReasoningStreamKeepsTheWholeAnswerAndNoneOfTheThinking() async throws {
+        let body = """
+        data: {"choices":[{"delta":{"role":"assistant","content":[{"type":"thinking","thinking":[{"type":"text","text":"Opening hours"}]}]}}]}
+
+        data: {"choices":[{"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" are asked."}]},{"type":"text","text":"It opens"}]}}]}
+
+        data: {"choices":[{"delta":{"content":" at nine."}}]}
+
+        data: [DONE]
+
+        """
+        SSEQueueProtocol.queue = [(200, body)]
+        var tokens = ""
+        let message = try await service().streamOpenAIMessage(
+            request: request, provider: .mistral, model: "mistral-5-flash") { tokens += $0 }
+        XCTAssertEqual(tokens, "It opens at nine.")
+        XCTAssertEqual(message["content"] as? String, "It opens at nine.")
+    }
+
     func testOpenAIStreamAssemblesContentAndToolCalls() async throws {
         let body = """
         data: {"choices":[{"delta":{"content":"Hel"}}]}

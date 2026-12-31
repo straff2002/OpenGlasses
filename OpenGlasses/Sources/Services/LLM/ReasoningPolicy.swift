@@ -95,7 +95,8 @@ enum ReasoningRoute: String, Equatable {
 /// takes no effort setting is never sent one. Gemini Live stays at 0.
 /// Groq's `openai/gpt-oss` models reason before every answer inside the same output cap, so they
 /// follow the Anthropic rule: `low` at Automatic, the nearest accepted level when one is set
-/// (`groqFamily`).
+/// (`groqFamily`). Mistral 5 and Mistral Large 4 also reason before every answer and follow it too
+/// (`mistralFamily`).
 ///
 /// Pure and table-tested. `LLMService` resolves once per request and applies the result; the model
 /// editor shows the same resolution with and without tools, so what the tester reads is what goes
@@ -450,10 +451,36 @@ enum ReasoningPolicy {
     /// answer `ReasoningRejectionClassifier`'s one retry depends on. Only the families known to
     /// refuse it say no.
     static func chatModelAcceptsNone(provider: LLMProvider, model: String) -> Bool {
-        if provider == .groq, let family = groqFamily(model: model) {
-            return family.accepted.contains(ReasoningEffort.none)
+        guard let family = alwaysReasoningFamily(provider: provider, model: model) else { return true }
+        return family.accepted.contains(ReasoningEffort.none)
+    }
+
+    /// A Chat Completions model that reasons before every answer, inside the same output cap, and
+    /// cannot have it switched off. Nil for every other model.
+    static func alwaysReasoningFamily(provider: LLMProvider, model: String) -> Family? {
+        switch provider {
+        case .groq: return groqFamily(model: model)
+        case .mistral: return mistralFamily(model: model)
+        default: return nil
         }
-        return true
+    }
+
+    /// What a Mistral model that always reasons accepts, or nil for the rest, which are sent only a
+    /// level the wearer chose.
+    ///
+    /// Read 2027-01-01, not run against a live key. Large 4 takes `low`, `medium` and `high`,
+    /// answers 400 to `none`, and uses `high` when nothing is sent (Mistral's reasoning guide).
+    /// Mistral 5's levels are only on its model cards: low, high and max, `high` when nothing is
+    /// sent. `max` is not a level this app offers. Exact IDs, as the model pages list them.
+    static func mistralFamily(model: String) -> Family? {
+        switch model.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) {
+        case "mistral-5-flash", "mistral-5-0-flash", "mistral-5-nano", "mistral-5-0-nano":
+            return Family(accepted: [.low, .high], providerDefault: .high)
+        case "mistral-large-4", "mistral-large-4-0":
+            return Family(accepted: [.low, .medium, .high], providerDefault: .high)
+        default:
+            return nil
+        }
     }
 
     static func groqFamily(model: String) -> Family? {
@@ -593,7 +620,7 @@ enum ReasoningPolicy {
     private static func resolveChat(provider: LLMProvider, model: String, toolsAttached: Bool,
                                     explicit: ReasoningEffort?, learnedToolRejection: Bool,
                                     learnedNoneRefusal: Bool = false) -> Resolution {
-        if provider == .groq, let family = groqFamily(model: model) {
+        if let family = alwaysReasoningFamily(provider: provider, model: model) {
             // Reasoning counts toward `max_tokens` on these models and cannot be switched off, so
             // a turn that sends nothing reasons at the provider's default inside the tool turn's
             // 1024-token cap. Automatic sends the lowest effort; either way the cap is raised.
@@ -601,11 +628,13 @@ enum ReasoningPolicy {
             let reason: Resolution.Reason = explicit == nil ? .automaticThinkingModel
                 : (level == explicit ? .asSet : .adjustedToAccepted)
             return Resolution(wire: .reasoningEffort(level), effective: .level(level), reason: reason,
-                              outputFloor: level == .low ? groqLowEffortOutputFloor : reasoningOutputFloor)
+                              outputFloor: provider == .groq && level == .low
+                                  ? groqLowEffortOutputFloor : reasoningOutputFloor)
         }
         guard provider == .openai else {
-            // Custom, OpenRouter, Mistral, xAI and the rest: we cannot know what each accepts, so
-            // only an explicit value is sent. A refusal is caught by the classifier's one retry.
+            // Custom, OpenRouter, Mistral's other models, xAI and the rest: we cannot know what each
+            // accepts, so only an explicit value is sent. A refusal is caught by the classifier's
+            // one retry.
             guard let explicit else {
                 return Resolution(wire: .omit, effective: .providerDefault(nil), reason: .automaticProviderDefault)
             }

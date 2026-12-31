@@ -116,7 +116,7 @@ enum LLMProvider: String, CaseIterable {
         case .geminiVertex: return "gemini-3.5-flash-lite"
         case .groq: return "openai/gpt-oss-120b"
         case .deepseek: return "deepseek-flash"
-        case .mistral: return "mistral-medium-latest"
+        case .mistral: return "mistral-5-flash"
         case .zai: return "glm-5.4"
         case .qwen: return "qwen3.7-plus"
         case .minimax: return "MiniMax-M3"
@@ -3253,7 +3253,7 @@ class LLMService: ObservableObject {
                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let choices = json["choices"] as? [[String: Any]],
                   let message = choices.first?["message"] as? [String: Any],
-                  let text = message["content"] as? String else { return nil }
+                  let text = ChatMessageContent.text(message["content"]) else { return nil }
             return Self.stripThinkTags(text).spoken
 
         case .gemini, .geminiVertex:
@@ -4628,9 +4628,10 @@ class LLMService: ObservableObject {
 
                     guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                           let choices = json["choices"] as? [[String: Any]],
-                          var m = choices.first?["message"] as? [String: Any] else {
+                          let reply = choices.first?["message"] as? [String: Any] else {
                         throw LLMError.invalidResponse(provider.displayName)
                     }
+                    var m = ChatMessageContent.flattened(reply)
                     self.recordUsage(provider: provider, model: config.model, json: json)
                     // Plan KZ: the search count rides in the usage block; read with the message,
                     // then taken off it (`strippingSearchFields`).
@@ -5718,7 +5719,7 @@ class LLMService: ObservableObject {
             annotations += (choice["message"] as? [String: Any])?["annotations"] as? [[String: Any]] ?? []
             executedTools += delta["executed_tools"] as? [[String: Any]] ?? []
 
-            if let chunk = delta["content"] as? String, !chunk.isEmpty {
+            if let chunk = ChatMessageContent.text(delta["content"]), !chunk.isEmpty {
                 let visible = thinkFilter.ingest(chunk)
                 guard !visible.isEmpty else { continue }
                 fullContent += visible
@@ -8125,8 +8126,9 @@ extension LLMService {
 
     /// The one-shot Chat Completions requests (summaries, frame analysis, structured output, the
     /// intent classifier) set their own small `max_tokens` and never passed through
-    /// `ReasoningPolicy`. On a Groq `gpt-oss` model the reasoning that precedes every answer is
-    /// drawn from that same cap, so a cap sized for the answer alone comes back with no content.
+    /// `ReasoningPolicy`. On a model that reasons before every answer (Groq's `gpt-oss`, Mistral 5,
+    /// Mistral Large 4: `ReasoningPolicy.alwaysReasoningFamily`) the reasoning is drawn from that
+    /// same cap, so a cap sized for the answer alone comes back with no content.
     /// This gives them what an Automatic conversation turn gets: the lowest effort, the raised cap
     /// and no reasoning text. z.ai's GLM has its thinking switched off (`applyZaiThinking`). Other
     /// providers are left exactly as they were. Call it before
@@ -8134,7 +8136,7 @@ extension LLMService {
     nonisolated static func applyOneShotReasoning(to body: inout [String: Any], config: ModelConfig) {
         let provider = config.llmProvider
         applyZaiThinking(to: &body, provider: provider)
-        guard provider == .groq, ReasoningPolicy.groqFamily(model: config.model) != nil else { return }
+        guard ReasoningPolicy.alwaysReasoningFamily(provider: provider, model: config.model) != nil else { return }
         let reasoning = config.oneShotReasoningResolution()
         if let cap = body["max_tokens"] as? Int {
             body["max_tokens"] = reasoning.outputCap(base: cap)

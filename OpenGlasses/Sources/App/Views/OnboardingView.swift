@@ -739,7 +739,7 @@ struct OnboardingView: View {
                     providerRow(
                         .mistral,
                         name: "Mistral AI",
-                        model: "Medium",
+                        model: "Mistral 5 Flash",
                         detail: "European AI lab, strong multilingual, vision",
                         icon: "wind"
                     )
