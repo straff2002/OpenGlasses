@@ -39,7 +39,7 @@ final class NeuTTSSynthesizer: @unchecked Sendable {
         var pcm = Data()
         for piece in pieces {
             try Task.checkCancellation()
-            pcm.append(try await onQueue { try self.speak(piece, voice: voice, readingCode: readingCode) })
+            pcm.append(try await onQueue { try self.pcmSamples(for: piece, voice: voice, readingCode: readingCode) })
         }
         guard !pcm.isEmpty else { throw NeuTTSError.inferenceFailed }
         return GeminiSpeechAudio.wav(pcm16Mono: pcm, sampleRate: Int(NEUTTS_SAMPLE_RATE))
@@ -55,7 +55,7 @@ final class NeuTTSSynthesizer: @unchecked Sendable {
 
     /// One piece as 16-bit samples. A piece that would run past the engine's 30 seconds is cut in
     /// two and tried again, so no words are lost.
-    private func speak(_ text: String, voice: NeuTTSVoice, readingCode: String) throws -> Data {
+    private func pcmSamples(for text: String, voice: NeuTTSVoice, readingCode: String) throws -> Data {
         let model = try openModel()
         let handle = try open(voice, on: model)
         var audio: OpaquePointer?
@@ -66,7 +66,7 @@ final class NeuTTSSynthesizer: @unchecked Sendable {
             let halves = KeyedVoiceRequests.pieces(of: text, limit: text.utf16.count / 2)
             guard halves.count > 1, text.utf16.count > 20 else { throw NeuTTSError.inferenceFailed }
             return try halves.reduce(into: Data()) { joined, half in
-                joined.append(try speak(half, voice: voice, readingCode: readingCode))
+                joined.append(try pcmSamples(for: half, voice: voice, readingCode: readingCode))
             }
         }
         guard status == NEUTTS_OK, let audio else { throw NeuTTSError.inferenceFailed }
