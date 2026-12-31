@@ -1,7 +1,7 @@
 # Plan PP — NeuTTS, a Better Voice on the Phone
 
 **Status:** 🚧 P0 built 2026-12-31 (one PR), headless. Hearing it on a phone, its speed and battery use there,
-the portal's preset and the catalog sync are owed. P1 not started.
+deploying the portal's switch (built 2027-01-01) and the catalog sync are owed. P1 not started.
 **Track:** Every build.
 **Related:** [Plan PN](PN-murf-and-inworld-voices.md) (the Voice page and the cloud voices), [Plan LO](LO-spoken-manners.md)
 (which language a reply is in), [Plan ND](ND-company-settings-from-the-portal.md) (a company's settings).
@@ -49,7 +49,8 @@ Taken while building:
 ## Owed
 
 - On a phone: how it sounds through the glasses, how soon it starts, and what an hour of it does to the battery.
-- The portal: a preset version that offers the setting with its label, and the licence core moved to this change.
+- The portal: deploying the switch (built 2027-01-01), adding the new preset versions on its host, and moving each
+  company already signed up to the new version.
   Until then no company can switch it on.
 
 ## P1 — Retire Kokoro
