@@ -202,6 +202,10 @@ final class CommandPhrasesTests: XCTestCase {
         }
         // A feature's command is everything that was said, so it opens nothing.
         if features.contains(where: { $0.name == command }) { return true }
+        // The words that save a photo are only looked for in a photo command, which has to be made of
+        // them and nothing else: Spanish "guarda" is never heard in "guarda silencio"
+        // (`PhotoToSaveCommandTests.testAStopThatOpensWithASaveWordStillStops`).
+        if command == Group.photoSave.name { return true }
         // "Look" opens nothing the app acts on: a camera question is no command and takes no turn, so
         // whatever command the words also are is still read.
         return command == Group.cameraQuestion.name

@@ -67,6 +67,15 @@ final class PhotoToSaveCommandTests: XCTestCase {
         }
     }
 
+    /// Spanish "guarda" saves a photo, and "guarda silencio" is a stop command.
+    func testAStopThatOpensWithASaveWordStillStops() {
+        XCTAssertTrue(VoiceCommandParser(language: "es-ES").isStop("guarda silencio"))
+        for text in ["guarda silencio", "guarda", "haz una foto y guarda silencio"] {
+            XCTAssertFalse(saves(text, "es-ES"), text)
+        }
+        XCTAssertTrue(saves("haz una foto y guarda", "es-ES"))
+    }
+
     func testAPhotoWithAQuestionInItIsDescribedInOtherLanguagesToo() {
         for (language, text) in [
             "es-ES": "haz una foto, dime qué pone y guárdala",
