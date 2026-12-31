@@ -219,13 +219,13 @@ final class CloudVoiceFallbackTests: XCTestCase {
             for rejection in CloudVoiceRejection.allCases {
                 let told = notice(rejection, from: engine)
                 // The OpenAI, xAI and Gemini keys are saved on the model, so a refused one is
-                // checked there; everything else, and the ElevenLabs key, under Connections.
+                // checked there; everything else, and the ElevenLabs key, under Tools & Skills.
                 let onModel = rejection == .keyNotAccepted && engine != .elevenLabs
-                XCTAssertTrue(told.spokenLine.contains(onModel ? CloudVoiceNotice.modelKeysPath : "Connections"),
+                XCTAssertTrue(told.spokenLine.contains(onModel ? CloudVoiceNotice.modelKeysPath : "Tools and Skills"),
                               "\(engine) \(rejection)")
                 XCTAssertTrue(told.spokenLine.contains("built-in voice"), "\(engine) \(rejection)")
                 XCTAssertTrue(told.banner.contains(onModel ? CloudVoiceNotice.modelKeysPath
-                                                   : SettingsCatalog.category(.connections).title),
+                                                   : SettingsHub.path(to: .connections)),
                               "\(engine) \(rejection)")
             }
         }
@@ -248,9 +248,9 @@ final class CloudVoiceFallbackTests: XCTestCase {
     /// The ElevenLabs wording is the one it has always had.
     func testTheElevenLabsWordingIsUnchanged() {
         XCTAssertEqual(notice(.outOfCredit).spokenLine,
-                       "By the way, your ElevenLabs credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Connections, then Services and Integrations.")
+                       "By the way, your ElevenLabs credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Tools and Skills, then Services and Integrations.")
         XCTAssertEqual(notice(.refused).banner,
-                       "ElevenLabs refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Connections › Services & Integrations.")
+                       "ElevenLabs refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Tools & Skills › Services & Integrations.")
     }
 
     /// With another cloud voice taking over, "the built-in voice" would be untrue.

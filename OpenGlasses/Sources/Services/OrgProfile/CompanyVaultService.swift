@@ -76,7 +76,7 @@ final class CompanyVaultService: ObservableObject {
         var download: (URL, Int, VaultLinkStagingStore) async throws -> StagedVaultArchive = CompanyVaultService.boundedDownload
         var publicKeyBase64: String = SkillPackSignature.productionPublicKeyBase64
         var companySecret: () -> Data? = { CompanySecretStore.device.read() }
-        var currentBuild: () -> Int = { Int(AppBuildIdentity.current.build) ?? 0 }
+        var currentBuild: () -> Int = { Int(AppBuildIdentity.currentBuild) ?? 0 }
         var network: @MainActor () -> CompanyVaultPlan.Network = {
             (AppStateProvider.shared?.reachability.isExpensive ?? false) ? .metered : .unmetered
         }

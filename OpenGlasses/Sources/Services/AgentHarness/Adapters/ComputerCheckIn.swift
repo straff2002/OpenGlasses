@@ -35,7 +35,7 @@ final class ComputerCheckIn {
         }
         // They come as messages from the computer.
         guard messagesOn else {
-            return "Asked, but check-ins won't be heard: messages from the computer are off. They are turned on in Settings, Agentic Features, Your computer. \(answer)"
+            return "Asked, but check-ins won't be heard: messages from the computer are off. They are turned on in Settings, Automation & Agents, Your computer. \(answer)"
         }
         return "Asked. It will say how it's going about \(Self.every(minutes)), while Avenkin is open or listening. \(answer)"
     }

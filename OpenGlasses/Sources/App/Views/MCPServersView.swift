@@ -116,7 +116,7 @@ private struct MCPServersList: View {
                     }
                 }
             } header: {
-                Text("MCP Servers")
+                Text("Tool servers")
             } footer: {
                 Text("MCP servers expose tools the AI can call. Tap a server to edit it (URL, token). Popular servers: Home Assistant, Notion, GitHub, Slack, and more.")
             }
@@ -190,7 +190,7 @@ private struct MCPServersList: View {
                 }
             }
         }
-        .navigationTitle("MCP Servers")
+        .navigationTitle("Tool servers it can use")
         .ogFormStyle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -310,7 +310,7 @@ struct MCPServerEditorView: View {
                     Text("Authentication (Optional)")
                 } footer: {
                     if authKind == .oauth {
-                        Text("You sign in to this server on the MCP Servers screen. Leave this empty unless you have a token for it.")
+                        Text("You sign in to this server on the Tool servers it can use screen. Leave this empty unless you have a token for it.")
                     } else {
                         Text("Most MCP servers require a Bearer token or API key in the Authorization header.")
                     }

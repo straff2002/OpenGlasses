@@ -37,7 +37,7 @@ struct ExperimentalSection: View {
     }
 }
 
-/// Draws an area's section only where it has something to show. The Agentic Features area holds one
+/// Draws an area's section only where it has something to show. The Automation & Agents area holds one
 /// feature, which needs Agent Mode and a relay (`AgentRelayPlacement`); without them there is no
 /// header either. Every other area always has something.
 struct ExperimentalAreaOffered<Content: View>: View {
@@ -108,7 +108,7 @@ struct ExperimentalRows: View {
                 }
                 .accessibilityElement(children: .combine)
             case .ownAgents:
-                OwnAgentsRows(feature: feature, relay: appState.agentRelay, wiring: appState.agentRelayWiring)
+                OwnAgentsRows(feature: feature, relay: appState.agentRelay)
             default:
                 ExperimentalFeatureToggle(appState: appState, feature: feature)
             }

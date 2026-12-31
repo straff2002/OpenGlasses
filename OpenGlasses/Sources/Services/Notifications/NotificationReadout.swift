@@ -32,7 +32,7 @@ enum NotificationReadout {
         return cut(name.isEmpty || begins(words, with: name) ? words : "\(name). \(words)")
     }
 
-    private static func oneLine(_ text: String) -> String {
+    static func oneLine(_ text: String) -> String {
         text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
@@ -50,6 +50,34 @@ enum NotificationReadout {
         if line[start.endIndex] == " " { return String(start) }
         guard let space = start.suffix(40).lastIndex(of: " ") else { return String(start) }
         return String(start[..<space])
+    }
+
+    // MARK: - Whether it may be said now
+
+    /// Why a notification is not said.
+    enum Refusal: CaseIterable {
+        case asleep, phoneSpeaker, sayingAnother, busy, settling
+
+        var result: NotificationReadoutResult {
+            switch self {
+            case .asleep: return .asleep
+            case .phoneSpeaker: return .phoneSpeaker
+            case .sayingAnother, .busy: return .busy
+            case .settling: return .settling
+            }
+        }
+    }
+
+    /// nil means say it. Whether Avenkin is in front or listening is not asked: a notification mostly
+    /// comes when it is neither.
+    static func refusal(asleep: Bool, routeAllowsSpeech: Bool, sayingAnother: Bool, busy: Bool,
+                        settling: Bool) -> Refusal? {
+        if asleep { return .asleep }
+        if !routeAllowsSpeech { return .phoneSpeaker }
+        if sayingAnother { return .sayingAnother }
+        if busy { return .busy }
+        if settling { return .settling }
+        return nil
     }
 
     // MARK: - Repeats

@@ -110,6 +110,20 @@ enum DATExperimentalPolicy {
 
     // MARK: - This copy
 
+    /// Whether `feature` runs now: `current(_:) == .runs`, asking for the install channel last and
+    /// only when everything else holds. The first read of the channel can be slow
+    /// (`AppBuildIdentity.current`), so a feature that is switched off, or not in this build, never
+    /// waits for it. `current(_:)` is for naming the reason.
+    static func runs(_ feature: Feature, defaults: UserDefaults = .standard) -> Bool {
+        runs(flagged: isCompiledIn, glassesSupported: GlassesSupportPolicy.isSupported,
+             switchOn: isSwitchOn(feature, defaults: defaults), channel: AppBuildIdentity.current.channel)
+    }
+
+    static func runs(flagged: Bool, glassesSupported: Bool, switchOn: Bool,
+                     channel: @autoclosure () -> AppBuildIdentity.Channel) -> Bool {
+        flagged && glassesSupported && switchOn && allowedChannels.contains(channel())
+    }
+
     static func current(_ feature: Feature, identity: AppBuildIdentity = .current,
                         defaults: UserDefaults = .standard) -> Verdict {
         verdict(flagged: isCompiledIn, channel: identity.channel,

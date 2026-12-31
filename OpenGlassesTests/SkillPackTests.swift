@@ -336,7 +336,7 @@ final class SkillPackTests: XCTestCase {
 
         let tool = try XCTUnwrap(registry.tool(named: "pack_com_example_barista_delegate_it"))
         let result = try await tool.execute(args: ["thing": "the audit"])
-        XCTAssertTrue(result.contains("Agent Mode is off"),
+        XCTAssertTrue(result.contains("isn't allowed to work on its own yet"),
                       "gateway bindings are inert without Agent Mode — the standing rule")
     }
 

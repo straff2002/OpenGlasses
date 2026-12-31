@@ -197,7 +197,7 @@ struct PromptInspectorView: View {
             icon: "network",
             content: hasOpenClaw
                 ? String(localized: "Adds the 'execute' tool for external integrations — messaging, web search, smart home, and more via your Mac.")
-                : String(localized: "Not configured. Set up OpenClaw in Settings → Connections → Gateways."),
+                : String(localized: "Not configured. Set up OpenClaw in Settings → Automation & Agents → Your own agent server."),
             isPresent: hasOpenClaw
         ))
 

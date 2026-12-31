@@ -103,16 +103,19 @@ final class CaptureButtonTalkService {
 
     /// Opens or closes the channel to match what is true now. Also the wearer's switch changing.
     func refresh() {
-        let switchedOn = isEnabled()
+        // With no pair connected there is nothing to open, so the switch is not asked for: at launch
+        // the answer can be slow (`DATExperimentalPolicy.runs`).
+        let linked = !connected.isEmpty
+        let switchedOn = linked && isEnabled()
         // Switched off, a failed connection is forgotten: switching back on asks again.
-        if !switchedOn { heldOffDevice = nil }
+        if linked, !switchedOn { heldOffDevice = nil }
         let heldOff = heldOffDevice.map { connected.contains($0) } ?? false
-        let wanted = switchedOn && !connected.isEmpty && !othersAhead && !yielding && !heldOff
+        let wanted = switchedOn && !othersAhead && !yielding && !heldOff
         if !wanted {
             stop()
             // A failure or an end keeps its reading for the report until the connection changes.
             if !heldOff {
-                ledger.noteChannel(switchedOn && !connected.isEmpty ? .heldBehind : .idle)
+                ledger.noteChannel(switchedOn ? .heldBehind : .idle)
             }
         } else if let deviceId, !connected.contains(deviceId) {
             stop()

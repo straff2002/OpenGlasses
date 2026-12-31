@@ -161,7 +161,7 @@ enum AgentHarnessError: LocalizedError, Equatable {
         case .ackUnsupported:
             return String(localized: "This agent has no way to be told a result was read out.")
         case .agentModeOff:
-            return String(localized: "Agent Mode is off; remote agent dispatch is disabled.")
+            return String(localized: "Avenkin isn't allowed to work on its own yet. Turn that on in Settings, Automation & Agents.")
         case .runInFlight:
             return String(localized: "A job is already running.")
         }

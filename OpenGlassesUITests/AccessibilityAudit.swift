@@ -645,7 +645,7 @@ class AccessibilityAuditCase: XCTestCase {
     ///
     /// `isHittable` alone is not enough since that strip arrived. A row at rest underneath it
     /// still reports hittable, and a tap at its centre lands on the strip: on an iPhone 16e the
-    /// Connections page's Custom Vaults row rests at y 701 to 753 with the strip's mic at 707 to
+    /// tools page's Custom Vaults row rests at y 701 to 753 with the strip's mic at 707 to
     /// 751, so the tap never opened the row and the case failed as "Custom Vaults never appeared"
     /// from 2026-11-10. A wearer sees the row is half covered and scrolls; so does the test.
     func isClearOfTheBottomStrip(_ element: XCUIElement, in app: XCUIApplication) -> Bool {

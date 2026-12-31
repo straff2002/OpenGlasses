@@ -43,6 +43,30 @@ final class DATExperimentalPolicyTests: XCTestCase {
                        .switchedOff)
     }
 
+    /// `runs` is the verdict's yes or no, in every combination.
+    func testRunsAgreesWithTheVerdict() {
+        for channel in [AppBuildIdentity.Channel.appStore, .testFlight, .development, .simulator] {
+            for bits in 0..<8 {
+                let (flagged, glasses, on) = (bits & 1 != 0, bits & 2 != 0, bits & 4 != 0)
+                let verdict = Policy.verdict(flagged: flagged, channel: channel, glassesSupported: glasses, switchOn: on)
+                XCTAssertEqual(Policy.runs(flagged: flagged, glassesSupported: glasses, switchOn: on, channel: channel),
+                               verdict == .runs, "\(channel.rawValue) \(bits)")
+            }
+        }
+    }
+
+    /// The install channel can be slow to read at launch, so it's asked for only when it decides.
+    func testTheChannelIsReadOnlyWhenEverythingElseHolds() {
+        var reads = 0
+        func channel() -> AppBuildIdentity.Channel { reads += 1; return .testFlight }
+        XCTAssertFalse(Policy.runs(flagged: false, glassesSupported: true, switchOn: true, channel: channel()))
+        XCTAssertFalse(Policy.runs(flagged: true, glassesSupported: false, switchOn: true, channel: channel()))
+        XCTAssertFalse(Policy.runs(flagged: true, glassesSupported: true, switchOn: false, channel: channel()))
+        XCTAssertEqual(reads, 0)
+        XCTAssertTrue(Policy.runs(flagged: true, glassesSupported: true, switchOn: true, channel: channel()))
+        XCTAssertEqual(reads, 1)
+    }
+
     func testTheVoiceInvocationSwitchDefaultsOnAndRemembersTheWearersChoice() {
         let defaults = defaults()
         XCTAssertTrue(Policy.isSwitchOn(.voiceInvocation, defaults: defaults))

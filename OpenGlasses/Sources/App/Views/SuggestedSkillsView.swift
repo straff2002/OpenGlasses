@@ -17,7 +17,7 @@ struct SuggestedSkillsView: View {
                     ContentUnavailableView(
                         "No Suggestions",
                         systemImage: "lightbulb.max",
-                        description: Text("When the assistant repeatedly stumbles on the same kind of task (with Agent Mode on), it proposes a skill to fix it here for you to approve. Nothing is applied without your review.")
+                        description: Text("When the assistant repeatedly stumbles on the same kind of task (while Avenkin may work on its own), it proposes a skill to fix it here for you to approve. Nothing is applied without your review.")
                     )
                 }
             } else {
@@ -30,7 +30,7 @@ struct SuggestedSkillsView: View {
                 }
             }
         }
-        .navigationTitle("Suggested Skills")
+        .navigationTitle("Skills it suggests")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
         .onAppear(perform: reload)

@@ -103,32 +103,32 @@ struct CloudVoiceNotice: Equatable {
         if nextIsCloud {
             switch rejection {
             case .outOfCredit:
-                return String(localized: "By the way, your \(vendor) credit has run out, so I'm using another voice. You can change voices in the app's Settings, under Connections, then Services and Integrations.")
+                return String(localized: "By the way, your \(vendor) credit has run out, so I'm using another voice. You can change voices in the app's Settings, under Tools and Skills, then Services and Integrations.")
             case .refused:
-                return String(localized: "By the way, \(vendor) refused the voice request, so I'm using another voice. Check the key and voice in the app's Settings, under Connections, then Services and Integrations.")
+                return String(localized: "By the way, \(vendor) refused the voice request, so I'm using another voice. Check the key and voice in the app's Settings, under Tools and Skills, then Services and Integrations.")
             case .modelUnavailable:
-                return String(localized: "By the way, \(vendor) no longer offers the voice model I was using, so I'm using another voice. You can choose another voice in the app's Settings, under Connections, then Services and Integrations.")
+                return String(localized: "By the way, \(vendor) no longer offers the voice model I was using, so I'm using another voice. You can choose another voice in the app's Settings, under Tools and Skills, then Services and Integrations.")
             case .keyNotAccepted where engine == .elevenLabs:
-                return String(localized: "By the way, ElevenLabs didn't accept the key, so I'm using another voice. Check the key in the app's Settings, under Connections, then Services and Integrations.")
+                return String(localized: "By the way, ElevenLabs didn't accept the key, so I'm using another voice. Check the key in the app's Settings, under Tools and Skills, then Services and Integrations.")
             case .keyNotAccepted:
                 return String(localized: "By the way, \(vendor) didn't accept the key, so I'm using another voice. Check the key on your \(vendor) model in the app's Settings, under \(Self.modelKeysPath).")
             }
         }
         switch (engine, rejection) {
         case (.elevenLabs, .keyNotAccepted):
-            return String(localized: "By the way, ElevenLabs didn't accept the key, so I'm using the built-in voice. Check the key in the app's Settings, under Connections, then Services and Integrations.")
+            return String(localized: "By the way, ElevenLabs didn't accept the key, so I'm using the built-in voice. Check the key in the app's Settings, under Tools and Skills, then Services and Integrations.")
         case (_, .keyNotAccepted):
             return String(localized: "By the way, \(vendor) didn't accept the key, so I'm using the built-in voice. Check the key on your \(vendor) model in the app's Settings, under \(Self.modelKeysPath).")
         case (.elevenLabs, .outOfCredit):
-            return String(localized: "By the way, your ElevenLabs credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Connections, then Services and Integrations.")
+            return String(localized: "By the way, your ElevenLabs credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Tools and Skills, then Services and Integrations.")
         case (.elevenLabs, .refused):
-            return String(localized: "By the way, ElevenLabs refused the voice request, so I'm using the built-in voice. Check the key and voice in the app's Settings, under Connections, then Services and Integrations.")
+            return String(localized: "By the way, ElevenLabs refused the voice request, so I'm using the built-in voice. Check the key and voice in the app's Settings, under Tools and Skills, then Services and Integrations.")
         case (_, .outOfCredit):
-            return String(localized: "By the way, your \(vendor) credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Connections, then Services and Integrations.")
+            return String(localized: "By the way, your \(vendor) credit has run out, so I'm using the built-in voice. You can change voices in the app's Settings, under Tools and Skills, then Services and Integrations.")
         case (_, .refused):
-            return String(localized: "By the way, \(vendor) refused the voice request, so I'm using the built-in voice. Check the key and voice in the app's Settings, under Connections, then Services and Integrations.")
+            return String(localized: "By the way, \(vendor) refused the voice request, so I'm using the built-in voice. Check the key and voice in the app's Settings, under Tools and Skills, then Services and Integrations.")
         case (_, .modelUnavailable):
-            return String(localized: "By the way, \(vendor) no longer offers the voice model I was using, so I'm using the built-in voice. You can choose another voice in the app's Settings, under Connections, then Services and Integrations.")
+            return String(localized: "By the way, \(vendor) no longer offers the voice model I was using, so I'm using the built-in voice. You can choose another voice in the app's Settings, under Tools and Skills, then Services and Integrations.")
         }
     }
 
@@ -137,32 +137,32 @@ struct CloudVoiceNotice: Equatable {
         if nextIsCloud {
             switch rejection {
             case .outOfCredit:
-                return String(localized: "\(vendor) is out of credit, so replies use another voice. Change voices in Settings › Connections › Services & Integrations.")
+                return String(localized: "\(vendor) is out of credit, so replies use another voice. Change voices in Settings › Tools & Skills › Services & Integrations.")
             case .refused:
-                return String(localized: "\(vendor) refused the voice request, so replies use another voice. Check the key and voice in Settings › Connections › Services & Integrations.")
+                return String(localized: "\(vendor) refused the voice request, so replies use another voice. Check the key and voice in Settings › Tools & Skills › Services & Integrations.")
             case .modelUnavailable:
-                return String(localized: "\(vendor) no longer offers the voice model in use, so replies use another voice. Choose another voice in Settings › Connections › Services & Integrations.")
+                return String(localized: "\(vendor) no longer offers the voice model in use, so replies use another voice. Choose another voice in Settings › Tools & Skills › Services & Integrations.")
             case .keyNotAccepted where engine == .elevenLabs:
-                return String(localized: "ElevenLabs didn't accept the key, so replies use another voice. Check the key in Settings › Connections › Services & Integrations.")
+                return String(localized: "ElevenLabs didn't accept the key, so replies use another voice. Check the key in Settings › Tools & Skills › Services & Integrations.")
             case .keyNotAccepted:
                 return String(localized: "\(vendor) didn't accept the key, so replies use another voice. Check the key on your \(vendor) model in Settings › \(Self.modelKeysPath).")
             }
         }
         switch (engine, rejection) {
         case (.elevenLabs, .keyNotAccepted):
-            return String(localized: "ElevenLabs didn't accept the key, so replies use the built-in voice. Check the key in Settings › Connections › Services & Integrations.")
+            return String(localized: "ElevenLabs didn't accept the key, so replies use the built-in voice. Check the key in Settings › Tools & Skills › Services & Integrations.")
         case (_, .keyNotAccepted):
             return String(localized: "\(vendor) didn't accept the key, so replies use the built-in voice. Check the key on your \(vendor) model in Settings › \(Self.modelKeysPath).")
         case (.elevenLabs, .outOfCredit):
-            return String(localized: "ElevenLabs is out of credit, so replies use the built-in voice. Change voices in Settings › Connections › Services & Integrations.")
+            return String(localized: "ElevenLabs is out of credit, so replies use the built-in voice. Change voices in Settings › Tools & Skills › Services & Integrations.")
         case (.elevenLabs, .refused):
-            return String(localized: "ElevenLabs refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Connections › Services & Integrations.")
+            return String(localized: "ElevenLabs refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Tools & Skills › Services & Integrations.")
         case (_, .outOfCredit):
-            return String(localized: "\(vendor) is out of credit, so replies use the built-in voice. Change voices in Settings › Connections › Services & Integrations.")
+            return String(localized: "\(vendor) is out of credit, so replies use the built-in voice. Change voices in Settings › Tools & Skills › Services & Integrations.")
         case (_, .refused):
-            return String(localized: "\(vendor) refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Connections › Services & Integrations.")
+            return String(localized: "\(vendor) refused the voice request, so replies use the built-in voice. Check the key and voice in Settings › Tools & Skills › Services & Integrations.")
         case (_, .modelUnavailable):
-            return String(localized: "\(vendor) no longer offers the voice model in use, so replies use the built-in voice. Choose another voice in Settings › Connections › Services & Integrations.")
+            return String(localized: "\(vendor) no longer offers the voice model in use, so replies use the built-in voice. Choose another voice in Settings › Tools & Skills › Services & Integrations.")
         }
     }
 

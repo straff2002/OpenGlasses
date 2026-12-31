@@ -262,7 +262,7 @@ struct OpenGlassesApp: App {
         DiagnosticRing.shared.attach()
         // Plan MB: this run's last-screens record, beside the ring's, so a crash cannot lose where
         // the person was. Reads the earlier runs' records first.
-        LastScreensStore.shared.begin(run: DiagnosticRing.shared.runID, build: AppBuildIdentity.current.build)
+        LastScreensStore.shared.begin(run: DiagnosticRing.shared.runID, build: AppBuildIdentity.currentBuild)
         // Read how this launch found the disk before anything below writes to it. Both migrations
         // that follow write defaults keys this reads, and the question it answers — "did this
         // install's preferences survive, or only its Keychain?" — is only answerable now.
@@ -9044,7 +9044,7 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     /// Re-read the Custom endpoint config into the session's registry — call after the user edits the
-    /// Remote Agents settings so a new/changed endpoint takes effect without relaunch.
+    /// Coding agents settings so a new/changed endpoint takes effect without relaunch.
     func rebuildAgentHarnessRegistry() {
         AgentSessionService.shared.setRegistry(makeAgentRegistry())
     }

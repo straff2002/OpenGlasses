@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The row in Agentic Features that opens the catalogue.
+/// The row in Automation & Agents that opens the catalogue.
 struct ShortcutCatalogueLink: View {
     @StateObject private var model = ShortcutCatalogueModel()
 

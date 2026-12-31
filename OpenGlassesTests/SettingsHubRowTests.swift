@@ -1,7 +1,7 @@
 import XCTest
 @testable import OpenGlasses
 
-/// Plan KH P2 — the eight rows of the hub. A drawing layer: what a person can reach is decided per
+/// Plan KH P2, Plan PL — the nine rows of the hub. A drawing layer: what a person can reach is decided per
 /// category, exactly as before, and these tests hold the rows to that. Pure — no `.shared`.
 final class SettingsHubRowTests: XCTestCase {
 
@@ -38,16 +38,17 @@ final class SettingsHubRowTests: XCTestCase {
         try XCTUnwrap(Hub.visibleRows(simpleMode: simpleMode, in: context, on: phone).first { $0.id == id })
     }
 
-    // MARK: - The eight rows
+    // MARK: - The nine rows
 
-    func testTheHubHasEightRowsInTheAgreedOrder() {
+    func testTheHubHasNineRowsInTheAgreedOrder() {
         for phone in phones {
-            // Plan KW: Assisting is a ninth, drawn only on an expert's phone (see below).
+            // Plan KW: Assisting is a tenth, drawn only on an expert's phone (see below).
             XCTAssertEqual(Hub.rows(on: phone).map(\.title), [
-                "Assistant", "Everyday", "Devices & Privacy", "Connections", "Accessibility",
+                "Assistant", "Everyday", "Automation & Agents", "Devices & Privacy", "Tools & Skills", "Accessibility",
                 "Field Assist", "Assisting", "Look & Feel", "Advanced & Support",
             ])
-            XCTAssertEqual(Hub.visibleRows(simpleMode: false, in: .unmanaged, on: phone).count, 8)
+            XCTAssertEqual(Hub.visibleRows(simpleMode: false, in: .unmanaged, on: phone).count, 9)
+            XCTAssertEqual(Hub.visibleRows(simpleMode: false, in: .unmanaged, on: phone, assistingPresent: true).count, 10)
             XCTAssertEqual(rowIDs(on: phone), SettingsHubRowID.allCases.filter { $0 != .assisting })
         }
     }
@@ -67,6 +68,7 @@ final class SettingsHubRowTests: XCTestCase {
         func children(_ id: SettingsHubRowID) -> Set<SettingsCategoryID> { Set(Hub.row(id, on: personal).children) }
         XCTAssertEqual(children(.assistant), [.intelligence, .voice])
         XCTAssertEqual(children(.everyday), [.everyday, .myManuals])
+        XCTAssertEqual(children(.automation), [.automation])
         XCTAssertEqual(children(.devicesPrivacy), [.devices, .display, .capture])
         XCTAssertEqual(children(.connections), [.connections, .tools])
         XCTAssertEqual(children(.accessibility), [.accessibility])
@@ -91,7 +93,8 @@ final class SettingsHubRowTests: XCTestCase {
     /// Everything a profile names. The rows are not in this list on purpose.
     func testEveryRawValueIsPinned() {
         XCTAssertEqual(SettingsCategoryID.allCases.map(\.rawValue), [
-            "intelligence", "voice", "everyday", "devices", "accessibility", "field-assist", "assisting", "my-manuals",
+            "intelligence", "voice", "everyday", "automation", "devices", "accessibility", "field-assist", "assisting",
+            "my-manuals",
             "look-and-feel", "tools", "connections", "capture", "display", "advanced", "diagnostics",
         ])
         XCTAssertEqual(ProfileContract.settingsCategoryIds, SettingsCategoryID.allCases.map(\.rawValue))
@@ -179,7 +182,7 @@ final class SettingsHubRowTests: XCTestCase {
     func testARowWithNoVisibleCategoryDisappears() {
         XCTAssertEqual(rowIDs(in: technician(), on: personal),
                        [.devicesPrivacy, .accessibility, .fieldAssist, .lookAndFeel, .advancedSupport],
-                       "no Assistant, Everyday or Connections on the standard lockdown")
+                       "no Assistant, Everyday, Automation & Agents or Tools & Skills on the standard lockdown")
     }
 
     func testSimpleModeDrawsOnlyTheRowsWithSomethingInThem() {
@@ -216,7 +219,7 @@ final class SettingsHubRowTests: XCTestCase {
         XCTAssertEqual(try row(.devicesPrivacy, on: noGlasses).page, .merged([.devices, .capture]))
         let captureOpen = technician(ManagedLockdown(opening: [.capture], locking: [], closedTools: []))
         XCTAssertEqual(try row(.devicesPrivacy, in: captureOpen, on: personal).page, .merged([.devices, .capture]))
-        XCTAssertEqual(try row(.connections, on: personal).page, .merged([.connections, .tools]))
+        XCTAssertEqual(try row(.connections, on: personal).page, .merged([.tools, .connections]))
         XCTAssertEqual(try row(.assistant, on: personal).page, .merged([.intelligence, .voice]))
         XCTAssertEqual(try row(.advancedSupport, on: personal).page, .merged([.diagnostics, .advanced]))
     }
@@ -224,6 +227,20 @@ final class SettingsHubRowTests: XCTestCase {
     func testEverydayAndFieldAssistOpenTheirOwnScreen() throws {
         XCTAssertEqual(try row(.everyday, on: personal).page, .category(.everyday))
         XCTAssertEqual(try row(.fieldAssist, on: personal).page, .category(.fieldAssist))
+        XCTAssertEqual(try row(.automation, on: personal).page, .category(.automation))
+    }
+
+    // MARK: - Automation & Agents (Plan PL P1)
+
+    func testAutomationIsTheThirdRowAndNotInSimpleMode() {
+        for phone in phones {
+            XCTAssertEqual(Array(rowIDs(on: phone).prefix(3)), [.assistant, .everyday, .automation])
+            XCTAssertFalse(rowIDs(simpleMode: true, on: phone).contains(.automation))
+            XCTAssertFalse(rowIDs(in: technician(), on: phone).contains(.automation), "locked unless opened")
+        }
+        let carried = technician(ManagedLockdown(opening: [.intelligence], locking: [], closedTools: []))
+        XCTAssertTrue(rowIDs(in: carried, on: personal).contains(.automation), "it was a page of AI & Personality")
+        XCTAssertEqual(Hub.path(to: .automation), "Automation & Agents")
     }
 
     // MARK: - My Manuals
@@ -327,7 +344,7 @@ final class SettingsHubRowTests: XCTestCase {
 
     /// No path may start at a row the hub no longer has.
     func testNoStatedPathStartsAtARowThatIsGone() {
-        let gone = ["AI & Personality", "Tools & Actions", "Voice & Triggers", "Capture & Streaming",
+        let gone = ["Connections", "Agentic Features", "AI & Personality", "Tools & Actions", "Voice & Triggers", "Capture & Streaming",
                     "Display & HUD", "Diagnostics & Support", "Camera, Recording & Streaming",
                     "AI Models", "Personas", "Services & Integrations", "Custom Vaults", "My Manuals"]
         let arrows = ["→", "›", ">"]
@@ -339,6 +356,7 @@ final class SettingsHubRowTests: XCTestCase {
                                    "\(file.name) says the path starts at \(row)")
                 }
                 XCTAssertFalse(file.text.contains("Settings \(arrow) Advanced \(arrow)"), file.name)
+                XCTAssertFalse(file.text.contains("Assistant \(arrow) Agentic Features"), file.name)
             }
         }
     }
@@ -347,7 +365,8 @@ final class SettingsHubRowTests: XCTestCase {
         XCTAssertEqual(Hub.path(to: .voice), "Assistant > Voice & Triggers")
         XCTAssertEqual(Hub.path(to: .advanced), "Advanced & Support > Advanced")
         XCTAssertEqual(Hub.path(to: .intelligence), "Assistant")
-        XCTAssertEqual(Hub.path(to: .tools), "Connections")
+        XCTAssertEqual(Hub.path(to: .tools), "Tools & Skills")
+        XCTAssertEqual(Hub.path(to: .connections), "Tools & Skills")
         XCTAssertEqual(Hub.path(to: .capture), "Devices & Privacy")
         XCTAssertEqual(Hub.path(to: .diagnostics), "Advanced & Support")
         XCTAssertEqual(Hub.path(to: .myManuals), "Everyday > My Manuals")
@@ -391,6 +410,6 @@ final class SettingsHubRowTests: XCTestCase {
         XCTAssertEqual(Hub.home(of: .advanced, on: personal), .advancedSupport)
         let hardware = try Self.source("OpenGlasses/Sources/App/Views/SettingsView.swift")
         XCTAssertTrue(hardware.contains("BystanderBlurSwitch(appState: appState)"), "in Hardware & Privacy")
-        XCTAssertTrue(ScenarioSetupStep.turnOnTool.instruction.contains("under Connections, then Tools"))
+        XCTAssertTrue(ScenarioSetupStep.turnOnTool.instruction.contains("under Tools & Skills, then Tools"))
     }
 }

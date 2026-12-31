@@ -34,6 +34,9 @@ struct SettingsCategoryScreen: View {
             VoiceTriggersSettingsScreen(appState: appState)
         case .everyday:
             EverydaySettingsScreen(appState: appState)
+        case .automation:
+            AgenticFeaturesView(agentDocs: appState.agentDocs, localLLM: appState.localLLMService)
+                .environmentObject(appState)
         case .devices:
             GlassesPrivacySettingsScreen(appState: appState)
         case .accessibility:
@@ -113,7 +116,7 @@ struct SettingsHubRowScreen: View {
             }
             .navigationTitle(SettingsHub.row(row, on: .current).title)
             .ogFormStyle()
-        case .everyday, .fieldAssist, .assisting, .accessibility, .lookAndFeel:
+        case .everyday, .automation, .fieldAssist, .assisting, .accessibility, .lookAndFeel:
             // `SettingsHub.page(for:showing:)` never merges these.
             SettingsCategoryScreen(appState: appState, id: children[0])
         }

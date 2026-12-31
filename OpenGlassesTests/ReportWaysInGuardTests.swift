@@ -406,8 +406,9 @@ final class ReportWaysInGuardTests: XCTestCase {
     /// Someone who pinned an old row still has a pin, in its place, for the new one.
     func testAPinForAnOldRowOpensTheNewOne() {
         let old = ["send-todays-activity", "report-a-problem", "export-diagnostics"]
-        XCTAssertEqual(Set(SettingsIndex.replacements.keys), Set(old))
-        XCTAssertTrue(SettingsIndex.ids.isDisjoint(with: old))
+        // Other rows have been replaced since; these are the ones the report replaced.
+        XCTAssertEqual(Set(SettingsIndex.replacements.filter { $0.value == "send-a-report" }.keys), Set(old))
+        XCTAssertTrue(SettingsIndex.ids.isDisjoint(with: SettingsIndex.replacements.keys))
         XCTAssertTrue(SettingsIndex.ids.isSuperset(of: SettingsIndex.replacements.values))
         for id in old {
             XCTAssertEqual(SettingsPins(ids: ["theme", id, "microphone"]).ids, ["theme", "send-a-report", "microphone"])

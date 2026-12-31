@@ -17,12 +17,14 @@ day (build 949.1): Claude Code asked, the wearer answered, and the answer reache
 **2026-12-29: notifications are built** (P8), for an answer that comes while Avenkin is neither open nor
 listening. On 2026-12-30 one reached a locked iPhone with its words, over the home network.
 **2026-12-27: pictures to the desk are built** (see "Pictures to the desk"): a small program for macOS,
-Windows and Linux, `avenkin-desk`, and Settings › Agentic Features › Your computer on the phone.
+Windows and Linux, `avenkin-desk`, and Settings › Automation & Agents › Your computer on the phone.
 Tried end to end on a Mac, with the phone's own pairing and sending code against the real program; not
 yet from a phone. Drafted 2026-10-10.
 **Origin:** The [October 2026 ecosystem review](../ecosystem-review-2026-10.md) (section 2, glasses
 as a voice front end for desk coding agents; section 4 row "Desk-side coding-agent bridge").
-**Gate:** Agent Mode and "Connect your own agents", as for pictures; off in Medical Compliance.
+**Gate:** "Let Avenkin work on its own" (Agent Mode), as for pictures; off in Medical Compliance.
+"Connect your own agents" was part of the gate until 2026-12-31 (Plan
+[PL](PL-settings-you-can-walk-up.md)).
 **Priority:** The phone half has been ready since FE shipped: questions with identity, typed replies,
 approve and deny by voice or touch, cancel, replay, a spoken result (Plans
 [N](N-remote-agent-harness.md) and [FE](FE-agent-voice-reliability-and-feedback.md)). What was missing
@@ -104,7 +106,7 @@ name.
 - **Retries** carry the same picture id, so an answer lost on the way does no harm.
 - **On the phone** the pairing is one device-only Keychain item (`pairedComputers`), the route is
   `NetworkRoute.pairedComputer` (`localNetwork`, refused in local-only mode), and the feature sits behind
-  Agent Mode and "Connect your own agents", off in Medical Compliance. No subscription is needed.
+  Agent Mode, off in Medical Compliance. No subscription is needed.
 - The program builds for Windows; it has only been run on a Mac.
 
 **Owed:** a picture from a phone and from glasses; the iPhone's local-network question on first use; one

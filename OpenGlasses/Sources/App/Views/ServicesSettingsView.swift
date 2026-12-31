@@ -7,7 +7,6 @@ import UniformTypeIdentifiers
 /// Accessed via NavigationLink from the main SettingsView.
 struct ServicesSettingsView: View {
     @ObservedObject var appState: AppState
-    @AppStorage("digestEnabled") private var digestEnabled = true
     @AppStorage("diarizationEnabled") private var diarizationEnabled = false
     /// Observed so the view redraws when the mode changes; the value is `Config.hipaaMode`, which an
     /// organisation's profile may pin on (Plan NJ §7).
@@ -560,26 +559,6 @@ struct ServicesSettingsView: View {
                 }
             } footer: {
                 Text("Label captions and meeting transcripts by speaker (\u{201C}who said what\u{201D}) via Deepgram. Off by default.")
-            }
-
-            // MARK: Notification Digest
-            Section {
-                NavigationLink {
-                    DigestSettingsView()
-                } label: {
-                    HStack {
-                        Label("Notification Digest", systemImage: "list.bullet.rectangle")
-                        Spacer()
-                        Text(digestEnabled ? "On" : "Off")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            } footer: {
-                #if AVENKIN_PHONE_ONLY
-                Text("\u{201C}What's new\u{201D} — one ranked glance of pending notifications, spoken.")
-                #else
-                Text("\u{201C}What's new\u{201D} — one ranked glance of pending notifications on the HUD or spoken.")
-                #endif
             }
 
             // MARK: Web Search

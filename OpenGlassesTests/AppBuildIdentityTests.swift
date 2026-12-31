@@ -62,6 +62,29 @@ final class AppBuildIdentityTests: XCTestCase {
         }
     }
 
+    func testTheBuildNumberAloneIsTheIdentitysBuildNumber() {
+        XCTAssertFalse(Identity.currentBuild.isEmpty)
+        XCTAssertEqual(Identity.currentBuild, Identity.current.build)
+    }
+
+    /// Finding the channel asks iOS for the receipt, which can be slow: build 858 was in that lookup
+    /// when iOS ended it for not opening in time. It's read once per launch, in one place, and code
+    /// that wants only the build number doesn't ask.
+    func testTheReceiptIsAskedForOnceAndNeverForTheBuildNumber() throws {
+        let identity = try XCTUnwrap(SourceTree.appSource("Utils/AppBuildIdentity.swift"))
+        XCTAssertTrue(identity.codeWithoutCommentsOrStrings.contains("static let current = AppBuildIdentity.read("),
+                      "`current` is stored, not worked out on every use")
+        for file in SourceTree.appSources() {
+            if file.path != identity.path {
+                XCTAssertFalse(file.mentions("appStoreReceiptURL"), "\(file.path) asks for the receipt itself")
+            }
+            guard file.mentions("AppBuildIdentity.current.build") else { continue }
+            XCTAssertNil(file.codeWithoutCommentsOrStrings.range(of: #"AppBuildIdentity\.current\.build\b"#,
+                                                                 options: .regularExpression),
+                         "\(file.path): use AppBuildIdentity.currentBuild")
+        }
+    }
+
     func testTheRunningTestHostDescribesItself() {
         let current = Identity.current
         XCTAssertFalse(current.version.isEmpty)

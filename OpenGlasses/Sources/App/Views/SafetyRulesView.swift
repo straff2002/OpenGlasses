@@ -69,7 +69,7 @@ struct SafetyRulesView: View {
                 Text("The geofence rule blocks smart-home / Home Assistant actuation when you're outside this region. Turn the rule on above after setting a home.")
             }
         }
-        .navigationTitle("Agent Safety")
+        .navigationTitle("What it must ask first")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
     }
