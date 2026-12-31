@@ -300,6 +300,7 @@ struct VoiceSetupSections: View {
                 installedVoicesGeneration += 1
             }
 
+            if chosen != .neutts, NeuTTSEngine.isOffered { NeuTTSVoiceSection(speech: appState.speechService) }
             if chosen != .kokoro { KokoroVoiceSection() }
         }
     }
