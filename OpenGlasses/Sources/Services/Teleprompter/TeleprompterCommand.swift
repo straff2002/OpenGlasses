@@ -16,7 +16,7 @@ enum TeleprompterCommand: Equatable {
     case faster     // nudge the pace up
     case slower     // nudge the pace down
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> TeleprompterCommand? {
         table.only(commands, in: text, language: language)
     }

@@ -315,7 +315,9 @@ final class ExperienceRecordingMarkersTests: XCTestCase {
     /// A recogniser locale for each of the table's keys, as a phone in that language reports it.
     private static let localeForKey: [String: String] = [
         "ar": "ar-SA", "es": "es-MX", "fr": "fr-CA", "hu": "hu-HU", "it": "it-IT", "ja": "ja-JP", "ko": "ko-KR",
-        "nl": "nl-NL", "pt": "pt-BR", "ru": "ru-RU", "ur": "ur-PK", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
+        "nl": "nl-NL", "pt": "pt-BR", "ru": "ru-RU", "ur": "ur-PK",
+        "sv": "sv-SE", "da": "da-DK", "nb": "nb-NO", "fi": "fi-FI", "th": "th-TH", "id": "id-ID", "ms": "ms-MY",
+        "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
     ]
 
     /// How each language's recogniser ends a sentence, and whether it spaces after one.

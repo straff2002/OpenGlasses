@@ -102,6 +102,13 @@ enum WakeAlternativePosition {
         case "cs": return common.union(["ahoj", "hej", "čau"])
         case "hi": return common.union(["हे", "हाय", "हेलो", "नमस्ते", "सुनो", "अरे", "ओके"])
         case "he": return common.union(["היי", "הי", "שלום"])
+        case "sv": return common.union(["hejsan", "hallå", "tja", "tjena", "tjenare", "hörru", "godmorgon"])
+        case "da": return common.union(["hallo", "halløj", "davs", "dav", "goddag", "godmorgen", "godaften"])
+        case "nb", "no": return common.union(["heisann", "hallo", "halla", "heia"])
+        case "fi": return common.union(["moi", "terve", "no", "kuule", "heippa"])
+        case "th": return common.union(["สวัสดี", "หวัดดี", "เฮ้", "ฮัลโหล", "โอเค", "นี่"])
+        case "id": return common.union(["halo", "hai", "hei"])
+        case "ms": return common.union(["helo", "hai", "wei", "eh", "oi"])
         default: return common
         }
     }

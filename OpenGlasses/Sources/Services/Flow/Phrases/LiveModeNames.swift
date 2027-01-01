@@ -7,12 +7,20 @@ enum LiveModeNames {
         "en": english,
         "ar": arabic,
         "cs": czech,
+        "da": danish,
         "de": german,
         "es": spanish,
+        "fi": finnish,
         "fr": french,
         "he": hebrew,
         "hi": hindi,
         "hu": hungarian,
+        "id": indonesian,
+        "mi": maori,
+        "ms": malay,
+        "nb": norwegian,
+        "sv": swedish,
+        "th": thai,
         "it": italian,
         "ja": japanese,
         "ko": korean,
@@ -71,6 +79,21 @@ enum LiveModeNames {
         "silent": ["potichu"],
     ]
 
+    private static let danish: [String: [String]] = [
+        "standard": ["standard"],
+        "museum": ["museumsguide", "museumsguiden"],
+        "accessibility": ["assistent for blinde", "assistenten for blinde", "blindeassistent"],
+        "reading": ["læseassistent", "læseassistenten"],
+        "translator": ["liveoversætter", "live oversætter", "liveoversætteren"],
+        "interpreter": ["tolk", "tolken"],
+        "tutor": ["sproglærer", "sproglæreren"],
+        "golf": ["golfcaddie", "golf caddie", "golfcaddien"],
+        "observation": ["observation"],
+        "audioDescription": ["synstolkning", "lydbeskrivelse"],
+        "findSomething": ["find noget", "find ting"],
+        "silent": ["stille", "lydløs"],
+    ]
+
     private static let german: [String: [String]] = [
         "standard": ["standard"],
         "museum": ["museumsführer"],
@@ -99,6 +122,21 @@ enum LiveModeNames {
         "audioDescription": ["audiodescripción", "audio descripción"],
         "findSomething": ["encontrar algo", "buscar algo"],
         "silent": ["silencioso"],
+    ]
+
+    private static let finnish: [String: [String]] = [
+        "standard": ["vakio", "vakiotila", "perustila"],
+        "museum": ["museo-opas", "museoopas"],
+        "accessibility": ["näkövammaisten avustaja"],
+        "reading": ["lukuavustaja"],
+        "translator": ["livekääntäjä", "live kääntäjä"],
+        "interpreter": ["tulkki", "tulkkaus"],
+        "tutor": ["kieltenopettaja", "kielenopettaja"],
+        "golf": ["golfcaddie", "golf caddie", "caddie"],
+        "observation": ["havainnointi", "havainnointitila"],
+        "audioDescription": ["kuvailutulkkaus"],
+        "findSomething": ["etsintä", "tavaroiden etsintä", "etsi jokin"],
+        "silent": ["hiljainen tila", "äänetön tila", "hiljainen"],
     ]
 
     private static let french: [String: [String]] = [
@@ -162,6 +200,108 @@ enum LiveModeNames {
         "audioDescription": ["audionarráció", "audionarrációt"],
         "findSomething": ["tárgykeresés", "tárgykeresést"],
         "silent": ["csendes"],
+    ]
+
+    private static let indonesian: [String: [String]] = [
+        "standard": ["standar"],
+        "museum": ["pemandu museum"],
+        "accessibility": ["asisten tunanetra"],
+        "reading": ["asisten membaca"],
+        "translator": ["penerjemah langsung"],
+        "interpreter": ["juru bahasa"],
+        "tutor": ["tutor bahasa"],
+        "golf": ["caddie golf", "kedi golf"],
+        "observation": ["observasi", "pengamatan"],
+        "audioDescription": ["deskripsi audio"],
+        "findSomething": ["cari barang", "cari sesuatu"],
+        "silent": ["senyap", "hening"],
+    ]
+
+    private static let maori: [String: [String]] = [
+        "standard": ["arowhānui", "arowhanui"],
+        "museum": [
+            "kaiārahi whare taonga", "kaiarahi whare taonga", "kaiārahi whare pupuri taonga",
+            "kaiarahi whare pupuri taonga",
+        ],
+        "accessibility": [
+            "kaiāwhina kāpō", "kaiawhina kapo", "kaiāwhina mō te hunga kāpō", "kaiawhina mo te hunga kapo",
+        ],
+        "reading": ["kaiāwhina pānui", "kaiawhina panui"],
+        "translator": ["kaiwhakawhiti reo mataora"],
+        "interpreter": ["kaiwhakawhiti reo", "kaiwhakamāori", "kaiwhakamaori"],
+        "tutor": ["kaiako reo"],
+        "golf": [
+            "kaiāwhina korowha", "kaiawhina korowha", "kaiāwhina hahaupōro", "kaiawhina hahauporo",
+        ],
+        "observation": ["mātaitanga", "mataitanga", "mātai", "matai"],
+        "audioDescription": [
+            "whakamārama ā-oro", "whakamarama a-oro", "whakaahuatanga ā-oro", "whakaahuatanga a-oro",
+        ],
+        "findSomething": [
+            "rapu mea", "rapu i tētahi mea", "rapu i tetahi mea", "rapua tētahi mea", "rapua tetahi mea",
+            "kimihia tētahi mea", "kimihia tetahi mea",
+        ],
+        "silent": ["wahangū", "wahangu", "ngū", "ngu"],
+    ]
+
+    private static let malay: [String: [String]] = [
+        "standard": ["standard", "biasa"],
+        "museum": ["pemandu muzium"],
+        "accessibility": ["pembantu penglihatan"],
+        "reading": ["pembantu membaca"],
+        "translator": ["penterjemah langsung"],
+        "interpreter": ["jurubahasa"],
+        "tutor": ["tutor bahasa"],
+        "golf": ["kadi golf", "caddy golf"],
+        "observation": ["pemerhatian"],
+        "audioDescription": ["huraian audio", "deskripsi audio"],
+        "findSomething": ["cari sesuatu", "cari barang"],
+        "silent": ["senyap"],
+    ]
+
+    private static let norwegian: [String: [String]] = [
+        "standard": ["standard"],
+        "museum": ["museumsguide", "museumsguiden"],
+        "accessibility": ["assistent for blinde", "assistenten for blinde"],
+        "reading": ["leseassistent", "leseassistenten"],
+        "translator": ["direkteoversetter", "direkteoversetteren"],
+        "interpreter": ["tolk", "tolken"],
+        "tutor": ["språklærer", "språklæreren"],
+        "golf": ["golfcaddie", "golfcaddien"],
+        "observation": ["observasjon"],
+        "audioDescription": ["synstolking", "synstolkingen"],
+        "findSomething": ["finn noe"],
+        "silent": ["stille"],
+    ]
+
+    private static let swedish: [String: [String]] = [
+        "standard": ["standard", "standardläget", "standardläge"],
+        "museum": ["museiguide", "museiguiden"],
+        "accessibility": ["assistent för blinda", "assistenten för blinda"],
+        "reading": ["läsassistent", "läsassistenten"],
+        "translator": ["liveöversättare", "liveöversättaren", "liveöversättning"],
+        "interpreter": ["tolk", "tolken", "tolkläget"],
+        "tutor": ["språklärare", "språkläraren"],
+        "golf": ["golfcaddie", "golfcaddien", "golfcaddy"],
+        "observation": ["observation", "observationsläget"],
+        "audioDescription": ["syntolkning", "syntolkningen"],
+        "findSomething": ["hitta något", "hitta saker"],
+        "silent": ["tyst", "tyst läge", "tysta läget"],
+    ]
+
+    private static let thai: [String: [String]] = [
+        "standard": ["มาตรฐาน"],
+        "museum": ["ไกด์พิพิธภัณฑ์"],
+        "accessibility": ["ผู้ช่วยผู้พิการทางการมองเห็น", "ผู้ช่วยคนตาบอด"],
+        "reading": ["ผู้ช่วยอ่าน"],
+        "translator": ["ผู้แปลภาษาสด", "แปลภาษาสด"],
+        "interpreter": ["ล่าม"],
+        "tutor": ["ครูสอนภาษา"],
+        "golf": ["แคดดี้กอล์ฟ"],
+        "observation": ["การสังเกต"],
+        "audioDescription": ["คำอธิบายภาพด้วยเสียง"],
+        "findSomething": ["ค้นหาสิ่งของ", "หาของ"],
+        "silent": ["เงียบ"],
     ]
 
     private static let italian: [String: [String]] = [
@@ -250,7 +390,7 @@ enum LiveModeNames {
         "reading": ["assistente de leitura"],
         "translator": ["tradutor ao vivo"],
         "interpreter": ["intérprete"],
-        "tutor": ["tutor de idiomas"],
+        "tutor": ["tutor de idiomas", "tutor de línguas"],
         "golf": ["caddie de golfe", "caddy de golfe"],
         "observation": ["observação"],
         "audioDescription": ["audiodescrição"],

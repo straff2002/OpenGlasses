@@ -13,6 +13,8 @@ import Foundation
 ///   "保証期間はどうですか". A katakana word is the exception: it ends where the script changes, so
 ///   "カート" (cart) does not fire inside "カートリッジ" (cartridge). The cost is a katakana compound,
 ///   which is a word of its own here as a German one is.
+/// - **Thai** is matched a character at a time too, a vowel or tone mark staying with its consonant.
+///   So a short keyword also fires inside a longer word.
 /// - **Korean** keeps its spaces but writes a particle onto the word, so the last word of a keyword
 ///   may carry one ("보증이", "보증은"). Anything else after it makes another word: "보증서".
 /// - **A change of script ends a word**, so "R-410A" fires in "冷媒はR-410Aを使います" and in
@@ -106,14 +108,14 @@ struct KeywordMatcher: Equatable {
 
     /// How a character's script sets one word off from the next.
     private enum Script: Equatable {
-        case han, hiragana, katakana
+        case han, hiragana, katakana, thai
         /// Korean: spaces between words, particles written onto them.
         case hangul
         /// Every other script, and everything that is not a letter.
         case other
 
         /// Written without spaces, so read a character at a time.
-        var isUnspaced: Bool { self == .han || self == .hiragana || self == .katakana }
+        var isUnspaced: Bool { [.han, .hiragana, .katakana, .thai].contains(self) }
 
         /// `previous` is the script of the character before: "ー" draws out whatever it follows.
         init(_ character: Character, after previous: Script) {
@@ -124,16 +126,17 @@ struct KeywordMatcher: Equatable {
             case 0x30A1...0x30FA, 0x30FD...0x30FF, 0x31F0...0x31FF: self = .katakana
             case 0x3005, 0x3007, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF, 0x20000...0x3FFFF: self = .han
             case 0xAC00...0xD7A3: self = .hangul
+            case 0x0E01...0x0E3A, 0x0E40...0x0E4E: self = .thai
             default: self = .other
             }
         }
     }
 
-    /// What is compared: a folded word, or one Han or kana character.
+    /// What is compared: a folded word, or one Han, kana or Thai character.
     private struct Unit: Equatable {
         let text: String
         let script: Script
-        /// Han or kana written straight after Han or kana, with no space or mark between them.
+        /// Han, kana or Thai written straight after another of them, with no space or mark between them.
         let isJoined: Bool
 
         /// Whether this is the Korean word `stem` with nothing but particles after it.

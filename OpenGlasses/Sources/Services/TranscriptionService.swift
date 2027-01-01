@@ -168,6 +168,7 @@ class TranscriptionService: ObservableObject {
     var onlineProvider: () -> Bool = { true }
     private let deepgramDictation = DeepgramDictationService()
     private let openAIDictation = OpenAIDictationService()
+    private let elevenLabsDictation = ElevenLabsDictationService()
     /// The vocabulary read at the start of this turn, for the cloud engines.
     private var turnVocabulary: [String] = []
     /// The energy gate that stands in for partials on the OpenAI upload path.
@@ -331,7 +332,8 @@ class TranscriptionService: ObservableObject {
             onDeviceReady: onDeviceEngine.isReady,
             online: online,
             deepgramReady: gate.isConfigured(provider: .deepgram),
-            openAIReady: gate.isConfigured(provider: .openAI)
+            openAIReady: gate.isConfigured(provider: .openAI),
+            elevenLabsReady: gate.isConfigured(provider: .elevenLabs)
         )
         let chain = ASREngineSelector.chain(preference: preference, availability: availability, hipaa: hipaa)
         activeEngine = chain.first ?? .appleSpeech
@@ -810,8 +812,13 @@ class TranscriptionService: ObservableObject {
         Task { @MainActor in
             switch engine {
             case .openAI:
-                await finishOpenAIUtterance(samples: samples, sampleRate: rate,
-                                            heardSpeech: heardSpeech, vocabulary: vocabulary)
+                await finishUploadedUtterance(engine: engine, samples: samples, sampleRate: rate, heardSpeech: heardSpeech) {
+                    try await self.openAIDictation.transcribe(samples: samples, sampleRate: rate, vocabulary: vocabulary)
+                }
+            case .elevenLabs:
+                await finishUploadedUtterance(engine: engine, samples: samples, sampleRate: rate, heardSpeech: heardSpeech) {
+                    try await self.elevenLabsDictation.transcribe(samples: samples, sampleRate: rate, vocabulary: vocabulary)
+                }
             default:
                 await decodeOnDevice(samples: samples, sampleRate: rate)
             }
@@ -820,25 +827,25 @@ class TranscriptionService: ObservableObject {
 
     /// One upload, timed into the log. On failure the same samples go to the on-device engine when
     /// it is ready; otherwise the turn ends on the ordinary no-speech path. Never retried.
-    private func finishOpenAIUtterance(samples: [Float], sampleRate: Double, heardSpeech: Bool,
-                                       vocabulary: [String]) async {
+    private func finishUploadedUtterance(engine: ASREngine, samples: [Float], sampleRate: Double, heardSpeech: Bool,
+                                         upload: () async throws -> String) async {
         guard heardSpeech else {
             // Nothing was ever heard: nothing is uploaded.
-            PrivacyLog.speech(.cloudDictation, .noSpeechDetected, detail: PrivacyToken("openAI"))
+            PrivacyLog.speech(.cloudDictation, .noSpeechDetected, detail: PrivacyToken(engine.rawValue))
             onSilenceTimeout?()
             return
         }
         let started = Date()
         do {
-            let text = try await openAIDictation.transcribe(samples: samples, sampleRate: sampleRate,
-                                                            vocabulary: vocabulary)
+            let text = try await upload()
             // The upload is the gap between speech end and commit in the turn ledger; the log
             // carries it on its own as well.
             PrivacyLog.speech(.cloudDictation, .analysisCompleted,
-                              seconds: Date().timeIntervalSince(started), detail: PrivacyToken("openAI"))
+                              seconds: Date().timeIntervalSince(started), detail: PrivacyToken(engine.rawValue))
             deliverTranscript(text, channel: .cloudDictation)
         } catch {
             let token = (error as? OpenAIDictationError)?.token
+                ?? (error as? ElevenLabsDictationError)?.token
                 ?? ((error is MedicalEgressRefusal) ? "medicalLocalOnly" : "transportFailed")
             PrivacyLog.speech(.cloudDictation, .recognitionFailed,
                               seconds: Date().timeIntervalSince(started), detail: PrivacyToken(token))

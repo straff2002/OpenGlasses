@@ -80,8 +80,8 @@ final class AssistantSleepPolicyTests: XCTestCase {
 
     /// Nobody may be locked out by a phrase their recogniser has no words for.
     func testALanguageWithNoPhraseWakesOnTheWakePhraseAlone() {
-        XCTAssertNil(AssistantSleepPhrases.wakePhrases(forLanguage: "sv-SE"))
-        XCTAssertEqual(hear(["hey avenkin"], language: "sv-SE"), "hey avenkin")
+        XCTAssertNil(AssistantSleepPhrases.wakePhrases(forLanguage: "tr-TR"))
+        XCTAssertEqual(hear(["hey avenkin"], language: "tr-TR"), "hey avenkin")
     }
 
     func testEveryLanguagesOwnWordsPutItToSleepAndWakeIt() {

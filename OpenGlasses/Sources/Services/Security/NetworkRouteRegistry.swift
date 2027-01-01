@@ -151,6 +151,7 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// diarization routes: a different switch, a different purpose.
     case deepgramDictation
     case openAIDictation
+    case elevenLabsDictation
 
     // MARK: Text to speech
     case elevenLabsSpeechSynthesis
@@ -308,6 +309,7 @@ extension NetworkRoute {
         case .deepgramBatchTranscription: return "Upload a recorded audio file for diarized transcription after the fact."
         case .deepgramDictation: return "Stream the audio of a question the wearer is asking to Deepgram, with the wearer's own key, when they chose it as the recognizer."
         case .openAIDictation: return "Upload the audio of a question the wearer just asked to OpenAI's transcription endpoint, with the OpenAI API key, when they chose it as the recognizer."
+        case .elevenLabsDictation: return "Upload the audio of a question the wearer just asked to ElevenLabs' transcription endpoint, with the ElevenLabs API key, when they chose it as the recognizer."
         case .elevenLabsSpeechSynthesis: return "Send the assistant's reply text to the cloud voice vendor and play back the returned audio."
         case .elevenLabsVoiceCatalog: return "List the voices the configured key may use, for the voice picker."
         case .openAISpeechSynthesis: return "Send the assistant's reply text to OpenAI's speech endpoint with the OpenAI key and play back the returned audio."
@@ -396,7 +398,7 @@ extension NetworkRoute {
         switch self {
         case .deepgramLiveTranscription, .deepgramBatchTranscription, .deepgramDictation:
             return [.audio, .transcript]
-        case .openAIDictation:
+        case .openAIDictation, .elevenLabsDictation:
             return [.audio, .transcript, .credential]
         case .elevenLabsSpeechSynthesis, .openAISpeechSynthesis, .xaiSpeechSynthesis,
              .geminiSpeechSynthesis, .murfSpeechSynthesis, .inworldSpeechSynthesis:
@@ -491,7 +493,7 @@ extension NetworkRoute {
     var endpointClass: NetworkEndpointClass {
         switch self {
         case .deepgramLiveTranscription, .deepgramBatchTranscription,
-             .deepgramDictation, .openAIDictation,
+             .deepgramDictation, .openAIDictation, .elevenLabsDictation,
              .elevenLabsSpeechSynthesis, .elevenLabsVoiceCatalog,
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
              .geminiSpeechSynthesis, .geminiSpeechModelCatalog,
@@ -603,6 +605,7 @@ extension NetworkRoute {
         case .deepgramBatchTranscription: return ["DeepgramBatchService"]
         case .deepgramDictation: return ["DeepgramDictationService"]
         case .openAIDictation: return ["OpenAIDictationService"]
+        case .elevenLabsDictation: return ["ElevenLabsDictationService"]
         case .elevenLabsSpeechSynthesis, .elevenLabsVoiceCatalog,
              .openAISpeechSynthesis, .xaiSpeechSynthesis, .xaiVoiceCatalog,
              .geminiSpeechSynthesis, .geminiSpeechModelCatalog,

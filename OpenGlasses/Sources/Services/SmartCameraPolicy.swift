@@ -62,7 +62,7 @@ enum SmartCameraPolicy {
 
     /// Whether the turn needs the camera, asked in `language`, the recogniser's, or in English.
     static func intent(for query: String, context: Context,
-                       language: String = SpeechLocaleResolver.current.identifier,
+                       language: String = SpeechLocaleResolver.commandLanguage,
                        table: CommandPhrases = .shipped) -> VisionIntentDetector.CameraIntent {
         isManualTurn(query, context: context)
             ? .textOnly : VisionIntentDetector.classify(query, language: language, table: table)

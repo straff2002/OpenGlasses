@@ -127,7 +127,7 @@ extension AssistiveRouter {
     ///
     /// Ask this before `VoiceCommandParser`: "stop narrating" opens with its stop word.
     static func narrationCommand(in transcription: String?,
-                                 language: String = SpeechLocaleResolver.current.identifier,
+                                 language: String = SpeechLocaleResolver.commandLanguage,
                                  table: CommandPhrases = .shipped) -> NarrationCommand? {
         guard let transcription else { return nil }
         return narrationGroups.first { _, group in

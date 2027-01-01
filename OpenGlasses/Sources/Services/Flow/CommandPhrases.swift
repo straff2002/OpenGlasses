@@ -261,9 +261,11 @@ struct CommandPhrases: Equatable, Sendable {
 
     // MARK: - Reading it
 
-    /// "zh" for "zh-Hant-TW", "yue-HK" and "zh_CN" alike: the Chinese row holds both scripts.
+    /// "zh" for "zh-Hant-TW", "yue-HK" and "zh_CN" alike: the Chinese row holds both scripts. "nb"
+    /// for Norwegian by its other name, "no".
     static func languageCode(_ identifier: String) -> String {
         let code = String(identifier.prefix { $0 != "-" && $0 != "_" }).lowercased()
+        if code == "no" { return "nb" }
         return ["yue", "cmn", "wuu"].contains(code) ? "zh" : code
     }
 
@@ -344,10 +346,18 @@ struct CommandPhrases: Equatable, Sendable {
         "ur": urdu,
         "hi": hindi,
         "he": hebrew,
+        "sv": swedish,
+        "da": danish,
+        "nb": norwegian,
+        "fi": finnish,
+        "th": thai,
+        "id": indonesian,
+        "ms": malay,
         "ko": korean,
         "ja": japanese,
         "yue": cantonese,
         "zh": chinese,
+        "mi": maori,
     ])
 
     private static let english = Row(
@@ -616,6 +626,13 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["probuď se", "vzbuď se", "vstávej"]),
     ])
 
+    private static let maori = MaoriPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["haere ki te moe", "haere moe", "e moe", "me moe koe"],
+            around: ["koa", "tēnā koa", "ināianei", "ka pai", "pai", "heoi", "kia ora", "ngā mihi", "pō mārie"]),
+        .wakeUp: PhraseSet(phrases: ["e oho", "oho mai", "maranga", "maranga mai"]),
+    ])
+
     private static let hungarian = HungarianPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["menj aludni", "aludj el", "aludj", "feküdj le aludni"],
@@ -668,6 +685,61 @@ struct CommandPhrases: Equatable, Sendable {
         .wakeUp: PhraseSet(phrases: ["תתעורר", "תתעוררי", "התעורר", "התעוררי", "קום", "קומי"]),
     ])
 
+    private static let swedish = SwedishPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["gå och lägg dig", "gå och sov", "somna", "sov", "gå i viloläge", "viloläge",
+                      "gå i vila", "dags att sova"],
+            around: ["snälla", "nu", "okej", "tack", "då", "så", "god natt", "är du snäll"]),
+        .wakeUp: PhraseSet(phrases: ["vakna", "vakna upp", "vakna nu", "vakna till", "dags att vakna"]),
+    ])
+    private static let danish = DanishPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["gå i dvale", "gå bare i dvale", "gå nu i dvale", "læg dig til at sove", "gå i seng",
+                      "gå til ro", "sov nu", "tag en lur"],
+            around: ["venligst", "tak", "nu", "så", "okay", "ok", "godt", "lige", "bare", "hej", "godnat",
+                     "god nat", "sov godt", "farvel", "mange tak", "er du sød"]),
+        .wakeUp: PhraseSet(phrases: ["vågn op", "vågn", "vågn nu op", "vågn lige op", "vågn så op"]),
+    ])
+    private static let norwegian = NorwegianPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["gå i dvale", "gå og legg deg", "legg deg til å sove", "gå og sov", "sov",
+                      "gå i hvilemodus"],
+            around: ["vær så snill", "er du snill", "nå", "takk", "ok", "okei", "greit", "da", "så", "hei",
+                     "god natt"]),
+        .wakeUp: PhraseSet(phrases: ["våkn opp", "våkne opp", "våkn", "våkne"]),
+    ])
+    private static let finnish = FinnishPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["mene nukkumaan", "mee nukkumaan", "käy nukkumaan", "rupea nukkumaan", "nuku",
+                      "mene lepotilaan", "siirry lepotilaan", "mene unille"],
+            around: ["ole hyvä", "nyt", "kiitos", "kiitti", "hyvää yötä", "ok", "okei", "hei", "no", "jo",
+                     "sitten"]),
+        .wakeUp: PhraseSet(phrases: ["herää", "herää jo", "herää nyt", "heräähän", "herää taas"]),
+    ])
+    private static let thai = ThaiPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["ไปนอนได้แล้ว", "ไปนอนเถอะ", "ไปนอน", "เข้าโหมดสลีป", "พักได้แล้ว", "ไปพักได้แล้ว",
+                      "หลับได้แล้ว", "เข้าสู่โหมดพัก"],
+            around: ["ช่วย", "ตอนนี้", "โอเค", "งั้น", "นะ", "ครับ", "ค่ะ", "คะ", "จ้า", "จ้ะ", "เลย",
+                     "ก่อน", "ขอบคุณ", "ราตรีสวัสดิ์", "ฝันดี"]),
+        .wakeUp: PhraseSet(phrases: ["ตื่นได้แล้ว", "ตื่นสิ", "ตื่นเถอะ", "ตื่นขึ้นมา", "ตื่น"]),
+    ])
+    private static let indonesian = IndonesianPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["tidurlah", "tidur sana", "pergi tidur", "tidur dulu", "silakan tidur",
+                      "kamu tidur saja", "istirahat dulu", "tidur lagi"],
+            around: ["tolong", "sekarang", "oke", "ya", "dong", "deh", "aja", "saja", "terima kasih",
+                     "makasih", "selamat malam", "selamat tidur", "sudah", "baik", "hei"]),
+        .wakeUp: PhraseSet(phrases: ["bangun", "bangunlah", "ayo bangun", "bangun dong", "aktif lagi"]),
+    ])
+    private static let malay = MalayPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["pergi tidur", "tidur", "tidurlah", "masuk mod tidur", "awak boleh tidur",
+                      "tidur dulu", "pergi rehat", "rehatlah"],
+            around: ["tolong", "sila", "sekarang", "dulu", "ya", "lah", "okey", "baik", "baiklah",
+                     "terima kasih", "selamat malam", "awak boleh", "boleh"]),
+        .wakeUp: PhraseSet(phrases: ["bangun", "bangunlah", "bangun semula", "aktif semula", "hidup semula"]),
+    ])
     private static let korean = KoreanPhrases.row.adding([
         .sleep: PhraseSet(
             phrases: ["가서 자", "자러 가", "이제 자", "잠자", "잠들어", "가서 주무세요"],

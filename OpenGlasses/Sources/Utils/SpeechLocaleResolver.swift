@@ -56,6 +56,28 @@ enum SpeechLocaleResolver {
         return Locale(identifier: identifier)
     }
 
+    // MARK: - Te reo Māori
+
+    /// Chosen in the language picker like any locale, though Apple has no recogniser for it:
+    /// questions go to ElevenLabs, and everything Apple hears (the wake word, captions) falls back
+    /// to the phone's language, as `resolve` does for any locale it can't match.
+    static let maori = "mi-NZ"
+
+    /// Whether questions may be heard in Māori: ElevenLabs is the recogniser, and Māori is the
+    /// chosen language, or the app's own with none chosen.
+    static func hearsMaori(preference: String, recogniser: ASREnginePreference, appLanguage: String) -> Bool {
+        guard recogniser == .elevenLabs else { return false }
+        return preference == maori || (preference == automatic && appLanguage == MaoriText.languageCode)
+    }
+
+    static var hearsMaori: Bool {
+        hearsMaori(preference: Config.speechRecognitionLocale, recogniser: Config.asrEnginePreference,
+                   appLanguage: Config.preferredLanguageCode)
+    }
+
+    /// The language spoken commands are listened for in, beside English.
+    static var commandLanguage: String { hearsMaori ? maori : current.identifier }
+
     /// The writing system a recogniser for `identifier` transcribes into, as a four-letter script
     /// code from the system's likely-subtags table: ko-KR → "Kore", ru → "Cyrl", en-US → "Latn".
     /// `nil` when the identifier is empty or unknown.

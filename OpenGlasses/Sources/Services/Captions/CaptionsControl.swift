@@ -80,7 +80,7 @@ enum CaptionsControlPolicy {
 enum CaptionsVoiceCommand: Equatable, Sendable {
     case start, stop
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> CaptionsVoiceCommand? {
         func isSaid(_ group: CommandPhrases.Group) -> Bool {
             table.heard(group, language: language).contains { $0.isOnly(text) }

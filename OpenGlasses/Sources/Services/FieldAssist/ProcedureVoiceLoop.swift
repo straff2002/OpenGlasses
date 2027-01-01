@@ -42,7 +42,7 @@ enum ProcedureVoiceDecider {
     /// no are read in English alone (`AnswerReader`), because they put a reading on the record.
     static func decide(_ utterance: String, on presentation: ProcedureStepPresentation,
                        locale: Locale = .current,
-                       language: String = SpeechLocaleResolver.current.identifier) -> ProcedureVoiceIntent {
+                       language: String = SpeechLocaleResolver.commandLanguage) -> ProcedureVoiceIntent {
         let text = utterance.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return .fallback }
         let answer = presentation.answer
@@ -82,7 +82,7 @@ enum ProcedureVoiceDecider {
     }
 
     /// next / back / repeat, matched strictly as whole short utterances.
-    static func command(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func command(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                         table: CommandPhrases = .shipped) -> ProcedureVoiceIntent? {
         switch HUDVoiceCommand.parse(text, language: language, table: table) {
         case .complete?, .skip?: return .next

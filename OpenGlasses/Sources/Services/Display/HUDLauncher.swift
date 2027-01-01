@@ -100,14 +100,14 @@ final class HUDLauncher {
     var hasContent: Bool { today?() != nil || !rootBranches().isEmpty }
 
     /// Recognise the spoken phrase that opens the launcher.
-    static func isOpenCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func isOpenCommand(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                               table: CommandPhrases = .shipped) -> Bool {
         table.heard(.menuOpen, language: language).contains { $0.isOnly(text) }
     }
 
     /// Plan LC §4: the spoken phrase that asks for the Today glance on the lens. Whole-phrase only,
     /// so "what's on my day tomorrow" still reaches the assistant.
-    static func isTodayCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func isTodayCommand(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                                table: CommandPhrases = .shipped) -> Bool {
         table.heard(.showToday, language: language).contains { $0.isOnly(text) }
     }
@@ -399,7 +399,7 @@ final class HUDLauncher {
 enum HUDMenuVoiceCommand: Equatable {
     case back, close
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> HUDMenuVoiceCommand? {
         table.only(commands, in: text, language: language)
     }

@@ -84,7 +84,7 @@ struct ConversationClassifier {
     /// `language` is the recogniser's, whose phrases for a new topic and for a look are read beside
     /// the English ones (`CommandPhrases`). The other patterns here are English and Chinese.
     func classify(_ text: String, hasImage: Bool = false, conversationTurnCount: Int = 0,
-                  language: String = SpeechLocaleResolver.current.identifier,
+                  language: String = SpeechLocaleResolver.commandLanguage,
                   table: CommandPhrases = .shipped) -> Classification {
         let lower = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         let words = lower.split(separator: " ")
@@ -259,7 +259,7 @@ struct ConversationClassifier {
     /// are fragments a model has to have read the whole sentence to choose, and a backstop that
     /// resets without a model's choice gets no more licence than Tier 0 has.
     static func isBareNewTopicCommand(_ text: String,
-                                      language: String = SpeechLocaleResolver.current.identifier,
+                                      language: String = SpeechLocaleResolver.commandLanguage,
                                       table: CommandPhrases = .shipped) -> Bool {
         table.heard(.newTopic, language: language).contains { $0.isAll(of: text) }
     }
@@ -290,7 +290,7 @@ struct ConversationClassifier {
     /// 1005" and the model called `new_topic`: the words *start a new* are there, the intent is
     /// not, and the reset cut the reply off mid-sentence and filed the job under a fresh thread.
     /// "Start a new X" is a request to start an X.
-    func isBareResetRequest(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    func isBareResetRequest(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                             table: CommandPhrases = .shipped) -> Bool {
         if Self.isBareNewTopicCommand(text, language: language, table: table) { return true }
         let lower = text.lowercased()

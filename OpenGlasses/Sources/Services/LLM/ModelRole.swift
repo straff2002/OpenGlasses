@@ -725,7 +725,7 @@ enum ModelRoleCatalog {
         case .auto: return String(localized: "Apple's recogniser, or the one on this phone once it's downloaded")
         case .onDevice: return String(localized: "On this phone")
         case .appleSpeech: return String(localized: "Apple's recogniser")
-        case .deepgram, .openAI:
+        case .deepgram, .openAI, .elevenLabs:
             let vendor = preference.cloudEngine.flatMap(CloudDictationProvider.init(engine:))?.vendorName ?? ""
             return String(localized: "The audio of each question goes to \(vendor)")
         }
@@ -754,6 +754,7 @@ extension ModelRoleInputs {
         var recognisers: Set<CloudDictationProvider> = []
         if !Config.deepgramAPIKey.isEmpty { recognisers.insert(.deepgram) }
         if !Config.dictationOpenAIKey.isEmpty { recognisers.insert(.openAI) }
+        if !Config.elevenLabsAPIKey.isEmpty { recognisers.insert(.elevenLabs) }
         let restrictions = ModelRoleRestrictions(
             localOnly: MedicalLLMRoutingPolicy.isEnforced(hipaaMode: Config.hipaaMode, localOnly: Config.hipaaLocalOnly),
             hipaa: Config.hipaaMode,

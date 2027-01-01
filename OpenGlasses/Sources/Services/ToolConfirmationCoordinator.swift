@@ -405,7 +405,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// resolved); `false` leaves the prompt pending and the utterance for the normal turn
     /// pipeline. Never resolves on an ambiguous phrase.
     @discardableResult
-    func resolveByVoice(_ text: String, language: String = SpeechLocaleResolver.current.identifier) -> Bool {
+    func resolveByVoice(_ text: String, language: String = SpeechLocaleResolver.commandLanguage) -> Bool {
         if let pending, pending.id == listeningFor {
             guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
             listeningFor = nil

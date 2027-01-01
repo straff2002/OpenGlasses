@@ -64,7 +64,7 @@ enum LiveHintsVoiceCommand: Equatable, Sendable {
     /// The same in a script without spaces, where a borrowed term alone can take ten.
     static let maximumKeywordCharacters = 15
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> LiveHintsVoiceCommand? {
         func isSaid(_ group: CommandPhrases.Group) -> Bool {
             table.heard(group, language: language).contains { $0.isOnly(text) }

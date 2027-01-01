@@ -51,6 +51,10 @@ final class EmbeddingScriptTests: XCTestCase {
         XCTAssertEqual(EmbeddingScript.of(preferredLanguage: "ur-PK"), .urdu)
         XCTAssertEqual(EmbeddingScript.of(preferredLanguage: "en-NZ"), .latin)
         XCTAssertNil(EmbeddingScript.of(preferredLanguage: "he-IL"), "Hebrew has no Apple model")
+        XCTAssertNil(EmbeddingScript.of(preferredLanguage: "th-TH"), "nor has Thai")
+        for identifier in ["sv-SE", "da-DK", "nb-NO", "fi-FI", "id-ID", "ms-MY"] {
+            XCTAssertEqual(EmbeddingScript.of(preferredLanguage: identifier), .latin, identifier)
+        }
         XCTAssertEqual(EmbeddingScript.aheadOfTime(preferredLanguages: ["en-NZ", "uk-UA", "ru", "ja-JP", "he", "zh-Hant-TW"]),
                        [.cyrillic, .cjk], "in order, without repeats, Latin and unknown left out")
         XCTAssertEqual(EmbeddingScript.aheadOfTime(preferredLanguages: ["en-US"]), [])

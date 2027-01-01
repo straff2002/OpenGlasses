@@ -43,7 +43,7 @@ Descriptions can miss things or be wrong. Use them alongside your cane, guide do
 
 Ask a quick question or settle into a live voice conversation. Translate spoken language, follow along with captions, and switch between assistants with their own voices, models, and wake words. Start with your voice, Siri, or a tap.
 
-The app is in English and 21 other languages and regional versions, and understands everyday spoken commands in 20 languages.
+The app is in English and 30 other languages and regional versions, and understands everyday spoken commands in 28 languages.
 
 *“Start translating Spanish to English.” · “Hey Jarvis…”*
 

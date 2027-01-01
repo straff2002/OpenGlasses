@@ -52,10 +52,11 @@ enum SpokenSymbolExpander {
     /// the language it was asked in. A reply too short or too mixed to call falls back to the
     /// phone's first language.
     static func languageCode(of text: String, fallback: String) -> String {
+        if MaoriText.isMaori(text) { return MaoriText.languageCode }
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
         if let best = recognizer.languageHypotheses(withMaximum: 1).first, best.value >= 0.6 {
-            return best.key.rawValue
+            return RecognisedLanguage.settled(best.key.rawValue)
         }
         return fallback
     }
