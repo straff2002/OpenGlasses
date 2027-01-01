@@ -1,7 +1,6 @@
 import Foundation
 import Speech
 import AVFoundation
-import NaturalLanguage
 
 /// Continuous live translation: listens to spoken foreign language and translates in real-time.
 /// Uses on-device speech recognition + translation, with TTS output in the target language.
@@ -294,9 +293,6 @@ final class LiveTranslationService: ObservableObject {
     }
 
     private func detectLanguage(_ text: String) -> String {
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        guard let lang = recognizer.dominantLanguage else { return "unknown" }
-        return lang.rawValue  // e.g. "en", "es", "ja", "fr"
+        MaoriText.dominantLanguageCode(of: text) ?? "unknown"  // e.g. "en", "es", "ja", "fr"
     }
 }

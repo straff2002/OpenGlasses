@@ -2,7 +2,6 @@ import Foundation
 import Vision
 import UIKit
 import CoreImage
-import NaturalLanguage
 
 /// Captures a photo from the glasses camera, performs OCR using Vision framework,
 /// and returns the extracted text with detected language. If the text is not in the
@@ -92,9 +91,7 @@ final class DocumentScanTool: NativeTool, @unchecked Sendable {
     // MARK: - Language Detection
 
     private func detectLanguage(_ text: String) -> String? {
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        return recognizer.dominantLanguage?.rawValue
+        MaoriText.dominantLanguageCode(of: text)
     }
 
     // MARK: - OCR

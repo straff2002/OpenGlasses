@@ -1727,6 +1727,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
 
     /// The language `text` is in, when there is enough of it for the recognizer to be sure.
     nonisolated static func confidentLanguage(of text: String) -> String? {
+        if MaoriText.isMaori(text) { return MaoriText.languageCode }
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
         guard let language = recognizer.dominantLanguage else { return nil }
@@ -1995,7 +1996,9 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// recognizer is confident it is one `chosen` does not speak (`TTSVoiceResolver.voiceForReply`).
     /// One recognizer pass per utterance; the installed voices are listed only when a switch is in
     /// question.
-    private static func replyVoice(for text: String, chosen: AVSpeechSynthesisVoice?) -> AVSpeechSynthesisVoice? {
+    static func replyVoice(for text: String, chosen: AVSpeechSynthesisVoice?) -> AVSpeechSynthesisVoice? {
+        // iOS has no Māori voice, and the recognizer would name another language's.
+        if MaoriText.isMaori(text) { return chosen }
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
         let detected = recognizer.dominantLanguage.map { language in
