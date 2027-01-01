@@ -120,9 +120,9 @@ struct OnboardingView: View {
     @ObservedObject private var license = LicenseService.shared
     @State private var isRegistering = false
 
-    // Plan KH P1: what they want it for first, on the Ready page. Starts on Everyday so "Try it
-    // now" is a real choice from the first frame. Nothing is stored until they act on it.
-    @State private var firstIntent: ScenarioIntent = .everyday
+    // Plan KH P1: what they want it for first, on the Ready page. Starts on Everyday so
+    // "Continue" is a real choice from the first frame. Nothing is stored until they act on it.
+    @State private var firstPurpose: SetupPurpose = .everyday
 
     // Metrics that sit beside type and have to scale with it.
     @ScaledMetric(relativeTo: .body) private var rowMinHeight: CGFloat = 44
@@ -2060,37 +2060,52 @@ struct OnboardingView: View {
             }
 
             pageFooter {
-                let intent = readyIntent
-                let firstTurn = ScenarioFirstRun.firstTurn(
-                    for: intent, in: ScenarioEnvironment.firstRunContext(), scenarios: ScenarioCatalog.all)
-                if firstTurn == nil {
-                    // Nothing can run as a first turn here, so nothing claims to. The choice is
-                    // still kept, and the cards lead with it.
-                    primaryButton("Start Using Avenkin") {
-                        finishReadyPage(intent: intent, firstTurn: nil)
-                    }
-                } else {
-                    primaryButton("Try it now") {
-                        finishReadyPage(intent: intent, firstTurn: firstTurn)
+                if readyOffersChoice {
+                    // The list for the choice opens once setup has closed, with the first turn at
+                    // the bottom of it (Plan PW).
+                    primaryButton("Continue") {
+                        finishReadyPage(intent: firstPurpose.intent, setUp: firstPurpose)
                     }
                     Button("Skip for now") {
                         completeOnboarding()
                     }
                     .buttonStyle(.ogQuiet)
+                } else {
+                    fieldReadyButtons
                 }
             }
+        }
+    }
+
+    /// A managed or Field Assist phone goes straight to the field set.
+    @ViewBuilder
+    private var fieldReadyButtons: some View {
+        let firstTurn = ScenarioFirstRun.firstTurn(
+            for: .field, in: ScenarioEnvironment.firstRunContext(), scenarios: ScenarioCatalog.all)
+        if firstTurn == nil {
+            // Nothing can run as a first turn here, so nothing claims to. The choice is
+            // still kept, and the cards lead with it.
+            primaryButton("Start Using Avenkin") {
+                finishReadyPage(intent: .field)
+            }
+        } else {
+            primaryButton("Try it now") {
+                finishReadyPage(intent: .field, firstTurn: firstTurn)
+            }
+            Button("Skip for now") {
+                completeOnboarding()
+            }
+            .buttonStyle(.ogQuiet)
         }
     }
 
     /// Whether this first run gets the choice. A managed or Field Assist phone does not.
     private var readyOffersChoice: Bool { ScenarioEnvironment.offersIntentChoice }
 
-    private var readyIntent: ScenarioIntent { readyOffersChoice ? firstIntent : .field }
-
     @ViewBuilder
     private var readyChoice: some View {
         if readyOffersChoice {
-            ScenarioIntentChoice(selection: firstIntent) { firstIntent = $0 }
+            SetupPurposeChoice(selection: $firstPurpose)
         } else {
             let entries = ScenarioReadiness.visible(ScenarioCatalog.all,
                                                     in: ScenarioEnvironment.firstRunContext())
@@ -2108,15 +2123,20 @@ struct OnboardingView: View {
         }
     }
 
-    /// Records the choice and hands the first turn to the Voice tab. `AppState` is not safely
-    /// usable until onboarding completes, so the turn is stored here and run there, once.
+    /// Records the choice and hands the first turn, or the Set up list that comes before it, to the
+    /// Voice tab. `AppState` is not safely usable until onboarding completes, so either is stored
+    /// here and taken there, once.
     ///
     /// In this order on purpose: the Voice tab is alive under this overlay and watches the record,
-    /// so the turn is only stored once onboarding has finished and can never be seen before it.
-    private func finishReadyPage(intent: ScenarioIntent, firstTurn: Scenario?) {
+    /// so they are only stored once onboarding has finished and can never be seen before it.
+    private func finishReadyPage(intent: ScenarioIntent?, firstTurn: Scenario? = nil,
+                                 setUp: SetupPurpose? = nil) {
         let progress = ScenarioProgressStore.shared
-        progress.choose(intent)
+        // An organisation's link that arrived during setup is offered as it closes, and comes first.
+        let joining = appState.orgEnrolment.hasHeldLink
+        if let intent { progress.choose(intent) }
         completeOnboarding()
+        progress.setPendingSetUp(joining ? nil : setUp)
         progress.setPendingFirstTurn(firstTurn?.id)
     }
 

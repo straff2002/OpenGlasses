@@ -1,7 +1,9 @@
 # Plan PW — Setup by What You Want It For (pick a purpose, see the few switches that matter, come back any time)
 
-**Status:** 📝 Drafted 2027-01-01. Nothing built. The owner settled all seven decisions the
-same day, and chose to build P1 and P2 now rather than after the App Store launch.
+**Status:** 🚧 P1 and P2 built 2027-01-01: the five lists, Set up in Things to Try, in settings search and
+in Help, and the first run that leads into a list. Not yet run on a phone. P0 (showing the lists to three
+people), P3 (the phone pass) and the new words' translations are left. The owner settled all seven
+decisions the same day.
 **Track:** App-wide, first use and settings.
 **Builds on:** [Plan KH](KH-from-capabilities-to-use.md) (the "What do you want it for first?" choice,
 the scenarios, Things to Try), [Plan NE](NE-settings-search-and-pins.md) (the settings index),
@@ -68,7 +70,7 @@ Each has at most five rows. A row that is already done says so and stays, so the
 
 | Purpose | Rows, in order |
 |---|---|
-| **Everyday life** | My Day (switch) · Morning briefing (switch, needs My Day) · Memory Suggestions (switch) · Your home (connect: Apple Home or Home Assistant) |
+| **Everyday life** | My Day (switch) · Morning briefing (switch, needs My Day) · Memory Suggestions (switch) · Apple Home (permission) · Home Assistant (connect) |
 | **Reading and seeing** | A model that can see pictures (connect, only when the chosen one can't) · Blind Assistant (the row from Plan OS P2, when built) · Reading Accessibility (switch) · Describe Screenshots (connect) |
 | **Getting around** | Location (permission) · Save where you park (switch) · My Day, for when to leave (switch) · Translated captions (connect) |
 | **Work** | My Day (switch) · Email and Message Checks (connect) · Meeting Records (connect) · My Manuals (connect, only for someone who has it) |
@@ -145,16 +147,15 @@ opened Everyday.
   (`NativeToolRegistry.init`), so by the code, turning it on does nothing for a spoken request until
   the app is next opened from closed. That is true of its own screen today, whatever happens to this
   plan. It was read in code and not tried on a phone.
-- Nothing new is stored beyond the last purpose opened, which joins the Things to Try record. That
-  record is already in the data store list.
+- Nothing new is stored beyond the list the last page of setup asked to open, which joins the Things to
+  Try record and is cleared as the list opens. That record is already in the data store list.
 
 ## Phases
 
 - **P0, on paper.** Put the five lists in front of three people, the one who made the comment if they
   are willing. Ask which purpose they would pick, which rows they would turn on, and what is missing.
   No code.
-- **P1, the lists.** The types above, the shared writers, the Reading Accessibility fix if it has not
-  gone in by itself, the Set up screen, its row in Things to Try and its search entry. Useful to
+- **P1, the lists.** The types above, the shared writers, the Set up screen, its row in Things to Try and its search entry. Useful to
   everyone who already has the app. Tests listed below.
 - **P2, first run.** The fifth purpose, Continue, and the list after setup.
 - **P3, a phone pass.** A new install; an existing one; VoiceOver through one list; the largest text

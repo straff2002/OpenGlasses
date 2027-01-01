@@ -128,10 +128,8 @@ struct ParkingSettingsView: View {
     private var automaticSection: some View {
         Section {
             Toggle("Save When a Drive Ends", isOn: $autoSave)
-                .onChange(of: autoSave) { _, value in
-                    Config.parkingAutoSaveEnabled = value
-                    if value { Task { await appState.locationService.askIfNeeded() } }
-                }
+                .onChange(of: autoSave) { _, value in appState.setParkingAutoSave(value) }
+                .onAppear { autoSave = Config.parkingAutoSaveEnabled }
             if autoSave {
                 Toggle("After CarPlay Disconnects", isOn: $carPlay)
                     .onChange(of: carPlay) { _, value in Config.parkingAutoSaveCarPlay = value }
