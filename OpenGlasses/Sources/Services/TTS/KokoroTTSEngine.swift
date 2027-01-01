@@ -69,10 +69,11 @@ final class KokoroTTSEngine {
         #if KOKORO_ENABLED
         let synth = synthesizer ?? KokoroSynthesizer(modelDirectory: modelStore.directory)
         synthesizer = synth
+        let spoken = MaoriPronunciation.spokenForm(of: text, for: .kokoro)
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    continuation.resume(returning: try synth.synthesizeWAV(text))
+                    continuation.resume(returning: try synth.synthesizeWAV(spoken))
                 } catch {
                     continuation.resume(throwing: error)
                 }

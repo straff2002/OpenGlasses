@@ -1560,6 +1560,7 @@ class RealtimeSessionManager: ObservableObject {
             modeID: mode.id)
 
         prompt += "\n\n" + SpeechPronunciation.liveVoiceInstruction
+        prompt += "\n\n" + MaoriPronunciation.liveVoiceInstruction
 
         let addressing = LiveAddressingInstruction.block(modeID: mode.id, canEndSession: canHandleToolCalls)
         if !addressing.isEmpty { prompt += "\n\n" + addressing }

@@ -81,7 +81,8 @@ final class NeuTTSEngine {
         #if NEUTTS_ENABLED
         let engine = synthesizer ?? NeuTTSSynthesizer(modelDirectory: modelStore.directory)
         synthesizer = engine
-        let pieces = NeuTTSText.pieces(of: text, language: language)
+        let spoken = language == "en" ? MaoriPronunciation.spokenForm(of: text, for: .neutts) : text
+        let pieces = NeuTTSText.pieces(of: spoken, language: language)
         let reading = NeuTTSText.readingCode(for: language, region: Locale.current.region?.identifier)
         return try await engine.synthesizeWAV(pieces, voice: voice, readingCode: reading)
         #else
