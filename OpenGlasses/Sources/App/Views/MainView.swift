@@ -202,6 +202,12 @@ struct MainView: View {
                     .accessibilityHidden(coveredByLaunchScreen)
             }
         }
+        // Waits for the two offers above, and for setup. A technician's edition has no model choice.
+        .modifier(MistralMediumOfferHost(
+            appState: appState,
+            held: showOnboarding || restricted || appState.displayOfferShowing
+                || (appState.mayShowPilotReports && !appState.pilotReportDays.isEmpty),
+            coveredByLaunchScreen: coveredByLaunchScreen))
         .onChange(of: showOnboarding) { _, onboarding in
             if !onboarding { appState.offerPilotReports() }
         }

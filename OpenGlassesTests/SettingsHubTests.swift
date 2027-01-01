@@ -135,6 +135,7 @@ final class SettingsHubTests: XCTestCase {
         ("GoalsView", .everyday, ["EverydaySettingsScreen", "MemoryView"]),
         ("MyDayContentsSettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("MyDayDeliverySettingsView", .everyday, ["EverydaySettingsScreen"]),
+        ("ShiftsSettingsView", .everyday, ["EverydaySettingsScreen"]),
         ("ScheduledTasksView", .everyday, ["EverydaySettingsScreen"]),
         ("ScheduledTasksView", .automation, ["AgenticFeaturesView"]),
         ("PriceWatchesSettingsView", .everyday, ["EverydaySettingsScreen"]),

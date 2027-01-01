@@ -130,7 +130,8 @@ final class AgentRelayWiring {
             quiet: {
                 let settings = MyDayDeliverySettings.current
                 return settings.quietHoursEnabled ? (settings.quietStartMinutes, settings.quietEndMinutes) : nil
-            })
+            },
+            quietSpells: { MyDayDeliverySettings.current.quietSpells(now: Date(), calendar: .current) })
         computerMessages.answered = { [weak computerPush] id in computerPush?.clearShown(from: id) }
         computerQuestions.answered = { [weak computerMessages] in computerMessages?.expectMore() }
     }
@@ -203,6 +204,10 @@ final class AgentRelayWiring {
             .removeDuplicates()
             .dropFirst()
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
+            .sink { _ in Task { await computerPush.sync() } }
+            .store(in: &watches)
+        NotificationCenter.default.publisher(for: ShiftStore.didChange)
+            .receive(on: DispatchQueue.main)
             .sink { _ in Task { await computerPush.sync() } }
             .store(in: &watches)
         computers.$computers.map { $0.map(\.id) }.removeDuplicates().dropFirst()

@@ -11,6 +11,9 @@ struct ScenarioProgress: Codable, Equatable, Sendable {
     var chosenIntent: ScenarioIntent?
     /// The scenario the Ready page asked to run, until the Voice tab takes it.
     var pendingFirstTurn: String?
+    /// The Set up list the Ready page asked to open (`SetupPurpose`), until the Voice tab takes it.
+    /// Words rather than the type, so a purpose another build added can't cost this record.
+    var pendingSetUp: String?
     /// The Voice tab's "Things to try" card was closed with its X, for good.
     var introCardDismissed = false
     /// How many launches have shown that card (`ScenarioIntroCard`), this one included.
@@ -23,7 +26,7 @@ struct ScenarioProgress: Codable, Equatable, Sendable {
 
 extension ScenarioProgress {
     private enum CodingKeys: String, CodingKey {
-        case tried, dismissed, chosenIntent, pendingFirstTurn, introCardDismissed, introCardShownLaunches
+        case tried, dismissed, chosenIntent, pendingFirstTurn, pendingSetUp, introCardDismissed, introCardShownLaunches
     }
 
     /// Spelled out because a synthesized decoder demands every key, defaults or not, and the store
@@ -36,6 +39,7 @@ extension ScenarioProgress {
         dismissed = try container.decodeIfPresent(Set<String>.self, forKey: .dismissed) ?? []
         chosenIntent = try container.decodeIfPresent(ScenarioIntent.self, forKey: .chosenIntent)
         pendingFirstTurn = try container.decodeIfPresent(String.self, forKey: .pendingFirstTurn)
+        pendingSetUp = try container.decodeIfPresent(String.self, forKey: .pendingSetUp)
         introCardDismissed = try container.decodeIfPresent(Bool.self, forKey: .introCardDismissed) ?? false
         introCardShownLaunches = try container.decodeIfPresent(Int.self, forKey: .introCardShownLaunches) ?? 0
     }
@@ -96,6 +100,17 @@ final class ScenarioProgressStore: ObservableObject {
         guard let id = progress.pendingFirstTurn else { return nil }
         update { $0.pendingFirstTurn = nil }
         return id
+    }
+
+    func setPendingSetUp(_ purpose: SetupPurpose?) {
+        update { $0.pendingSetUp = purpose?.rawValue }
+    }
+
+    /// Hands over the list to open and clears it, as `takePendingFirstTurn` does, so it opens once.
+    func takePendingSetUp() -> SetupPurpose? {
+        guard let purpose = progress.pendingSetUp else { return nil }
+        update { $0.pendingSetUp = nil }
+        return SetupPurpose(rawValue: purpose)
     }
 
     func settleShelfOpening() {

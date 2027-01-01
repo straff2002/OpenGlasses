@@ -633,7 +633,7 @@ class RealtimeSessionManager: ObservableObject {
         // Script-aware joining (Plan BY): live transcription arrives in word-segmented chunks
         // with separator spaces — naive += rendered Chinese as "你手里 拿的 是". The joiner
         // collapses the seam only when both neighbours are CJK, so Latin spacing is untouched.
-        providerSession.onInputTranscription = { [weak self] text in
+        providerSession.onInputTranscription = { [weak self] heard in
             guard let self, self.isActive, self.sessionIdentity == identity else { return }
             Task { @MainActor in
                 guard self.isActive, self.sessionIdentity == identity else { return }
@@ -643,6 +643,13 @@ class RealtimeSessionManager: ObservableObject {
                 // as the wearer's, so neither a job nor a handover gets them.
                 let interpreting = self.interpreterRouter != nil
                 let isDelta = self.providerSession.inputTranscriptionIsDelta
+                // The name as the wearer would write it. In the interpreter the words may be the
+                // other person's, so only spellings that can't be a name change. A fragment is left
+                // for the whole turn below: the name can arrive in two pieces.
+                let named: @MainActor (String) -> String = {
+                    interpreting ? RecognizedBrandName.corrected($0) : RecognizedBrandName.correctedForWearer($0)
+                }
+                let text = isDelta ? heard : named(heard)
                 if isDelta, !interpreting {
                     // Late words of the turn that just ended are that turn's, and nothing else
                     // hears them: they are not the start of the next turn.
@@ -657,7 +664,7 @@ class RealtimeSessionManager: ObservableObject {
                 // Plan NA: the wearer is asking again; the last reading belongs to the last request.
                 // Late words of a turn that has ended returned above, so they never clear it.
                 ReadingEvidenceBoard.shared.clear()
-                self.userTranscript = isDelta ? ScriptAwareJoiner.join(self.userTranscript, text) : text
+                self.userTranscript = isDelta ? named(ScriptAwareJoiner.join(self.userTranscript, text)) : text
                 if !interpreting, !isDelta {
                     self.watchHeard(text)
                     let generation = self.turnResetGeneration ?? self.resetGeneration?()
@@ -694,7 +701,7 @@ class RealtimeSessionManager: ObservableObject {
                 // transcript lags its audio the way the wearer's does, and its last words can land
                 // after the boundary too. A new response announces itself by its audio first.
                 self.noteModelReply()
-                self.aiTranscript = ScriptAwareJoiner.join(self.aiTranscript, text)
+                self.aiTranscript = RecognizedBrandName.corrected(ScriptAwareJoiner.join(self.aiTranscript, text))
                 self.applyReplyWatch(self.replyWatch?.outputTranscript(
                     self.aiTranscript, question: self.userTranscript,
                     evidence: ReadingEvidenceBoard.shared.current,
@@ -1560,6 +1567,7 @@ class RealtimeSessionManager: ObservableObject {
             modeID: mode.id)
 
         prompt += "\n\n" + SpeechPronunciation.liveVoiceInstruction
+        prompt += "\n\n" + MaoriPronunciation.liveVoiceInstruction
 
         let addressing = LiveAddressingInstruction.block(modeID: mode.id, canEndSession: canHandleToolCalls)
         if !addressing.isEmpty { prompt += "\n\n" + addressing }

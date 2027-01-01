@@ -201,6 +201,7 @@ enum ToolEffectClassifier {
         // `PriceWatchTool`: "list" says what is watched; "set" and "stop" change the list.
         "price_watch": ["list"],
         "keep_asking": ["list", "show"],
+        "shifts": ["next", "next_off", "next_shift", "on_date"],
         "watch": ["list", "show", "why"],
     ]
 

@@ -120,7 +120,7 @@ final class ScenarioCatalogTests: XCTestCase {
             "quick-research", "focus-session", "ask-my-manual", "study-deck",
             "field-start-job", "field-ask-vault", "field-nameplate", "field-log-reading",
             "field-van-stock", "field-safety",
-            "home-finished",
+            "home-finished", "my-shifts",
         ]
         let ids = Set(ScenarioCatalog.all.map(\.id))
         XCTAssertEqual(pinned.filter { !ids.contains($0) }, [])

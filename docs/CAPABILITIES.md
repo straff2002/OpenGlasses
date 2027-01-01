@@ -147,7 +147,7 @@ scene descriptions are not yet supported by this action.
 
 ### Recordings
 
-**Settings → Devices & Privacy → Recordings** lists every recording. Record on the phone, or import an audio file. Search the transcripts, or ask what was said; the answer names the recording and the time, and a button under a chat reply opens it there. Deleting a recording also removes it from these answers.
+**Settings → Devices & Privacy → Recordings** lists every recording. Record on the phone, or import an audio file. For a recording in Arabic, Czech, Dutch, Hebrew, Hungarian, Polish, Russian or Ukrainian, download that language under the recording to have it transcribed on your iPhone. Search the transcripts, or ask what was said; the answer names the recording and the time, and a button under a chat reply opens it there. Deleting a recording also removes it from these answers.
 
 **On Apple Watch (Beta),** the watch app has its own Record button, and the iPhone doesn't need to be near. The recording moves to the phone when it is back in reach.
 

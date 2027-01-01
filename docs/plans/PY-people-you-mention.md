@@ -5,7 +5,7 @@ decisions the same day: P0 and P1 come first, and P2 to P4 wait for the App Stor
 **Track:** Everyday use.
 **Builds on:** `ShortcutPersonResolver` ([Plan OW](OW-a-catalogue-of-shortcuts.md)), which already decides
 who a spoken name means; `PreparingTool`, which settles a call before anyone is asked about it; and
-`KnownContactNames` (PR 1765, open), a check on the phone that never asks for access.
+`KnownContactNames`, a check on the phone that never asks for access.
 **Shares with:** [Plan FH](FH-handle-this-visual-actions.md) P2 and
 [Plan DU](DU-eyes-free-capture-confirmation.md) P3, which add a contact from a business card or a badge.
 Neither is built. This plan builds the one contact writer all three use.
@@ -194,7 +194,7 @@ deletes a contact, clears a field or merges two cards. An account that can't be 
 
 ## Phases
 
-- **P0, rules, no screens.** Starts once PR 1765 is in, since it takes over that PR's name check. The index, the finder, `ConversationPeople`, the line for the agent, the
+- **P0, rules, no screens.** The index, the finder, `ConversationPeople`, the line for the agent, the
   link maker, the new-contact draft with its read-back and duplicate check. Contacts sits behind a seam, so
   tests use made-up cards. Starts by checking, on real dictation in several languages, that names arrive
   with capitals, since the single-name rule rests on it.

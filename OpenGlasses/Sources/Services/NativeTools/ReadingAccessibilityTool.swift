@@ -6,7 +6,7 @@ import Foundation
 ///
 /// Privacy-first: OCR runs locally via `OCRService`; the image never leaves the device.
 @MainActor
-final class ReadingAccessibilityTool: NativeTool {
+final class ReadingAccessibilityTool: NativeTool, AccessibilityTierTool {
     let name = "reading_assist"
     let description = """
     Help the user read text in front of them through the camera. Modes: 'read' (clean OCR \

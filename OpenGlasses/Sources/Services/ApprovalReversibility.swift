@@ -24,6 +24,8 @@ enum ApprovalReversibility: Equatable, Sendable {
         "reminder": ["create", "add", "set"],
         "keep_asking": ["add", "create", "set"],
         "watch": ["add", "create", "set", "pause", "resume"],
+        // A changed day is put back with "usual"; a new pattern or none loses the old one.
+        "shifts": ["change", "swap"],
         // Only a new event: moving or deleting one that has other people on it tells them.
         "calendar": ["create", "add"],
         "music_control": ["play", "resume", "pause", "stop", "toggle", "play_pause", "next", "skip",

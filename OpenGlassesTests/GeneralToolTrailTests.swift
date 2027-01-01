@@ -315,6 +315,23 @@ final class GeneralToolTrailTests: XCTestCase {
         await expect("Didn't change what I keep asking about", tool, ["action": "remove"], "nothing there")
     }
 
+    func testShifts() async {
+        var tool = ShiftsTool()
+        tool.store = ShiftStore(directory: root.appendingPathComponent("Shifts"))
+        tool.confirm = { _ in .approved }
+        await expect("Didn't change your shifts", tool, ["action": "set"], "no pattern given")
+        await expect(nil, tool, ["action": "next"], "none set")
+        await expect("Set your shifts", tool, ["action": "set", "cycle": "2 days 7:00-15:00, 2 off", "starts_on": "today"])
+        await expect("Didn't change your shifts", tool, ["action": "set", "cycle": "2 days 7:00-15:00, 2 off",
+                                                         "starts_on": "today"], "already those")
+        await expect("Changed your shifts", tool, ["action": "set", "cycle": "2 days 8:00-16:00, 2 off", "starts_on": "today"])
+        await expect(nil, tool, ["action": "on_date", "date": "tomorrow"])
+        await expect("Changed a day in your shifts", tool, ["action": "change", "date": "tomorrow", "shift": "off"])
+        await expect("Swapped two days in your shifts", tool, ["action": "swap", "date": "today", "with_date": "tomorrow"])
+        await expect("Removed your shifts", tool, ["action": "clear"])
+        await expect("Didn't change your shifts", tool, ["action": "clear"], "none left")
+    }
+
     func testWatch() async {
         let world = WatchWorld()
         var tool = WatchTool()
