@@ -263,6 +263,7 @@ final class LandscapePhotoPhraseTests: XCTestCase {
         ("fr-CA", ["prends une photo en paysage", "prends une photo en mode paysage"], ["prends une photo du paysage"]),
         ("it-IT", ["fai una foto in orizzontale", "scatta una foto orizzontale"], ["fai una foto del paesaggio"]),
         ("pt-BR", ["tira uma foto na horizontal", "tire uma foto em modo paisagem"], ["tira uma foto da paisagem"]),
+        ("pt-PT", ["tira uma fotografia na horizontal"], ["tira uma fotografia da paisagem"]),
         ("nl-NL", ["maak een liggende foto", "maak een foto in liggend formaat"], ["maak een foto van het landschap"]),
         ("de-DE", ["mach ein Foto im Querformat", "Kannst du ein Foto im Querformat machen?"],
          ["mach ein Foto von der Landschaft"]),

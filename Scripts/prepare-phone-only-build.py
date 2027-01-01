@@ -33,6 +33,7 @@ PHONE_USAGE_STRINGS = {
         "nl": "Avenkin bewaart trainingsgegevens van fitnesscoachingsessies in Apple Health.",
         "pl": "Avenkin zachowuje w aplikacji Zdrowie dane treningów z sesji trenera fitness.",
         "pt-BR": "O Avenkin salva no Apple Health os dados de treino das sessões com o preparador físico.",
+        "pt-PT": "O Avenkin guarda na app Saúde os dados dos treinos das sessões com o treinador de fitness.",
         "ru": "Avenkin сохраняет в Apple Health данные о тренировках, проведенных с фитнес-тренером.",
         "sv": "Avenkin sparar träningsdata från fitnesscoachpass i Apple Hälsa.",
         "th": "Avenkin บันทึกข้อมูลการออกกำลังกายจากเซสชันโค้ชฟิตเนสไปยัง Apple Health",
