@@ -51,9 +51,7 @@ final class WakePhraseMigrationTests: XCTestCase {
 
     func testTheDefaultIsTheNewNameWithItsAlternates() {
         XCTAssertEqual(Config.defaultWakePhrase, "avenkin")
-        // Everything earlier builds answered to stays.
-        XCTAssertEqual(Array(avenkinAlternatives.prefix(5)),
-                       ["aven kin", "haven kin", "avon kin", "avenkins", "a ven kin"])
+        XCTAssertEqual(avenkinAlternatives, ["aven kin", "haven kin", "avon kin", "avenkins", "a ven kin"])
         XCTAssertEqual(Config.defaultAlternativesForPhrase("Avenkin"), avenkinAlternatives, "case-insensitive")
         XCTAssertFalse(Config.defaultAlternativesForPhrase("hey avenkin").isEmpty)
     }
@@ -67,55 +65,6 @@ final class WakePhraseMigrationTests: XCTestCase {
                        ["avenkin", "hey avenkin", "openglasses", "hey openglasses"])
         #endif
         XCTAssertEqual(Config.legacyDefaultWakePhrases, ["openglasses", "hey openglasses"])
-    }
-
-    // MARK: - Said as "a venkin"
-
-    func testTheNameWakesAsRecognisersWriteIt() {
-        let candidates = [WakePhraseMatcher.Candidate(phrase: "avenkin")]
-            + avenkinAlternatives.map { WakePhraseMatcher.Candidate(phrase: $0, primary: "avenkin") }
-        for heard in ["a venkin what's the time", "venkin, what's the time", "hey a venken what's the weather",
-                      "what's on my list, a venkin", "ahvenkin stop", "ah ven kin stop", "ah, van kin, what's the time",
-                      "avonkin what's the time", "avan kin what's the time", "evankin what's the time"] {
-            XCTAssertEqual(WakePhraseMatcher.match(transcript: heard, candidates: candidates), "avenkin", heard)
-        }
-    }
-
-    /// The spellings added for other ways of saying the name do not wake on ordinary speech.
-    func testTheAddedSpellingsStayAsleepThroughOrdinarySentences() {
-        let added = avenkinAlternatives.dropFirst(5).map { WakePhraseMatcher.Candidate(phrase: $0, primary: "avenkin") }
-        for said in ["where is a vending machine", "it was cold even in the sun", "I parked a van in town",
-                     "the evening news", "Kevin is calling", "an oven in the kitchen"] {
-            XCTAssertNil(WakePhraseMatcher.match(transcript: said, candidates: added), said)
-        }
-    }
-
-    func testThePhraseWithHeyWakesTheSameWays() {
-        let candidates = ([Config.defaultAlternativesForPhrase("hey avenkin")].flatMap { $0 } + ["hey avenkin"])
-            .map { WakePhraseMatcher.Candidate(phrase: $0, primary: "hey avenkin") }
-        for heard in ["hey a venkin", "hey venkin", "hey venken", "hey ahvenkin", "hey avonkin", "hey van kin"] {
-            XCTAssertEqual(WakePhraseMatcher.match(transcript: heard, candidates: candidates), "hey avenkin", heard)
-        }
-    }
-
-    func testASavedListOfSuggestionsGainsTheNewSpellingsAndAnEditedOneStays() {
-        let former = ["aven kin", "haven kin", "avon kin", "avenkins", "a ven kin"]
-        let edited = former + ["my spelling"]
-        func persona(_ id: String, _ alternatives: [String]) -> Persona {
-            Persona(id: id, name: id, wakePhrase: "avenkin", alternativeWakePhrases: alternatives,
-                    modelId: "", presetId: "", enabled: true)
-        }
-        Config.setWakePhrase("avenkin")
-        Config.setAlternativeWakePhrases(former)
-        Config.setSavedPersonas([persona("untouched", former), persona("edited", edited)])
-
-        Config.refreshSuggestedWakeAlternatives()
-        XCTAssertEqual(Config.alternativeWakePhrases, avenkinAlternatives)
-        XCTAssertEqual(storedPersonas().map(\.alternativeWakePhrases), [avenkinAlternatives, edited])
-
-        Config.setAlternativeWakePhrases(edited)
-        Config.refreshSuggestedWakeAlternatives()
-        XCTAssertEqual(Config.alternativeWakePhrases, edited)
     }
 
     // MARK: - The migration

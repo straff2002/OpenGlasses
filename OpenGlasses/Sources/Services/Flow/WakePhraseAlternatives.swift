@@ -57,6 +57,68 @@ enum WakePhraseAlternatives {
         }
     }
 
+    // MARK: - The app's own name
+
+    /// What recognisers write for "Avenkin", said the ways people say it: "a VEN-kin", "AH-ven-kin",
+    /// "AV-en-kin". Taken from what Apple's recogniser wrote for those in several voices, and from
+    /// what the suggested alternatives used to catch by being matched loosely.
+    ///
+    /// Listened for whatever the saved alternatives are, so an edited list loses none of them, and
+    /// matched exactly (`mayMatchLoosely`). Nothing here is something people say: "van ken" and
+    /// "even king" are left out because "the van Ken drives" and "even King Charles" are. "venkin"
+    /// and "ven kin" also cover "a venkin" and "ah ven kin".
+    private static let nameAsHeard: [String] = {
+        let joined = ["ahvenkin", "avvenkin", "avenken", "avemkin", "avonkin", "avankin", "avunkin",
+                      "avinkin", "avamkin", "evankin", "evenkin", "evemkin", "evinkin", "ovenkin",
+                      "havenkin", "venkin", "venken", "vemkin", "vankin", "vanken",
+                      "vinkin", "vonkin", "vunkin", "wenkin"]
+        let coined = ["aven", "avan", "avin", "avun", "avon", "avem", "ahven", "haven", "havan",
+                      "havin", "havon", "ven"]
+            .flatMap { first in ["kin", "ken", "keen", "king"].map { "\(first) \($0)" } }
+        let words = ["van kin", "vin kin", "evan kin", "evin kin", "even kin", "oven kin", "heaven kin"]
+        return joined + coined + words
+    }()
+
+    /// The spellings heard for a wake phrase that is the app's name, with or without a greeting.
+    /// Empty for any other phrase.
+    static func heardSpellings(for phrase: String) -> [String] {
+        switch phrase.lowercased() {
+        case "avenkin": return nameAsHeard
+        case "hey avenkin":
+            // Said "hey, a venkin", the "a" can be written as a word of its own.
+            let split = nameAsHeard.filter { "vw".contains($0.prefix(1)) }
+                .flatMap { name in ["a", "ah", "uh"].map { "\($0) \(name)" } }
+            return (nameAsHeard + split).flatMap { ["hey \($0)", "hi \($0)"] }
+        default: return []
+        }
+    }
+
+    private static let heardSpellings = Set(["avenkin", "hey avenkin"].flatMap { heardSpellings(for: $0) })
+
+    /// The suggested alternatives for the name that are written with a space.
+    private static let spacedSuggestions: Set<String> = [
+        "aven kin", "haven kin", "avon kin", "a ven kin",
+        "hey aven kin", "hey haven kin", "hey avon kin", "hey a ven kin",
+    ]
+
+    /// Whether `phrase` is a spelling of the app's name.
+    static func isSpellingOfTheName(_ phrase: String) -> Bool {
+        spacedSuggestions.contains(phrase) || heardSpellings.contains(phrase)
+    }
+
+    /// Whether words ending in `lastWord` may match `phrase` loosely. A suggestion for the name keeps
+    /// its slack only while the last word is right: the space takes it over the length that earns a
+    /// loose match, and "aven kin" is then two letters from "even in", "a ven kin" two from "a van
+    /// in". With "kin" heard, the rest may still be misheard. Any other phrase is unaffected.
+    static func mayMatchLoosely(_ phrase: String, lastWord: String?) -> Bool {
+        if spacedSuggestions.contains(phrase) { return lastWord == "kin" }
+        return !heardSpellings.contains(phrase)
+    }
+
+    /// Whether `phrase` is one added here and not a suggestion. These are for a recogniser that
+    /// writes Latin letters, so they are not spelled out in other scripts.
+    static func isHeardSpelling(_ phrase: String) -> Bool { heardSpellings.contains(phrase) }
+
     /// Shortest alternative worth offering. Below this an alternative matches more sentences than
     /// it rescues, and the wearer did not ask for it.
     static let minimumBareLength = 4

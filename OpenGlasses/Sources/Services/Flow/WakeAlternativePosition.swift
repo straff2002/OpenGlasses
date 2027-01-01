@@ -32,11 +32,13 @@ enum WakeAlternativePosition {
 
     /// Whether `phrase`, an alternative for `primary`, may match only at the start of an
     /// utterance: it is an alternative (differs from its primary) and every token is an ordinary
-    /// word by `isOrdinaryWord`.
+    /// word by `isOrdinaryWord`. Spellings of the app's own name are not bound: "van kin" is two
+    /// dictionary words, but not two that people say together.
     static func isStartBound(phrase: String, primary: String,
                              isOrdinaryWord: (String) -> Bool) -> Bool {
         let tokens = PhraseMatcher.tokenize(phrase)
-        guard !tokens.isEmpty, tokens != PhraseMatcher.tokenize(primary) else { return false }
+        guard !tokens.isEmpty, tokens != PhraseMatcher.tokenize(primary),
+              !WakePhraseAlternatives.isSpellingOfTheName(phrase) else { return false }
         return tokens.allSatisfy(isOrdinaryWord)
     }
 
