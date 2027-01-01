@@ -71,6 +71,19 @@ final class LensPhraseTests: XCTestCase {
         neither: ["amplia a fiação", "na próxima vez que a gente se encontrar", "para a casa",
                   "me mostra o diagrama elétrico da unidade externa", "o que tem no menu hoje"])
 
+    private static let speechPtPT = LensSpeech(
+        language: "pt-PT",
+        page: ["amplia, por favor": .zoomIn, "amplia a tabela": .zoomIntoTable,
+               "canto superior esquerdo": .corner(.topLeft), "em baixo à direita": .corner(.bottomRight),
+               "o segundo diagrama": .diagram(.second), "página seguinte": .nextPage,
+               "mostra a linha E7": .showRow("e7")],
+        task: ["concluído": .complete, "salta este passo": .skip, "voltar": .back],
+        answer: ["seguinte": .next, "fecha isso": .close],
+        cards: ["lembra-me mais tarde": .later, "lê a mensagem": .readIt],
+        prompter: ["mais depressa": .faster, "fecha o teleponto": .stop],
+        reopen: "mostra isso outra vez", menu: "abre o menu",
+        neither: ["da próxima vez que nos virmos", "salta à vista", "o que há no menu de hoje"])
+
     private static let speechFr = LensSpeech(
         language: "fr-CA",
         page: ["Ok, agrandis": .zoomIn, "zoome sur le tableau": .zoomIntoTable,
@@ -459,7 +472,7 @@ final class LensPhraseTests: XCTestCase {
                   "俾我睇室外機嘅接線圖喺說明書邊一頁", "今日餐牌有咩食"])
 
     private static let speech = [
-        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechDe, speechPl, speechCs,
+        speechNl, speechEs, speechPt, speechPtPT, speechFr, speechIt, speechHu, speechDe, speechPl, speechCs,
         speechSv, speechDa, speechNb, speechFi, speechTh, speechId, speechMs,
         speechRu, speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw, speechYue,
     ]

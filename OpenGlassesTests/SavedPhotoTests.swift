@@ -42,6 +42,7 @@ final class PhotoToSaveCommandTests: XCTestCase {
             "fr-CA": "prends une photo avec mes lunettes et enregistre-la sur mon téléphone",
             "it-IT": "fai una foto e salvala sul telefono",
             "pt-BR": "tira uma foto com meus óculos e salva no celular",
+            "pt-PT": "tira uma foto com os meus óculos e guarda no telemóvel",
             "nl-NL": "maak een foto met mijn bril en sla hem op",
             "de-DE": "mach ein foto mit meiner brille und speicher es lokal ab",
             "pl-PL": "zrób zdjęcie okularami i zapisz je w telefonie",

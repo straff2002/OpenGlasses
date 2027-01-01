@@ -34,9 +34,10 @@ struct SimulatedDisplayButtonRows {
             .appendingPathComponent("button-rows", isDirectory: true)
     }
 
-    /// The 28 complete catalog languages (`LocalizationCatalogGuardTests.completeLanguages`).
+    /// The 29 complete catalog languages (`LocalizationCatalogGuardTests.completeLanguages`).
     static let languages = ["ar", "cs", "da", "de", "es", "es-MX", "fi", "fr", "fr-CA", "he", "hi", "hu", "id", "it",
-                            "ja", "ko", "ms", "nb", "nl", "pl", "pt-BR", "ru", "sv", "th", "uk", "ur", "zh-Hans", "zh-Hant"]
+                            "ja", "ko", "ms", "nb", "nl", "pl", "pt-BR", "pt-PT", "ru", "sv", "th", "uk", "ur", "zh-Hans",
+                            "zh-Hant"]
     static let sendDeadline: TimeInterval = 20
 
     private var display: GlassesDisplayService { appState.glassesDisplay }

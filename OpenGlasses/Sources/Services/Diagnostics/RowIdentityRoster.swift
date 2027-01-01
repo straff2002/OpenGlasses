@@ -105,7 +105,7 @@ enum RowIdentityRoster {
         #"JobRecordingSection.swift|RecordingConsent.points()|\.self"#:
             .init(.constant, #"six fixed, different consent sentences (RecordingConsent.swift:33)"#),
         #"LanguageSettingsView.swift|LocalizationManager.bundledLanguageInfo|\.code"#:
-            .init(.constant, #"static literal list of 29 distinct bundled language codes (LocalizationManager.swift:66)"#),
+            .init(.constant, #"static literal list of 30 distinct bundled language codes (LocalizationManager.swift:65)"#),
         #"LiveHintsSheet.swift|HintLanguageOptions.codes|\.self"#:
             .init(.picker, #"Hint language Picker; static literal list of 27 distinct codes (LiveHintsSessionChoices.swift:137)"#),
         #"LiveHintsSheet.swift|choices.keywords|\.self"#:

@@ -52,7 +52,8 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         "fi": "fi-FI", "fr": "fr-FR", "fr-CA": "fr-CA",
         "he": "he-IL", "hi": "hi-IN", "hu": "hu-HU", "id": "id-ID", "it": "it-IT", "ja": "ja-JP", "ko": "ko-KR",
         "ms": "ms-MY", "nb": "nb-NO", "nl": "nl-NL",
-        "pl": "pl-PL", "pt-BR": "pt-BR", "ru": "ru-RU", "sv": "sv-SE", "th": "th-TH", "uk": "uk-UA", "ur": "ur-PK", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
+        "pl": "pl-PL", "pt-BR": "pt-BR", "pt-PT": "pt-PT", "ru": "ru-RU", "sv": "sv-SE", "th": "th-TH",
+        "uk": "uk-UA", "ur": "ur-PK", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW",
     ]
 
     private func catalog() throws -> [String: [String: String]] {

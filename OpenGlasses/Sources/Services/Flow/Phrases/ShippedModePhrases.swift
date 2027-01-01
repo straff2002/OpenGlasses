@@ -401,7 +401,7 @@ enum ShippedModePhrases {
         "mode-shopping-assistant": ["modo compras", "assistente de compras"],
         "mode-nature-guide": ["modo natureza", "guia da natureza"],
         "mode-meeting-assistant": ["modo reunião", "assistente de reuniões"],
-        "mode-language-tutor": ["modo idiomas", "tutor de idiomas"],
+        "mode-language-tutor": ["modo idiomas", "tutor de idiomas", "modo línguas", "tutor de línguas"],
         "mode-cooking-assistant": ["modo cozinha", "assistente de cozinha"],
         "mode-wine-sommelier": ["modo vinho", "sommelier de vinhos"],
         "mode-clinical-assistant": ["modo clínico", "assistente clínico"],

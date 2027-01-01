@@ -19,9 +19,16 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **European Portuguese (2027-01-01, owner request).** `pt-PT` is a complete catalog, Info.plist and the
+  extensions included, so the app offers 29 languages beside English. A phone set to Portuguese (Portugal)
+  showed the Brazilian text until now. It was adapted by machine from `pt-BR` with the English as the
+  authority, so lines the Brazilian text had wrong are right here; `pt-BR` itself is unchanged. Plural
+  variants are `one`/`many`/`other`. Both share one row of spoken commands. It replaces a
+  language pack of 34 strings that nothing read. No native speaker has read it.
+
 - **Swedish, Danish, Norwegian, Finnish, Thai, Indonesian and Malay (2027-01-01, owner request).** `sv`,
   `da`, `nb`, `fi`, `th`, `id` and `ms` are complete catalogs, Info.plist and the extensions included, so
-  the app offers 28 languages beside English. With them the app has a main language of every country in the
+  the app has a main language of every country in the
   lists of where Meta sells the glasses. Plural variants: `one`/`other` for the first four, `other` alone
   for the last three. They replace seven language packs of 28 to 137 strings that nothing read. Code side: the
   Languages screen, the reply-language line, sleep and wake-up, the everyday spoken commands

@@ -362,7 +362,7 @@ enum LiveModeNames {
         "reading": ["assistente de leitura"],
         "translator": ["tradutor ao vivo"],
         "interpreter": ["intérprete"],
-        "tutor": ["tutor de idiomas"],
+        "tutor": ["tutor de idiomas", "tutor de línguas"],
         "golf": ["caddie de golfe", "caddy de golfe"],
         "observation": ["observação"],
         "audioDescription": ["audiodescrição"],

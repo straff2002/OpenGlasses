@@ -36,7 +36,7 @@ final class LocalizationManager: ObservableObject {
 
     /// Bundled language codes — these ship with the app in Localizable.xcstrings.
     static let bundledLanguages: Set<String> = [
-        "en", "fr", "fr-CA", "es", "es-MX", "de", "it", "hu", "ko", "ja", "ar", "pt-BR", "nl",
+        "en", "fr", "fr-CA", "es", "es-MX", "de", "it", "hu", "ko", "ja", "ar", "pt-BR", "pt-PT", "nl",
         "pl", "ru", "zh-Hans", "zh-Hant", "uk", "ur", "he", "cs", "hi", "sv", "da", "nb", "fi", "th",
         "id", "ms"
     ]
@@ -55,7 +55,6 @@ final class LocalizationManager: ObservableObject {
         ("ca", "Catalan", "Català", 28),
         ("el", "Greek", "Ελληνικά", 34),
         ("hr", "Croatian", "Hrvatski", 28),
-        ("pt-PT", "Portuguese (Portugal)", "Português (Portugal)", 34),
         ("ro", "Romanian", "Română", 29),
         ("sk", "Slovak", "Slovenčina", 28),
         ("tr", "Turkish", "Türkçe", 34),
@@ -76,6 +75,7 @@ final class LocalizationManager: ObservableObject {
         ("ja", "Japanese", "日本語"),
         ("ar", "Arabic", "العربية"),
         ("pt-BR", "Portuguese (Brazil)", "Português (Brasil)"),
+        ("pt-PT", "Portuguese (Portugal)", "Português (Portugal)"),
         ("nl", "Dutch", "Nederlands"),
         ("pl", "Polish", "Polski"),
         ("ru", "Russian", "Русский"),
