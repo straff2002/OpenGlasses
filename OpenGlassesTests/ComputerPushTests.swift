@@ -274,9 +274,9 @@ final class ComputerPushTests: XCTestCase {
         var shelf = ComputerPushShelf()
         XCTAssertFalse(shelf.isQuiet(minute: 0))
         (shelf.quietStart, shelf.quietEnd) = (22 * 60, 7 * 60)
-        XCTAssertEqual([21 * 60 + 59, 22 * 60, 0, 6 * 60 + 59, 7 * 60].map(shelf.isQuiet), [false, true, true, true, false])
+        XCTAssertEqual([21 * 60 + 59, 22 * 60, 0, 6 * 60 + 59, 7 * 60].map { shelf.isQuiet(minute: $0) }, [false, true, true, true, false])
         (shelf.quietStart, shelf.quietEnd) = (13 * 60, 14 * 60)
-        XCTAssertEqual([12 * 60, 13 * 60, 14 * 60].map(shelf.isQuiet), [false, true, false])
+        XCTAssertEqual([12 * 60, 13 * 60, 14 * 60].map { shelf.isQuiet(minute: $0) }, [false, true, false])
     }
 
     /// Someone asleep after a night shift is not woken at noon, and is heard at 23:00 on shift. Past the days
