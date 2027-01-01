@@ -267,6 +267,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         guard !registry.isShortcutEntry(named: name) else { return .unrouted }
         // Nor is this one, whose last notification ran out between being offered and being called.
         guard name != SpokenNotificationTool.toolName else { return .unrouted }
+        // Nor is an accessibility tool while Reading Accessibility is off.
+        guard !registry.isWithheldAccessibilityTool(named: name) else { return .unrouted }
 
         if let mcp = mcpClient, let tool = mcp.offeredTool(matching: name),
            let server = mcp.server(id: tool.serverId), server.enabled {
@@ -643,6 +645,12 @@ final class NativeToolRouter: ToolExecutionAuthority {
         }
         guard name != SpokenNotificationTool.toolName else {
             return .failedBeforeExecution(reason: SpokenNotificationTool.nothingRecent)
+        }
+        // An accessibility tool called after its switch went off, from earlier in the conversation or
+        // by a live session that declared it, is refused here rather than sent on to the gateway.
+        guard !registry.isWithheldAccessibilityTool(named: name) else {
+            return .failedBeforeExecution(
+                reason: "Reading Accessibility is off. It can be turned on in Settings → Accessibility.")
         }
 
         // 2. Check MCP servers for the tool (matched on its fully-qualified, namespace-isolated

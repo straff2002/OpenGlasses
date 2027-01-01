@@ -345,8 +345,10 @@ final class NativeToolRegistry {
             #endif
         }
 
-        // Accessibility Tier (A1) — Reading Accessibility. Needs the camera for OCR.
-        if Config.accessibilityModeEnabled, let camera = cameraService {
+        // Accessibility Tier (A1) — Reading Accessibility. Needs the camera for OCR. Registered
+        // whatever the setting says and offered only while it is on (`AccessibilityTierTool`): this
+        // runs once, at launch, and the switch has to work without a relaunch.
+        if let camera = cameraService {
             register(ReadingAccessibilityTool(cameraService: camera))
             // Low-Vision Navigation Assist (Plan J) — deps configured by AppState.
             #if !AVENKIN_PHONE_ONLY
@@ -520,9 +522,21 @@ final class NativeToolRegistry {
         return !tool.isUserDefined
     }
 
-    /// All registered tools (including disabled) — for the Tools settings UI.
+    /// All registered tools, offered or not. A list shown to the wearer uses `listedTools`.
     var allTools: [any NativeTool] {
         Array(tools.values)
+    }
+
+    /// The tools a settings screen lists, switched off or not: every registered one, less the
+    /// accessibility tools while Reading Accessibility is off.
+    var listedTools: [any NativeTool] {
+        allTools.filter { !isWithheldAccessibilityTool(named: $0.name) }
+    }
+
+    /// Whether the name is an accessibility tool's and Reading Accessibility is off.
+    func isWithheldAccessibilityTool(named name: String) -> Bool {
+        guard let tool = tools[name] as? any AccessibilityTierTool else { return false }
+        return !tool.isOfferedNow
     }
 
     /// Only enabled tool names — used for system prompt injection.

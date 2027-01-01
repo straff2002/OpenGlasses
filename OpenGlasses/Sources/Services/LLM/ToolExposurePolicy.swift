@@ -254,7 +254,7 @@ enum ToolExposureCore {
         "discover_capabilities", "app_help",
     ]
 
-    /// The sight tools accessibility mode registers (`NativeToolRegistry`).
+    /// The sight tools accessibility mode offers (`AccessibilityTierTool`).
     static let accessibility: Set<String> = [
         "reading_assist", "navigation_assist", "identify_color", "identify_money",
     ]

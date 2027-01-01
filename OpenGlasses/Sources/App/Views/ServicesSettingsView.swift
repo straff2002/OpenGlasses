@@ -78,6 +78,12 @@ struct ServicesSettingsView: View {
             }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
+    /// Downloads for transcribing recordings in the language chosen here (Plan PX).
+    private var recordingLanguageModels: [TinyASRModelBundle] {
+        // Read so the rows follow the picker.
+        _ = speechLocale
+        return RecordingLanguageModelRow.bundlesForSettings(locale: SpeechLocaleResolver.current)
+    }
     /// Drives the on-device SenseVoice model download + status row.
     @StateObject private var asrDownloader = ASRModelDownloader()
     /// Plan JM P2: whether each cloud recogniser's key is saved, read when the screen appears.
@@ -192,6 +198,10 @@ struct ServicesSettingsView: View {
                     Button("Download Model (~240 MB)") {
                         Task { await asrDownloader.download() }
                     }
+                }
+
+                ForEach(recordingLanguageModels, id: \.id) { bundle in
+                    RecordingLanguageModelRow(bundle: bundle, canRemove: true)
                 }
             } header: {
                 Text("Speech Recognition")
