@@ -332,7 +332,7 @@ struct SiriActionEditorView: View {
     /// Tools a voice action may bind to. Ones that need the user's direct confirmation aren't
     /// offered at all — picking one would only ever end in a refusal.
     private var availableToolNames: [String] {
-        (AppStateProvider.shared?.nativeToolRegistry.allTools.map(\.name) ?? [])
+        (AppStateProvider.shared?.nativeToolRegistry.listedTools.map(\.name) ?? [])
             .filter { !ComposedToolPolicy.isRestrictedTarget($0) && $0 != ToolLookupTool.toolName }
             .sorted()
     }

@@ -19,8 +19,8 @@ import Foundation
 enum LiveSightTools {
     static let names: Set<String> = [
         "look_closely",     // one sharp still, put into the live model's view
-        "reading_assist",   // text read on the phone; registered with the accessibility tools
-        "identify_color",   // a colour worked out on the phone; registered with them too
+        "reading_assist",   // text read on the phone; offered with the accessibility tools
+        "identify_color",   // a colour worked out on the phone; offered with them too
     ]
 }
 
