@@ -615,8 +615,8 @@ final class LensButtonRowLanguageTests: XCTestCase {
         ]
     }
 
-    func testThereAreTwentyOneCompleteLanguages() {
-        XCTAssertEqual(LocalizationCatalogGuardTests.completeLanguages.count, 21)
+    func testThereAreTwentyTwoCompleteLanguages() {
+        XCTAssertEqual(LocalizationCatalogGuardTests.completeLanguages.count, 22)
     }
 
     func testEveryLensButtonRowFitsInEveryCompleteLanguageLongestFirst() throws {

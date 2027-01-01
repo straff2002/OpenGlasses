@@ -63,6 +63,7 @@ final class MedicalEgressCanaryTests: XCTestCase {
         CloudProcessingConsent.shared = CloudConsentFixture.approving([
             ("https://api.deepgram.com", .speechRecognition),
             ("https://api.openai.com", .speechRecognition),
+            ("https://api.elevenlabs.io", .speechRecognition),
             ("https://api.elevenlabs.io", .speechOutput),
             ("https://api.openai.com", .speechOutput),
             ("https://api.x.ai", .speechOutput),

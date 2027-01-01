@@ -42,7 +42,7 @@ enum TurnReplyLanguage {
         let letters = turn.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
         guard logographs >= minimumLogographs || letters >= minimumLetters else { return nil }
 
-        // Māori has no sentence here, so it gets no line rather than another language's.
+        // Asked first: the recogniser doesn't know Māori and would name another language.
         if MaoriText.isMaori(turn) { return .code(MaoriText.languageCode) }
 
         let recognizer = NLLanguageRecognizer()

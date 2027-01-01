@@ -65,9 +65,10 @@ final class MaoriTextTests: XCTestCase {
 
     // MARK: - Where the wrong answer was acted on
 
-    func testAMaoriTurnIsNotToldToBeAnsweredInAnotherLanguage() {
+    func testAMaoriTurnIsToldToBeAnsweredInMaori() {
         for line in maori {
-            XCTAssertNil(TurnReplyLanguage.line(for: line, clause: .followUser, appChineseScript: .simplified), line)
+            XCTAssertEqual(TurnReplyLanguage.line(for: line, clause: .followUser, appChineseScript: .simplified),
+                           "Whakautua mai i roto i te reo Māori.", line)
         }
         XCTAssertEqual(TurnReplyLanguage.line(for: "Hoe gaat het vandaag met je, en wat ga je doen?",
                                               clause: .followUser, appChineseScript: .simplified),
