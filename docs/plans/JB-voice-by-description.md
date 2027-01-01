@@ -68,7 +68,7 @@ runs several personas cannot give them different voices.
   `TextToSpeechService`, `blockedWhenLocalOnly`. `NetworkRouteRegistryTests` scans for `URLSession`
   owners; `PrivacyManifestReconciliationTests` pairs routes with the manifest;
   `MedicalEgressCanaryTests` asserts `api.elevenlabs.io` is never reached in Local Only.
-- `SpokenSymbolExpander` → `SpeechPronunciation` ("Avenkin" → "Ah-Ven-Kin") runs on every
+- `SpokenSymbolExpander` → `SpeechPronunciation` ("Avenkin" → "a venkin") runs on every
   utterance; `GatewayWire.GatewaySpokenReplyControl` strips a gateway's voice-control JSON line
   (`voice`, `speed`, `stability`, …) so it never reaches TTS — the only voice-attribute vocabulary
   parsed today.

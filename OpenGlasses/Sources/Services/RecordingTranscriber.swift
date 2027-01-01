@@ -75,7 +75,10 @@ final class RecordingTranscriber {
 
         if deepgramAllowed() {
             do {
-                let turns = try await engines.cloud(fileURL)
+                let turns = try await engines.cloud(fileURL).map {
+                    SpeakerTurn(speaker: $0.speaker, text: RecognizedBrandName.corrected($0.text),
+                                start: $0.start, end: $0.end)
+                }
                 let transcript = Self.join(turns: turns)
                 if !transcript.isEmpty {
                     return .success(transcript, lines: RecordedLine.lines(from: turns))
@@ -150,8 +153,13 @@ final class RecordingTranscriber {
                       comment: "Why a recording has no transcript. The placeholder is a language.")
     }
 
-    private static func success(_ lines: [RecordedLine]) -> RecordingTranscriptionOutcome {
-        .success(lines.map(\.text).joined(separator: "\n"), lines: lines)
+    private static func success(_ heard: [RecordedLine]) -> RecordingTranscriptionOutcome {
+        let lines = heard.map { line in
+            var line = line
+            line.text = RecognizedBrandName.corrected(line.text)
+            return line
+        }
+        return .success(lines.map(\.text).joined(separator: "\n"), lines: lines)
     }
 
     /// What the upload says the file is. An imported one may be any kind of audio.

@@ -80,7 +80,7 @@ struct LateInputAttribution: Equatable {
             held = nil
             return .currentTurn(finaliseFirst: turn)
         }
-        turn.wearer = ScriptAwareJoiner.join(turn.wearer, text)
+        turn.wearer = RecognizedBrandName.corrected(ScriptAwareJoiner.join(turn.wearer, text))
         turn.lateFragments += 1
         turn.lateCharacters += text.count
         held = turn

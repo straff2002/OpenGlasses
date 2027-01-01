@@ -443,7 +443,7 @@ class AmbientCaptionService: ObservableObject {
                 guard let self = self, self.isActive else { return }
 
                 if let result = result {
-                    let text = result.bestTranscription.formattedString
+                    let text = RecognizedBrandName.corrected(result.bestTranscription.formattedString)
                     if Config.captionCompactionEnabled {
                         // Tokens arriving cancel a held endpoint: the previous "final" was a
                         // premature split, and this session's text continues the same caption.
@@ -513,7 +513,8 @@ class AmbientCaptionService: ObservableObject {
         engine.onEvent = { [weak self, weak engine] event in
             guard let self, let engine, self.analyzerEngine === engine, self.isActive else { return }
             switch event {
-            case .volatile(let text):
+            case .volatile(let heard):
+                let text = RecognizedBrandName.corrected(heard)
                 self.currentCaption = text
                 if !text.isEmpty { self.showOnLens(text) }
             case .final(let text):
@@ -602,7 +603,7 @@ class AmbientCaptionService: ObservableObject {
             provider.onHearing = { [weak self] text in
                 // The words as said, on the phone only: the lens shows what has been translated.
                 guard let self, self.isActive else { return }
-                self.currentCaption = text
+                self.currentCaption = RecognizedBrandName.corrected(text)
             }
             provider.onUnavailable = { [weak self, weak provider] modelMissing in
                 guard let self, let provider, self.chosenLanguageTranslator === provider else { return }
@@ -712,14 +713,14 @@ class AmbientCaptionService: ObservableObject {
         diarizer.onSegment = { [weak self] segment in
             guard let self, self.isActive else { return }
             // The live line names the speaker too, so the HUD shows who is talking, not only what.
-            let liveLine = segment.speaker.map { "\(self.speakerRegistry.displayLabel(for: $0)): \(segment.text)" }
-                ?? segment.text
+            let text = RecognizedBrandName.corrected(segment.text)
+            let liveLine = segment.speaker.map { "\(self.speakerRegistry.displayLabel(for: $0)): \(text)" } ?? text
             self.currentCaption = liveLine
             // Plan LC §6: on the lens the speaker is its own meta line over the words.
-            self.showOnLens(segment.text, speaker: segment.speaker)
+            self.showOnLens(text, speaker: segment.speaker)
             self.resetSilenceTimer()
             if segment.isFinal {
-                self.finalizeCaption(segment.text, speaker: segment.speaker)
+                self.finalizeCaption(text, speaker: segment.speaker)
             }
         }
         self.diarizer = diarizer
@@ -879,7 +880,7 @@ class AmbientCaptionService: ObservableObject {
         }
 
         // Only add if it's meaningfully different from the last finalized text
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = RecognizedBrandName.corrected(text.trimmingCharacters(in: .whitespacesAndNewlines))
         guard trimmed != lastFinalizedText else { return }
 
         lastFinalizedText = trimmed
