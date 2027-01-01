@@ -15,6 +15,12 @@
             "value" : "Avenkin"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28,6 +34,12 @@
           }
         },
         "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -63,6 +75,12 @@
             "value" : "Avenkin"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -76,6 +94,18 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -100,6 +130,18 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "th" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -145,6 +187,12 @@
             "value" : "Nastavte komplikaci pro poslouchání."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurer komplikationen til at lytte."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura la complicación de Escuchar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Määritä kuuntelun komplikaatio."
           }
         },
         "fr" : {
@@ -193,6 +247,12 @@
             "value" : "Állítsa be a hallgatás komplikációt."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasikan komplikasi mendengarkan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +269,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 컴플리케이션을 설정합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasikan komplikasi dengar."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurer komplikasjonen for lytting."
           }
         },
         "nl" : {
@@ -233,6 +305,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройте усложнение «Слушать»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurera komplikationen för att lyssna."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำหนดค่าคอมพลิเคชันสำหรับการฟัง"
           }
         },
         "uk" : {
@@ -275,6 +359,12 @@
             "value" : "Nastavte komplikaci pro poznámku s fotkou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurer komplikationen til fotonoter."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -291,6 +381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura la complicación de Nota con foto."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Määritä kuvamuistiinpanon komplikaatio."
           }
         },
         "fr" : {
@@ -323,6 +419,12 @@
             "value" : "Állítsa be a fotójegyzet komplikációt."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasikan komplikasi catatan foto."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +441,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 메모 컴플리케이션을 설정합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasikan komplikasi nota foto."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurer komplikasjonen for bildenotat."
           }
         },
         "nl" : {
@@ -363,6 +477,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройте усложнение «Заметка с фото»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurera komplikationen för bildanteckningar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำหนดค่าคอมพลิเคชันสำหรับโน้ตรูปภาพ"
           }
         },
         "uk" : {
@@ -405,6 +531,12 @@
             "value" : "Nastavte komplikaci pro přepis."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurer komplikationen til transskription."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -421,6 +553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura la complicación de Transcribir."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Määritä tekstimuunnoksen komplikaatio."
           }
         },
         "fr" : {
@@ -453,6 +591,12 @@
             "value" : "Állítsa be az átírás komplikációt."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasikan komplikasi transkripsi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +613,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전사 컴플리케이션을 설정합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasikan komplikasi transkrip."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurer komplikasjonen for transkribering."
           }
         },
         "nl" : {
@@ -493,6 +649,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройте усложнение «Расшифровка»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurera komplikationen för transkribering."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำหนดค่าคอมพลิเคชันสำหรับการถอดเสียง"
           }
         },
         "uk" : {
@@ -535,6 +703,12 @@
             "value" : "Poslouchat"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntele"
           }
         },
         "fr" : {
@@ -583,6 +763,12 @@
             "value" : "Hallgatás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +785,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytt"
           }
         },
         "nl" : {
@@ -623,6 +821,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слушать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฟัง"
           }
         },
         "uk" : {
@@ -665,6 +875,12 @@
             "value" : "Nastavení poslouchání"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration af lytning"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -681,6 +897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de Escuchar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuunteluasetukset"
           }
         },
         "fr" : {
@@ -713,6 +935,12 @@
             "value" : "Hallgatás beállításai"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasi Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +957,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 설정"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasi Dengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasjon for lytting"
           }
         },
         "nl" : {
@@ -753,6 +993,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройка «Слушать»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssningskonfiguration"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การกำหนดค่าการฟัง"
           }
         },
         "uk" : {
@@ -795,6 +1047,12 @@
             "value" : "Poslouchám"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytter"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -811,6 +1069,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntelen"
           }
         },
         "fr" : {
@@ -843,6 +1107,12 @@
             "value" : "Hallgat"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -859,6 +1129,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣는 중"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytter"
           }
         },
         "nl" : {
@@ -883,6 +1165,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слушаю"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssnar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังฟัง"
           }
         },
         "uk" : {
@@ -925,6 +1219,12 @@
             "value" : "Žádná odpověď AI"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet svar fra AI"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -941,6 +1241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin respuesta de IA"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei tekoälyn vastausta"
           }
         },
         "fr" : {
@@ -973,6 +1279,12 @@
             "value" : "Nincs AI-válasz"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada respons AI"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1301,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 응답 없음"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiada respons AI"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke noe KI-svar"
           }
         },
         "nl" : {
@@ -1013,6 +1337,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет ответа ИИ"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget AI-svar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีคำตอบจาก AI"
           }
         },
         "uk" : {
@@ -1055,6 +1391,12 @@
             "value" : "Fotka"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1071,6 +1413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuva"
           }
         },
         "fr" : {
@@ -1103,6 +1451,12 @@
             "value" : "Fotó"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1119,6 +1473,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilde"
           }
         },
         "nl" : {
@@ -1143,6 +1509,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фото"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รูปภาพ"
           }
         },
         "uk" : {
@@ -1185,6 +1563,12 @@
             "value" : "Poznámka s fotkou"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotonote"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1201,6 +1585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota con foto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuvamuistiinpano"
           }
         },
         "fr" : {
@@ -1233,6 +1623,12 @@
             "value" : "Fotójegyzet"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan Foto"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1249,6 +1645,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 메모"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota Foto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildenotat"
           }
         },
         "nl" : {
@@ -1273,6 +1681,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заметка с фото"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildanteckning"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โน้ตรูปภาพ"
           }
         },
         "uk" : {
@@ -1315,6 +1735,12 @@
             "value" : "Nastavení poznámky s fotkou"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration af fotonote"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1331,6 +1757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de Nota con foto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuvamuistiinpanon asetukset"
           }
         },
         "fr" : {
@@ -1363,6 +1795,12 @@
             "value" : "Fotójegyzet beállításai"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasi Catatan Foto"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1379,6 +1817,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 메모 설정"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasi Nota Foto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasjon for bildenotat"
           }
         },
         "nl" : {
@@ -1403,6 +1853,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройка «Заметка с фото»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration för bildanteckning"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การกำหนดค่าโน้ตรูปภาพ"
           }
         },
         "uk" : {
@@ -1445,6 +1907,12 @@
             "value" : "Nahrávání"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optagelse"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1461,6 +1929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grabación"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Äänitys"
           }
         },
         "fr" : {
@@ -1493,6 +1967,12 @@
             "value" : "Felvétel"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekaman"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1509,6 +1989,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "녹음"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rakaman"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opptak"
           }
         },
         "nl" : {
@@ -1533,6 +2025,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запись"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspelning"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การบันทึก"
           }
         },
         "uk" : {
@@ -1575,6 +2079,12 @@
             "value" : "Potichu · přidáno do přepisu"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lydløs · føjet til transskriptionen"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1591,6 +2101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Silencioso · agregado a la transcripción"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Äänetön · lisätty tekstimuunnokseen"
           }
         },
         "fr" : {
@@ -1623,6 +2139,12 @@
             "value" : "Csendes · hozzáadva az átirathoz"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senyap · ditambahkan ke transkrip"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1639,6 +2161,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "무음 · 대화 기록에 추가됨"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senyap · ditambah pada transkrip"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stille · lagt til i avskriften"
           }
         },
         "nl" : {
@@ -1663,6 +2197,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Без звука · добавлено в расшифровку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyst · tillagt i transkriptionen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เงียบ · เพิ่มลงในข้อความถอดเสียงแล้ว"
           }
         },
         "uk" : {
@@ -1705,6 +2251,12 @@
             "value" : "Potichu pořídí fotku a přidá ji do přepisu schůzky."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag et foto uden lyd, og føj det til mødets transskription."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Captura una foto en silencio y la agrega a la transcripción de la reunión."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ota kuva huomaamattomasti ja lisää se kokouksen tekstimuunnokseen."
           }
         },
         "fr" : {
@@ -1753,6 +2311,12 @@
             "value" : "Készítsen csendben egy fényképet, és adja hozzá a megbeszélés átiratához."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambil foto secara senyap dan tambahkan ke transkrip rapat."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1769,6 +2333,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "소리 없이 사진을 촬영하여 회의 대화 기록에 추가합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangkap foto secara senyap dan tambahkannya ke transkrip mesyuarat."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta et bilde lydløst og legg det til i møteavskriften."
           }
         },
         "nl" : {
@@ -1793,6 +2369,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бесшумно сделать фото и добавить его в расшифровку встречи."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta en bild tyst och lägg till den i mötestranskriptionen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถ่ายรูปแบบเงียบและเพิ่มลงในข้อความถอดเสียงการประชุม"
           }
         },
         "uk" : {
@@ -1835,6 +2423,12 @@
             "value" : "Spustí nebo zastaví přepis bez odpovědi AI."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start/stop transskription uden AI-svar."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1851,6 +2445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia o detiene la transcripción sin respuesta de IA."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aloita tai lopeta tekstimuunnos ilman tekoälyn vastausta."
           }
         },
         "fr" : {
@@ -1883,6 +2483,12 @@
             "value" : "Az átírás indítása/leállítása AI-válasz nélkül."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai/hentikan transkripsi tanpa respons AI."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1899,6 +2505,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 응답 없이 전사를 시작/중지합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mula/henti transkripsi tanpa respons AI."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start/stopp transkribering uten KI-svar."
           }
         },
         "nl" : {
@@ -1923,6 +2541,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать/остановить расшифровку без ответа ИИ."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta eller stoppa transkribering utan AI-svar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มหรือหยุดการถอดเสียงโดยไม่มีคำตอบจาก AI"
           }
         },
         "uk" : {
@@ -1965,6 +2595,12 @@
             "value" : "Klepnutím zastavíte"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk for at stoppe"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1981,6 +2617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca para detener"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta napauttamalla"
           }
         },
         "fr" : {
@@ -2013,6 +2655,12 @@
             "value" : "Érintse meg a leállításhoz"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk untuk berhenti"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2677,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "탭하여 중지"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketik untuk berhenti"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk for å stoppe"
           }
         },
         "nl" : {
@@ -2053,6 +2713,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нажмите для остановки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck för att stoppa"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แตะเพื่อหยุด"
           }
         },
         "uk" : {
@@ -2095,6 +2767,12 @@
             "value" : "Přepnout poslouchání"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytning til/fra"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2111,6 +2789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar o desactivar Escuchar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntelu päälle tai pois"
           }
         },
         "fr" : {
@@ -2143,6 +2827,12 @@
             "value" : "Hallgatás be-/kikapcsolása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan Dengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2159,6 +2849,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 전환"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togol Dengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytting av eller på"
           }
         },
         "nl" : {
@@ -2183,6 +2885,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переключить «Слушать»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Växla Lyssna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สลับการฟัง"
           }
         },
         "uk" : {
@@ -2225,6 +2939,12 @@
             "value" : "Zapne nebo vypne poslouchání v brýlích."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytning til eller fra på dine briller."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2241,6 +2961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha en tus lentes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laita silmälasien kuuntelu päälle tai pois."
           }
         },
         "fr" : {
@@ -2273,6 +2999,12 @@
             "value" : "A szemüveg hallgatásának be- vagy kikapcsolása."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyalakan atau matikan mendengarkan di kacamata Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2289,6 +3021,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "안경의 듣기를 전환합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togol pendengaran pada cermin mata anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytting på brillene av eller på."
           }
         },
         "nl" : {
@@ -2313,6 +3057,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включить или выключить прослушивание на очках."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på eller av lyssningen på glasögonen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดหรือปิดการฟังบนแว่นตา"
           }
         },
         "uk" : {
@@ -2355,6 +3111,12 @@
             "value" : "Přepnout přepis"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå transskribering til/fra"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2371,6 +3133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar o desactivar Transcribir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekstimuunnos päälle tai pois"
           }
         },
         "fr" : {
@@ -2403,6 +3171,12 @@
             "value" : "Átírás be-/kikapcsolása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan Transkripsi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +3193,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전사 전환"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togol Transkripsi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå transkribering av eller på"
           }
         },
         "nl" : {
@@ -2443,6 +3229,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переключить расшифровку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Växla Transkribera"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สลับการถอดเสียง"
           }
         },
         "uk" : {
@@ -2485,6 +3283,12 @@
             "value" : "Přepisovat"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transskriber"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2501,6 +3305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcribir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muunna tekstiksi"
           }
         },
         "fr" : {
@@ -2533,6 +3343,12 @@
             "value" : "Átírás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkripsikan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2549,6 +3365,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전사"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkripsikan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkriber"
           }
         },
         "nl" : {
@@ -2573,6 +3401,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расшифровка"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkribera"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถอดเสียง"
           }
         },
         "uk" : {
@@ -2615,6 +3455,12 @@
             "value" : "Nastavení přepisu"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfiguration af transskribering"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2631,6 +3477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración de Transcribir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekstimuunnoksen asetukset"
           }
         },
         "fr" : {
@@ -2663,6 +3515,12 @@
             "value" : "Átírás beállításai"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasi Transkripsi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2679,6 +3537,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전사 설정"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasi Transkripsi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurasjon for transkribering"
           }
         },
         "nl" : {
@@ -2703,6 +3573,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Настройка «Расшифровка»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transkriberingskonfiguration"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การกำหนดค่าการถอดเสียง"
           }
         },
         "uk" : {

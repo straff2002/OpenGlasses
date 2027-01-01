@@ -17,6 +17,12 @@
             "value" : "Avenkin spouští budíky, které nastavíte hlasem, i když má telefon vypnuté zvonění."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ringer med de alarmer, du sætter med stemmen, også når telefonen er på lydløs."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin hace sonar las alarmas que configuras por voz, incluso cuando el celular está en silencio."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin soittaa puhumalla asettamasi herätykset, myös kun puhelin on äänettömällä."
           }
         },
         "fr" : {
@@ -71,6 +83,12 @@
             "value" : "Az Avenkin akkor is megszólaltatja a hanggal beállított ébresztéseket, ha a telefon néma módban van."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membunyikan alarm yang Anda atur lewat suara, bahkan saat ponsel dalam mode senyap."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -87,6 +105,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 휴대폰이 무음 모드일 때도 음성으로 설정한 알람을 울립니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membunyikan penggera yang anda tetapkan melalui suara, walaupun telefon dalam mod senyap."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ringer på alarmene du setter med stemmen, også når telefonen er satt på lydløs."
           }
         },
         "nl" : {
@@ -111,6 +141,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin включает будильники, которые вы установили голосом, даже когда на телефоне включен беззвучный режим."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin låter de alarm du ställer med rösten ljuda, även när telefonen är i ljudlöst läge."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ส่งเสียงปลุกที่คุณตั้งด้วยเสียง แม้โทรศัพท์ปิดเสียงอยู่"
           }
         },
         "uk" : {
@@ -155,6 +197,12 @@
             "value" : "Avenkin přehrává hudbu z vaší knihovny nebo z katalogu Apple Music, na požádání přidává hudbu do vaší knihovny a ovládá přehrávání hlasem, bez použití rukou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin afspiller musik fra dit bibliotek eller Apple Music-kataloget, føjer musik til dit bibliotek, når du beder om det, og styrer afspilningen håndfrit med stemmen."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -177,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin reproduce música de tu biblioteca o del catálogo de Apple Music, agrega música a tu biblioteca cuando se lo pides y controla la reproducción por voz, con manos libres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin soittaa musiikkia kirjastostasi tai Apple Music -valikoimasta, lisää musiikkia kirjastoosi pyynnöstäsi ja ohjaa toistoa handsfree puhumalla."
           }
         },
         "fr" : {
@@ -209,6 +263,12 @@
             "value" : "Az Avenkin zenét játszik le a könyvtárából vagy az Apple Music katalógusából, kérésre zenét ad hozzá a könyvtárához, és hanggal, kéz használata nélkül vezérli a lejátszást."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin memutar musik dari perpustakaan Anda atau katalog Apple Music, menambahkan musik ke perpustakaan saat Anda minta, dan mengontrol pemutaran secara bebas genggam, lewat suara."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -225,6 +285,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 보관함 또는 Apple Music 카탈로그의 음악을 재생하고, 요청하면 보관함에 음악을 추가하며, 음성으로 재생을 핸즈프리로 제어합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin memainkan muzik daripada pustaka anda atau katalog Apple Music, menambah muzik ke pustaka anda apabila anda meminta, dan mengawal main balik bebas tangan melalui suara."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin spiller musikk fra biblioteket ditt eller Apple Music-katalogen, legger til musikk i biblioteket når du ber om det, og styrer avspillingen håndfritt, med stemmen."
           }
         },
         "nl" : {
@@ -249,6 +321,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin воспроизводит музыку из вашей медиатеки или каталога Apple Music, по вашей просьбе добавляет музыку в медиатеку и управляет воспроизведением голосом, без помощи рук."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin spelar musik från ditt bibliotek eller Apple Music-katalogen, lägger till musik i biblioteket när du ber om det och styr uppspelningen handsfree med rösten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin เล่นเพลงจากคลังของคุณหรือแค็ตตาล็อก Apple Music เพิ่มเพลงลงคลังเมื่อคุณขอ และควบคุมการเล่นแบบแฮนด์ฟรีด้วยเสียง"
           }
         },
         "uk" : {
@@ -293,6 +377,12 @@
             "value" : "Avenkin používá Bluetooth k připojení k vašim chytrým brýlím (Ray-Ban Meta nebo EVEN Realities G2) a k vašemu chytrému prstenu."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger Bluetooth til at oprette forbindelse til dine smartbriller (Ray-Ban Meta eller EVEN Realities G2) og til din smartring."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa Bluetooth para conectarse a tus lentes inteligentes (Ray-Ban Meta o EVEN Realities G2) y a tu anillo inteligente."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää Bluetoothia yhdistääkseen älylaseihisi (Ray-Ban Meta tai EVEN Realities G2) ja älysormukseesi."
           }
         },
         "fr" : {
@@ -347,6 +443,12 @@
             "value" : "Az Avenkin a Bluetooth segítségével csatlakozik az okos szemüvegéhez (Ray-Ban Meta vagy EVEN Realities G2) és az okosgyűrűjéhez."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan Bluetooth untuk terhubung ke kacamata pintar Anda (Ray-Ban Meta atau EVEN Realities G2) dan ke cincin pintar Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -363,6 +465,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 Bluetooth를 사용하여 스마트 안경(Ray-Ban Meta 또는 EVEN Realities G2)과 스마트 링에 연결합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan Bluetooth untuk bersambung ke cermin mata pintar anda (Ray-Ban Meta atau EVEN Realities G2) dan ke cincin pintar anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker Bluetooth til å koble til smartbrillene dine (Ray-Ban Meta eller EVEN Realities G2) og smartringen din."
           }
         },
         "nl" : {
@@ -387,6 +501,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует Bluetooth для подключения к вашим умным очкам (Ray-Ban Meta или EVEN Realities G2) и умному кольцу."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder Bluetooth för att ansluta till dina smarta glasögon (Ray-Ban Meta eller EVEN Realities G2) och din smarta ring."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้ Bluetooth เพื่อเชื่อมต่อกับแว่นตาอัจฉริยะของคุณ (Ray-Ban Meta หรือ EVEN Realities G2) และแหวนอัจฉริยะ"
           }
         },
         "uk" : {
@@ -431,6 +557,12 @@
             "value" : "Avenkin používá Bluetooth k připojení k vašim chytrým brýlím (Ray-Ban Meta nebo EVEN Realities G2) a k vašemu chytrému prstenu."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger Bluetooth til at oprette forbindelse til dine smartbriller (Ray-Ban Meta eller EVEN Realities G2) og til din smartring."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -453,6 +585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa Bluetooth para conectarse a tus lentes inteligentes (Ray-Ban Meta o EVEN Realities G2) y a tu anillo inteligente."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää Bluetoothia yhdistääkseen älylaseihisi (Ray-Ban Meta tai EVEN Realities G2) ja älysormukseesi."
           }
         },
         "fr" : {
@@ -485,6 +623,12 @@
             "value" : "Az Avenkin a Bluetooth segítségével csatlakozik az okos szemüvegéhez (Ray-Ban Meta vagy EVEN Realities G2) és az okosgyűrűjéhez."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan Bluetooth untuk terhubung ke kacamata pintar Anda (Ray-Ban Meta atau EVEN Realities G2) dan ke cincin pintar Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +645,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 Bluetooth를 사용하여 스마트 안경(Ray-Ban Meta 또는 EVEN Realities G2)과 스마트 링에 연결합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan Bluetooth untuk bersambung ke cermin mata pintar anda (Ray-Ban Meta atau EVEN Realities G2) dan ke cincin pintar anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker Bluetooth til å koble til smartbrillene dine (Ray-Ban Meta eller EVEN Realities G2) og smartringen din."
           }
         },
         "nl" : {
@@ -525,6 +681,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует Bluetooth для подключения к вашим умным очкам (Ray-Ban Meta или EVEN Realities G2) и умному кольцу."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder Bluetooth för att ansluta till dina smarta glasögon (Ray-Ban Meta eller EVEN Realities G2) och din smarta ring."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้ Bluetooth เพื่อเชื่อมต่อกับแว่นตาอัจฉริยะของคุณ (Ray-Ban Meta หรือ EVEN Realities G2) และแหวนอัจฉริยะ"
           }
         },
         "uk" : {
@@ -569,6 +737,12 @@
             "value" : "Avenkin přistupuje k vašemu kalendáři, aby vám řekl o nadcházejících událostech a vytvářel nové bez použití rukou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin får adgang til din kalender for at fortælle dig om kommende begivenheder og oprette nye håndfrit."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -591,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin accede a tu calendario para avisarte de los próximos eventos y crear nuevos con manos libres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää kalenteriasi kertoakseen tulevista tapahtumista ja luodakseen uusia handsfree."
           }
         },
         "fr" : {
@@ -623,6 +803,12 @@
             "value" : "Az Avenkin hozzáfér a naptárához, hogy tájékoztassa a közelgő eseményekről, és kéz használata nélkül újakat hozzon létre."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengakses kalender Anda untuk memberi tahu tentang acara mendatang dan membuat acara baru secara bebas genggam."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +825,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 다가오는 일정을 알려 주고 핸즈프리로 새 일정을 만들기 위해 캘린더에 접근합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengakses kalendar anda untuk memberitahu anda tentang peristiwa akan datang dan mencipta yang baharu bebas tangan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker kalenderen din til å fortelle deg om kommende hendelser og opprette nye håndfritt."
           }
         },
         "nl" : {
@@ -663,6 +861,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin обращается к вашему календарю, чтобы сообщать о предстоящих событиях и создавать новые без помощи рук."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder din kalender för att berätta om kommande händelser och skapa nya, handsfree."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin เข้าถึงปฏิทินของคุณเพื่อบอกกิจกรรมที่กำลังจะมาถึงและสร้างกิจกรรมใหม่แบบแฮนด์ฟรี"
           }
         },
         "uk" : {
@@ -707,6 +917,12 @@
             "value" : "Avenkin přistupuje k vašemu kalendáři, aby vám řekl o nadcházejících událostech a vytvářel nové bez použití rukou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin får adgang til din kalender for at fortælle dig om kommende begivenheder og oprette nye håndfrit."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin accede a tu calendario para avisarte de los próximos eventos y crear nuevos con manos libres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää kalenteriasi kertoakseen tulevista tapahtumista ja luodakseen uusia handsfree."
           }
         },
         "fr" : {
@@ -761,6 +983,12 @@
             "value" : "Az Avenkin hozzáfér a naptárához, hogy tájékoztassa a közelgő eseményekről, és kéz használata nélkül újakat hozzon létre."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengakses kalender Anda untuk memberi tahu tentang acara mendatang dan membuat acara baru secara bebas genggam."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -777,6 +1005,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 다가오는 일정을 알려 주고 핸즈프리로 새 일정을 만들기 위해 캘린더에 접근합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengakses kalendar anda untuk memberitahu anda tentang peristiwa akan datang dan mencipta yang baharu bebas tangan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker kalenderen din til å fortelle deg om kommende hendelser og opprette nye håndfritt."
           }
         },
         "nl" : {
@@ -801,6 +1041,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin обращается к вашему календарю, чтобы сообщать о предстоящих событиях и создавать новые без помощи рук."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder din kalender för att berätta om kommande händelser och skapa nya, handsfree."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin เข้าถึงปฏิทินของคุณเพื่อบอกกิจกรรมที่กำลังจะมาถึงและสร้างกิจกรรมใหม่แบบแฮนด์ฟรี"
           }
         },
         "uk" : {
@@ -845,6 +1097,12 @@
             "value" : "Avenkin používá kameru ke skenování nastavovacích kódů a k pořizování fotek a videí, které analyzuje AI."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger kameraet til at scanne opsætningskoder og til at tage fotos og video, som AI'en kan analysere."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -867,6 +1125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa la cámara para escanear códigos de configuración y tomar fotos y videos para que la IA los analice."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää kameraa määrityskoodien skannaamiseen sekä kuvien ja videon ottamiseen tekoälyn analysoitavaksi."
           }
         },
         "fr" : {
@@ -899,6 +1163,12 @@
             "value" : "Az Avenkin a kamerát beállítási kódok beolvasására, valamint fotók és videók készítésére használja, amelyeket az AI elemez."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan kamera untuk memindai kode penyiapan dan mengambil foto serta video untuk dianalisis AI."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1185,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 설정 코드를 스캔하고 AI가 분석할 사진과 동영상을 촬영하기 위해 카메라를 사용합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan kamera untuk mengimbas kod persediaan serta menangkap foto dan video untuk dianalisis oleh AI."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker kameraet til å skanne oppsettkoder og til å ta bilder og video som KI-en analyserer."
           }
         },
         "nl" : {
@@ -939,6 +1221,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует камеру, чтобы сканировать коды настройки, а также снимать фото и видео для анализа ИИ."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder kameran för att skanna konfigurationskoder och ta bilder och video som AI:n ska analysera."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้กล้องเพื่อสแกนรหัสตั้งค่า และถ่ายรูปและวิดีโอให้ AI วิเคราะห์"
           }
         },
         "uk" : {
@@ -983,6 +1277,12 @@
             "value" : "Avenkin vyhledává kontakty, abyste mohli podle jména volat, posílat zprávy a adresovat e-maily, bez použití rukou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin slår kontakter op, så du håndfrit kan ringe, sende beskeder og adressere e-mail ved navn."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin busca tus contactos para que puedas hacer llamadas, enviar mensajes y escribir correos a las personas por su nombre, con manos libres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin hakee yhteystietoja, jotta voit soittaa, lähettää viestejä ja osoittaa sähköpostia nimellä handsfree."
           }
         },
         "fr" : {
@@ -1037,6 +1343,12 @@
             "value" : "Az Avenkin a névjegyek között keres, hogy név alapján, kéz használata nélkül indíthasson hívást, küldhessen üzenetet és címezhessen e-mailt."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mencari kontak agar Anda bisa menelepon, mengirim pesan, dan menulis email berdasarkan nama, secara bebas genggam."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1365,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 이름만으로 핸즈프리로 전화를 걸고, 메시지를 보내고, 이메일 수신자를 지정할 수 있도록 연락처를 조회합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mencari kenalan supaya anda boleh membuat panggilan, menghantar mesej dan mengalamatkan e-mel mengikut nama, bebas tangan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin slår opp kontakter slik at du kan ringe, sende meldinger og adressere e-post med navn, håndfritt."
           }
         },
         "nl" : {
@@ -1077,6 +1401,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin ищет контакты, чтобы вы могли без помощи рук звонить, отправлять сообщения и адресовать письма по имени."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin slår upp kontakter så att du kan ringa, skicka meddelanden och mejla genom att säga ett namn, handsfree."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ค้นหารายชื่อเพื่อให้คุณโทร ส่งข้อความ และระบุอีเมลด้วยชื่อได้แบบแฮนด์ฟรี"
           }
         },
         "uk" : {
@@ -1121,6 +1457,12 @@
             "value" : "Avenkin používá Face ID k odemknutí aplikace, když je zapnutý Zdravotnický režim nebo zámek Nastavení, abyste ji mohli otevřít jen vy."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger Face ID til at låse appen op, når Medicinsk tilstand eller låsning af indstillingerne er slået til, så kun du kan åbne den."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1143,6 +1485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa Face ID para desbloquear la app cuando el modo médico o el bloqueo de Configuración está activado, para que solo tú puedas abrirla."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin avaa apin lukituksen Face ID:llä, kun Lääketieteellinen tila tai asetusten lukitus on päällä, jotta vain sinä voit avata sen."
           }
         },
         "fr" : {
@@ -1175,6 +1523,12 @@
             "value" : "Az Avenkin a Face ID-t használja az app feloldásához, ha az Orvosi mód vagy a Beállítások zárolása be van kapcsolva, hogy csak Ön nyithassa meg."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan Face ID untuk membuka app saat mode Medis atau kunci Pengaturan menyala, sehingga hanya Anda yang bisa membukanya."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1191,6 +1545,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 의료 모드나 설정 잠금이 켜져 있을 때 Face ID로 앱 잠금을 해제하여 본인만 열 수 있게 합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan Face ID untuk membuka kunci aplikasi apabila Mod Perubatan atau kunci Seting aktif, supaya hanya anda boleh membukanya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker Face ID til å låse opp appen når medisinsk modus eller innstillingslåsen er på, slik at bare du kan åpne den."
           }
         },
         "nl" : {
@@ -1215,6 +1581,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует Face ID, чтобы разблокировать приложение, когда включён медицинский режим или блокировка настроек, — так открыть его сможете только вы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder Face ID för att låsa upp appen när medicinskt läge eller inställningslåset är på, så att bara du kan öppna den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้ Face ID เพื่อปลดล็อคแอปเมื่อเปิดโหมดการแพทย์หรือล็อคการตั้งค่า เพื่อให้คุณเท่านั้นที่เปิดได้"
           }
         },
         "uk" : {
@@ -1259,6 +1637,12 @@
             "value" : "Avenkin čte z aplikace Zdraví váš srdeční tep, klidový srdeční tep, spánek, kroky a cvičení, aby odpovídal na otázky jako „jak se mi spalo?“ a informoval vás o vaší pohybové aktivitě. Vámi zvolenému poskytovateli AI se tyto hodnoty odesílají, jen pokud v Nastavení zapnete „Sdílet zdravotní údaje s AI“; jinak vám je Avenkin řekne sám a zůstanou ve vašem telefonu."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin læser din puls, hvilepuls, søvn, skridt og træninger fra Apple Sundhed for at besvare spørgsmål som “hvordan har jeg sovet?” og for at fortælle dig om din fysiske aktivitet. Kun hvis du slår “Del sundhedsdata med AI” til i Indstillinger, sendes disse tal til din valgte AI-udbyder; ellers læser Avenkin dem selv op for dig, og de bliver på din telefon."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1281,6 +1665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin lee tu frecuencia cardiaca, frecuencia cardiaca en reposo, sueño, pasos y entrenamientos de Apple Health para responder preguntas como “¿cómo dormí?” y para informarte sobre tu actividad física. Estas cifras se envían a tu proveedor de IA elegido solo si activas “Compartir datos de salud con la IA” en Configuración; de lo contrario, Avenkin te las dice en voz alta y se quedan en tu celular."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin lukee sykkeesi, leposykkeesi, unesi, askeleesi ja treenisi Apple Terveydestä vastatakseen kysymyksiin, kuten ”miten nukuin?”, ja kertoakseen kuntoilustasi. Nämä luvut lähetetään valitsemallesi tekoälypalvelulle vain, jos laitat ”Jaa terveystiedot tekoälylle” päälle Asetuksissa; muuten Avenkin kertoo ne sinulle itse, ja ne pysyvät puhelimessasi."
           }
         },
         "fr" : {
@@ -1313,6 +1703,12 @@
             "value" : "Az Avenkin beolvassa a pulzusszámát, a nyugalmi pulzusszámát, valamint az alvási, lépés- és edzésadatait az Apple Healthből, hogy válaszoljon az olyan kérdésekre, mint a „Hogyan aludtam?”, és tájékoztassa a fizikai aktivitásáról. Ezek a számok csak akkor kerülnek el a választott AI-szolgáltatóhoz, ha a Beállításokban bekapcsolja az „Ossza meg az egészségügyi adatokat az AI-val” lehetőséget; ellenkező esetben az Avenkin maga mondja el őket, és a telefonján maradnak."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membaca detak jantung, detak jantung istirahat, tidur, langkah, dan olahraga Anda dari Apple Health untuk menjawab pertanyaan seperti “bagaimana tidur saya?” dan untuk memberi tahu Anda tentang aktivitas kebugaran Anda. Hanya jika Anda menyalakan “Bagikan Data Kesehatan dengan AI” di Pengaturan, angka-angka ini dikirim ke penyedia AI pilihan Anda; jika tidak, Avenkin sendiri yang mengucapkannya kepada Anda dan angkanya tetap di ponsel Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1329,6 +1725,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 “잠은 잘 잤어?” 같은 질문에 답하고 피트니스 활동을 알려 주기 위해 Apple Health에서 심박수, 휴식 시 심박수, 수면, 걸음 수, 운동 기록을 읽습니다. 설정에서 ‘AI와 건강 데이터 공유’를 켠 경우에만 이 수치가 선택한 AI 제공업체로 전송되며, 그렇지 않으면 Avenkin이 직접 읽어 주고 데이터는 휴대폰에만 남습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membaca kadar jantung, kadar jantung semasa rehat, tidur, langkah dan latihan anda daripada Apple Health untuk menjawab soalan seperti “bagaimana tidur saya?” dan memberitahu anda tentang aktiviti kecergasan anda. Hanya jika anda mengaktifkan “Kongsi Data Kesihatan dengan AI” dalam Seting, angka ini dihantar kepada penyedia AI pilihan anda; jika tidak, Avenkin menyebutnya kepada anda sendiri dan ia kekal pada telefon anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin leser puls, hvilepuls, søvn, skritt og treningsøkter fra Apple Helse for å svare på spørsmål som «hvordan har jeg sovet?» og fortelle deg om treningsaktiviteten din. Bare hvis du slår på «Del helsedata med KI» i Innstillinger, sendes disse tallene til KI-tilbyderen du har valgt. Ellers leser Avenkin dem selv opp for deg, og de blir på telefonen."
           }
         },
         "nl" : {
@@ -1353,6 +1761,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin считывает из Apple Health ваш пульс, пульс в покое, данные о сне, шагах и тренировках, чтобы отвечать на вопросы вроде «Как мне спалось?» и рассказывать о вашей физической активности. Эти показатели отправляются выбранному вами провайдеру ИИ, только если вы включите «Делиться данными о здоровье с ИИ» в настройках; в противном случае Avenkin сам озвучивает их вам и они остаются на телефоне."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin läser din puls, vilopuls, sömn, steg och träningspass från Apple Hälsa för att svara på frågor som ”hur har jag sovit?” och berätta om din träning. Bara om du aktiverar ”Dela hälsodata med AI” i Inställningar skickas siffrorna till din valda AI-leverantör. Annars läser Avenkin själv upp dem för dig och de stannar på telefonen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin อ่านอัตราการเต้นของหัวใจ อัตราการเต้นของหัวใจขณะพัก การนอนหลับ ก้าวเดิน และการออกกำลังกายจาก Apple Health เพื่อตอบคำถามอย่าง “เมื่อคืนฉันหลับเป็นอย่างไร” และบอกกิจกรรมฟิตเนสของคุณ ตัวเลขเหล่านี้จะส่งไปยังผู้ให้บริการ AI ที่คุณเลือกเฉพาะเมื่อคุณเปิด “แชร์ข้อมูลสุขภาพกับ AI” ในการตั้งค่า มิฉะนั้น Avenkin จะพูดให้คุณฟังเองและตัวเลขจะอยู่ในโทรศัพท์ของคุณ"
           }
         },
         "uk" : {
@@ -1397,6 +1817,12 @@
             "value" : "Avenkin ukládá do aplikace Zdraví údaje o cvičení z lekcí s fitness koučem a také srdeční tep, saturaci krve kyslíkem, spánek a kroky, které naměří váš chytrý prsten."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin gemmer træningsdata fra fitnesscoaching samt puls, iltniveau i blodet, søvn og skridt, som din smartring måler, i Apple Sundhed."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1419,6 +1845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin guarda en Apple Health los datos de entrenamiento de las sesiones con el entrenador de fitness, y la frecuencia cardiaca, el oxígeno en la sangre, el sueño y los pasos que mide tu anillo inteligente."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin tallentaa Apple Terveyteen kuntovalmennusistuntojen treenitiedot sekä älysormuksesi mittaaman sykkeen, veren happitason, unen ja askeleet."
           }
         },
         "fr" : {
@@ -1451,6 +1883,12 @@
             "value" : "Az Avenkin a fitneszedzői foglalkozások edzésadatait, valamint az okosgyűrűje által mért pulzust, véroxigénszintet, alvást és lépésszámot az Apple Healthbe menti."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menyimpan data olahraga dari sesi pelatihan kebugaran, serta detak jantung, oksigen darah, tidur, dan langkah yang diukur cincin pintar Anda, ke Apple Health."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1467,6 +1905,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 피트니스 코칭 세션의 운동 데이터와 스마트 링이 측정한 심박수, 혈중 산소, 수면, 걸음 수를 Apple Health에 저장합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menyimpan data latihan daripada sesi bimbingan kecergasan, serta kadar jantung, oksigen darah, tidur dan langkah yang diukur oleh cincin pintar anda, ke Apple Health."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin arkiverer i Apple Helse treningsdata fra økter med treningscoaching, og puls, oksygen i blodet, søvn og skritt som smartringen måler."
           }
         },
         "nl" : {
@@ -1491,6 +1941,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin сохраняет в Apple Health данные о тренировках, проведенных с фитнес-тренером, а также пульс, уровень кислорода в крови, сон и шаги, которые измеряет ваше умное кольцо."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin sparar träningsdata från coachade träningspass, samt puls, syremättnad, sömn och steg som din smarta ring mäter, i Apple Hälsa."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin บันทึกข้อมูลการออกกำลังกายจากเซสชันโค้ชฟิตเนส และอัตราการเต้นของหัวใจ ออกซิเจนในเลือด การนอนหลับ และก้าวเดินที่แหวนอัจฉริยะวัดได้ ลง Apple Health"
           }
         },
         "uk" : {
@@ -1535,6 +1997,12 @@
             "value" : "Avenkin ovládá zařízení ve vaší chytré domácnosti hlasem, bez použití rukou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin styrer dine smart home-enheder håndfrit med stemmen."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1557,6 +2025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin controla los dispositivos de tu casa inteligente por voz, con manos libres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ohjaa älykotilaitteitasi handsfree puhumalla."
           }
         },
         "fr" : {
@@ -1589,6 +2063,12 @@
             "value" : "Az Avenkin hanggal, kéz használata nélkül vezérli az okosotthon-eszközeit."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengendalikan perangkat rumah pintar Anda secara bebas genggam, lewat suara."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1605,6 +2085,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 음성으로 스마트 홈 기기를 핸즈프리로 제어합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengawal peranti rumah pintar anda bebas tangan, melalui suara."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin styrer smarthjemenhetene dine håndfritt, med stemmen."
           }
         },
         "nl" : {
@@ -1629,6 +2121,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin управляет устройствами умного дома голосом, без помощи рук."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin styr dina smarta hem-enheter handsfree med rösten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ควบคุมอุปกรณ์บ้านอัจฉริยะของคุณแบบแฮนด์ฟรีด้วยเสียง"
           }
         },
         "uk" : {
@@ -1673,6 +2177,12 @@
             "value" : "Avenkin používá vaši místní síť k připojení k vaší vlastní bráně agentů, serverům AI a nástrojům MCP, k vyhledání vlastních serverů AI (Ollama, LM Studio, vLLM, LocalAI) bez zadávání adresy, ke streamování videa na server ve vaší síti a k odeslání vámi vybraného obrázku do vašeho počítače. Připojuje se také k Avenkin Office vaší firmy, pokud se k němu tento telefon přidal."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger dit lokale netværk til at oprette forbindelse til din egen agentgateway, AI-servere og MCP-værktøjer, til at finde selvhostede AI-servere (Ollama, LM Studio, vLLM, LocalAI), uden at du skal skrive en adresse, til at streame video til en server på dit eget netværk og til at sende et billede, du vælger, til din egen computer. Den opretter også forbindelse til dit firmas Avenkin Office, hvis denne telefon er tilsluttet et."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1695,6 +2205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa tu red local para conectarse a tu propio gateway de agentes, tus servidores de IA y tus herramientas MCP, para encontrar servidores de IA autoalojados (Ollama, LM Studio, vLLM, LocalAI) sin que tengas que escribir una dirección, para transmitir video a un servidor en tu propia red y para enviar a tu propia computadora una imagen que tú elijas. También se conecta con el Avenkin Office de tu empresa, si este teléfono se ha unido a uno."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää lähiverkkoasi yhdistääkseen omaan agenttien yhdyskäytävääsi, tekoälypalvelimiisi ja MCP-työkaluihin, löytääkseen itse ylläpidetyt tekoälypalvelimet (Ollama, LM Studio, vLLM, LocalAI) ilman, että kirjoitat osoitetta, suoratoistaakseen videota omassa verkossasi olevalle palvelimelle ja lähettääkseen valitsemasi kuvan omalle tietokoneellesi. Se yhdistää myös yrityksesi Avenkin Officeen, jos puhelin on liittynyt sellaiseen."
           }
         },
         "fr" : {
@@ -1727,6 +2243,12 @@
             "value" : "Az Avenkin a helyi hálózatot használja, hogy csatlakozzon a saját ügynökátjárójához, AI-szervereihez és MCP-eszközeihez, hogy cím beírása nélkül megtalálja a saját üzemeltetésű AI-szervereket (Ollama, LM Studio, vLLM, LocalAI), hogy videót streameljen a saját hálózatán lévő szerverre, és hogy az Ön által kiválasztott képet elküldje a saját számítógépére. A vállalata Avenkin Office rendszeréhez is csatlakozik, ha a telefon belépett ilyenbe."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan jaringan lokal Anda untuk terhubung ke gateway agen, server AI, dan alat MCP milik Anda, menemukan server AI yang di-host sendiri (Ollama, LM Studio, vLLM, LocalAI) tanpa mengetik alamat, mengalirkan video ke server di jaringan Anda sendiri, dan mengirim gambar yang Anda pilih ke komputer Anda sendiri. Avenkin juga terhubung ke Avenkin Office perusahaan Anda, jika ponsel ini sudah bergabung."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1743,6 +2265,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 사용자의 에이전트 게이트웨이, AI 서버 및 MCP 도구에 연결하고, 주소를 입력하지 않고도 자체 호스팅 AI 서버(Ollama, LM Studio, vLLM, LocalAI)를 찾고, 사용자 네트워크의 서버로 동영상을 스트리밍하고, 사용자가 선택한 사진을 사용자의 컴퓨터로 보내기 위해 로컬 네트워크를 사용합니다. 이 휴대폰이 회사의 Avenkin Office에 참여한 경우 해당 Office에도 연결합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan rangkaian setempat anda untuk bersambung ke get laluan ejen anda sendiri, pelayan AI dan alat MCP, mencari pelayan AI yang dihos sendiri (Ollama, LM Studio, vLLM, LocalAI) tanpa menaip alamat, menstrim video ke pelayan pada rangkaian anda sendiri, dan menghantar gambar pilihan anda ke komputer anda sendiri. Ia juga bersambung ke Avenkin Office syarikat anda, jika telefon ini telah menyertainya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker det lokale nettverket ditt til å koble til din egen agentgateway, KI-servere og MCP-verktøy, til å finne egne KI-servere (Ollama, LM Studio, vLLM, LocalAI) uten at du skriver inn en adresse, til å strømme video til en server på ditt eget nettverk og til å sende et bilde du velger, til din egen datamaskin. Den kobler også til firmaets Avenkin Office hvis denne telefonen er med i et."
           }
         },
         "nl" : {
@@ -1767,6 +2301,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует локальную сеть, чтобы подключаться к вашему шлюзу агентов, серверам ИИ и инструментам MCP, находить ваши собственные серверы ИИ (Ollama, LM Studio, vLLM, LocalAI) без ввода адреса, транслировать видео на сервер в вашей сети и отправлять выбранное вами изображение на ваш компьютер. Он также подключается к Avenkin Office вашей компании, если этот телефон присоединён к нему."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder ditt lokala nätverk för att ansluta till din egen agentgateway, AI-servrar och MCP-verktyg, hitta AI-servrar som du driver själv (Ollama, LM Studio, vLLM, LocalAI) utan att du skriver någon adress, strömma video till en server i ditt eget nätverk och skicka en bild som du väljer till din egen dator. Det ansluter också till företagets Avenkin Office, om telefonen har anslutits till ett."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้เครือข่ายภายในเพื่อเชื่อมต่อกับเกตเวย์เอเจนต์ เซิร์ฟเวอร์ AI และเครื่องมือ MCP ของคุณเอง เพื่อค้นหาเซิร์ฟเวอร์ AI ที่โฮสต์เอง (Ollama, LM Studio, vLLM, LocalAI) โดยไม่ต้องพิมพ์ที่อยู่ เพื่อสตรีมวิดีโอไปยังเซิร์ฟเวอร์ในเครือข่ายของคุณ และเพื่อส่งรูปภาพที่คุณเลือกไปยังคอมพิวเตอร์ของคุณเอง นอกจากนี้ยังเชื่อมต่อกับ Avenkin Office ของบริษัท หากโทรศัพท์เครื่องนี้เข้าร่วมแล้ว"
           }
         },
         "uk" : {
@@ -1811,6 +2357,12 @@
             "value" : "Avenkin používá vaši polohu na pozadí, aby vás upozornil, když dorazíte na místo, pro které jste nastavili připomínku podle polohy, nebo ho opustíte."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger din lokalitet i baggrunden til at give dig besked, når du ankommer til eller forlader et sted, du har sat en lokalitetspåmindelse for."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1833,6 +2385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa tu ubicación en segundo plano para avisarte cuando llegues a un lugar para el que configuraste un recordatorio por ubicación, o cuando salgas de él."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää sijaintiasi taustalla hälyttääkseen, kun saavut paikkaan tai lähdet paikasta, jolle olet asettanut sijaintimuistutuksen."
           }
         },
         "fr" : {
@@ -1865,6 +2423,12 @@
             "value" : "Az Avenkin a háttérben is használja a tartózkodási helyét, hogy értesítse, amikor megérkezik egy olyan helyre, amelyhez helyalapú emlékeztetőt állított be, vagy elhagyja azt."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan lokasi Anda di latar belakang untuk memberi tahu saat Anda tiba di atau meninggalkan tempat yang Anda tetapkan sebagai pengingat lokasi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1881,6 +2445,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 위치 기반 알림을 설정한 장소에 도착하거나 그 장소를 떠날 때 알려 주기 위해 백그라운드에서 위치를 사용합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan lokasi anda di latar belakang untuk memberi amaran apabila anda tiba di atau meninggalkan tempat yang anda tetapkan untuk peringatan lokasi."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker posisjonen din i bakgrunnen til å varsle deg når du ankommer eller forlater et sted du har satt en stedspåminnelse for."
           }
         },
         "nl" : {
@@ -1905,6 +2481,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует вашу геопозицию в фоновом режиме, чтобы уведомлять вас, когда вы прибываете в место, для которого задано напоминание по местоположению, или покидаете его."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder din plats i bakgrunden för att meddela dig när du kommer till eller lämnar ett ställe som du har satt en platspåminnelse för."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้ตำแหน่งที่ตั้งของคุณในเบื้องหลังเพื่อแจ้งเตือนเมื่อคุณไปถึงหรือออกจากสถานที่ที่ตั้งเตือนความจำตามตำแหน่งไว้"
           }
         },
         "uk" : {
@@ -1949,6 +2537,12 @@
             "value" : "Avenkin používá vaši polohu, aby odpovědi odpovídaly tomu, kde právě jste."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger din lokalitet til at give relevante svar ud fra, hvor du er."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1971,6 +2565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa tu ubicación para darte respuestas relevantes según el lugar donde te encuentres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää sijaintiasi antaakseen olinpaikkaasi sopivia vastauksia."
           }
         },
         "fr" : {
@@ -2003,6 +2603,12 @@
             "value" : "Az Avenkin a tartózkodási helyét arra használja, hogy az Ön helyzetéhez illő, releváns válaszokat adjon."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan lokasi Anda untuk memberikan jawaban yang relevan dengan konteks berdasarkan tempat Anda berada."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2019,6 +2625,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 현재 위치에 따라 상황에 맞는 답변을 제공하기 위해 위치를 사용합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan lokasi anda untuk memberikan jawapan yang relevan dengan konteks berdasarkan tempat anda berada."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker posisjonen din til å gi relevante svar ut fra hvor du er."
           }
         },
         "nl" : {
@@ -2043,6 +2661,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует вашу геопозицию, чтобы давать ответы с учетом того, где вы находитесь."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder din plats för att ge relevanta svar utifrån var du är."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้ตำแหน่งที่ตั้งของคุณเพื่อให้คำตอบที่เหมาะกับบริบทตามที่คุณอยู่"
           }
         },
         "uk" : {
@@ -2087,6 +2717,12 @@
             "value" : "Avenkin potřebuje přístup k mikrofonu, aby mohl naslouchat aktivačním slovům a přepisovat vaše hlasové příkazy."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin skal have adgang til mikrofonen for at lytte efter vækkeord og transskribere dine stemmekommandoer."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2109,6 +2745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin necesita acceso al micrófono para escuchar las palabras de activación y transcribir tus comandos de voz."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin tarvitsee mikrofonin käyttöoikeuden kuunnellakseen herätyssanoja ja tehdäkseen puhekomennoistasi tekstimuunnoksen."
           }
         },
         "fr" : {
@@ -2141,6 +2783,12 @@
             "value" : "Az Avenkinnek hozzá kell férnie a mikrofonhoz, hogy figyelje az ébresztő szavakat, és leírja a hangutasításait."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin memerlukan akses mikrofon untuk mendengarkan kata aktivasi dan mentranskripsi perintah suara Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2157,6 +2805,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 웨이크 워드를 듣고 음성 명령을 텍스트로 변환하기 위해 마이크 접근 권한이 필요합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin memerlukan akses mikrofon untuk mendengar kata pencetus dan mentranskripsi perintah suara anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin trenger tilgang til mikrofonen for å lytte etter vekkeord og transkribere talekommandoene dine."
           }
         },
         "nl" : {
@@ -2181,6 +2841,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin нужен доступ к микрофону, чтобы отслеживать слова активации и расшифровывать ваши голосовые команды."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin behöver tillgång till mikrofonen för att lyssna efter aktiveringsord och transkribera dina röstkommandon."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ต้องการเข้าถึงไมโครโฟนเพื่อฟังคำปลุกและถอดเสียงคำสั่งของคุณ"
           }
         },
         "uk" : {
@@ -2225,6 +2897,12 @@
             "value" : "Avenkin čte počet vašich kroků a vzdálenost chůze, aby informoval o denní aktivitě."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin læser dit skridttal og din gådistance for at rapportere daglig aktivitet."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2247,6 +2925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin lee tu conteo de pasos y la distancia que caminas para informarte sobre tu actividad diaria."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin lukee askelmääräsi ja kävelymatkasi raportoidakseen päivittäisestä aktiivisuudesta."
           }
         },
         "fr" : {
@@ -2279,6 +2963,12 @@
             "value" : "Az Avenkin beolvassa a lépésszámát és a gyalogosan megtett távolságot, hogy beszámoljon a napi aktivitásáról."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membaca jumlah langkah dan jarak berjalan kaki Anda untuk melaporkan aktivitas harian."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2295,6 +2985,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 일일 활동을 알려 드리기 위해 걸음 수와 걷기 거리를 읽습니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membaca kiraan langkah dan jarak berjalan kaki anda untuk melaporkan aktiviti harian."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin leser antall skritt og gangdistansen din for å rapportere daglig aktivitet."
           }
         },
         "nl" : {
@@ -2319,6 +3021,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin считывает количество шагов и пройденное расстояние, чтобы сообщать о вашей ежедневной активности."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin läser ditt antal steg och din gångsträcka för att rapportera daglig aktivitet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin อ่านจำนวนก้าวและระยะทางเดินของคุณเพื่อรายงานกิจกรรมประจำวัน"
           }
         },
         "uk" : {
@@ -2363,6 +3077,12 @@
             "value" : "Avenkin ukládá fotky a videa, které pořídíte, do vaší knihovny fotek."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin gemmer de fotos og videoer, du tager, i dit fotobibliotek."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2385,6 +3105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin guarda en tu fototeca las fotos y los videos que capturas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin tallentaa ottamasi kuvat ja videot kuvakirjastoosi."
           }
         },
         "fr" : {
@@ -2417,6 +3143,12 @@
             "value" : "Az Avenkin a fotótárába menti az Ön által készített fotókat és videókat."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menyimpan foto dan video yang Anda ambil ke perpustakaan foto Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2433,6 +3165,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 촬영한 사진과 동영상을 사진 라이브러리에 저장합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menyimpan foto dan video yang anda tangkap ke pustaka foto anda."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin arkiverer bildene og videoene du tar, i bildebiblioteket ditt."
           }
         },
         "nl" : {
@@ -2457,6 +3201,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin сохраняет снятые вами фото и видео в библиотеку фото."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin sparar bilder och videor som du tar i ditt bildbibliotek."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin บันทึกรูปภาพและวิดีโอที่คุณถ่ายลงคลังรูปภาพ"
           }
         },
         "uk" : {
@@ -2501,6 +3257,12 @@
             "value" : "Avenkin přistupuje k vaší knihovně fotek, aby uspořádal pořízené fotky do samostatného alba."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin får adgang til dit fotobibliotek for at samle de fotos, du tager, i et dedikeret album."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2523,6 +3285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin accede a tu fototeca para organizar las fotos que capturas en un álbum dedicado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää kuvakirjastoasi järjestääkseen ottamasi kuvat omaan albumiin."
           }
         },
         "fr" : {
@@ -2555,6 +3323,12 @@
             "value" : "Az Avenkin hozzáfér a fotótárához, hogy az Ön által készített fotókat egy külön albumba rendezze."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengakses perpustakaan foto Anda untuk menata foto yang Anda ambil ke dalam album khusus."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2571,6 +3345,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 촬영한 사진을 전용 앨범으로 정리하기 위해 사진 라이브러리에 접근합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mengakses pustaka foto anda untuk menyusun foto yang anda tangkap ke dalam album khas."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker bildebiblioteket ditt til å samle bildene du tar, i et eget album."
           }
         },
         "nl" : {
@@ -2595,6 +3381,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin обращается к библиотеке фото, чтобы упорядочивать снятые вами фото в отдельном альбоме."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder ditt bildbibliotek för att samla bilderna du tar i ett eget album."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin เข้าถึงคลังรูปภาพของคุณเพื่อจัดรูปที่คุณถ่ายไว้ในอัลบั้มเฉพาะ"
           }
         },
         "uk" : {
@@ -2639,6 +3437,12 @@
             "value" : "Avenkin vytváří a spravuje připomínky, abyste je mohli nastavovat bez použití rukou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin opretter og administrerer påmindelser, så du kan sætte dem håndfrit."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2661,6 +3465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin crea y administra recordatorios para que puedas configurarlos con manos libres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin luo ja hallitsee muistutuksia, jotta voit asettaa niitä handsfree."
           }
         },
         "fr" : {
@@ -2693,6 +3503,12 @@
             "value" : "Az Avenkin emlékeztetőket hoz létre és kezel, így kéz használata nélkül is beállíthatja őket."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membuat dan mengelola pengingat agar Anda bisa menyetelnya secara bebas genggam."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2709,6 +3525,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 핸즈프리로 미리 알림을 설정할 수 있도록 미리 알림을 생성하고 관리합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mencipta dan mengurus peringatan supaya anda boleh menetapkannya bebas tangan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin oppretter og administrerer påminnelser slik at du kan sette dem håndfritt."
           }
         },
         "nl" : {
@@ -2733,6 +3561,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin создает напоминания и управляет ими, чтобы вы могли задавать их без помощи рук."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin skapar och hanterar påminnelser så att du kan ställa in dem handsfree."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin สร้างและจัดการเตือนความจำ เพื่อให้คุณตั้งได้แบบแฮนด์ฟรี"
           }
         },
         "uk" : {
@@ -2777,6 +3617,12 @@
             "value" : "Avenkin vytváří a spravuje připomínky, abyste je mohli nastavovat bez použití rukou."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin opretter og administrerer påmindelser, så du kan sætte dem håndfrit."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2799,6 +3645,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin crea y administra recordatorios para que puedas configurarlos con manos libres."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin luo ja hallitsee muistutuksia, jotta voit asettaa niitä handsfree."
           }
         },
         "fr" : {
@@ -2831,6 +3683,12 @@
             "value" : "Az Avenkin emlékeztetőket hoz létre és kezel, így kéz használata nélkül is beállíthatja őket."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin membuat dan mengelola pengingat agar Anda bisa menyetelnya secara bebas genggam."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2847,6 +3705,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 핸즈프리로 미리 알림을 설정할 수 있도록 미리 알림을 생성하고 관리합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin mencipta dan mengurus peringatan supaya anda boleh menetapkannya bebas tangan."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin oppretter og administrerer påminnelser slik at du kan sette dem håndfritt."
           }
         },
         "nl" : {
@@ -2871,6 +3741,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin создает напоминания и управляет ими, чтобы вы могли задавать их без помощи рук."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin skapar och hanterar påminnelser så att du kan ställa in dem handsfree."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin สร้างและจัดการเตือนความจำ เพื่อให้คุณตั้งได้แบบแฮนด์ฟรี"
           }
         },
         "uk" : {
@@ -2915,6 +3797,12 @@
             "value" : "Avenkin používá rozpoznávání řeči k zachycení aktivačního slova a k přepisu vašich hlasových otázek pro asistenta AI."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruger talegenkendelse til at registrere vækkeordet og transskribere dine spørgsmål til AI-assistenten."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2937,6 +3825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin usa el reconocimiento de voz para detectar la palabra de activación y transcribir tus preguntas habladas para el asistente de IA."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin käyttää puheentunnistusta herätyssanan havaitsemiseen ja tekoälyavustajalle esittämiesi puhekysymysten tekstimuunnokseen."
           }
         },
         "fr" : {
@@ -2969,6 +3863,12 @@
             "value" : "Az Avenkin beszédfelismeréssel észleli az ébresztő szót, és leírja a szóban feltett kérdéseit az AI-asszisztens számára."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan pengenalan ucapan untuk mendeteksi kata aktivasi dan mentranskripsi pertanyaan suara Anda bagi asisten AI."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2985,6 +3885,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 웨이크 워드를 감지하고 AI 어시스턴트에게 하는 음성 질문을 텍스트로 변환하기 위해 음성 인식을 사용합니다."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin menggunakan pengecaman pertuturan untuk mengesan kata pencetus dan mentranskripsi soalan suara anda untuk pembantu AI."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin bruker talegjenkjenning til å oppdage vekkeordet og transkribere talespørsmålene dine til KI-assistenten."
           }
         },
         "nl" : {
@@ -3009,6 +3921,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin использует распознавание речи, чтобы обнаруживать слово активации и расшифровывать ваши голосовые вопросы для ИИ-ассистента."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin använder taligenkänning för att uppfatta aktiveringsordet och transkribera dina röstfrågor till AI-assistenten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ใช้การรู้จำเสียงพูดเพื่อตรวจจับคำปลุกและถอดเสียงคำถามของคุณให้ผู้ช่วย AI"
           }
         },
         "uk" : {
