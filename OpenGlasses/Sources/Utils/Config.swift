@@ -375,7 +375,12 @@ struct Config {
             // Hey-less default (D4). Three syllables of a coined word are not ordinary speech, so
             // the bare name is safe; the alternates cover the recogniser splitting it or hearing a
             // near neighbour. Seven letters is under the fuzzy floor, so these are the only cover.
-            return ["aven kin", "haven kin", "avon kin", "avenkins", "a ven kin"]
+            // People say it "a VEN-kin", "AH-ven-kin" and "AV-en-kin"; the second line on is what a
+            // recogniser wrote for those in several voices. "venkin" also covers "a venkin", which
+            // is long enough to be matched loosely and would then wake on "a vending machine".
+            return ["aven kin", "haven kin", "avon kin", "avenkins", "a ven kin",
+                    "venkin", "venken", "vemkin", "vankin", "vanken", "ven kin", "van kin",
+                    "ahvenkin", "avenken", "avonkin", "avankin", "avamkin", "evankin", "evenkin", "evemkin"]
         case "hey avenkin":
             return ["hey aven kin", "hey haven kin", "hey avon kin", "hey avenkins", "hey a ven kin"]
         // The old name's phrases stay for good: custom phrases draw on these too, so a wearer who
@@ -2360,6 +2365,35 @@ struct Config {
             if migrated { setSavedPersonas(personas) }
         }
         defaults.set(true, forKey: wakePhraseMigratedKey)
+    }
+
+    /// The alternatives earlier builds suggested for "avenkin".
+    private static let formerAvenkinAlternatives = ["aven kin", "haven kin", "avon kin", "avenkins", "a ven kin"]
+
+    /// Give a saved list of suggested alternatives the spellings added since it was saved. Choosing a
+    /// phrase, or the rename, stores the list, so a new suggestion would otherwise reach new installs
+    /// only. A list the wearer edited is theirs and is left alone. Changes nothing the second time.
+    static func refreshSuggestedWakeAlternatives() {
+        func refreshed(_ alternatives: [String], for phrase: String) -> [String]? {
+            guard phrase.lowercased() == defaultWakePhrase,
+                  alternatives.map({ $0.lowercased() }) == formerAvenkinAlternatives else { return nil }
+            return defaultAlternativesForPhrase(phrase)
+        }
+
+        if let stored = UserDefaults.standard.stringArray(forKey: "alternativeWakePhrases"),
+           let current = refreshed(stored, for: wakePhrase) {
+            setAlternativeWakePhrases(current)
+        }
+        guard let data = UserDefaults.standard.data(forKey: "savedPersonas"),
+              var personas = try? JSONDecoder().decode([Persona].self, from: data) else { return }
+        var changed = false
+        for index in personas.indices {
+            guard let current = refreshed(personas[index].alternativeWakePhrases,
+                                          for: personas[index].wakePhrase) else { continue }
+            personas[index].alternativeWakePhrases = current
+            changed = true
+        }
+        if changed { setSavedPersonas(personas) }
     }
 
     static func setSavedPersonas(_ personas: [Persona]) {

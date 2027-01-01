@@ -61,16 +61,16 @@ final class SpeechSourceTests: XCTestCase {
         XCTAssertEqual(spoken.value, ["disclosure: Connecting.", "switchNotice: Switching."])
     }
 
-    // MARK: - The 94-character line
+    // MARK: - The introduction's length
 
-    /// The line finding 7 could not name: 90 characters written, 94 as spoken, because the brand
-    /// is said "Ah-Ven-Kin A I". The `speaking` line logs the spoken form's length.
-    func testTheIntroductionIsTheNinetyFourCharacterLine() {
+    /// The line finding 7 could not name: the `speaking` line logs the spoken form's length, which
+    /// is one more than the 90 written because the brand is said "a venkin". (It was 94 then.)
+    func testTheIntroductionIsLoggedAtItsSpokenLength() {
         let line = AIDisclosureLedger.conversationIntroduction
         XCTAssertEqual(line.count, 90)
-        XCTAssertEqual(SpokenSymbolExpander.spokenForm(of: line).count, 94)
+        XCTAssertEqual(SpokenSymbolExpander.spokenForm(of: line).count, 91)
         // The launch's short cue is not it.
-        XCTAssertEqual(SpokenSymbolExpander.spokenForm(of: AIDisclosureLedger.text(for: .conversation)).count, 29)
+        XCTAssertEqual(SpokenSymbolExpander.spokenForm(of: AIDisclosureLedger.text(for: .conversation)).count, 26)
     }
 
     /// Holds the fake utterance "playing" until the test lets it end.
