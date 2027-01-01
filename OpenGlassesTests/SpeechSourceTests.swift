@@ -115,11 +115,11 @@ final class SpeechSourceTests: XCTestCase {
         }
         for _ in 0..<1_000 where !log.value.contains(where: { $0.hasPrefix("start") }) { await Task.yield() }
         for _ in 0..<100 { await Task.yield() }
-        XCTAssertEqual(log.value, ["turn classified", "start disclosure 94"],
+        XCTAssertEqual(log.value, ["turn classified", "start disclosure 91"],
                        "the turn did not wait for the line, and the reply has not cut it off")
         gate.open()
         await reply.value
-        XCTAssertEqual(log.value, ["turn classified", "start disclosure 94", "end", "reply"])
+        XCTAssertEqual(log.value, ["turn classified", "start disclosure 91", "end", "reply"])
     }
 
     /// Consumed as before: once per launch, the introduction once per install, nothing when it

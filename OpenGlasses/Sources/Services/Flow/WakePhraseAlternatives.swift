@@ -64,8 +64,9 @@ enum WakePhraseAlternatives {
     /// what the suggested alternatives used to catch by being matched loosely.
     ///
     /// Listened for whatever the saved alternatives are, so an edited list loses none of them, and
-    /// matched exactly (`mayMatchLoosely`). Nothing here is something people say: "van ken" and
-    /// "even king" are left out because "the van Ken drives" and "even King Charles" are. "venkin"
+    /// matched exactly (`mayMatchLoosely`). Almost nothing here is something people say: "van ken"
+    /// and "even king" are left out because "the van Ken drives" and "even King Charles" are, and
+    /// "even kin" and "have kin" count only at the start of an utterance (`matchesAnywhere`). "venkin"
     /// and "ven kin" also cover "a venkin" and "ah ven kin".
     private static let nameAsHeard: [String] = {
         let joined = ["ahvenkin", "avvenkin", "avenken", "avemkin", "avonkin", "avankin", "avunkin",
@@ -75,7 +76,8 @@ enum WakePhraseAlternatives {
         let coined = ["aven", "avan", "avin", "avun", "avon", "avem", "ahven", "haven", "havan",
                       "havin", "havon", "ven"]
             .flatMap { first in ["kin", "ken", "keen", "king"].map { "\(first) \($0)" } }
-        let words = ["van kin", "vin kin", "evan kin", "evin kin", "even kin", "oven kin", "heaven kin"]
+        let words = ["van kin", "vin kin", "evan kin", "evin kin", "even kin", "have kin", "oven kin",
+                     "heaven kin"]
         return joined + coined + words
     }()
 
@@ -101,17 +103,31 @@ enum WakePhraseAlternatives {
         "hey aven kin", "hey haven kin", "hey avon kin", "hey a ven kin",
     ]
 
-    /// Whether `phrase` is a spelling of the app's name.
-    static func isSpellingOfTheName(_ phrase: String) -> Bool {
-        spacedSuggestions.contains(phrase) || heardSpellings.contains(phrase)
+    /// Everyday words close enough to "aven", "haven" or "avon" to be taken for them, that people
+    /// say before "kin": "we are kin", "they're not even kin".
+    private static let wordsSaidBeforeKin: Set<String> = [
+        "an", "are", "been", "even", "ever", "gave", "given", "have", "on", "our", "over", "own",
+        "save", "saved", "seen", "seven", "taken", "than", "then", "upon", "when",
+    ]
+
+    /// Whether `phrase` is a spelling of the app's name that nobody says for any other reason, so it
+    /// needs no start of an utterance to count.
+    static func matchesAnywhere(_ phrase: String) -> Bool {
+        guard spacedSuggestions.contains(phrase) || heardSpellings.contains(phrase) else { return false }
+        let words = phrase.split(separator: " ")
+        return !(words.count == 2 && words[1] == "kin" && wordsSaidBeforeKin.contains(String(words[0])))
     }
 
-    /// Whether words ending in `lastWord` may match `phrase` loosely. A suggestion for the name keeps
+    /// Whether `words` may match `phrase` loosely. A suggestion for the name keeps
     /// its slack only while the last word is right: the space takes it over the length that earns a
     /// loose match, and "aven kin" is then two letters from "even in", "a ven kin" two from "a van
-    /// in". With "kin" heard, the rest may still be misheard. Any other phrase is unaffected.
-    static func mayMatchLoosely(_ phrase: String, lastWord: String?) -> Bool {
-        if spacedSuggestions.contains(phrase) { return lastWord == "kin" }
+    /// in". With "kin" heard, the rest may still be misheard, but not as an everyday word. Any other
+    /// phrase is unaffected.
+    static func mayMatchLoosely(_ phrase: String, words: ArraySlice<String>) -> Bool {
+        if spacedSuggestions.contains(phrase) {
+            guard words.last == "kin", let before = words.dropLast().last else { return false }
+            return !wordsSaidBeforeKin.contains(before)
+        }
         return !heardSpellings.contains(phrase)
     }
 

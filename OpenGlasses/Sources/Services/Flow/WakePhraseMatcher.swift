@@ -160,7 +160,7 @@ enum WakePhraseMatcher {
                     exact.append(LocatedMatch(match: Match(primary: candidate.primary, kind: .exact,
                                                            distance: 0), range: range, tail: ""))
                 } else if threshold > 0,
-                          WakePhraseAlternatives.mayMatchLoosely(phrase, lastWord: tokens[range].last) {
+                          WakePhraseAlternatives.mayMatchLoosely(phrase, words: tokens[range]) {
                     let distance = levenshteinDistance(tokens[range].joined(separator: " "), phrase)
                     guard distance <= threshold else { continue }
                     fuzzy.append(LocatedMatch(match: Match(primary: candidate.primary, kind: .fuzzy,
@@ -263,7 +263,7 @@ enum WakePhraseMatcher {
 
             for start in 0...(tokens.count - windowSize)
             where (!candidate.startOnly || allowedStarts.contains(start))
-                && WakePhraseAlternatives.mayMatchLoosely(phrase, lastWord: tokens[start + windowSize - 1]) {
+                && WakePhraseAlternatives.mayMatchLoosely(phrase, words: tokens[start..<(start + windowSize)]) {
                 let window = tokens[start..<(start + windowSize)].joined(separator: " ")
                 let distance = levenshteinDistance(window, phrase)
                 if distance <= threshold && distance > 0 {

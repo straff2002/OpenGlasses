@@ -10653,10 +10653,10 @@ class AppState: ObservableObject, AppStateProtocol {
         }
     }
 
-    func handleTranscription(_ recognized: String) async {
+    func handleTranscription(_ transcript: String) async {
         // The dictation engines correct their own; words that interrupt an answer come straight
         // from the wake listener.
-        let transcript = RecognizedBrandName.correctedForWearer(recognized)
+        let transcript = RecognizedBrandName.correctedForWearer(transcript)
         // Plan GE: the wearer is here, and hears what the network does next.
         if !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             recentConversation.wearerSpoke(at: Date())

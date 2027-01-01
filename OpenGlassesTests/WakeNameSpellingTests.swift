@@ -15,7 +15,7 @@ final class WakeNameSpellingTests: XCTestCase {
 
     private let heardAsTheName = [
         "avenkin", "a venkin", "venkin", "a venken", "ahvenkin", "ah ven kin", "ah, van kin", "aven kin",
-        "avan kin", "avin kin", "evan kin", "even kin", "avon ken", "aven keen", "haven king", "avonkin",
+        "avan kin", "avin kin", "evan kin", "avon ken", "aven keen", "haven king", "avonkin",
         "avankin", "evankin", "evenkin", "ovenkin", "avenkins", "avim kin", "ivan kin", "a ben kin",
     ]
 
@@ -28,6 +28,24 @@ final class WakeNameSpellingTests: XCTestCase {
             let said = "hey \(name) what's the time"
             XCTAssertEqual(WakePhraseMatcher.match(transcript: said, candidates: candidates("hey avenkin")),
                            "hey avenkin", said)
+        }
+    }
+
+    /// People say "even kin" and "have kin", so those count only where a request starts.
+    func testTheSpellingsPeopleAlsoSayCountOnlyAtTheStart() {
+        for name in ["even kin", "have kin"] {
+            for said in ["\(name) what's the time", "hey \(name) what's the time"] {
+                XCTAssertEqual(WakePhraseMatcher.match(transcript: said, candidates: candidates("avenkin")),
+                               "avenkin", said)
+            }
+            XCTAssertEqual(WakePhraseMatcher.match(transcript: "hey \(name) stop", candidates: candidates("hey avenkin")),
+                           "hey avenkin", name)
+        }
+        for said in ["they're not even kin", "are they even kin or just friends", "we are kin", "we have kin in town",
+                     "they have kin up north", "we've been kin for years", "her own kin", "he told his next of kin"] {
+            for phrase in ["avenkin", "hey avenkin"] {
+                XCTAssertNil(WakePhraseMatcher.match(transcript: said, candidates: candidates(phrase)), "\(phrase): \(said)")
+            }
         }
     }
 
@@ -52,7 +70,7 @@ final class WakeNameSpellingTests: XCTestCase {
 
     func testAnotherPhraseKeepsItsSlackAndGainsNothing() {
         XCTAssertEqual(WakePhraseAlternatives.heardSpellings(for: "hey claude"), [])
-        XCTAssertTrue(WakePhraseAlternatives.mayMatchLoosely("hey claude", lastWord: "cloud"))
+        XCTAssertTrue(WakePhraseAlternatives.mayMatchLoosely("hey claude", words: ["hey", "cloud"]))
         XCTAssertEqual(WakePhraseMatcher.match(transcript: "small three stop", candidates: candidates(
             "avenkin", alternatives: ["small tree"])), "avenkin", "one a wearer typed for the name")
     }
