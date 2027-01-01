@@ -112,7 +112,7 @@ enum DraftCloudTransport {
         default:
             let choices = json["choices"] as? [[String: Any]] ?? []
             guard let message = choices.first?["message"] as? [String: Any],
-                  let content = message["content"] as? String, !content.isEmpty else {
+                  let content = ChatMessageContent.text(message["content"]), !content.isEmpty else {
                 throw DraftCloudTransportError.unreadableReply
             }
             return content

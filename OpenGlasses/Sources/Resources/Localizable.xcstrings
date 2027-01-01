@@ -574317,132 +574317,132 @@
         }
       }
     },
-    "Get your API key at admin.mistral.ai — default model mistral-medium-latest (Mistral Medium, multimodal vision)" : {
+    "Get your API key at admin.mistral.ai — default model mistral-5-flash (Mistral 5 Flash, multimodal vision)" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "احصل على مفتاح API من admin.mistral.ai — النموذج الافتراضي mistral-medium-latest (Mistral Medium، رؤية متعددة الوسائط)"
+            "value" : "احصل على مفتاح API من admin.mistral.ai — النموذج الافتراضي mistral-5-flash (Mistral 5 Flash، رؤية متعددة الوسائط)"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klíč API získáte na admin.mistral.ai – výchozí model mistral-medium-latest (Mistral Medium, multimodální práce s obrazem)"
+            "value" : "Klíč API získáte na admin.mistral.ai – výchozí model mistral-5-flash (Mistral 5 Flash, multimodální práce s obrazem)"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hol dir deinen API-Schlüssel auf admin.mistral.ai – Standardmodell mistral-medium-latest (Mistral Medium, multimodal, versteht Bilder)"
+            "value" : "Hol dir deinen API-Schlüssel auf admin.mistral.ai – Standardmodell mistral-5-flash (Mistral 5 Flash, multimodal, versteht Bilder)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtén tu clave de API en admin.mistral.ai; modelo predeterminado mistral-medium-latest (Mistral Medium, visión multimodal)"
+            "value" : "Obtén tu clave de API en admin.mistral.ai; modelo predeterminado mistral-5-flash (Mistral 5 Flash, visión multimodal)"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtén tu clave de API en admin.mistral.ai; modelo predeterminado mistral-medium-latest (Mistral Medium, visión multimodal)"
+            "value" : "Obtén tu clave de API en admin.mistral.ai; modelo predeterminado mistral-5-flash (Mistral 5 Flash, visión multimodal)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenez votre clé API sur admin.mistral.ai — modèle par défaut mistral-medium-latest (Mistral Medium, vision multimodale)"
+            "value" : "Obtenez votre clé API sur admin.mistral.ai — modèle par défaut mistral-5-flash (Mistral 5 Flash, vision multimodale)"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenez votre clé API sur admin.mistral.ai — modèle par défaut mistral-medium-latest (Mistral Medium, vision multimodale)"
+            "value" : "Obtenez votre clé API sur admin.mistral.ai — modèle par défaut mistral-5-flash (Mistral 5 Flash, vision multimodale)"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "קבל את מפתח ה-API שלך ב-admin.mistral.ai — מודל ברירת המחדל mistral-medium-latest (Mistral Medium, ראייה מולטימודלית)"
+            "value" : "קבל את מפתח ה-API שלך ב-admin.mistral.ai — מודל ברירת המחדל mistral-5-flash (Mistral 5 Flash, ראייה מולטימודלית)"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अपनी API कुंजी admin.mistral.ai से पाएँ – डिफ़ॉल्ट मॉडल mistral-medium-latest (Mistral Medium, मल्टीमोडल विज़न)"
+            "value" : "अपनी API कुंजी admin.mistral.ai से पाएँ – डिफ़ॉल्ट मॉडल mistral-5-flash (Mistral 5 Flash, मल्टीमोडल विज़न)"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szerezze be az API-kulcsát az admin.mistral.ai oldalon — alapértelmezett modell: mistral-medium-latest (Mistral Medium, multimodális látás)"
+            "value" : "Szerezze be az API-kulcsát az admin.mistral.ai oldalon — alapértelmezett modell: mistral-5-flash (Mistral 5 Flash, multimodális látás)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ottieni la tua chiave API su admin.mistral.ai: modello predefinito mistral-medium-latest (Mistral Medium, visione multimodale)"
+            "value" : "Ottieni la tua chiave API su admin.mistral.ai: modello predefinito mistral-5-flash (Mistral 5 Flash, visione multimodale)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "APIキーは admin.mistral.ai で取得できます — デフォルトモデルは mistral-medium-latest（Mistral Medium、マルチモーダルビジョン）"
+            "value" : "APIキーは admin.mistral.ai で取得できます — デフォルトモデルは mistral-5-flash（Mistral 5 Flash、マルチモーダルビジョン）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "admin.mistral.ai에서 API 키를 받으세요 — 기본 모델 mistral-medium-latest (Mistral Medium, 멀티모달 비전)"
+            "value" : "admin.mistral.ai에서 API 키를 받으세요 — 기본 모델 mistral-5-flash (Mistral 5 Flash, 멀티모달 비전)"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haal uw API-sleutel op via admin.mistral.ai — standaardmodel mistral-medium-latest (Mistral Medium, multimodaal beeld)"
+            "value" : "Haal uw API-sleutel op via admin.mistral.ai — standaardmodel mistral-5-flash (Mistral 5 Flash, multimodaal beeld)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klucz API uzyskasz na admin.mistral.ai – domyślny model mistral-medium-latest (Mistral Medium, multimodalny, rozumie obraz)"
+            "value" : "Klucz API uzyskasz na admin.mistral.ai – domyślny model mistral-5-flash (Mistral 5 Flash, multimodalny, rozumie obraz)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenha sua chave de API em admin.mistral.ai — modelo padrão mistral-medium-latest (Mistral Medium, visão multimodal)"
+            "value" : "Obtenha sua chave de API em admin.mistral.ai — modelo padrão mistral-5-flash (Mistral 5 Flash, visão multimodal)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Получите ключ API на admin.mistral.ai — модель по умолчанию mistral-medium-latest (Mistral Medium, мультимодальное зрение)"
+            "value" : "Получите ключ API на admin.mistral.ai — модель по умолчанию mistral-5-flash (Mistral 5 Flash, мультимодальное зрение)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отримайте ключ API на admin.mistral.ai — типова модель mistral-medium-latest (Mistral Medium, мультимодальний зір)"
+            "value" : "Отримайте ключ API на admin.mistral.ai — типова модель mistral-5-flash (Mistral 5 Flash, мультимодальний зір)"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اپنی API کلید admin.mistral.ai پر حاصل کریں — ڈیفالٹ ماڈل mistral-medium-latest (Mistral Medium، ملٹی موڈل وژن)"
+            "value" : "اپنی API کلید admin.mistral.ai پر حاصل کریں — ڈیفالٹ ماڈل mistral-5-flash (Mistral 5 Flash، ملٹی موڈل وژن)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 admin.mistral.ai 获取你的 API 密钥 — 默认模型 mistral-medium-latest（Mistral Medium，多模态视觉）"
+            "value" : "在 admin.mistral.ai 获取你的 API 密钥 — 默认模型 mistral-5-flash（Mistral 5 Flash，多模态视觉）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請到 admin.mistral.ai 取得你的 API 金鑰 — 預設模型為 mistral-medium-latest（Mistral Medium，多模態視覺）"
+            "value" : "請到 admin.mistral.ai 取得你的 API 金鑰 — 預設模型為 mistral-5-flash（Mistral 5 Flash，多模態視覺）"
           }
         }
       }

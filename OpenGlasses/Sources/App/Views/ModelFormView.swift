@@ -630,7 +630,7 @@ struct ModelFormView: View {
         case .geminiVertex: return String(localized: "Sign in with your Google account — Gemini on your own GCP project via Vertex AI, no API key. Needs a GCP iOS OAuth client ID and project ID (console.cloud.google.com). Gemini Live mode still uses the AI Studio key provider.")
         case .groq: return String(localized: "Get your API key at console.groq.com")
         case .deepseek: return String(localized: "Get your API key at platform.deepseek.com — default model deepseek-flash (V4.1 Flash, multimodal vision)")
-        case .mistral: return String(localized: "Get your API key at admin.mistral.ai — default model mistral-medium-latest (Mistral Medium, multimodal vision)")
+        case .mistral: return String(localized: "Get your API key at admin.mistral.ai — default model mistral-5-flash (Mistral 5 Flash, multimodal vision)")
         case .zai: return String(localized: "Z.ai subscription — OpenAI-compatible API")
         case .qwen: return String(localized: "Coding Plan subscription — coding-intl.dashscope.aliyuncs.com")
         case .minimax: return String(localized: "MiniMax subscription — platform.minimaxi.com")

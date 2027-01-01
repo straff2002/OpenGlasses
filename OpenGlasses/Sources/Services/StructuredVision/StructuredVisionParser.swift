@@ -38,7 +38,7 @@ enum StructuredVisionParser {
            let obj = AssessmentJSON.object(fromText: args) {
             return obj
         }
-        if let text = message["content"] as? String { return AssessmentJSON.object(fromText: text) }
+        if let text = ChatMessageContent.text(message["content"]) { return AssessmentJSON.object(fromText: text) }
         return nil
     }
 

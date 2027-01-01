@@ -161,7 +161,8 @@ struct ModelConfig: Codable, Identifiable, Equatable {
 
     /// Mistral model IDs its docs mark as taking image input: the vision guide's list (Large 3,
     /// Medium 3.1, Small 3.2, Ministral 3 3B/8B/14B), plus Medium 3.5 and Small 4, which their
-    /// model cards and announcements describe as multimodal. Each ID is spelled exactly as a model
+    /// model cards and announcements describe as multimodal, and Mistral 5 Nano and Flash (model
+    /// pages, read 2027-01-01). Each ID is spelled exactly as a model
     /// card lists it, `-latest` aliases included. The dated names in the docs' page addresses
     /// (`mistral-medium-3-5-26-04`) are not API model IDs, so they are left out. An exact-match
     /// list, not a family substring: the same family names cover older text-only snapshots
@@ -169,6 +170,7 @@ struct ModelConfig: Codable, Identifiable, Equatable {
     /// moderation and embedding models don't take chat images at all. A model missing here can
     /// still be switched on per config.
     static let mistralVisionModels: Set<String> = [
+        "mistral-5-flash", "mistral-5-0-flash", "mistral-5-nano", "mistral-5-0-nano",
         "mistral-large-2512", "mistral-large-latest",
         "mistral-medium-3-5", "mistral-medium-3", "mistral-medium-latest", "mistral-medium-2508",
         "mistral-small-2603", "mistral-small-latest", "mistral-small-2506",

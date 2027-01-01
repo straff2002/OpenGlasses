@@ -165,7 +165,7 @@ final class ModelFetcherTests: XCTestCase {
     func testMistralProviderDefaults() {
         let config = ModelConfig.defaultConfig(for: .mistral)
         XCTAssertEqual(config.baseURL, "https://api.mistral.ai/v1/chat/completions")
-        XCTAssertEqual(config.model, "mistral-medium-latest")
+        XCTAssertEqual(config.model, "mistral-5-flash")
         XCTAssertEqual(LLMProvider.mistral.rawValue, "mistral")
         XCTAssertEqual(LLMProvider.mistral.displayName, "Mistral AI")
         XCTAssertTrue(LLMProvider.mistral.isOpenAICompatible)
@@ -282,7 +282,8 @@ final class ModelFetcherTests: XCTestCase {
 
     func testInferredVisionMistralHeuristic() {
         // Documented image-input models and their aliases.
-        for model in ["mistral-medium-latest", "mistral-medium-3-5", "mistral-medium-2508",
+        for model in ["mistral-5-flash", "mistral-5-0-flash", "mistral-5-nano", "mistral-5-0-nano",
+                      "mistral-medium-latest", "mistral-medium-3-5", "mistral-medium-2508",
                       "mistral-large-latest", "mistral-large-2512",
                       "mistral-small-latest", "mistral-small-2603", "mistral-small-2506",
                       "ministral-3b-2512", "ministral-8b-latest", "ministral-14b-2512",
