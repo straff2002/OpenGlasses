@@ -294,6 +294,8 @@ struct OpenGlassesApp: App {
         FieldAssistEntitlement.removeLegacyPreferenceKeys()
         // Carry the retired global small-context switch onto the saved cloud models it applied to.
         Config.migrateSmallContextToPerModelIfNeeded()
+        // Mistral retires Medium on 30 April 2027: move saved ones to Mistral 5 Flash, once.
+        Config.moveMistralMediumToFlashIfNeeded()
         // Carry the assistant's default name across the rename to Avenkin (Plan FY F2): a persona or
         // preference still holding the old default takes the new one. Once, behind a flag; a name
         // the wearer chose is never touched.

@@ -1100,7 +1100,7 @@ enum PrivacyLog {
     }
 
     /// A one-time move of stored configuration. Never what moved — only that it did.
-    enum ConfigMigration: String { case providerSecrets, gatewayConfig }
+    enum ConfigMigration: String { case providerSecrets, gatewayConfig, mistralMedium }
     enum MigrationOutcome: String { case completed, deferred }
 
     @discardableResult

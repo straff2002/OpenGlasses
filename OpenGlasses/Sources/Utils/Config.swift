@@ -4293,6 +4293,32 @@ struct Config {
         llmImageLightweightPromptEnabled = false
     }
 
+    /// Move saved Mistral Medium models to Mistral 5 Flash (`MistralMediumRetirement`), once.
+    /// Returns false, to be tried again next launch, when the saved list or the company's enrolment
+    /// can't be read, or the moved list can't be stored.
+    @discardableResult
+    static func moveMistralMediumToFlashIfNeeded(
+        in defaults: UserDefaults = .standard,
+        company: () -> OrgEnrolmentRecord? = OrgProfileManager.loadStoredRecord
+    ) -> Bool {
+        guard MistralMediumRetirement.isDue(in: defaults) else { return true }
+        let record = company()
+        // An enrolment that is stored but won't decode may own one of these models.
+        guard record != nil || defaults.data(forKey: OrgProfileManager.recordKey) == nil else { return false }
+        let saved = loadSavedModels()
+        guard saved.source == .stored else { return false }
+        var models = saved.models
+        if MistralMediumRetirement.move(&models, companyModelID: record?.modelConfigId) {
+            guard setSavedModels(models) else {
+                PrivacyLog.configMigration(.mistralMedium, .deferred)
+                return false
+            }
+            PrivacyLog.configMigration(.mistralMedium, .completed)
+        }
+        MistralMediumRetirement.markDone(in: defaults)
+        return true
+    }
+
     // MARK: - Perplexity Search
 
     /// Perplexity API key. Stored in the Keychain (see `KeychainService`).

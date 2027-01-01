@@ -147,6 +147,26 @@ final class KeychainReadFailureTests: XCTestCase {
         XCTAssertTrue(Config.migrateRealtimeModelsIfNeeded(), "The migration did not run once the list could be read")
     }
 
+    func testTheMistralMediumMoveWaitsForAListItCanReadAndStore() throws {
+        savedDefaults[MistralMediumRetirement.doneKey] = UserDefaults.standard.object(forKey: MistralMediumRetirement.doneKey)
+        UserDefaults.standard.removeObject(forKey: MistralMediumRetirement.doneKey)
+        var medium = ModelConfig.defaultConfig(for: .mistral)
+        medium.model = "mistral-medium-latest"
+        let stored = try store([medium, Config.appleIntelligenceDefault])
+
+        keychain.unreadable = [modelsKey]
+        XCTAssertFalse(Config.moveMistralMediumToFlashIfNeeded(company: { nil }))
+        keychain.unlock()
+        keychain.writeStatus = errSecInteractionNotAllowed
+        XCTAssertFalse(Config.moveMistralMediumToFlashIfNeeded(company: { nil }))
+        XCTAssertEqual(keychain.item(modelsKey), stored)
+        XCTAssertTrue(MistralMediumRetirement.isDue(in: .standard), "Marked done with nothing stored")
+
+        keychain.unlock()
+        XCTAssertTrue(Config.moveMistralMediumToFlashIfNeeded(company: { nil }))
+        XCTAssertEqual(Config.savedModels.first?.model, "mistral-5-flash")
+    }
+
     // MARK: - The watch observer
 
     /// Working out the tiles posts the change that asks for them again, as a setting written on
