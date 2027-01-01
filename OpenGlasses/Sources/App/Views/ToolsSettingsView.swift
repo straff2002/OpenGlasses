@@ -13,7 +13,7 @@ struct ToolsSettingsView: View {
     @ObservedObject private var adminGate = AdminGate.shared
 
     private var allTools: [(name: String, displayName: String, description: String, params: [String: Any])] {
-        appState.nativeToolRouter.registry.allTools
+        appState.nativeToolRouter.registry.listedTools
             // Plan IU: `lookup_tools` is infrastructure for on-demand definitions, not a tool to
             // switch off — turning it off would leave the model unable to reach the rest.
             .filter { $0.name != ToolLookupTool.toolName }

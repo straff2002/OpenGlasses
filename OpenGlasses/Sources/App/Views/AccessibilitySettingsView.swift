@@ -69,6 +69,9 @@ struct AccessibilitySettingsView: View {
                     // grow under their thumb, and on the app's own accessibility screen of all
                     // places, that must not be the sighted-only affordance.
                     .onChange(of: enabled) { _, on in
+                        // The walking guidance tool goes with the switch, and it is the only way to
+                        // ask for guidance to stop.
+                        if !on { NavigationAssistService.shared.stop() }
                         SessionAnnouncer.say(on ? String(localized: "Reading accessibility on. More settings added below.")
                                                 : String(localized: "Reading accessibility off. Its settings are hidden."))
                     }

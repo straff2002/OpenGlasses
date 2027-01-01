@@ -375,6 +375,14 @@ struct RecordedSessionDetailView: View {
 
     private var canTranscribe: Bool { session.state != .transcribing }
 
+    /// The download that would let this recording be transcribed on the phone, where there is one.
+    private var missingLanguageModel: TinyASRModelBundle? {
+        guard canTranscribe, session.state != .done,
+              let bundle = TinyASRModelBundle.bundle(for: SpeechLocaleResolver.current),
+              !TinyASRModelStore(bundle: bundle).isModelPresent else { return nil }
+        return bundle
+    }
+
     private struct NumberedLine: Identifiable {
         let id: Int
         let line: RecordedLine
@@ -471,6 +479,10 @@ struct RecordedSessionDetailView: View {
                     ShareLink(item: session.transcript) {
                         Label("Share Transcript", systemImage: "square.and.arrow.up")
                     }
+                }
+
+                if let bundle = missingLanguageModel {
+                    RecordingLanguageModelRow(bundle: bundle) { controller.transcribeAgain(session) }
                 }
 
                 if canTranscribe {

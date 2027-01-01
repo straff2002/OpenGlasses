@@ -4,7 +4,7 @@ import Foundation
 /// Gated by the Accessibility tier. The loop lives in `NavigationAssistService` (deps configured by
 /// AppState).
 @MainActor
-final class NavigationAssistTool: NativeTool {
+final class NavigationAssistTool: NativeTool, AccessibilityTierTool {
     let name = "navigation_assist"
     let description = """
     Spoken walking guidance for low-vision users: periodically describes hazards and landmarks \

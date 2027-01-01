@@ -1,0 +1,9 @@
+# Pins for the vendored TinyASR iOS framework (Plan PX). `key=value`, `#` comments ignored, the same
+# shape as Vendor/NeuTTS/REVISION. Read by Scripts/build-tinyasr-framework.sh and
+# Scripts/generate-sbom.sh. The framework is committed; SHA256SUMS lists its files.
+
+tinyasr_version=0.1.0
+tinyasr_commit=388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454
+tinyasr_license=Apache-2.0
+tinyasr_repository=https://github.com/dkaraush/tinyasr
+rust_version=1.95.0
