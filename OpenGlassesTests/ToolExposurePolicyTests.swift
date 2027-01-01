@@ -403,6 +403,17 @@ final class ToolExposurePolicyTests: XCTestCase {
         XCTAssertTrue(AppleRemindersTool().description.contains("keep_asking"))
     }
 
+    /// Nor does "what did she say?", so once a notification has been said its tool is declared.
+    func testANotificationJustSaidHasItsToolDeclared() {
+        let name = SpokenNotificationTool.toolName
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false).contains(name))
+        XCTAssertTrue(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, notificationHeard: true)
+            .contains(name))
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: true, accessibilityMode: false, vaultOnly: true,
+                                              notificationHeard: true).contains(name),
+                       "a job held to its own manuals still seals it")
+    }
+
     func testTheOnDemandBlockIsSmallerThanTheSchemasItReplaces() {
         let registry = NativeToolRegistry(locationService: LocationService())
         let block = SystemPromptBuilder.onDemandToolGuide(

@@ -908,7 +908,7 @@ Still owed for it, on a phone:
 - iOS 26, where the screen says to run it by hand.
 
 **Read Notifications, as built (2026-12-30).** When a notification arrives from an app the wearer chose, Avenkin
-says it in the glasses or headphones. No model is involved. It is under Automation & Agents, beside Email and Message
+says it in the glasses or headphones. No model is involved in saying it. It is under Automation & Agents, beside Email and Message
 Checks, and needs no switch (Plan PL, 2026-12-31; it was built under Agentic Features, where it showed only
 with Agent Mode on). It is neither in the catalogue nor a tool.
 `Scripts/make-shortcut-notifications.py` makes the Shortcut. It hands the words, on one line, and the app's name
@@ -920,7 +920,8 @@ yet. It works when any of them comes empty.
 Avenkin refuses codes a second time, puts the app's name first when it has one, cuts the line to 300 characters
 and drops the same line within 30 seconds. It then says it or stays silent. It never posts, because the phone
 already shows the notification, and never fails, because Shortcuts would report each failure. The voice is always
-one on the phone, so the words never go to a voice service. They are not stored or logged. Before iOS 27 the
+one on the phone, so the words never go to a voice service. They are not stored or logged; the wearer can choose to have the last
+few held in memory ("Asking about one"). Before iOS 27 the
 screen says it needs iOS 27, with no Add.
 
 **Said with Avenkin in the background (2026-12-31).** On a phone that day, a real notification's words and its
@@ -958,8 +959,28 @@ waiting on is looked for in the words as they pass, and only that it was found, 
 [JO](JO-watchers.md)). A repeat is not recorded, and neither is a
 notification that came without its app's name.
 
+**Asking about one (2027-01-01).** "What did she say?" got no answer, because the assistant was never told that
+anything had been read out. A switch on the screen, Answer Questions About Them, off until the wearer turns it on,
+changes that. While it is on, the last five lines said are held in memory for five minutes (`SpokenNotifications`),
+and never stored or logged. While there is one, the assistant has a tool for it (`spoken_notification`), whose
+definition says that a notification was read aloud and nothing of what it said, nor from which app. The words go to
+the model only when it calls the tool, which it is told to do only when the wearer's words may be about the notification. They are framed
+as somebody else's text, and the private-words check covers them. A call that comes too late is refused, and never
+passed to a tool server or the gateway. Switching the switch or the app off, or removing the app, drops what is
+held. It is off under Medical Compliance and in a job held to its own manuals. The small models that run on the
+phone are not given the tool.
+
+**Answering a result Avenkin gave by itself (2027-01-01).** When a scheduled task's result was said outside a live
+session, the microphone opened for a reply but the model had never seen the result, so "yes, do that" meant nothing
+to it. Each one said aloud now waits up to five minutes (`SpokenResults`), and the next turn puts it in the conversation
+once that conversation is settled, because a turn after a quiet gap starts a new one. What came from the gateway is
+framed as somebody else's text.
+
 Still owed for it, on a phone:
 
+- with Answer Questions About Them on: "what did she say?" and "reply to that" after a real message, that an unrelated
+  question doesn't bring it up, and that five minutes later it is gone;
+- a scheduled task that ends in a question, answered "yes, do that" after the phone has been quiet for a while;
 - a real notification with Avenkin in the background and not listening: that it is heard in the glasses, that
   music comes back to full volume after, and the same with the phone locked and with Avenkin closed;
 - a podcast playing, the phone locked and Avenkin listening: that the podcast stops for a notification, a reminder and
