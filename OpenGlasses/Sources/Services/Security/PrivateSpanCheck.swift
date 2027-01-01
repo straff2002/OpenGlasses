@@ -81,6 +81,8 @@ enum PrivateSpanCheck {
         "document_knowledge": .documents,
         "lookup_contact": .contacts,
         "calendar": .calendar,
+        // When the wearer is at work, and so away from home.
+        "shifts": .calendar,
         "reminder": .reminders,
         "keep_asking": .reminders,
         // What the wearer waits for, and the calendar entry or reminder it was found in.

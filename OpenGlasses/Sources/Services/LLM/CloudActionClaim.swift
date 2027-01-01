@@ -49,7 +49,7 @@ enum CloudActionClaim {
                 return ToolEffectClassifier.messagingTools
                     .union(["code_agent", "send_picture", "ring", "medical_export"])
             case .reminder, .timer, .alarm:
-                return ["reminder", "set_timer", "set_alarm", "calendar", "geofence", "car_reminder", "keep_asking", "watch", "contextual_note",
+                return ["reminder", "set_timer", "set_alarm", "calendar", "geofence", "car_reminder", "keep_asking", "watch", "shifts", "contextual_note",
                         "parking", "pomodoro", "goals", "manage_schedule", "smart_home", "home_assistant"]
             }
         }
@@ -119,6 +119,8 @@ enum CloudActionClaim {
                         "None of them has", "Which one? Nothing was changed", "Not removed", "Unknown action"],
         "watch": ["Not set", "Not changed", "The list of what", "Nothing is being watched", "Nothing watched has",
                   "Which one? Nothing was changed", "Unknown action"],
+        "shifts": ["Nothing was changed", "Nothing needed changing", "No shifts are set", "The user's shifts can't",
+                   "Those are already", "The user wasn't asked", "Unknown action"],
         "set_timer": ["Missing timer duration", "Timer must be"],
         "set_alarm": ["No time provided", "Couldn't parse time", "Couldn't set", "Nothing was cancelled", "No alarms to cancel"],
     ]

@@ -194,6 +194,8 @@ enum RowIdentityRoster {
             .init(.distinct, #"SettingsHubRowScreen children with devices and display removed (DisplaySettingsPlacement.swift:62)"#),
         #"SettingsView.swift|providers|\.provider"#:
             .init(.deduplicated, #"providers deduped on llmProvider via a seen Set (SettingsView.swift:465)"#),
+        #"ShiftsSettingsView.swift|ShiftsScreenModel.leads(including: plan.briefingLeadMinutes)|\.self"#:
+            .init(.picker, #"Briefing before a shift Picker options; a sorted Set of minutes (ShiftsScreenModel.swift:104)"#),
         #"SiriExposureView.swift|availableToolNames|\.self"#:
             .init(.picker, #"Tool Picker; names of registry tools, stored in a dictionary keyed by name (NativeToolRegistry.swift:424)"#),
         #"SiriExposureView.swift|customToolNames|\.self"#:

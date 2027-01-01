@@ -47,6 +47,7 @@ final class ApprovalReversibilityTests: XCTestCase {
     func testDeletingIsIrreversible() {
         assert(.irreversible, "my_memory", ["action": "forget"])
         assert(.irreversible, "contextual_note", ["action": "delete"])
+        for action in ["set", "clear"] { assert(.irreversible, "shifts", ["action": action]) }
         assert(.irreversible, "project_note", ["action": "clear"])
         for action in ["delete", "cancel", "move", "update", "undo"] {
             assert(.irreversible, "calendar", ["action": action, "search": "review"])
@@ -63,6 +64,7 @@ final class ApprovalReversibilityTests: XCTestCase {
         assert(.reversible, "music_control", ["action": "pause"])
         assert(.reversible, "save_note", ["content": "filter 20x25"])
         assert(.reversible, "contextual_note", ["action": "save"])
+        for action in ["change", "swap"] { assert(.reversible, "shifts", ["action": action]) }
         assert(.reversible, "reminder", ["action": "create"])
         assert(.reversible, "calendar", ["action": "create"])
         assert(.reversible, "keep_asking", ["action": "add"])

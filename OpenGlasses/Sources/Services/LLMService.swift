@@ -1148,6 +1148,7 @@ class LLMService: ObservableObject {
                                tourActive: ProjectContextService.shared.tourActive,
                                agentReady: agentReady,
                                keepsAsking: !KeepAskingService.shared.store.reminders.isEmpty,
+                               worksShifts: ShiftStore.shared.hasPattern,
                                notificationHeard: !SpokenNotifications.shared.recent.isEmpty)
     }
 

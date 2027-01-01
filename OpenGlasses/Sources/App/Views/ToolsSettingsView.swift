@@ -80,6 +80,7 @@ struct ToolsSettingsView: View {
             "keep_asking": String(localized: "Keep Asking"),
             "watch": String(localized: "Watching"),
             "spoken_notification": String(localized: "Notifications Read Aloud"),
+            "shifts": String(localized: "Shifts"),
             "tour": String(localized: "Tour"),
             "send_via": String(localized: "Multi-Channel Message"),
             "meeting_summary": String(localized: "Meeting Summary"),

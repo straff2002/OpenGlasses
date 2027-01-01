@@ -3654,6 +3654,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 guard self.activeLiveInjector == nil else { return }
                 // Plan GV: waiting on the user's phone photo is not the tool being slow.
                 guard self.phonePhotos.pending == nil else { return }
+                // Nor is waiting on their answer, which this would talk over.
+                guard self.toolConfirmationCoordinator.pending == nil else { return }
                 await self.speechService.speak(AsyncDeliveryPhrasing.directModeStillWorking(elapsedSeconds: elapsed), source: .progress)
             }
         }
@@ -3778,6 +3780,18 @@ class AppState: ObservableObject, AppStateProtocol {
                     toolName: "calendar", summary: question.text, alwaysOptions: [always],
                     answerWithin: question.answerWithin)
             }
+        }
+
+        // A shift pattern is saved, and removed, only after the wearer has heard it and said yes.
+        if var shiftsTool = nativeToolRegistry.tool(named: "shifts") as? ShiftsTool {
+            shiftsTool.confirm = { [weak self] question in
+                guard let self else { return .declined }
+                return await self.toolConfirmationCoordinator.requestConfirmation(
+                    toolName: "shifts", summary: question.text, spokenPrompt: question.spoken,
+                    reversibility: question.losesShifts ? .irreversible : .reversible,
+                    answerWithin: question.answerWithin)
+            }
+            nativeToolRegistry.register(shiftsTool)
         }
 
         // "Where are my keys?" looks through the same facts, for a place told as "remember that…".

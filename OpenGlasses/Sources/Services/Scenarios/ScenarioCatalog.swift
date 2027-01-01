@@ -279,6 +279,13 @@ enum ScenarioCatalog {
                      icon: "tray.full", kind: .prompt,
                      prompt: String(localized: "What's still waiting on me today?", comment: "Things to try: the evening check-in scenario's request, said as the wearer."),
                      needs: [.tool("activity")], topics: [.goals, .errands]),
+            // Plan PS: the tool reads the pattern back itself and saves nothing before a yes.
+            Scenario(id: "my-shifts", intent: .everyday,
+                     title: String(localized: "Work that isn't nine to five", comment: "Things to try: title for setting a shift pattern."),
+                     situation: String(localized: "Your briefing and quiet hours follow your shifts.", comment: "Things to try: one line for setting a shift pattern."),
+                     icon: "calendar.badge.clock", kind: .prompt,
+                     prompt: String(localized: "I want to set my work shifts. Ask me how many days on and off, the times, and the date it starts, then set them.", comment: "Things to try: the request, said as the wearer."),
+                     needs: [.tool("shifts")], topics: [.calendar, .work]),
             Scenario(id: "what-done", intent: .everyday,
                      title: String(localized: "What it did for you"),
                      situation: String(localized: "Hear what it has added or sent today."),

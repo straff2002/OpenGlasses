@@ -166,6 +166,7 @@ final class NativeToolRegistry {
         register(WatchTool())
         // Plan OW: a notification just read aloud, for a question about it. Offered only then.
         register(SpokenNotificationTool())
+        register(ShiftsTool())
         register(MultiChannelMessageTool())
         if let captions = ambientCaptionService {
             register(MeetingSummaryTool(captionService: captions))

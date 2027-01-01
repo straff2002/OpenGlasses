@@ -176,6 +176,37 @@ final class WakingDayTests: XCTestCase {
         XCTAssertEqual(days.span(at: P1.at("2027-01-08 20:00")).period, .evening)
     }
 
+    /// The notification extension is given spells in place of the rule, so they have to agree with it,
+    /// across both clock changes too.
+    func testTheSpellsWorkedOutAheadAreTheRulesOwnQuietHours() {
+        var still = P1.fourOnFourOff()
+        still.quietHoursFollowShifts = false
+        for (name, plan) in [("follows", P1.fourOnFourOff()), ("stays put", still)] {
+            for start in ["2027-01-04", "2027-03-29", "2027-09-20"] {
+                let days = P1.days(plan), first = P1.date(start)
+                let spells = days.quietSpells(from: first, days: QuietSpells.days)
+                XCTAssertFalse(spells.isEmpty)
+                var moment = first.at(minute: 0, in: P1.zone)
+                let end = first.adding(QuietSpells.days).at(minute: 0, in: P1.zone)
+                var wrong: [String] = []
+                while moment < end {
+                    let isQuiet = spells.contains { $0.start <= moment && moment < $0.end }
+                    if isQuiet != days.isQuiet(at: moment) { wrong.append(P1.clock(moment)!) }
+                    moment += 300
+                }
+                XCTAssertEqual(wrong, [], "\(name) from \(start)")
+            }
+        }
+    }
+
+    func testSpellsAreGivenOnlyWithAPatternAndQuietHoursOn() {
+        let now = P1.at("2027-01-06 12:00")
+        XCTAssertNil(P1.settings(nil).quietSpells(now: now, calendar: P1.calendar))
+        XCTAssertNil(P1.settings(quiet: false).quietSpells(now: now, calendar: P1.calendar))
+        let spells = P1.settings().quietSpells(now: now, calendar: P1.calendar)
+        XCTAssertEqual(P1.clock(spells?.until), "2027-01-20 00:00")
+    }
+
     func testQuietHoursStayOffWhenTheyAreOffAndStayPutWhenToldTo() {
         XCTAssertFalse(P1.days(quiet: false).isQuiet(at: P1.at("2027-01-07 12:00")))
         var plan = P1.fourOnFourOff()
