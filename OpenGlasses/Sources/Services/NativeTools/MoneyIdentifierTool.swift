@@ -5,7 +5,7 @@ import UIKit
 /// main multimodal LLM with a focused directive (same pattern as `reading_assist` / `capture_photo`),
 /// so it works with whichever vision model is configured.
 @MainActor
-final class MoneyIdentifierTool: NativeTool {
+final class MoneyIdentifierTool: NativeTool, AccessibilityTierTool {
     let name = "identify_money"
     let description = """
     Identify a banknote / bill the user is holding, for low-vision support. Captures the camera view \
