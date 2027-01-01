@@ -14,7 +14,7 @@ The app's text lives in one small file per language. Adding a sentence changes o
 ## Why
 
 - `OpenGlasses/Sources/Resources/Localizable.xcstrings` is 57 MB on `main` and 75 MB with the seven languages in #1770.
-  GitHub warns above 50 MB and refuses a file above 100 MB, so about ten more languages would stop every push.
+  GitHub warns above 50 MB and refuses a file above 100 MB, and European Portuguese is being added there too. Fewer than ten more languages would stop every push.
 - Every change that adds text edits this one file. Two that add languages conflict all the way through it, as #1770 and
   #1768 do.
 - Each Xcode build may rewrite it, so unrelated commits can pick up its changes.
@@ -38,7 +38,7 @@ A throwaway version of the format was run on the real catalogs on 2027-01-01. No
 
 1. **Build from `main` with everything in** (owner). No open pull request has to be moved to the new layout.
 2. **Text the catalog still lacks is added in every language** (owner), straight after the split and in its own commit.
-   That is 29 languages besides English once #1770 and #1768 are in.
+   That is 30 languages besides English once #1770, which is also getting European Portuguese, and #1768 are in.
 3. **One pull request, two commits that matter.** The first is the split alone, so it can be checked byte for byte. The
    second is the added text.
 4. **The files live in `Localization/` at the top of the repo.** Everything under `OpenGlasses/Sources` is copied into the
@@ -74,6 +74,9 @@ the same order. Each key takes one line, so a change to one sentence is a one-li
 
 The plural order is kept because the catalog mixes two orders. A language file with a key `en.json` lacks, a key listed
 twice, or a field the script does not know stops the script with the file and line. It never drops text.
+
+The languages are whatever the catalog holds, or whatever files are in the folder. The script has no list of its own, so a
+new language is a new file.
 
 ## The script
 
@@ -148,6 +151,7 @@ a minute and costs no Mac time.
 - Split then assemble gives the same bytes, on a small catalog with every shape in the table above.
 - Assemble, add keys as Xcode would, copy back, assemble again: the same bytes as the changed catalog.
 - Languages in code order (`es` before `es-MX`), and both plural orders kept.
+- A language the script has never seen splits and assembles with no change to the script.
 - A changed translation stops `assemble`. Newly found English text does not.
 - An unknown field, a key listed twice, and a key missing from `en.json` each stop with the file and line.
 - The assembled catalog is not tracked, and no file in `Localization/` is over 10 MB.
