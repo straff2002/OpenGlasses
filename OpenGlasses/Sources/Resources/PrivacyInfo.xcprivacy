@@ -70,7 +70,7 @@
   PhotosorVideos and OtherUserContent. Every other transmission is user-directed app functionality sent under
   the user's own API keys to third-party providers (Anthropic / OpenAI / Gemini / Groq / OpenRouter
   / etc. for LLM + vision, ElevenLabs / Murf / Inworld / OpenAI / xAI / Gemini for TTS, Deepgram for diarized
-  captions, Deepgram or OpenAI for dictation when the wearer chooses a cloud
+  captions, Deepgram, OpenAI or ElevenLabs for dictation when the wearer chooses a cloud
   recognizer (off by default), Perplexity / Tavily / Brave /
   SearXNG (user-configured) / DuckDuckGo for search, or the wearer's own AI provider when it
   runs the search itself ("Let the AI search the web itself": the query travels inside the
@@ -131,7 +131,7 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<!-- Voice/transcripts to LLMs, mic audio to Gemini Live / OpenAI Realtime, text to ElevenLabs / Murf / Inworld / OpenAI / xAI / Gemini TTS,
-	     diarized-caption audio to Deepgram, and the audio of each question to Deepgram or OpenAI when the
+	     diarized-caption audio to Deepgram, and the audio of each question to Deepgram, OpenAI or ElevenLabs when the
 	     wearer chooses cloud dictation (off by default; never in HIPAA mode) -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>

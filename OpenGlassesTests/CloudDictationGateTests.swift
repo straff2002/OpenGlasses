@@ -55,16 +55,19 @@ final class CloudDictationGateTests: XCTestCase {
         gate.medicalAllows = { asked.append($0); return true }
         _ = gate.isConfigured(provider: .deepgram)
         _ = gate.isConfigured(provider: .openAI)
-        XCTAssertEqual(asked, [.deepgramDictation, .openAIDictation])
+        _ = gate.isConfigured(provider: .elevenLabs)
+        XCTAssertEqual(asked, [.deepgramDictation, .openAIDictation, .elevenLabsDictation])
     }
 
     func testProviderMapping() {
         XCTAssertEqual(CloudDictationProvider(engine: .deepgram), .deepgram)
         XCTAssertEqual(CloudDictationProvider(engine: .openAI), .openAI)
+        XCTAssertEqual(CloudDictationProvider(engine: .elevenLabs), .elevenLabs)
         XCTAssertNil(CloudDictationProvider(engine: .appleSpeech))
         XCTAssertNil(CloudDictationProvider(engine: .onDevice))
         XCTAssertEqual(CloudDictationProvider.deepgram.route, .deepgramDictation)
         XCTAssertEqual(CloudDictationProvider.openAI.route, .openAIDictation)
+        XCTAssertEqual(CloudDictationProvider.elevenLabs.route, .elevenLabsDictation)
     }
 
     // MARK: - Deepgram: the per-buffer invariant

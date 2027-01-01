@@ -249,7 +249,7 @@ glasses.
 Māori and names Dutch, Indonesian or Hungarian instead, so a Māori reply could change to that voice and a small
 on-device model could be told to answer in it. `MaoriText` (spelling plus particles) is asked first, by the iOS voice,
 Murf and NeuTTS, `TurnReplyLanguage`, `SpokenSymbolExpander`, on-device and live translation and the document scanner.
-It adds no Māori voice: the chosen voice reads the reply. A manual's stored language (`DocumentLanguageProfile`) is unchanged.
+ElevenLabs is sent a Māori reply with its language named and a model that lists Māori (v3, slower than the usual one); any other voice reads it as it can. A manual's stored language (`DocumentLanguageProfile`) is unchanged.
 
 ## Risks
 

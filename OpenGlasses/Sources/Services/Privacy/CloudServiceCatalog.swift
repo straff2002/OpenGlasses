@@ -108,6 +108,8 @@ enum CloudServiceCatalog {
             return CloudServiceRoute(name: provider.vendorName, url: DeepgramDictationRequest.endpoint, scope: .speechRecognition)
         case .openAI:
             return CloudServiceRoute(name: provider.vendorName, url: OpenAIDictationRequest.url.absoluteString, scope: .speechRecognition)
+        case .elevenLabs:
+            return CloudServiceRoute(name: provider.vendorName, url: ElevenLabsDictationRequest.url.absoluteString, scope: .speechRecognition)
         }
     }
 }

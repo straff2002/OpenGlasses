@@ -34,6 +34,7 @@ final class LocalizationCatalogGuardTests: XCTestCase {
         "it": ["one", "many", "other"],
         "ja": ["other"],
         "ko": ["other"],
+        "mi": ["other"],
         "nl": ["one", "other"],
         "pl": ["one", "few", "many", "other"],
         "pt-BR": ["one", "many", "other"],
@@ -271,7 +272,7 @@ final class LocalizationCatalogGuardTests: XCTestCase {
 
     /// Languages written in Latin script, where a service name is kept exactly as written.
     /// Arabic, Japanese, Korean and the others may write a name in their own script.
-    static let latinScriptLanguages: Set<String> = ["cs", "de", "es", "es-MX", "fr", "fr-CA", "hu", "it", "nl", "pl", "pt-BR"]
+    static let latinScriptLanguages: Set<String> = ["cs", "de", "es", "es-MX", "fr", "fr-CA", "hu", "it", "mi", "nl", "pl", "pt-BR"]
 
     static func webAddresses(in text: String) -> [String] {
         let ns = text as NSString

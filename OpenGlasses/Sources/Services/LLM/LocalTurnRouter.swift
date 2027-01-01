@@ -367,7 +367,7 @@ enum LocalTurnRouter {
     /// (`ProcedureVoiceDecider.command`), so "next" inside a sentence is never taken. A bare
     /// "done" is not "next": on a step that asks yes or no it is the answer. English has more ways
     /// to say each here; every other language has the phrase table's (Plan OV).
-    static func stepCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier) -> Kind? {
+    static func stepCommand(_ text: String, language: String = SpeechLocaleResolver.commandLanguage) -> Kind? {
         let words = normalised(text).split(separator: " ").map(String.init)
         var core = Array(words.drop(while: { leadingFiller.contains($0) }))
         while let last = core.last, trailingFiller.contains(last) { core.removeLast() }

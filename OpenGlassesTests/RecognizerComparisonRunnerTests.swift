@@ -142,9 +142,9 @@ final class RecognizerComparisonRunnerTests: XCTestCase {
         let runner = RecognizerComparisonRunner.live(onDeviceEngine: OnDeviceASREngine(),
                                                      gate: { self.gate(open: false) })
         let cloud = runner.slots.filter { $0.engine.cloudProvider != nil }
-        XCTAssertEqual(cloud.map(\.engine), [.deepgram, .openAI])
+        XCTAssertEqual(cloud.map(\.engine), [.deepgram, .openAI, .elevenLabs])
         XCTAssertTrue(cloud.allSatisfy { $0.availability() == .notConfigured },
-                      "HIPAA on: both cloud rows say not configured and nothing is sent")
+                      "HIPAA on: the cloud rows say not configured and nothing is sent")
     }
 
     func testLiveCloudSlotsFollowTheChosenProvider() {
@@ -155,7 +155,7 @@ final class RecognizerComparisonRunnerTests: XCTestCase {
         XCTAssertEqual(availability[.openAI], .notConfigured,
                        "the gate allows only the recogniser chosen in the picker")
         XCTAssertEqual(runner.slots.map(\.engine),
-                       [.appleSpeech, .appleSpeechOnDevice, .onDevice, .deepgram, .openAI])
+                       [.appleSpeech, .appleSpeechOnDevice, .onDevice, .deepgram, .openAI, .elevenLabs])
     }
 
     // MARK: - Feeding the kept samples

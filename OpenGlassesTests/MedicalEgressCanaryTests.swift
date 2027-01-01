@@ -151,6 +151,30 @@ final class MedicalEgressCanaryTests: XCTestCase {
                        "with the guard off the same drive must reach the transport")
     }
 
+    /// The ElevenLabs dictation upload is held back the same way.
+    func testElevenLabsDictationUploadNeverReachesTheTransportInLocalOnly() async {
+        let service = ElevenLabsDictationService()
+        service.isAllowed = { true }
+        service.apiKey = { "canary-key" }
+        let samples = [Float](repeating: 0.01, count: 1_600)
+
+        setMode(.localOnly)
+        do {
+            _ = try await service.transcribe(samples: samples, sampleRate: 16_000, vocabulary: [])
+            XCTFail("the dictation upload was allowed in local-only mode")
+        } catch let refusal as MedicalEgressRefusal {
+            XCTAssertEqual(refusal.route, .elevenLabsDictation)
+        } catch {
+            XCTFail("expected a MedicalEgressRefusal, got \(error)")
+        }
+        XCTAssertEqual(EgressCanaryURLProtocol.seen, [], "question audio reached the transport")
+
+        setMode(.off)
+        _ = try? await service.transcribe(samples: samples, sampleRate: 16_000, vocabulary: [])
+        XCTAssertEqual(EgressCanaryURLProtocol.seen, [ElevenLabsDictationRequest.url],
+                       "with the guard off the same drive must reach the transport")
+    }
+
     // MARK: - Text to speech
 
     func testElevenLabsSynthesisNeverReachesTheTransportInLocalOnly() async {

@@ -10,6 +10,10 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// The ElevenLabs model every reply is sent to. Multilingual, so the reply-language rule lets
     /// the user's own language through (`ReplyLanguagePolicy`).
     nonisolated static let elevenLabsModelID = "eleven_flash_v2_5"
+    /// The model a Māori reply is sent to: `elevenLabsModelID`'s published languages leave Māori out.
+    /// v3 is slower to answer. v4 and v4 Turbo list Māori too, but ElevenLabs offers them on its
+    /// dialogue endpoints, not the speech one used here.
+    nonisolated static let elevenLabsMaoriModelID = "eleven_v3"
 
     @Published var isSpeaking: Bool = false
 
@@ -1510,6 +1514,25 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         return hebrew.count * 2 <= letters.count
     }
 
+    /// What ElevenLabs is asked to say. Māori names its language as well as its model, because the
+    /// vendor would otherwise guess it, and short replies are easily guessed wrong.
+    nonisolated static func elevenLabsBody(for text: String) -> [String: Any] {
+        var body: [String: Any] = [
+            "text": text,
+            "model_id": elevenLabsModelID,
+            "voice_settings": [
+                "stability": 0.5,
+                "similarity_boost": 0.75,
+                "style": 0.3
+            ]
+        ]
+        if MaoriText.isMaori(text) {
+            body["model_id"] = elevenLabsMaoriModelID
+            body["language_code"] = MaoriText.languageCode
+        }
+        return body
+    }
+
     /// Internal rather than private so the medical egress canary can drive the exact point where
     /// the ElevenLabs request is built, instead of inferring it from playback.
     func speakWithElevenLabs(text: String, apiKey: String) async throws {
@@ -1638,17 +1661,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         request.setValue(apiKey, forHTTPHeaderField: "xi-api-key")
         request.setValue("audio/mpeg", forHTTPHeaderField: "Accept")
 
-        let body: [String: Any] = [
-            "text": text,
-            "model_id": Self.elevenLabsModelID,
-            "voice_settings": [
-                "stability": 0.5,
-                "similarity_boost": 0.75,
-                "style": 0.3
-            ]
-        ]
-
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        request.httpBody = try JSONSerialization.data(withJSONObject: Self.elevenLabsBody(for: text))
 
         PrivacyLog.tts(.requested, engine: PrivacyToken("elevenLabs"), characters: text.count)
         let startTime = Date()

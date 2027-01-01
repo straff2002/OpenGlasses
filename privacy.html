@@ -65,7 +65,7 @@
 <main>
 
 <h1>Avenkin Privacy Policy</h1>
-<p class="meta">Effective 31 December 2026</p>
+<p class="meta">Effective 1 January 2027</p>
 
 <div class="summary">
 <p><strong>The short version</strong></p>
@@ -154,6 +154,11 @@
   <td>Cloud voice: ElevenLabs, Murf, Inworld, OpenAI, xAI or Google Gemini</td>
   <td>The text of the assistant's reply, so it can be spoken aloud, and your API key (for xAI, your API key or xAI sign-in token).</td>
   <td>Only if a cloud voice can be used: an ElevenLabs, Murf or Inworld key you add, or the OpenAI API key, xAI key or sign-in, or Gemini API key saved with one of your AI models, with the voice engine on Auto or set to that voice. The voice engine setting chooses which; Auto considers only cloud voices for which you already approved spoken-reply sharing, trying ElevenLabs, Murf, Inworld, OpenAI, xAI and Gemini in that order. Selecting a specific cloud voice can request its own approval. Refusing that approval uses the system voice. Never in Medical Compliance's local-only mode. Otherwise the app uses a voice on your phone.</td>
+</tr>
+<tr>
+  <td>Cloud dictation: Deepgram, OpenAI or ElevenLabs</td>
+  <td>The audio of each question you ask, so it can be written down, and your API key for that service.</td>
+  <td>Off by default. Only if you choose that service as the Recognizer, and never in Medical Compliance mode. Otherwise Apple's speech recognition or a model on your phone does it.</td>
 </tr>
 <tr>
   <td>Deepgram</td>

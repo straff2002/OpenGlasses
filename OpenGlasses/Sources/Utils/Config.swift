@@ -2755,6 +2755,9 @@ struct Config {
 
     static func setSpeechRecognitionLocale(_ id: String) { speechRecognitionLocale = id }
 
+    /// The notice about which speech services offer Māori has been read (`MaoriNotice`).
+    @UserDefaultsBacked("maoriNoticeRead", default: false) static var maoriNoticeRead: Bool
+
     // MARK: - Speech pause and interruption (Plan FE P3)
     //
     // Both are read live, at the moment they are needed — never captured into a `static let` or a

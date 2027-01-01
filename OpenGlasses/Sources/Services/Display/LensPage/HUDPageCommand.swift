@@ -45,7 +45,7 @@ enum HUDPageCommand: Equatable {
     /// takes it only when the page's table has a row by that name.
     case showRow(String)
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> HUDPageCommand? {
         func only<Command>(_ commands: CommandPhrases.Commands<Command>, in text: String) -> Command? {
             table.only(commands, in: text, language: language)

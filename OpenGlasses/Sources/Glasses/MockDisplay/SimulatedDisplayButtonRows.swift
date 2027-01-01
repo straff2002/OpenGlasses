@@ -34,8 +34,8 @@ struct SimulatedDisplayButtonRows {
             .appendingPathComponent("button-rows", isDirectory: true)
     }
 
-    /// The 21 complete catalog languages (`LocalizationCatalogGuardTests.completeLanguages`).
-    static let languages = ["ar", "cs", "de", "es", "es-MX", "fr", "fr-CA", "he", "hi", "hu", "it", "ja", "ko", "nl",
+    /// The 22 complete catalog languages (`LocalizationCatalogGuardTests.completeLanguages`).
+    static let languages = ["ar", "cs", "de", "es", "es-MX", "fr", "fr-CA", "he", "hi", "hu", "it", "ja", "ko", "mi", "nl",
                             "pl", "pt-BR", "ru", "uk", "ur", "zh-Hans", "zh-Hant"]
     static let sendDeadline: TimeInterval = 20
 

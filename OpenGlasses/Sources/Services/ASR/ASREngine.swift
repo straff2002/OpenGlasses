@@ -12,13 +12,16 @@ enum ASREngine: String, CaseIterable, Equatable {
     /// OpenAI's transcription endpoint (Plan JM P2): the whole question is uploaded when the turn
     /// ends, with the OpenAI API key. Chosen only, never picked by `.auto`.
     case openAI
+    /// ElevenLabs' transcription endpoint, on the same terms as `openAI`, with the ElevenLabs key.
+    /// The one that hears te reo Māori. Chosen only, never picked by `.auto`.
+    case elevenLabs
 
     /// Whether this engine sends the wearer's audio to a third-party recogniser the wearer chose.
     /// Apple Speech is not counted here: it is the platform's recogniser, not a vendor the app
     /// adds, and has been the default since the first build.
     var isCloud: Bool {
         switch self {
-        case .deepgram, .openAI: return true
+        case .deepgram, .openAI, .elevenLabs: return true
         case .onDevice, .appleSpeech: return false
         }
     }
@@ -36,7 +39,7 @@ enum ASREngine: String, CaseIterable, Equatable {
     var captureShape: CaptureShape {
         switch self {
         case .appleSpeech: return .appleStreaming
-        case .onDevice, .openAI: return .wholeUtterance
+        case .onDevice, .openAI, .elevenLabs: return .wholeUtterance
         case .deepgram: return .cloudStreaming
         }
     }
@@ -56,6 +59,8 @@ enum ASREnginePreference: String, CaseIterable, Identifiable, Codable {
     case deepgram
     /// OpenAI's transcription endpoint with the OpenAI API key. Off under HIPAA.
     case openAI
+    /// ElevenLabs' transcription endpoint with the ElevenLabs API key. Off under HIPAA.
+    case elevenLabs
 
     var id: String { rawValue }
 
@@ -66,6 +71,7 @@ enum ASREnginePreference: String, CaseIterable, Identifiable, Codable {
         case .appleSpeech: return "Apple Speech"
         case .deepgram: return String(localized: "Cloud (Deepgram)")
         case .openAI: return String(localized: "Cloud (OpenAI)")
+        case .elevenLabs: return String(localized: "Cloud (ElevenLabs)")
         }
     }
 
@@ -76,6 +82,7 @@ enum ASREnginePreference: String, CaseIterable, Identifiable, Codable {
         case .appleSpeech: return String(localized: "Always use Apple's speech recognizer.")
         case .deepgram: return String(localized: "The audio of each question you ask streams to Deepgram while you speak, charged to your own Deepgram key. Not available in HIPAA mode. Without a connection, recognition falls back to Auto for that question.")
         case .openAI: return String(localized: "The audio of each question you ask is uploaded to OpenAI when you stop speaking, charged to your own OpenAI API key, so the answer starts after the upload. It uses the OpenAI API key, not a ChatGPT sign-in, which can't transcribe. Not available in HIPAA mode. Without a connection, recognition falls back to Auto for that question.")
+        case .elevenLabs: return String(localized: "The audio of each question you ask is uploaded to ElevenLabs when you stop speaking, charged to your own ElevenLabs API key, so the answer starts after the upload. It can hear te reo Māori: choose Māori under Language. The wake word is still heard in your phone's language. Not available in HIPAA mode. Without a connection, recognition falls back to Auto for that question.")
         }
     }
 
@@ -84,6 +91,7 @@ enum ASREnginePreference: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .deepgram: return .deepgram
         case .openAI: return .openAI
+        case .elevenLabs: return .elevenLabs
         case .auto, .onDevice, .appleSpeech: return nil
         }
     }
@@ -121,14 +129,17 @@ enum ASREngineSelector {
         var deepgramReady: Bool
         /// OpenAI dictation may run, on the same terms as `deepgramReady`.
         var openAIReady: Bool
+        /// ElevenLabs dictation may run, on the same terms as `deepgramReady`.
+        var elevenLabsReady: Bool
 
         init(appleSpeechReady: Bool, onDeviceReady: Bool, online: Bool,
-             deepgramReady: Bool = false, openAIReady: Bool = false) {
+             deepgramReady: Bool = false, openAIReady: Bool = false, elevenLabsReady: Bool = false) {
             self.appleSpeechReady = appleSpeechReady
             self.onDeviceReady = onDeviceReady
             self.online = online
             self.deepgramReady = deepgramReady
             self.openAIReady = openAIReady
+            self.elevenLabsReady = elevenLabsReady
         }
 
         func isReady(_ engine: ASREngine) -> Bool {
@@ -137,6 +148,7 @@ enum ASREngineSelector {
             case .onDevice: return onDeviceReady
             case .deepgram: return deepgramReady
             case .openAI: return openAIReady
+            case .elevenLabs: return elevenLabsReady
             }
         }
     }
@@ -166,7 +178,7 @@ enum ASREngineSelector {
     private static func localChain(preference: ASREnginePreference, availability: Availability) -> [ASREngine] {
         var order: [ASREngine]
         switch preference {
-        case .auto, .appleSpeech, .deepgram, .openAI:
+        case .auto, .appleSpeech, .deepgram, .openAI, .elevenLabs:
             // Cloud-capable Apple Speech first (today's behaviour); on-device is the offline fallback.
             order = [.appleSpeech, .onDevice]
         case .onDevice:

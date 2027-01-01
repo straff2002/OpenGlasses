@@ -19,6 +19,15 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **Te reo Māori (2027-01-01).** `mi` is the twenty-second complete catalog, Info.plist included, with one
+  plural form (`other`: CLDR has no Māori rules). iOS has no Māori of its own, so what hears and speaks it is
+  a speech service's: ElevenLabs transcribes a question when it is the Recognizer, ElevenLabs and OpenAI
+  voices list it, and so do the Gemini and OpenAI live modes. The wake word, captions and stopping a reply
+  by voice stay in the phone's other language. `MaoriNotice` says so when Māori is chosen, and once when the
+  app first opens in it. The spoken commands are [a sheet](OV-phrase-sheets/README.md) like the others, heard
+  only when ElevenLabs is listening (`SpeechLocaleResolver.commandLanguage`). Machine-translated: no fluent
+  speaker has read any of it and it has not been run on a phone. For a reader:
+  `Scripts/translation-review.py export --language mi`.
 - **French, German and Polish, and wording that was always English (2026-12-28).** `fr`, `de` and `pl`
   were about 180 keys each and are now filled end to end, Info.plist included, so all 21 languages the app
   offers are complete. `fr-CA` had 273 corrections on the way. About 340 strings the app always showed or

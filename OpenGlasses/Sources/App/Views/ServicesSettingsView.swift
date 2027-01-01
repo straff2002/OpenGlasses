@@ -70,6 +70,7 @@ struct ServicesSettingsView: View {
     /// existed with no way to set it; a bilingual wearer whose phone is in one language and whose
     /// wake phrase and dictation are in another had no switch (Korean tester, 2026-10-09).
     @State private var speechLocale: String = Config.speechRecognitionLocale
+    @State private var maoriNoticeShown = false
     private var speechLocales: [(id: String, name: String)] {
         SFSpeechRecognizer.supportedLocales()
             .map { locale -> (id: String, name: String) in
@@ -83,6 +84,7 @@ struct ServicesSettingsView: View {
     /// Plan JM P2: whether each cloud recogniser's key is saved, read when the screen appears.
     @State private var deepgramDictationKeyPresent = false
     @State private var openAIDictationKeyPresent = false
+    @State private var elevenLabsDictationKeyPresent = false
 
     // The `@AppStorage` properties above exist to make SwiftUI re-render when a setting changes
     // elsewhere; the *values* still come from Config. Re-implementing these predicates here would
@@ -110,6 +112,7 @@ struct ServicesSettingsView: View {
     private func refreshDictationKeys() {
         deepgramDictationKeyPresent = !Config.deepgramAPIKey.isEmpty
         openAIDictationKeyPresent = !Config.dictationOpenAIKey.isEmpty
+        elevenLabsDictationKeyPresent = !Config.elevenLabsAPIKey.isEmpty
     }
 
     var body: some View {
@@ -152,15 +155,21 @@ struct ServicesSettingsView: View {
 
                 Picker("Language", selection: $speechLocale) {
                     Text("Automatic (phone language)").tag(SpeechLocaleResolver.automatic)
+                    // Only ElevenLabs hears it. A choice already made stays listed, so the row can show it.
+                    if recognizerShown == .elevenLabs || speechLocale == SpeechLocaleResolver.maori {
+                        Text("Māori").tag(SpeechLocaleResolver.maori)
+                    }
                     ForEach(speechLocales, id: \.id) { locale in
                         Text(locale.name).tag(locale.id)
                     }
                 }
                 .onChange(of: speechLocale) { _, newValue in
                     Config.setSpeechRecognitionLocale(newValue)
+                    maoriNoticeShown = newValue == SpeechLocaleResolver.maori
                     appState.wakeWordService.reloadRecognizer()
                     appState.transcriptionService.reloadRecognizer()
                 }
+                .maoriNotice(isPresented: $maoriNoticeShown)
 
                 switch asrDownloader.state {
                 case .ready:
@@ -207,6 +216,9 @@ struct ServicesSettingsView: View {
                         }
                         if asrEnginePreference == .openAI, !openAIDictationKeyPresent {
                             Text("No OpenAI API key is saved. Add an OpenAI model with an API key under \(SettingsHub.path(to: .intelligence)) to use it.")
+                        }
+                        if asrEnginePreference == .elevenLabs, !elevenLabsDictationKeyPresent {
+                            Text("No ElevenLabs API key is saved. Add one under Voice to use it.")
                         }
                     } else if isCloudDictationLocked {
                         Text("Cloud dictation is off on this phone, so the audio of your questions stays on it.")

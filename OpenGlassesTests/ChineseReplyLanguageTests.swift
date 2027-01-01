@@ -108,7 +108,7 @@ final class ChineseReplyLanguageTests: XCTestCase {
 
     func testEveryLineIsWrittenInItsOwnLanguage() {
         XCTAssertEqual(Set(TurnReplyLanguage.sentences.keys),
-                       ["ja", "ko", "es", "fr", "de", "it", "pt", "nl", "ru", "uk", "pl", "hu", "ar", "ur", "he", "cs", "hi"])
+                       ["ja", "ko", "es", "fr", "de", "it", "pt", "nl", "ru", "uk", "pl", "hu", "ar", "ur", "he", "cs", "hi", "mi"])
         for (code, sentence) in TurnReplyLanguage.sentences {
             let detected = TurnReplyLanguage.detect(sentence + " " + sentence, appChineseScript: .simplified)
             XCTAssertEqual(detected.map(TurnReplyLanguage.code(of:)), code, sentence)

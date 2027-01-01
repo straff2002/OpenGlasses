@@ -10,7 +10,7 @@ enum LiveStartVoiceCommand: Equatable, Sendable {
     /// One in the live mode with this id.
     case startMode(String)
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped,
                       names: [String: [String: [String]]] = LiveModeNames.byLanguage) -> LiveStartVoiceCommand? {
         if table.heard(.liveStart, language: language).contains(where: { $0.isOnly(text) }) { return .start }

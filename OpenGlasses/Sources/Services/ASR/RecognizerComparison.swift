@@ -16,6 +16,7 @@ enum RecognizerComparison {
         case onDevice
         case deepgram
         case openAI
+        case elevenLabs
 
         /// The name in the table and on the screen. Vendor and product names, not copy to translate.
         var displayName: String {
@@ -25,6 +26,7 @@ enum RecognizerComparison {
             case .onDevice: return "On-device (SenseVoice)"
             case .deepgram: return "Deepgram"
             case .openAI: return "OpenAI"
+            case .elevenLabs: return "ElevenLabs"
             }
         }
 
@@ -33,6 +35,7 @@ enum RecognizerComparison {
             switch self {
             case .deepgram: return .deepgram
             case .openAI: return .openAI
+            case .elevenLabs: return .elevenLabs
             case .appleSpeech, .appleSpeechOnDevice, .onDevice: return nil
             }
         }

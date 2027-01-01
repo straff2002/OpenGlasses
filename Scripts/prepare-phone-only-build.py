@@ -25,6 +25,7 @@ PHONE_USAGE_STRINGS = {
         "it": "Avenkin salva in Apple Health i dati degli allenamenti delle sessioni di coaching fitness.",
         "ja": "Avenkinは、フィットネスコーチングセッションのワークアウトデータをApple Healthに保存します。",
         "ko": "Avenkin은 피트니스 코칭 세션의 운동 데이터를 Apple Health에 저장합니다.",
+        "mi": "Ka tiaki a Avenkin i ngā raraunga whakapakari tinana o ngā wā whakangungu pakaritanga ki Apple Health.",
         "nl": "Avenkin bewaart trainingsgegevens van fitnesscoachingsessies in Apple Health.",
         "pl": "Avenkin zachowuje w aplikacji Zdrowie dane treningów z sesji trenera fitness.",
         "pt-BR": "O Avenkin salva no Apple Health os dados de treino das sessões com o preparador físico.",

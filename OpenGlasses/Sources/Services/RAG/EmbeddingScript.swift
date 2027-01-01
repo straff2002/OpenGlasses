@@ -55,7 +55,7 @@ enum EmbeddingScript: String, CaseIterable, Codable, Hashable, Sendable {
         let code = Locale(identifier: identifier).language.languageCode?.identifier
             ?? String(identifier.prefix { $0 != "-" && $0 != "_" })
         switch code.lowercased() {
-        case "en", "de", "es", "fr", "hu", "it", "nl", "pl", "pt": return .latin
+        case "en", "de", "es", "fr", "hu", "it", "nl", "pl", "pt", "mi": return .latin
         case "uk", "ru": return .cyrillic
         case "ar": return .arabic
         case "ur": return .urdu

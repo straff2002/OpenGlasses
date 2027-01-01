@@ -19,7 +19,7 @@ struct VisionIntentDetector {
     /// and the English ones beside them (`CommandPhrases`).
     /// Errs on the side of activation — false negatives (missing a vision query)
     /// are worse than false positives (unnecessarily activating the camera).
-    static func classify(_ transcript: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func classify(_ transcript: String, language: String = SpeechLocaleResolver.commandLanguage,
                          table: CommandPhrases = .shipped) -> CameraIntent {
         // A meter's reading said aloud ("the voltage show me 125 V", build 799) asks for no look:
         // its "show me" is not a trigger, though any other phrase in it still is. A request after

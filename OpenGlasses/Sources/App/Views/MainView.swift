@@ -263,6 +263,7 @@ struct MainView: View {
             if let tab = SendReviewTabPolicy.tab(for: facts, current: selectedTab) { selectedTab = tab }
         }
         .environment(\.appAccent, accent)
+        .maoriNoticeOnFirstOpening(screenIsClear: !coveredByLaunchScreen && !showOnboarding)
         .animation(.easeInOut(duration: 0.3), value: showOnboarding)
         .preferredColorScheme(colorScheme)
         .sheet(isPresented: $appState.showManualPicker) {
