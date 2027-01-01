@@ -64,7 +64,7 @@ DERIVED="${SAFETY_EVAL_DERIVED_DATA:-$REPO_ROOT/.safety-eval/DerivedData}"
 LOG="$REPO_ROOT/.safety-eval/xcodebuild.log"
 mkdir -p "$(dirname "$LOG")"
 
-# SWIFT_EMIT_LOC_STRINGS=NO: a build here must not churn the tracked string catalog.
+# SWIFT_EMIT_LOC_STRINGS=NO: a build here must not change the string catalog.
 # TEST_RUNNER_ prefixed variables reach the test process with the prefix stripped.
 echo "==> Running the safety-evaluation gate against $DESTINATION"
 set +e

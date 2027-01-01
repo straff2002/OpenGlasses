@@ -157,7 +157,8 @@ targets:
       - path: Contracts/fixtures/workiz-v2
         type: folder
         buildPhase: resources
-      # Carries both string catalogs as resources: Resources/Localizable.xcstrings (the UI) and
+      # Carries both string catalogs as resources: Resources/Localizable.xcstrings (the UI, put
+      # together from Localization/ by Scripts/string-catalog.py and not committed) and
       # Resources/InfoPlist.xcstrings, which Xcode compiles into each language's InfoPlist.strings
       # so the Info.plist privacy usage descriptions are shown in the phone's language. The
       # catalog's keys are the Info.plist keys; its English must match OpenGlasses/Info.plist
@@ -165,6 +166,10 @@ targets:
       - path: OpenGlasses/Sources
         excludes:
           - "Resources/Vaults/**"
+          - "Resources/Localizable.xcstrings"
+      # Named on its own so that XcodeGen stops when it has not been put together. Taken from the
+      # folder above, its absence would quietly make an app with no translations.
+      - path: OpenGlasses/Sources/Resources/Localizable.xcstrings
       - path: OpenGlasses/Sources/Resources/Vaults
         type: folder
       # Shared with widget/watch targets — defines LogoIcon + AccentColors
@@ -298,6 +303,22 @@ targets:
         Release:
           "OTHER_LDFLAGS[sdk=iphoneos*]": '$(inherited) $(MEDIAPIPE_HOLISTIC_LDFLAGS) "$(SRCROOT)/Vendor/MediaPipeTasks/Frameworks/graph_libraries/libMediaPipeTasksCommon_device_graph.a"'
           "OTHER_LDFLAGS[sdk=iphonesimulator*]": '$(inherited) $(MEDIAPIPE_HOLISTIC_LDFLAGS) "$(SRCROOT)/Vendor/MediaPipeTasks/Frameworks/graph_libraries/libMediaPipeTasksCommon_simulator_graph.a"'
+    preBuildScripts:
+      # After a pull the language files can be newer than the catalog made from them, and the app
+      # would be built with the old text. Build steps run in Xcode's sandbox, so the files it reads
+      # are listed; Scripts/string-catalog.py writes the list and the checksums.
+      - name: The app's text is up to date
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/.generated/string-catalog/sources.sha256
+        inputFileLists:
+          - $(SRCROOT)/.generated/string-catalog/sources.xcfilelist
+        script: |
+          cd "$SRCROOT"
+          if ! /usr/bin/shasum -a 256 -c -s .generated/string-catalog/sources.sha256; then
+            echo "error: the app's text in Localization/ has changed since it was put together. Run: python3 Scripts/string-catalog.py assemble"
+            exit 1
+          fi
     dependencies:
       - package: HaishinKit
         product: HaishinKit

@@ -19,6 +19,9 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **The app's catalog left git (2027-01-02, [Plan QA](QA-one-text-file-per-language.md)).** Its text is one file per
+  language in `Localization/`, and the project script puts `Localizable.xcstrings` together from them. Where this plan
+  says to change the catalog, the change now ends in those files.
 - **Te reo Māori (2027-01-01).** `mi` is a complete catalog, Info.plist included, with one
   plural form (`other`: CLDR has no Māori rules). iOS has no Māori of its own, so what hears and speaks it is
   a speech service's: ElevenLabs transcribes a question when it is the Recognizer, ElevenLabs and OpenAI

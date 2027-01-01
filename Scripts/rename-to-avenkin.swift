@@ -667,6 +667,10 @@ enum BrandRename {
             let changed = try apply(root: root, write: !check)
             for path in changed { print((check ? "would change " : "changed ") + path) }
             print("\(changed.count) file(s) \(check ? "would change" : "changed")")
+            if !check && changed.contains(where: { $0.hasSuffix("/Localizable.xcstrings") }) {
+                print("Now bring the app's text into Localization/, which is what git keeps: "
+                      + "python3 Scripts/string-catalog.py copy-back")
+            }
             return check && !changed.isEmpty ? 1 : 0
         } catch {
             FileHandle.standardError.write(Data("rename failed: \(error)\n".utf8))

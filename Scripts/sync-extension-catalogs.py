@@ -7,8 +7,9 @@
 Each extension (the Home Screen widget and Live Activity, the notification extension, the watch app and the watch widget) runs
 in its own bundle, and `String(localized:)` and `Text("…")` look there, not in the app's bundle. So
 each one carries a small `Localizable.xcstrings` with just the keys it shows. The app's catalog,
-OpenGlasses/Sources/Resources/Localizable.xcstrings, is still the one place translations are made,
-and this script copies each key's entry from it, minus `extractionState`, which is per catalog.
+OpenGlasses/Sources/Resources/Localizable.xcstrings, is put together from Localization/, which is
+still the one place translations are made (Scripts/string-catalog.py), and this script copies each
+key's entry from it, minus `extractionState`, which is per catalog.
 
 Which keys a catalog holds is the catalog's own business. Xcode adds them when it extracts the
 target's strings. Headless, run `xcrun xcstringstool sync <target>/Localizable.xcstrings

@@ -190,6 +190,11 @@ if [[ "$office_transport" == "1" ]]; then
   ./Scripts/build-office-transport.sh
 fi
 
+# The app's text is one file per language in Localization/ (Plan QA). Xcode builds from a single
+# catalog, which is put together here and never committed. Before the phone-only step, which reads it,
+# and before XcodeGen, which would quietly make an app with no translations if it were missing.
+python3 Scripts/string-catalog.py assemble
+
 if [[ "$phone_only" == "1" ]]; then
   python3 Scripts/prepare-phone-only-build.py
 fi

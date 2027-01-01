@@ -21,7 +21,7 @@ name: Unit Tests
 #   installs an unpinned, unverified version.
 # - Watch targets are skipped: the watchOS platform isn't needed to run the iOS unit tests and
 #   slows the build.
-# - SWIFT_EMIT_LOC_STRINGS=NO so the build can't churn the tracked Localizable.xcstrings.
+# - SWIFT_EMIT_LOC_STRINGS=NO so the build can't change the Localizable.xcstrings the guards read.
 # - No CODE_SIGNING_ALLOWED=NO: simulator Debug builds sign to run locally without an identity,
 #   and disabling signing outright is known to fail ~10 keychain-backed tests spuriously.
 
@@ -81,6 +81,18 @@ jobs:
         run: python3 Scripts/accessibility-groups.py --check
       - name: Only a stalled test gets a second try
         run: python3 -B -m unittest discover -s Scripts/tests -p test_accessibility_groups.py -v
+
+  # The app's text is one file per language in Localization/, and Xcode's catalog is put together
+  # from them (Plan QA). Needs only Python, so a comma forgotten in one of them shows here in under
+  # a minute instead of after a Mac has been set up.
+  app-text:
+    name: App text
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The language files make the catalog
+        run: python3 -B -m unittest discover -s Scripts/tests -p test_string_catalog.py -v
 
   licence-issuance:
     runs-on: macos-26

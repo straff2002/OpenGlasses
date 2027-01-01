@@ -8,6 +8,8 @@ import XCTest
 /// Machine translation is the first pass for these catalogs (Plan EC), and a dropped or retyped
 /// specifier is exactly the mistake it makes — a garbled sentence at best, a formatting crash at
 /// worst. The check reads `Localizable.xcstrings` itself, so it is independent of the test locale.
+/// That catalog is put together from `Localization/`, one file per language, when the project is
+/// generated (Plan QA).
 ///
 /// The floor sits below 100% on purpose. A catalog sync pulls new English keys in before anyone
 /// translates them, and that commit should not fail the suite. The gap stays visible: the failure
@@ -345,6 +347,19 @@ final class LocalizationCatalogGuardTests: XCTestCase {
         XCTAssertEqual(Self.webAddresses(in: "Write to help@avenkin.com"), [])
         XCTAssertEqual(Self.webAddresses(in: "e.g. Claude Sonnet"), [])
         XCTAssertTrue(Self.latinScriptLanguages.isSubset(of: Set(Self.completeLanguages.keys)))
+    }
+
+    /// A language is a file in `Localization/`. One the catalog lacks was added after the catalog was
+    /// last put together, and one that is not complete does not belong there yet.
+    func testEveryLanguageFileIsInTheCatalogAndComplete() throws {
+        let folder = Self.repoURL.appendingPathComponent("Localization")
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }.map { $0.deletingPathExtension().lastPathComponent }
+        let inCatalog = try Self.loadStrings().values.reduce(into: Set<String>()) { languages, entry in
+            languages.formUnion((entry["localizations"] as? [String: Any] ?? [:]).keys)
+        }
+        XCTAssertEqual(Set(files), inCatalog, "Run: python3 Scripts/string-catalog.py assemble")
+        XCTAssertEqual(Set(files).subtracting(["en"]), Set(Self.completeLanguages.keys))
     }
 
     @MainActor
