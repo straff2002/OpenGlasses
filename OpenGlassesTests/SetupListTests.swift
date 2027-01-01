@@ -142,9 +142,13 @@ final class SetupListTests: XCTestCase {
         }
     }
 
-    func testAManagedPhoneThatOpenedNothingHasNoEverydayList() {
+    /// Accessibility is out of any lock's reach (`ManagedLockdown.pinnedOpen`), so its rows are all
+    /// that is left. Set up is not offered there: its way in is Everyday, which is locked.
+    func testAPhoneWithEverythingLockedKeepsOnlyAccessibility() {
         let reading = SetupReading(conditions: .init(context: SettingsIndexTests.technician(SettingsIndexTests.lockEverything)))
-        XCTAssertTrue(SetupListState(reading: reading).purposes.isEmpty)
+        XCTAssertEqual(SetupListState(reading: reading).purposes, [.seeing])
+        XCTAssertEqual(drawn(.seeing, reading), [.readingAccessibility, .describeScreenshots])
+        XCTAssertFalse(SettingsIndex.opens(.screen(.setUp), in: reading.conditions))
         XCTAssertEqual(SetupListState(reading: SetupReading()).purposes, SetupPurpose.allCases)
     }
 
