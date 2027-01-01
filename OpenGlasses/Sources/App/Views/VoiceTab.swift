@@ -244,6 +244,8 @@ struct VoiceTab: View {
             }
             .environmentObject(appState)
         }
+        // Plan PW: the list the Ready page chose, before its first turn.
+        .modifier(SetupFirstRunHost())
         .sheet(isPresented: $showModelPicker) {
             ModelPickerSheet(appState: appState)
         }

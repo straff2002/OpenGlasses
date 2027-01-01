@@ -1147,7 +1147,8 @@ class LLMService: ObservableObject {
                                vaultOnly: VaultOnlyPolicy.jobIsSealed,
                                tourActive: ProjectContextService.shared.tourActive,
                                agentReady: agentReady,
-                               keepsAsking: !KeepAskingService.shared.store.reminders.isEmpty)
+                               keepsAsking: !KeepAskingService.shared.store.reminders.isEmpty,
+                               worksShifts: ShiftStore.shared.hasPattern)
     }
 
     /// Agent Mode is on and an agent or a paired computer can take a task.

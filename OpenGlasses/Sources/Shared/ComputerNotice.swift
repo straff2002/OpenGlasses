@@ -30,6 +30,17 @@ struct ComputerPushAddress: Codable, Equatable, Sendable, CustomStringConvertibl
     var customMirror: Mirror { Mirror(self, children: [], displayStyle: .struct) }
 }
 
+/// Quiet hours worked out ahead, for someone whose hours change with their shifts (Plan PS). The
+/// extension is told when to be quiet, and not what the shifts are.
+struct QuietSpells: Codable, Equatable, Sendable {
+    /// How far ahead they are worked out.
+    static let days = 14
+
+    let spells: [DateInterval]
+    /// Nothing is known from here on.
+    let until: Date
+}
+
 /// Everything about notifications from computers, in one device-only Keychain item that the app and its
 /// notification extension share. Registered in `DataStoreRegistry` as `computerNotifications`.
 struct ComputerPushShelf: Codable, Equatable, Sendable {
@@ -39,8 +50,18 @@ struct ComputerPushShelf: Codable, Equatable, Sendable {
     /// Minutes from midnight. A notification then arrives without a sound.
     var quietStart: Int?
     var quietEnd: Int?
+    /// In place of the two above, for as long as they reach.
+    var quietSpells: QuietSpells?
 
     struct Leaving: Codable, Equatable, Sendable { let id: String, owner: String }
+
+    func isQuiet(at now: Date, calendar: Calendar) -> Bool {
+        if let quiet = quietSpells, now < quiet.until {
+            return quiet.spells.contains { $0.start <= now && now < $0.end }
+        }
+        let clock = calendar.dateComponents([.hour, .minute], from: now)
+        return isQuiet(minute: (clock.hour ?? 0) * 60 + (clock.minute ?? 0))
+    }
 
     func isQuiet(minute: Int) -> Bool {
         guard let start = quietStart, let end = quietEnd, start != end else { return false }

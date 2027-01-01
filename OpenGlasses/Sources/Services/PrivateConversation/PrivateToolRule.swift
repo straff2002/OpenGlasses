@@ -66,6 +66,7 @@ enum PrivateToolRule {
         "geofence": .wearerDirected,
         "car_reminder": .wearerDirected,
         "keep_asking": .wearerDirected,
+        "shifts": .wearerDirected,
         "tour": .wearerDirected,
         "save_location": .wearerDirected,
         "parking": .wearerDirected,

@@ -169,7 +169,10 @@ final class AutomationRowsPolicyTests: XCTestCase {
         XCTAssertTrue(guide.contains("Button(\"Not now\")"))
         XCTAssertTrue(guide.contains("AutomationPathView("))
         // Read on appearing and on the switch, not while a screen it opened is in front.
-        XCTAssertTrue(source.contains(".onAppear { suggestion = guide(passed: guidePassed, switchOn: enabled).next }"))
+        // The switch is read again first, because a Set up list may have moved it.
+        let appearing = try XCTUnwrap(source.components(separatedBy: "        .onAppear {\n").dropFirst().first)
+        XCTAssertTrue(appearing.contains("            enabled = Config.agentModeEnabled\n"
+            + "            suggestion = guide(passed: guidePassed, switchOn: enabled).next\n        }"))
         XCTAssertFalse(source.contains("if let suggestion = guide("), "the suggestion is not read while drawing")
     }
 

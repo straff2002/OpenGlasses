@@ -1,8 +1,9 @@
 # Plan PS — A Briefing That Follows Your Shifts ("four on, four off, nights from Monday")
 
 **Status:** 🚧 P0 merged 2027-01-01 (#1747), and a tap on the evening check-in is now said too (#1749). Both are owed a
-run on a phone. P1 built 2027-01-01 with no screen, so nobody has a pattern yet and My Day is as it was. P2–P4 not
-started. Six of the seven [decisions](#decisions-for-the-owner-open) are open; P1 is built on four of the recommendations.
+run on a phone. P1 merged 2027-01-01 (#1757). P2 built 2027-01-01: shifts are set by voice and shown for two weeks. P3
+and P4 not started. Six of the seven [decisions](#decisions-for-the-owner-open) are open; P1 and P2 are built on the
+recommendations.
 **Track:** Everyday assistant. Phone and spoken audio. Field Assist and clinic staff get the same thing.
 **Builds on:** Plan [DY](DY-my-day-everyday-briefing.md) (`MyDayDeliveryPolicy`, `MyDayScheduledDeliveryService`),
 Plan [LE](LE-evening-check-in.md) (the check-in, and its notification for when the app is closed), Plan
@@ -92,11 +93,15 @@ to 7, and a test counts them together.
 
 ### Saying it
 
-A `shifts` tool: `set`, `swap`, `clear`, `next_off`, `on_date`. The model passes the pattern in fields and the app
-reads it back in its own words before saving. It is not offered to Apple's on-device model until Plan
-[PO](PO-room-for-more-tools.md) P1 has made room.
+A `shifts` tool: `set`, `change`, `swap`, `next`, `on_date`, `clear`. The model passes the pattern as a cycle ("4 nights
+19:00-07:00, 4 off", with its first date) or as a week ("monday to friday 09:00-17:00"). The app reads it strictly and
+asks for what it can't read: a missing count, bare hours such as "7-7", a start more than a year away. It then reads the
+whole pattern back in its own words, in the phone's language, and saves it only on a yes. Removing it asks too. A changed
+or swapped day is saved at once and said back; "usual" puts it back. A roster with more than eight parts is shown on the
+phone and not read aloud. The tool is not offered to Apple's on-device model yet.
 
-**Settings › Everyday › My Day › Shifts** shows the next 14 days as a list. Tapping a day changes that day.
+**Settings › Everyday › My Day › Shifts** shows the next 14 days as a list. Tapping a day changes that day. The lead
+before a shift, whether quiet hours follow, and removing the pattern are there too.
 
 ### From the calendar
 
@@ -122,9 +127,12 @@ the table; a cycle across both daylight-saving changes; a night shift's one key;
 today's behaviour. Built 2027-01-01. The week of notifications and the Waiting on you section follow the shifts too.
 Until the phone is first unlocked after a restart the pattern can't be read, so nothing is delivered or rescheduled.
 
-**P2 — Saying it and seeing it.** The tool, the read-back, the 14-day list and one Things to Try card. Before anyone
-can set a pattern, a third quiet-hours reader has to follow it: the notification extension, which decides whether a
-computer's message makes a sound, is given the usual start and end minutes (`ComputerPushShelf`) and knows no shifts.
+**P2 — Saying it and seeing it.** The tool, the read-back, the 14-day list and one Things to Try card. The third
+quiet-hours reader follows the pattern too: the notification extension, which decides whether a computer's message makes
+a sound. It is given 14 days of quiet hours worked out ahead (`QuietSpells`), and not the shifts. They are worked out
+again when the app comes to the front or the pattern changes; after 14 days without that, it uses the usual hours. Built
+2027-01-01. With a pattern set, the tool is declared on every turn, so "when am I next off?" is not worked out by the
+model.
 
 **P3 — Shifts from a calendar.**
 
@@ -133,8 +141,8 @@ nights to days, and what the notifications look like on the lock screen.
 
 ## Decisions for the owner (open)
 
-P1 is built on the recommendations in 1, 2, 5 and 7. The lead time and whether quiet hours move are values in the
-stored plan, so P2 only adds their settings.
+P1 and P2 are built on the recommendations in 1, 2, 3, 5, 6 and 7. The lead time and whether quiet hours move are
+settings on the Shifts screen.
 
 1. **How long before a shift?** Recommend 90 minutes, with a setting.
 2. **Do quiet hours move by themselves?** Recommend yes, with one switch to keep them fixed.

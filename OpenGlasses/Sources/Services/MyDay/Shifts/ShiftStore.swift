@@ -47,6 +47,20 @@ final class ShiftStore: @unchecked Sendable {
         lock.withLock { load() }
     }
 
+    /// Whether there is a pattern to follow.
+    var hasPattern: Bool {
+        if case .plan = reading { return true }
+        return false
+    }
+
+    /// The file is there and can't be used. Nothing can be saved until it is deleted.
+    var isDamaged: Bool {
+        lock.withLock {
+            _ = load()
+            return isUnusable
+        }
+    }
+
     /// Keep `plan` in place of what is held. False when it could not be kept.
     @discardableResult
     func save(_ plan: ShiftPlan, now: Date = Date(), zone: TimeZone = .autoupdatingCurrent) -> Bool {
