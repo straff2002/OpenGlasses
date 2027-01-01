@@ -3,8 +3,8 @@
 # The generated OpenGlasses.xcodeproj is NOT committed — regenerate it with:
 #   ./Scripts/generate-xcodeproj.sh      (composes base + watch + tests + project.local.yml,
 #                                          honours OPENGLASSES_SKIP_WATCH / _SKIP_TESTS)
-# or, for the full project without personal signing:
-#   xcodegen generate
+# `xcodegen generate` on its own is not enough in a fresh clone: the script also puts the app's text
+# together from Localization/ and fetches or builds what is not committed.
 #
 # Personal signing (DEVELOPMENT_TEAM, personal entitlements/Info) goes in project.local.yml —
 # copy project.local.yml.example. See README "Local development setup".

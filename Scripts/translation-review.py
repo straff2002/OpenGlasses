@@ -495,6 +495,8 @@ def import_sheet(path, language, dry_run=False, skip_invalid=False, catalog_path
     with open(catalog_path, "wb") as f:
         f.write(dump_catalog(catalog))
     print(f"Wrote {catalog_path}.")
+    if os.path.abspath(catalog_path) == CATALOG:
+        print("Now bring it into Localization/, which is what git keeps: python3 Scripts/string-catalog.py copy-back")
     return 1 if rejected else 0
 
 

@@ -135,7 +135,7 @@ struct ShiftDayEditor: View {
         Form {
             Section {
                 Picker("Shift", selection: $choice) {
-                    Text("Off", comment: "Shifts: a choice for one day, no work.").tag(ShiftDayChoice.off)
+                    Text(ShiftWords.dayOff).tag(ShiftDayChoice.off)
                     ForEach(Array((model.plan?.pattern.shifts ?? []).enumerated()), id: \.offset) { index, times in
                         Text(verbatim: model.words.shift(times)).tag(ShiftDayChoice.pattern(index))
                     }

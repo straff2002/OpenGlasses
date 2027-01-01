@@ -17,7 +17,7 @@ struct ShiftDayRow: Identifiable, Equatable {
             let detail: String
             switch plan.day(on: date) {
             case .shift(let times)?: detail = words.shift(times)
-            case .off?: detail = String(localized: "Off", comment: "Shifts: a day without work.")
+            case .off?: detail = ShiftWords.dayOff
             case nil: detail = String(localized: "Not started", comment: "Shifts: a day before the pattern's first one.")
             }
             return ShiftDayRow(date: date, title: words.row(date), detail: detail, isChanged: plan.isChanged(date))

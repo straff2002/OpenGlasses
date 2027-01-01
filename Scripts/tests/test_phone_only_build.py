@@ -227,6 +227,8 @@ class PhoneProjectTests(unittest.TestCase):
         # The office transport's notices are added by their own spec, which the list also replaces.
         office = self.source_paths((ROOT / "project.office-transport.yml").read_text(encoding="utf-8"), "sources:")
         self.assertTrue(office, "the office transport ships its licence notices")
+        # The app's text is a source of its own in the base list; the phone build has the filtered copy.
+        base.remove("OpenGlasses/Sources/Resources/Localizable.xcstrings")
         self.assertEqual(self.source_paths(overlay, "sources:REPLACE:"), base + office + generated)
         for name in prepare.CATALOGS:
             self.assertIn(f'- "Resources/{name}"', overlay)

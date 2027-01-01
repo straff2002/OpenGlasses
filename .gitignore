@@ -135,6 +135,11 @@ examples/vaults/**/*.epub
 # Derived build-variant metadata; generated from committed sources.
 /.generated/
 
+# The app's text as Xcode builds it: every language in one file, over 80 MB. Scripts/string-catalog.py
+# puts it together from Localization/, one small file per language, when the project is generated.
+# Edit those, or bring Xcode's changes back with `python3 Scripts/string-catalog.py copy-back`.
+/OpenGlasses/Sources/Resources/Localizable.xcstrings
+
 # Private reports — research, partner and tester write-ups, compliance notes, App Store kits. Only the
 # dated model qualification records (JSON at the top of reports/) are tracked: LocalModelCatalog's
 # evidence names them and LocalModelQualificationRecordTests checks they are in git.
