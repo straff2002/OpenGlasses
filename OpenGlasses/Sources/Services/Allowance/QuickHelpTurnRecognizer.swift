@@ -43,6 +43,7 @@ enum QuickHelpTurnRecognizer {
         "co to jest", "co to", "co to takiego", "co to jest takiego",
         "co je to", "co to je", "co je tohle", "co je toto",
         "यह क्या है", "ये क्या है", "वह क्या है", "वो क्या है",
+        "he aha tēnei", "he aha tenei", "he aha tēnā", "he aha tena", "he aha tērā", "he aha tera",
     ]
 
     /// By language. The app's own languages.
@@ -153,6 +154,17 @@ enum QuickHelpTurnRecognizer {
         "he": ["מה אתה רואה", "מה את רואה", "לפניי", "מולי", "תאר לי", "תאר את", "תארי", "מסביבי", "סביבי",
                "איזה צבע", "באיזה צבע", "איזה שטר", "איפה המפתחות", "איפה הטלפון", "תקרא לי את זה",
                "תקריא את זה", "הקרא את זה", "מה כתוב"],
+        // With and without macrons, which a recogniser may leave out.
+        "mi": ["he aha tāu e kite", "he aha tau e kite", "he aha ō kite", "he aha o kite", "kei mua i a au",
+               "kei mua i ahau", "kei aku ringa", "whakaahuatia mai tēnei", "whakaahuatia mai tenei",
+               "whakaahuatia tēnei", "whakaahuatia tenei", "whakaahuatia te rūma", "whakaahuatia te ruma",
+               "kei ōku taha", "kei oku taha", "e karapoti ana i a au", "he aha te tae", "he aha te kara",
+               "ko tēhea moni pepa", "ko tehea moni pepa", "he aha tēnei moni", "he aha tenei moni",
+               "kei hea aku", "kei hea taku", "kei hea tōku", "kei hea toku", "kimihia aku", "kimihia taku",
+               "kei hea te tatau", "he arapiki kei", "kei te kā te raiti", "kei te ka te raiti",
+               "kei te kā te rama", "kei te ka te rama", "pānuitia mai tēnei", "panuitia mai tenei",
+               "pānuitia tēnei", "panuitia tenei", "pānuihia mai tēnei", "panuihia mai tenei", "pānuihia tēnei",
+               "panuihia tenei", "he aha ngā kupu kei", "he aha nga kupu kei", "he aha te tuhinga kei"],
         "ja": ["何が見え", "目の前", "周りを説明して", "様子を説明して", "周りに何", "何色", "どのお札", "いくらのお札", "何円札",
                "私の鍵", "鍵はどこ", "鍵を探して", "これを読んで", "これ読んで", "ここを読んで", "これを読み上げて", "何て書いて", "なんて書いて", "これは何", "これ何"],
         "ko": ["뭐가 보", "무엇이 보", "내 앞에", "앞에 뭐", "주변을 설명해", "이걸 설명해", "주변에 뭐", "무슨 색", "어떤 색", "얼마짜리 지폐",

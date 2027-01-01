@@ -45,6 +45,7 @@ final class PhotoToSaveCommandTests: XCTestCase {
             "nl-NL": "maak een foto met mijn bril en sla hem op",
             "de-DE": "mach ein foto mit meiner brille und speicher es lokal ab",
             "pl-PL": "zrób zdjęcie okularami i zapisz je w telefonie",
+            "mi-NZ": "tangohia he whakaahua ā tiakina ki taku waea",
             "cs-CZ": "udělej fotku a ulož ji do telefonu",
             "hu-HU": "készíts egy fotót és mentsd el a telefonomra",
             "ru-RU": "сделай фото и сохрани его на телефон",

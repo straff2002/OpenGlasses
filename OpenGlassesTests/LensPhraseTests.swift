@@ -153,6 +153,20 @@ final class LensPhraseTests: XCTestCase {
         neither: ["přibliž zapojení", "až se příště uvidíme", "vrať se do kanceláře",
                   "ukaž mi schéma zapojení venkovní jednotky", "co je dnes na jídelním lístku"])
 
+    private static let speechMi = LensSpeech(
+        language: "mi-NZ",
+        page: ["Ka pai, whakanuia, tēnā koa": .zoomIn, "whakanuia te tūtohi": .zoomIntoTable,
+               "whakanuia te kokonga runga mauī": .zoomInto(.topLeft), "te hoahoa tuarua": .diagram(.second),
+               "te mea o raro": .diagram(.bottom), "whārangi e whai ake": .nextPage,
+               "whakaaturia te haupae E7": .showRow("e7")],
+        task: ["Kua oti.": .complete, "pekea tēnei tūāoma": .skip, "hoki": .back],
+        answer: ["panuku": .next, "hunaia tēnā": .close],
+        cards: ["kaua ināianei": .later, "pānuitia mai te karere, tēnā koa": .readIt],
+        prompter: ["kia tere ake": .faster, "mai i te tīmatanga": .restart, "kāti": .stop],
+        reopen: "whakaaturia anō", menu: "whakaaturia te tahua",
+        neither: ["whakanuia ngā waea", "āhea tāua ka tūtaki anō", "hoki ki te tari",
+                  "whakaaturia mai te hoahoa waea o te waeine o waho", "he aha kei te rārangi kai i tēnei rā"])
+
     private static let speechRu = LensSpeech(
         language: "ru-RU",
         page: ["Приблизь, пожалуйста": .zoomIn, "увеличь таблицу": .zoomIntoTable,
@@ -297,7 +311,7 @@ final class LensPhraseTests: XCTestCase {
                   "俾我睇室外機嘅接線圖喺說明書邊一頁", "今日餐牌有咩食"])
 
     private static let speech = [
-        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechDe, speechPl, speechCs,
+        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechDe, speechPl, speechCs, speechMi,
         speechRu, speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw, speechYue,
     ]
 
@@ -306,7 +320,7 @@ final class LensPhraseTests: XCTestCase {
         XCTAssertEqual(Set(Self.speech.map {
             CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
         }), Set(languages))
-        XCTAssertEqual(languages.count, 19)
+        XCTAssertEqual(languages.count, 20)
     }
 
     func testTheLensInEachLanguage() {

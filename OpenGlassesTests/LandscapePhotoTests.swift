@@ -267,6 +267,8 @@ final class LandscapePhotoPhraseTests: XCTestCase {
         ("de-DE", ["mach ein Foto im Querformat", "Kannst du ein Foto im Querformat machen?"],
          ["mach ein Foto von der Landschaft"]),
         ("pl-PL", ["zrób poziome zdjęcie", "zrób zdjęcie w poziomie"], ["zrób zdjęcie krajobrazu"]),
+        ("mi-NZ", ["tangohia he whakaahua whakapae", "tango whakaahua whakapae"],
+         ["tangohia he whakaahua o te horanuku"]),
         ("cs-CZ", ["vyfoť to na šířku", "udělej fotku na šířku"], ["udělej fotku krajiny"]),
         ("hu-HU", ["készíts egy fekvő képet", "készíts egy képet fekvő módban"], ["készíts egy képet a tájról"]),
         ("ru-RU", ["сделай горизонтальное фото", "сделай фото горизонтально"], ["сделай фото пейзажа"]),

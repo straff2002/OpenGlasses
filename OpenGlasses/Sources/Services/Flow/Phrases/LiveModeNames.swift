@@ -16,6 +16,7 @@ enum LiveModeNames {
         "it": italian,
         "ja": japanese,
         "ko": korean,
+        "mi": maori,
         "nl": dutch,
         "pl": polish,
         "pt": portuguese,
@@ -211,6 +212,33 @@ enum LiveModeNames {
         "audioDescription": ["화면 해설"],
         "findSomething": ["물건 찾기"],
         "silent": ["조용히 대기"],
+    ]
+
+    private static let maori: [String: [String]] = [
+        "standard": ["arowhānui", "arowhanui"],
+        "museum": [
+            "kaiārahi whare taonga", "kaiarahi whare taonga", "kaiārahi whare pupuri taonga",
+            "kaiarahi whare pupuri taonga",
+        ],
+        "accessibility": [
+            "kaiāwhina kāpō", "kaiawhina kapo", "kaiāwhina mō te hunga kāpō", "kaiawhina mo te hunga kapo",
+        ],
+        "reading": ["kaiāwhina pānui", "kaiawhina panui"],
+        "translator": ["kaiwhakawhiti reo mataora"],
+        "interpreter": ["kaiwhakawhiti reo", "kaiwhakamāori", "kaiwhakamaori"],
+        "tutor": ["kaiako reo"],
+        "golf": [
+            "kaiāwhina korowha", "kaiawhina korowha", "kaiāwhina hahaupōro", "kaiawhina hahauporo",
+        ],
+        "observation": ["mātaitanga", "mataitanga", "mātai", "matai"],
+        "audioDescription": [
+            "whakamārama ā-oro", "whakamarama a-oro", "whakaahuatanga ā-oro", "whakaahuatanga a-oro",
+        ],
+        "findSomething": [
+            "rapu mea", "rapu i tētahi mea", "rapu i tetahi mea", "rapua tētahi mea", "rapua tetahi mea",
+            "kimihia tētahi mea", "kimihia tetahi mea",
+        ],
+        "silent": ["wahangū", "wahangu", "ngū", "ngu"],
     ]
 
     private static let dutch: [String: [String]] = [

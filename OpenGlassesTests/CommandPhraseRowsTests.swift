@@ -187,6 +187,21 @@ final class CommandPhraseRowsTests: XCTestCase {
                     "co je to za strom", "naskenuj kód"],
             notLooks: ["jaké bude zítra počasí", "nastav budík na sedm", "řekni mi vtip o kočkách"]),
         Speech(
+            language: "mi-NZ",
+            stops: ["Kāti!", "kati", "Juno, kāti", "kāti te kōrero", "whakamutua", "turituri", "whakakorea tēnā"],
+            notStops: ["kāti he aha te huarere", "waiho te rama kia kā ana", "kua kati te toa", "whakamutua te mahi āpōpō"],
+            interrupts: ["kāti", "kāo kāo kāti"], notInterrupts: ["kua kati te toa", "i tū te motukā"],
+            goodbyes: ["ka kite anō", "haere rā", "heoi anō tāku, ngā mihi", "ngā mihi, Juno"],
+            notGoodbyes: ["āhea au me haere", "me pēhea te kī ka kite anō"],
+            photos: ["tangohia he whakaahua", "tango whakaahua o te whare"],
+            notPhotos: ["me pēhea te tango whakaahua", "te whakaahua nō nanahi"],
+            topics: ["kaupapa hou", "ka pai, tīmata anō"], notTopics: ["tuhia he kōrero mō te kaupapa hou i te kura"],
+            startsNarrating: ["whakamāramatia mai tāu e kite ana"],
+            stopsNarrating: ["kāti te whakamārama", "kaua e whakamārama mai"],
+            looks: ["He aha tēnei?", "he aha kua tuhia ki te tatau", "he aha te tae o tēnei hāte", "pānuitia tēnei",
+                    "he rākau aha tērā", "matawaihia te waehere"],
+            notLooks: ["ka pēhea te huarere āpōpō", "whakaritea te pūoho mō te whitu", "kōrerotia mai he kata mō te ngeru"]),
+        Speech(
             language: "ar-SA",
             stops: ["توقف", "بس", "خلاص", "اسكت", "إلغاء"],
             notStops: ["بس أريد أسأل عن الطقس", "متى توقف المطر", "خلاص الدرس بعد ساعة"],
@@ -299,7 +314,7 @@ final class CommandPhraseRowsTests: XCTestCase {
         XCTAssertEqual(Set(own), Set(Self.speech.map {
             CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
         }))
-        XCTAssertEqual(own.count, 19)
+        XCTAssertEqual(own.count, 20)
     }
 
     func testStop() {

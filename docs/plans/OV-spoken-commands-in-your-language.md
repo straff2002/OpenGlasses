@@ -11,7 +11,8 @@ in fourteen rows (748 phrases, PR 1625), live hints and talk-through answer in t
 phrases, PR 1626), and so do the lens commands (4,425 phrases). That is all of P5 but "call me", which
 waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). Czech joined on 2026-12-27 as the
 fifteenth row and Hindi as the sixteenth, both with all of these, and German and Polish on 2026-12-28 as the
-eighteenth and nineteenth, after Cantonese. **No native speaker has read any of it**,
+eighteenth and nineteenth, after Cantonese. Te reo Māori joined on 2027-01-01 as the twentieth; no iPhone
+recogniser hears it, so its row is read only while ElevenLabs is the Recognizer. **No native speaker has read any of it**,
 and it has not been tried on a phone or on glasses. P3's help copy followed on 2026-12-27: where a setting
 or a help page says what to say, all eighteen translations quote a phrase the app hears (below). Next are
 P3's spoken lines, and P4 as each reader comes. Revised 2026-12-24

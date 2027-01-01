@@ -1,0 +1,677 @@
+{
+ "language": "mi",
+ "serves": ["mi-NZ"],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "me pēhea", "me pehea", "ka pēhea", "ka pehea", "i pēhea", "i pehea", "pēhea te", "pehea te", "pēhea au e",
+  "pehea au e", "he aha ai", "he aha i", "he aha te tikanga", "he aha te huarahi", "he aha te mahi a",
+  "ka aha mēnā", "ka aha mena", "ka aha ina", "ka ahatia mēnā", "ka ahatia mena", "nā te aha", "na te aha",
+  "mā te aha", "ma te aha", "kei te mōhio koe me pēhea", "kei te mohio koe me pehea",
+  "e mōhio ana koe me pēhea", "e mohio ana koe me pehea", "kei te mōhio koe ki te", "kei te mohio koe ki te"
+ ],
+ "wordsBefore": [
+  "ok", "okay", "ka pai", "tēnā koa", "tena koa", "koa", "tēnā", "tena", "nā", "na", "ā", "a",
+  "nō reira", "no reira", "ināianei", "inaianei", "e hoa", "aroha mai", "me"
+ ],
+ "wordsAfter": [
+  "koa", "tēnā koa", "tena koa", "ināianei", "inaianei", "e hoa", "ngā mihi", "nga mihi", "kia ora"
+ ],
+ "lens": {
+  "articles": ["te", "ngā", "nga"],
+  "next": ["panuku", "panuku atu", "whakamua", "e whai ake", "te mea e whai ake"],
+  "nextPage": [
+   "te whārangi e whai ake", "te wharangi e whai ake", "whārangi e whai ake", "wharangi e whai ake",
+   "whārangi whai muri", "wharangi whai muri"
+  ],
+  "nextLine": [
+   "te rārangi e whai ake", "te rarangi e whai ake", "rārangi e whai ake", "rarangi e whai ake",
+   "rārangi whai muri", "rarangi whai muri"
+  ],
+  "nextCard": [
+   "te kāri e whai ake", "te kari e whai ake", "kāri e whai ake", "kari e whai ake", "kāri whai muri",
+   "kari whai muri"
+  ],
+  "done": [
+   "kua oti", "kua oti tēnei", "kua oti tenei", "kua oti i ahau", "kua oti i a au", "kua oti te mahi",
+   "kua oti te tūāoma", "kua oti te tuaoma", "kua mutu", "oti", "tohua kua oti", "te tūāoma e whai ake",
+   "te tuaoma e whai ake", "tūāoma e whai ake", "tuaoma e whai ake"
+  ],
+  "skip": [
+   "pekea", "pekea tēnei", "pekea tenei", "pekea tēnā", "pekea tena", "pekea te tūāoma", "pekea te tuaoma",
+   "pekea tēnei tūāoma", "pekea tenei tuaoma", "peke", "hipa atu"
+  ],
+  "back": ["hoki", "hoki atu", "hoki whakamuri", "whakamuri", "te mea o mua"],
+  "previousPage": [
+   "te whārangi o mua", "te wharangi o mua", "whārangi o mua", "wharangi o mua", "hoki ki te whārangi o mua",
+   "hoki ki te wharangi o mua"
+  ],
+  "previousLine": ["te rārangi o mua", "te rarangi o mua", "rārangi o mua", "rarangi o mua"],
+  "previousCard": ["te kāri o mua", "te kari o mua", "kāri o mua", "kari o mua"],
+  "previousStep": [
+   "te tūāoma o mua", "te tuaoma o mua", "tūāoma o mua", "tuaoma o mua", "hoki ki te tūāoma o mua",
+   "hoki ki te tuaoma o mua"
+  ],
+  "briefing": [
+   "he aha ngā mea hou", "he aha nga mea hou", "he mea hou anō", "he mea hou ano", "he aha ngā mea hou māku",
+   "he aha nga mea hou maku", "he kōrero hou māku", "he korero hou maku", "whakamōhiotia mai au",
+   "whakamohiotia mai au", "he aha kua rite", "whakaaturia te whakarāpopototanga",
+   "whakaaturia te whakarapopototanga", "taku whakarāpopototanga", "taku whakarapopototanga"
+  ],
+  "close": ["kati", "katia", "katia tēnei", "katia tenei", "katia tēnā", "katia tena"],
+  "hide": [
+   "hunaia tēnā", "hunaia tena", "hunaia tēnei", "hunaia tenei", "hunaia", "huna", "tangohia tēnā",
+   "tangohia tena"
+  ],
+  "clear": ["ūkuia", "ukuia", "mukua", "whakawāteahia", "whakawateahia"],
+  "closePage": ["katia te whārangi", "katia te wharangi", "katia tēnei whārangi", "katia tenei wharangi"],
+  "exit": ["puta", "puta atu", "whakakorea", "whakakore"],
+  "showAnswerAgain": [
+   "whakaaturia anō", "whakaaturia ano", "whakaaturia mai anō", "whakaaturia mai ano",
+   "whakaaturia anō tēnā", "whakaaturia ano tena", "whakaaturia te whakautu", "whakaaturia mai te whakautu",
+   "whakaaturia anō te whakautu", "whakaaturia ano te whakautu", "whakaaturia te whakautu whakamutunga",
+   "whakahokia mai te whakautu", "hoki ki te whakautu", "whakaaturia te kōrerorero",
+   "whakaaturia te korerorero", "whakaaturia mai te kōrerorero", "whakaaturia mai te korerorero",
+   "whakahokia mai tēnā", "whakahokia mai tena"
+  ],
+  "earlierAnswer": [
+   "te whakautu o mua", "whakautu o mua", "whakaaturia te whakautu o mua",
+   "whakaaturia mai te whakautu o mua", "hoki ki te whakautu o mua"
+  ],
+  "latestAnswer": [
+   "te whakautu hou", "whakautu hou", "te whakautu hou rawa", "te mea hou rawa",
+   "whakaaturia te whakautu hou", "whakaaturia te whakautu hou rawa", "hoki ki te whakautu hou"
+  ],
+  "sayAgain": [
+   "tāruatia", "taruatia", "tāruatia tēnā", "taruatia tena", "kīa mai anō", "kia mai ano", "kī mai anō",
+   "ki mai ano", "kōrerotia mai anō", "korerotia mai ano"
+  ],
+  "openMenu": [
+   "tahua", "te tahua", "whakaaturia te tahua", "whakaaturia mai te tahua", "huakina te tahua"
+  ],
+  "showToday": [
+   "whakaaturia taku rā", "whakaaturia taku ra", "whakaaturia mai taku rā", "whakaaturia mai taku ra",
+   "whakaatu taku rā", "whakaatu taku ra", "whakaaturia tēnei rā", "whakaaturia tenei ra",
+   "whakaaturia ngā mahi o te rā", "whakaaturia nga mahi o te ra"
+  ],
+  "stop": ["kāti", "whakamutua", "whakamutu", "me mutu"],
+  "stopVideo": ["whakamutua te ataata", "whakamutua te video", "kāti te ataata", "kati te ataata"],
+  "stopTeleprompter": [
+   "whakamutua te teleprompter", "katia te teleprompter", "whakawetohia te teleprompter",
+   "kāti te teleprompter", "kati te teleprompter"
+  ],
+  "dismiss": ["whakarerea", "whakarerea tēnā", "whakarerea tena", "panaia"],
+  "later": [
+   "ā muri ake", "a muri ake", "ākuanei", "akuanei", "kaua ināianei", "kaua inaianei",
+   "whakamaharatia au ā muri ake", "whakamaharatia au a muri ake"
+  ],
+  "notUseful": [
+   "kāore i te whaihua", "kaore i te whaihua", "ehara i te mea whaihua", "kāore he painga",
+   "kaore he painga", "horekau he painga", "kāore i āwhina", "kaore i awhina"
+  ],
+  "readMessage": [
+   "pānuitia", "panuitia", "pānuitia mai", "panuitia mai", "pānuitia te karere", "panuitia te karere",
+   "pānuitia mai te karere", "panuitia mai te karere", "pānuihia te karere", "panuihia te karere"
+  ],
+  "sendOnPhone": [
+   "tukuna mā taku waea", "tukuna i taku waea", "tukuna mai i taku waea", "tukua mā taku waea",
+   "waiho ki taku waea"
+  ],
+  "pause": ["tatari", "tatari koa", "taihoa", "taihoa koa", "taihoa ake"],
+  "resume": ["haere tonu", "haere anō", "haere ano", "pānui tonu", "panui tonu"],
+  "restart": [
+   "tīmata anō", "timata ano", "tīmataria anō", "timataria ano", "mai i te tīmatanga", "mai i te timatanga",
+   "mai anō i te tīmatanga", "mai ano i te timatanga", "hoki ki te tīmatanga", "hoki ki te timatanga"
+  ],
+  "faster": ["kia tere ake", "tere ake", "whakaterehia", "kia tere"],
+  "slower": [
+   "kia pōturi ake", "kia poturi ake", "pōturi ake", "poturi ake", "āta haere", "ata haere", "kia āta haere",
+   "kia ata haere", "he tere rawa", "tere rawa"
+  ],
+  "zoomIn": ["whakanuia", "whakanui", "whakarahia", "topa mai", "tata mai", "kia tata mai"],
+  "zoomOut": ["whakaitia", "whakaiti", "topa atu", "tawhiti atu", "kia tawhiti atu"],
+  "wholePage": [
+   "te whārangi katoa", "te wharangi katoa", "whārangi katoa", "wharangi katoa",
+   "whakaaturia te whārangi katoa", "whakaaturia te wharangi katoa"
+  ],
+  "up": ["runga", "ki runga", "whakarunga", "neke whakarunga", "piki"],
+  "down": ["raro", "ki raro", "whakararo", "neke whakararo", "heke"],
+  "left": [
+   "mauī", "maui", "ki te mauī", "ki te maui", "whakamauī", "whakamaui", "neke ki te mauī", "neke ki te maui"
+  ],
+  "right": ["matau", "ki te matau", "whakamatau", "neke ki te matau", "ki te katau"],
+  "topLeft": [
+   "runga mauī", "runga maui", "runga ki te mauī", "runga ki te maui", "te kokonga runga mauī",
+   "te kokonga runga maui", "kokonga runga mauī", "kokonga runga maui"
+  ],
+  "topRight": ["runga matau", "runga ki te matau", "te kokonga runga matau", "kokonga runga matau"],
+  "bottomLeft": [
+   "raro mauī", "raro maui", "raro ki te mauī", "raro ki te maui", "te kokonga raro mauī",
+   "te kokonga raro maui", "kokonga raro mauī", "kokonga raro maui"
+  ],
+  "bottomRight": ["raro matau", "raro ki te matau", "te kokonga raro matau", "kokonga raro matau"],
+  "nextDiagram": [
+   "te hoahoa e whai ake", "hoahoa e whai ake", "tērā atu hoahoa", "tera atu hoahoa", "tētahi atu hoahoa",
+   "tetahi atu hoahoa", "te whakaahua e whai ake"
+  ],
+  "showPage": [
+   "whakaaturia te whārangi", "whakaaturia te wharangi", "whakaaturia mai te whārangi",
+   "whakaaturia mai te wharangi", "te whārangi", "te wharangi", "whārangi", "wharangi",
+   "whakaaturia te whakaahua", "te whakaahua"
+  ],
+  "readPage": [
+   "pānuitia", "panuitia", "pānuitia mai", "panuitia mai", "pānui", "panui", "pānuitia te tuhinga",
+   "panuitia te tuhinga", "whakaaturia te tuhinga", "te tuhinga", "whakaaturia ngā kupu",
+   "whakaaturia nga kupu", "ngā kupu", "nga kupu"
+  ],
+  "closeUp": [
+   "āta tirohia", "ata tirohia", "āta titiro", "ata titiro", "titiro tata", "tirohanga tata"
+  ],
+  "rightHalf": [
+   "te haurua matau", "haurua matau", "whakaaturia te haurua matau", "te taha matau", "taha matau"
+  ],
+  "leftHalf": [
+   "te haurua mauī", "te haurua maui", "haurua mauī", "haurua maui", "whakaaturia te haurua mauī",
+   "whakaaturia te haurua maui", "te taha mauī", "te taha maui", "taha mauī", "taha maui"
+  ],
+  "goToBottom": [
+   "ki raro rawa", "raro rawa", "haere ki raro rawa", "te mutunga o te whārangi", "te mutunga o te wharangi",
+   "haere ki te mutunga o te whārangi", "haere ki te mutunga o te wharangi"
+  ],
+  "rows": [
+   "ngā haupae", "nga haupae", "whakaaturia ngā haupae", "whakaaturia nga haupae",
+   "whakaaturia mai ngā haupae", "whakaaturia mai nga haupae", "pānuitia ngā haupae", "panuitia nga haupae",
+   "pānuitia te tūtohi", "panuitia te tutohi"
+  ],
+  "showRow": [
+   "whakaaturia te haupae …", "whakaaturia mai te haupae …", "whakaaturia haupae …", "whakaaturia …",
+   "whakaaturia mai …"
+  ],
+  "zoomInto": [
+   "whakanuia …", "whakarahia …", "topa ki …", "topa mai ki …", "kia tata ki …", "titiro tata ki …",
+   "zoom ki …"
+  ],
+  "diagramAt": ["te hoahoa …", "hoahoa …", "te whakaahua …", "te mea …", "te … hoahoa"],
+  "placeTable": ["tūtohi", "tutohi"],
+  "placeDiagram": ["hoahoa", "whakaahua"],
+  "placeTop": ["runga", "taha o runga", "wāhanga o runga"],
+  "placeLeft": ["mauī", "maui", "taha mauī", "taha maui"],
+  "placeMiddle": ["waenganui", "waenga", "pokapū"],
+  "placeRight": ["matau", "taha matau", "katau"],
+  "placeBottom": ["raro", "taha o raro", "wāhanga o raro"],
+  "positionTop": ["o runga", "runga", "i runga", "kei runga"],
+  "positionBottom": ["o raro", "raro", "i raro", "kei raro"],
+  "positionLeft": [
+   "mauī", "maui", "ki te mauī", "ki te maui", "kei te taha mauī", "kei te taha maui", "i te taha mauī",
+   "i te taha maui"
+  ],
+  "positionRight": ["matau", "ki te matau", "kei te taha matau", "i te taha matau"],
+  "positionFirst": ["tuatahi"],
+  "positionSecond": ["tuarua"],
+  "positionThird": ["tuatoru"],
+  "positionLast": ["whakamutunga"]
+ },
+ "groups": {
+  "stop": {
+   "phrases": [
+    "kāti koa", "kati koa", "kāti te kōrero", "kati te korero", "whakamutua te kōrero",
+    "whakamutua te korero", "whakamutua tō kōrero", "whakamutua to korero"
+   ],
+   "joinedEndings": [],
+   "whole": [
+    "kāti", "kati", "kāti tēnā", "kati tena", "kāti rawa", "kati rawa", "kāti ināianei", "kati inaianei",
+    "me kāti", "me kati", "ā kāti", "a kati", "kāti tēnā koa", "kati tena koa", "tēnā koa kāti",
+    "tena koa kati", "koa kāti", "koa kati", "whakamutua", "whakamutua tēnā", "whakamutua tena",
+    "whakamutua koa", "whakamutu", "mutu", "me mutu", "me mutu i konei", "ka nui tēnā", "ka nui tena",
+    "kua nui tēnā", "kua nui tena", "turituri", "hoihoi", "noho puku", "noho ngū", "noho ngu", "kia ngū",
+    "kia ngu", "kaua e kōrero", "kaua e korero", "kaua e kōrero mai", "kaua e korero mai", "whakakorea",
+    "whakakorea tēnā", "whakakorea tena", "whakakore", "waiho", "waiho tēnā", "waiho tena", "waiho atu",
+    "hei aha", "hei aha noa", "e tū", "e tu"
+   ]
+  },
+  "interrupt": {
+   "phrases": ["kāti", "kāti kāti"],
+   "whole": [
+    "kati", "kati koa", "whakamutua", "me mutu", "turituri", "hoihoi", "noho puku", "e tū", "e tu"
+   ]
+  },
+  "goodbye": {
+   "phrases": [
+    "ka kite", "ka kite anō", "ka kite ano", "ka kite anō au i a koe", "ka kite ano au i a koe",
+    "ka kite au i a koe", "haere rā", "haere ra", "e noho rā", "e noho ra", "noho ora mai", "hei konā",
+    "hei kona", "hei konā rā", "hei kona ra", "hei konā mai", "hei kona mai", "hei konei rā", "hei konei ra",
+    "mā te wā", "ma te wa", "ā te wā", "a te wa", "pō mārie", "po marie", "heoi anō tāku", "heoi ano taku",
+    "heoi anō mō tēnei wā", "heoi ano mo tenei wa", "kua mutu taku kōrero", "kua mutu taku korero",
+    "kua oti aku pātai", "kua oti aku patai", "whakamutua te kōrerorero", "whakamutua te korerorero",
+    "whakamutua tēnei kōrerorero", "whakamutua tenei korerorero", "whakaotia te kōrerorero",
+    "whakaotia te korerorero", "katia te kōrerorero", "katia te korerorero", "me haere au", "me haere ahau",
+    "me haere au ināianei", "me haere au inaianei", "me wehe au", "me wehe ahau", "me wehe au ināianei",
+    "me wehe au inaianei", "kei te haere au"
+   ],
+   "around": [
+    "ngā mihi", "nga mihi", "ngā mihi nui", "nga mihi nui", "nui", "rawa atu", "kia ora", "koa", "rā", "ra",
+    "nē", "ne", "anō", "ano", "e hoa", "e hoa mā", "e hoa ma", "ināianei", "inaianei", "mō tēnei wā",
+    "mo tenei wa", "mō tēnei rā", "mo tenei ra", "mō te āwhina", "mo te awhina", "mō tō āwhina",
+    "mo to awhina", "i tō āwhina", "i to awhina", "mō ngā mea katoa", "mo nga mea katoa", "ka kite",
+    "haere rā", "haere ra", "noho ora mai", "hei konā", "hei kona", "mā te wā", "ma te wa", "pō mārie",
+    "po marie", "kia pai tō rā", "kia pai to ra", "kia pai te rā", "kia pai te ra", "āpōpō", "apopo",
+    "ā āpōpō", "a apopo", "hei āpōpō", "hei apopo", "ākuanei", "akuanei", "ā muri ake", "a muri ake",
+    "ā tērā wiki", "a tera wiki", "ka pai", "ā", "a"
+   ],
+   "thanks": [
+    "ngā mihi", "nga mihi", "ngā mihi nui", "nga mihi nui", "ngā mihi nui ki a koe", "nga mihi nui ki a koe"
+   ],
+   "ambiguous": [
+    "ka kite", "ka kite anō", "ka kite ano", "mā te wā", "ma te wa", "me haere au", "me haere ahau",
+    "me wehe au", "me wehe ahau", "me haere au ināianei", "me haere au inaianei", "me wehe au ināianei",
+    "me wehe au inaianei", "kei te haere au"
+   ],
+   "questionWords": [
+    "āhea", "ahea", "inahea", "nōnahea", "nonahea", "hea", "aha", "wai", "pēhea", "pehea", "hia", "tēhea",
+    "tehea", "ēhea", "ehea", "mēnā", "mena", "mehemea", "ina"
+   ],
+   "whole": [
+    "heoi anō", "heoi ano", "koinā noa iho", "koina noa iho",
+    "koinā anake", "koina anake", "koinā te katoa", "koina te katoa", "kua mutu", "hei āpōpō", "hei apopo",
+    "ā āpōpō", "a apopo", "kia pai tō rā", "kia pai to ra", "kia pai te rā", "kia pai te ra",
+    "ngā mihi ka kite", "nga mihi ka kite"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "tangohia he whakaahua", "tangohia he whakaahua whakapae", "tangohia tētahi whakaahua",
+    "tangohia tetahi whakaahua", "tangohia tētahi atu whakaahua", "tangohia tetahi atu whakaahua",
+    "tangohia koa he whakaahua", "tangohia mai he whakaahua", "tango whakaahua", "tango whakaahua whakapae",
+    "tango he whakaahua", "tangohia he pikitia", "tango pikitia", "hopukina he whakaahua", "hopu whakaahua",
+    "whakaahuatia tēnei", "whakaahuatia tenei"
+   ],
+   "notBefore": [
+    "au", "ahau", "ia", "koe", "māua", "maua", "mātou", "matou", "rāua", "raua", "rātou", "ratou", "tāua",
+    "taua", "tātou", "tatou"
+   ]
+  },
+  "photoLandscape": {
+   "phrases": ["whakaahua whakapae", "pikitia whakapae", "kia whakapae", "i te whakapae"]
+  },
+  "photoSave": {
+   "phrases": [
+    "tiakina", "tiakina te whakaahua", "tiakina tēnei", "tiakina tenei", "tiakina tēnā", "tiakina tena",
+    "tiaki", "kia tiakina", "penapenahia", "puritia"
+   ],
+   "around": [
+    "ā", "a", "ka", "kātahi", "katahi", "kātahi ka", "katahi ka", "hoki", "anake", "noa iho", "me",
+    "ki taku waea", "ki te waea", "ki runga i taku waea", "i taku waea", "ki aku whakaahua",
+    "ki ngā whakaahua", "ki nga whakaahua", "ki te kohinga whakaahua", "mā aku mōhiti", "ma aku mohiti",
+    "mā ngā mōhiti", "ma nga mohiti", "ki aku mōhiti", "ki aku mohiti", "ki ngā mōhiti", "ki nga mohiti",
+    "o tēnei", "o tenei", "māku", "maku", "mō ākuanei", "mo akuanei", "ka taea e koe", "ka taea e koe te"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "kaupapa hou", "kōrerorero hou", "korerorero hou", "tīmata anō", "timata ano", "tīmataria anō",
+    "timataria ano", "hurihia te kaupapa", "huria te kaupapa", "ūkuia te kōrerorero", "ukuia te korerorero",
+    "mukua te kōrerorero", "mukua te korerorero", "ūkuia tēnei kōrerorero", "ukuia tenei korerorero",
+    "mukua tēnei kōrerorero", "mukua tenei korerorero", "tautuhia anō te kōrerorero",
+    "tautuhia ano te korerorero", "wareware ki tēnei kōrerorero", "wareware ki tenei korerorero",
+    "wareware ki tēnā", "wareware ki tena"
+   ],
+   "around": [
+    "he", "me", "koa", "tēnā koa", "tena koa", "tēnā", "tena", "ināianei", "inaianei", "ok", "okay", "āe",
+    "ae", "ka pai", "nā", "na", "nō reira", "no reira", "kāti", "kati", "e hoa", "tīmata", "timata",
+    "tīmataria", "timataria", "kia", "tātou", "tatou", "tāua", "taua", "mai", "ki", "ki te", "tētahi",
+    "tetahi", "ngā mihi", "nga mihi", "kia ora", "mai i te tīmatanga", "mai i te timatanga"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "kāti te whakamārama", "kati te whakamarama", "whakamutua te whakamārama", "whakamutua te whakamarama",
+    "whakamutua ngā whakamārama", "whakamutua nga whakamarama", "kaua e whakamārama mai",
+    "kaua e whakamarama mai", "kāti te kōrero mō tāu e kite ana", "kati te korero mo tau e kite ana",
+    "whakamutua te kōrero mō tāu e kite ana", "whakamutua te korero mo tau e kite ana",
+    "kaua e kōrero mai mō tāu e kite ana", "kaua e korero mai mo tau e kite ana"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "kāti te mātakitaki", "kati te matakitaki", "whakamutua te mātakitaki", "whakamutua te matakitaki",
+    "kaua e mātakitaki", "kaua e matakitaki", "whakawetohia te mātakitaki", "whakawetohia te matakitaki",
+    "kāti te titiro", "kati te titiro", "whakamutua te titiro", "kaua e titiro"
+   ]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "tīmata te whakamārama", "timata te whakamarama", "tīmataria te whakamārama", "timataria te whakamarama",
+    "whakamāramatia mai tāu e kite ana",
+    "whakamaramatia mai tau e kite ana", "whakamāramahia mai tāu e kite ana",
+    "whakamaramahia mai tau e kite ana", "whakamārama haere mai", "whakamarama haere mai",
+    "kōrero haere mai mō tāu e kite ana", "korero haere mai mo tau e kite ana",
+    "kōrerotia haeretia mai tāu e kite ana", "korerotia haeretia mai tau e kite ana"
+   ]
+  },
+  "narrationStart": {
+   "phrases": [
+    "tīmata te mātakitaki", "timata te matakitaki", "tīmataria te mātakitaki", "timataria te matakitaki",
+    "mātakitaki tonu", "matakitaki tonu",
+    "mātakitakihia tāku e kite ana", "matakitakihia taku e kite ana", "tīmata te titiro", "timata te titiro",
+    "titiro tonu"
+   ],
+   "whole": ["kia mataara"]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "he aha tēnei", "he aha tenei", "he aha tēnā", "he aha tena", "aha tērā", "aha tera", "he aha ēnei",
+    "he aha enei", "he aha ēnā", "he aha ena", "he aha ērā", "he aha era", "titiro ki tēnei",
+    "titiro ki tenei", "titiro ki tēnā", "titiro ki tena", "titiro ki tērā", "titiro ki tera",
+    "tirohia tēnei", "tirohia tenei", "tirohia tēnā", "tirohia tena", "he aha tāu e kite ana",
+    "he aha tau e kite ana", "he aha tāu e kite nei", "he aha tau e kite nei", "titiro ki konei",
+    "he aha ngā mea e kite ana koe", "e kite ana koe i te aha", "he aha tāku e titiro nei",
+    "he aha taku e titiro nei", "he aha tāku e kite nei", "he aha taku e kite nei", "e kite ana koe i tēnei",
+    "e kite ana koe i tenei", "kei te kite koe i tēnei", "kei te kite koe i tenei", "kei mua i a au", "kei mua i ahau", "kei taku aroaro", "huri noa i ahau",
+    "kei taku taha", "pānuitia tēnei", "panuitia tenei", "pānuitia tēnā", "panuitia tena", "pānuitia ēnei",
+    "panuitia enei", "pānuitia mai tēnei", "panuitia mai tenei", "pānuihia tēnei", "panuihia tenei",
+    "pānuitia te tohu", "panuitia te tohu", "pānuitia te tapanga", "panuitia te tapanga",
+    "pānuitia te rārangi kai", "panuitia te rarangi kai", "he aha kua tuhia", "he aha ngā kupu o runga",
+    "he aha nga kupu o runga", "he aha te tikanga o tēnei tohu", "he aha te tikanga o tenei tohu",
+    "tautuhia tēnei", "he momo aha", "he aha te momo", "he aha te ingoa o tēnei", "he aha te ingoa o tērā",
+    "he aha te waitohu", "he tipu aha", "he rākau aha", "he putiputi aha", "he manu aha", "he kararehe aha",
+    "he ngārara aha", "he ika aha", "he mahi toi aha", "nā wai i peita", "nā wai i hanga", "he whare aha",
+    "he toa aha", "he tiriti aha", "he kai aha", "kei hea au", "kei hea ahau", "kei hea tēnei wāhi",
+    "ko tēhea ara", "mā hea atu", "he pēhea te tawhiti", "e hia te tawhiti", "me pēhea au e tae ai ki",
+    "me pēhea taku haere ki", "he aha kei roto i tēnei", "e hia ngā karori", "e hia te utu", "he aha te utu",
+    "matawaihia tēnei", "matawaihia tenei", "matawaihia te waehere", "matawaihia te waehere qr",
+    "whakamāoritia tēnei", "whakamaoritia tenei", "whakapākehātia tēnei", "whakapakehatia tenei",
+    "whakamāoritia te tohu", "whakamaoritia te tohu", "whakapākehātia te tohu", "whakapakehatia te tohu",
+    "whakawhitia tēnei ki te reo", "whakawhitia tenei ki te reo", "whakawhitia te reo o tēnei",
+    "he aha te reo o tēnei", "he tae aha", "he aha te tae"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "ko tēnei", "ko tenei", "ko tēnā", "ko tena", "ko ēnei", "ko enei", "ko ērā", "ko era", "tēnei mea",
+    "tenei mea", "tēnā mea", "tena mea", "tērā mea", "tera mea", "ēnei mea", "enei mea", "ērā mea",
+    "era mea", "kei konei", "kei konā", "kei korā", "i konei tonu"
+   ]
+  },
+  "cameraShort": {
+   "phrases": ["pānuitia", "panuitia", "pānui", "panui", "matawai", "matawaihia", "titiro", "tirohia"],
+   "whole": [
+    "tēnei", "tenei", "tēnā", "tena", "tērā", "tera", "ēnei", "enei", "ērā", "era", "pānuitia mai",
+    "panuitia mai"
+   ],
+   "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "tīmata ngā kupu hauraro", "timata nga kupu hauraro", "tīmataria ngā kupu hauraro",
+    "timataria nga kupu hauraro", "whakakāngia ngā kupu hauraro", "whakakangia nga kupu hauraro",
+    "whakakā ngā kupu hauraro", "whakaka nga kupu hauraro", "whakaaturia ngā kupu hauraro",
+    "whakaaturia nga kupu hauraro", "whakaaturia mai ngā kupu hauraro", "whakaaturia mai nga kupu hauraro",
+    "whakaatu ngā kupu hauraro", "whakaatu nga kupu hauraro", "tīmata ngā kupu hauraro mataora",
+    "timata nga kupu hauraro mataora", "whakakāngia ngā kupu hauraro mataora",
+    "whakakangia nga kupu hauraro mataora", "tīmata ngā captions", "timata nga captions",
+    "whakakāngia ngā captions", "whakakangia nga captions", "whakaaturia ngā captions",
+    "whakaaturia nga captions"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "whakamutua ngā kupu hauraro", "whakamutua nga kupu hauraro", "kāti ngā kupu hauraro",
+    "kati nga kupu hauraro", "whakawetohia ngā kupu hauraro", "whakawetohia nga kupu hauraro",
+    "whakaweto ngā kupu hauraro", "whakaweto nga kupu hauraro", "hunaia ngā kupu hauraro",
+    "hunaia nga kupu hauraro", "tangohia ngā kupu hauraro", "tangohia nga kupu hauraro",
+    "whakamutua ngā kupu hauraro mataora", "whakamutua nga kupu hauraro mataora",
+    "whakawetohia ngā kupu hauraro mataora", "whakawetohia nga kupu hauraro mataora",
+    "whakamutua ngā captions", "whakamutua nga captions", "whakawetohia ngā captions",
+    "whakawetohia nga captions"
+   ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "tīmata ngā tīwhiri mataora", "timata nga tiwhiri mataora", "tīmata ngā tīwhiri", "timata nga tiwhiri",
+    "tīmataria ngā tīwhiri mataora", "timataria nga tiwhiri mataora", "tīmataria ngā tīwhiri",
+    "timataria nga tiwhiri", "whakakāngia ngā tīwhiri mataora", "whakakangia nga tiwhiri mataora",
+    "whakakāngia ngā tīwhiri", "whakakangia nga tiwhiri", "homai he tīwhiri i tēnei hui",
+    "homai he tiwhiri i tenei hui", "homai he tīwhiri i te hui", "homai he tiwhiri i te hui"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "whakamutua ngā tīwhiri mataora", "whakamutua nga tiwhiri mataora", "whakamutua ngā tīwhiri",
+    "whakamutua nga tiwhiri", "kāti ngā tīwhiri mataora", "kati nga tiwhiri mataora", "kāti ngā tīwhiri",
+    "kati nga tiwhiri", "whakawetohia ngā tīwhiri mataora", "whakawetohia nga tiwhiri mataora",
+    "whakawetohia ngā tīwhiri", "whakawetohia nga tiwhiri", "kaua e homai tīwhiri", "kaua e homai tiwhiri"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "whakaaturia ngā tīwhiri", "whakaaturia nga tiwhiri", "whakaaturia te tīwhiri", "whakaaturia te tiwhiri",
+    "whakaaturia mai ngā tīwhiri", "whakaaturia mai nga tiwhiri", "whakaaturia mai te tīwhiri",
+    "whakaaturia mai te tiwhiri", "whakaaturia anō ngā tīwhiri", "whakaaturia ano nga tiwhiri",
+    "whakaaturia anō te tīwhiri", "whakaaturia ano te tiwhiri", "whakahokia mai ngā tīwhiri",
+    "whakahokia mai nga tiwhiri"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "homai he tīwhiri mō …", "homai he tiwhiri mo …", "homai ngā tīwhiri mō …", "homai nga tiwhiri mo …",
+    "homai he tīwhiri e pā ana ki …", "homai he tiwhiri e pa ana ki …", "whakarongo mō te kupu …",
+    "whakarongo mo te kupu …"
+   ],
+   "articles": ["te", "ngā", "nga", "he", "tētahi"]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "ārahina au", "arahina au", "ārahina ahau", "arahina ahau", "ārahina mai au", "arahina mai au",
+    "ārahina au i tēnei mahi", "arahina au i tenei mahi", "ārahina au i te mahi", "arahina au i te mahi",
+    "ārahina au i te hātepe", "arahina au i te hatepe", "ārahina au i ia tūāoma", "arahina au i ia tuaoma",
+    "kōrerotia mai ngā tūāoma", "korerotia mai nga tuaoma"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "whakamutua te ārahi", "whakamutua te arahi", "kāti te ārahi", "kati te arahi", "kāti te ārahi i ahau",
+    "kati te arahi i ahau", "kāti te ārahi i a au", "kati te arahi i a au", "kaua e ārahi i ahau",
+    "kaua e arahi i ahau", "kaua e ārahi i a au", "kaua e arahi i a au"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "haere tonu kaua e pātai", "haere tonu kaua e patai", "haere tonu me te kore pātai",
+    "haere tonu me te kore patai", "kaua e pātai i ia wā", "kaua e patai i ia wa",
+    "kaua e pātai i ia tūāoma", "kaua e patai i ia tuaoma", "kaua e pātai mai i ia wā",
+    "kaua e patai mai i ia wa"
+   ]
+  },
+  "liveStart": {
+   "phrases": [
+    "tīmata he kōrerorero mataora", "timata he korerorero mataora", "tīmataria he kōrerorero mataora",
+    "timataria he korerorero mataora", "tīmata te kōrerorero mataora", "timata te korerorero mataora",
+    "tīmataria te kōrerorero mataora", "timataria te korerorero mataora", "tīmata kōrerorero mataora",
+    "timata korerorero mataora", "tīmataria tētahi kōrerorero mataora",
+    "timataria tetahi korerorero mataora", "tīmata te aratau mataora", "timata te aratau mataora"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": [
+    "tīmata …", "timata …", "tīmataria …", "timataria …", "tīmata te aratau …", "timata te aratau …",
+    "tīmataria te aratau …", "timataria te aratau …", "whakakāngia te aratau …", "whakakangia te aratau …"
+   ],
+   "articles": ["te", "ngā", "nga", "he", "tētahi"]
+  },
+  "stepNext": {
+   "phrases": [
+    "panuku", "panuku atu", "haere tonu", "whakamua", "e whai ake", "te mea e whai ake",
+    "te tūāoma e whai ake", "te tuaoma e whai ake", "tūāoma e whai ake", "tuaoma e whai ake",
+    "panuku ki te tūāoma e whai ake", "panuku ki te tuaoma e whai ake"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "tāruatia", "taruatia", "tāruatia tēnā", "taruatia tena", "tāruatia te tūāoma", "taruatia te tuaoma",
+    "tāruarua", "taruarua", "anō", "ano", "kīa mai anō", "kia mai ano", "kī mai anō", "ki mai ano",
+    "kōrerotia mai anō", "korerotia mai ano", "pānuitia anō", "panuitia ano", "pānuitia mai anō",
+    "panuitia mai ano", "pānuitia anō te tūāoma", "panuitia ano te tuaoma", "he aha tērā", "he aha tera"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "he aha tērā", "he aha tera", "i aha koe", "he aha tāu i mahi ai", "he aha tau i mahi ai",
+    "he aha tāu mahi", "he aha tau mahi", "i kī mai koe i te aha", "i ki mai koe i te aha",
+    "he aha tāu i kī mai ai", "he aha tau i ki mai ai", "he aha tō kōrero", "he aha to korero", "i ahatia",
+    "i aha", "he aha te mea i pā mai", "he aha te mea i pa mai", "kīa mai", "kia mai", "kī mai", "ki mai",
+    "kōrerotia mai", "korerotia mai", "tāruatia", "taruatia", "tāruatia tēnā", "taruatia tena",
+    "kīa mai anō", "kia mai ano", "kī mai anō", "ki mai ano", "kōrerotia mai anō", "korerotia mai ano"
+   ]
+  }
+ },
+ "approval": {
+  "yes": [
+   "āe", "ae", "whakaae", "whakaaetia", "whakaaetia tēnei", "whakaaetia tenei", "whakaaetia tēnā",
+   "whakaaetia tena", "āe mārika", "ae marika", "kei te whakaae au", "kei te whakaae ahau",
+   "e whakaae ana au", "e whakaae ana ahau", "whakaūngia", "whakaungia", "mahia", "mahia tēnā", "mahia tena",
+   "haere tonu", "ka pai"
+  ],
+  "no": [
+   "kāo", "kao", "whakakāhore", "whakakahore", "whakakāhoretia", "whakakahoretia", "kāore", "kaore",
+   "kāhore", "kahore", "kāre", "kare", "karekau", "horekau", "kaua", "kaua rawa", "kaua e mahia",
+   "kaua e whakaaetia", "kāore au e whakaae", "kaore au e whakaae", "kāore au i te whakaae",
+   "kaore au i te whakaae", "whakakorea", "waiho", "kāti", "kati"
+  ],
+  "always": [
+   "i ngā wā katoa", "i nga wa katoa", "whakaae i ngā wā katoa", "whakaae i nga wa katoa",
+   "whakaaetia i ngā wā katoa", "whakaaetia i nga wa katoa", "me whakaae i ngā wā katoa",
+   "me whakaae i nga wa katoa"
+  ],
+  "afterYes": [
+   "kaua e pātai anō", "kaua e patai ano", "kaua e pātai mai anō", "kaua e patai mai ano",
+   "kaua anō e pātai mai", "kaua ano e patai mai"
+  ],
+  "wholeHome": [
+   "mō te kāinga katoa", "mo te kainga katoa", "te kāinga katoa", "te kainga katoa", "i te kāinga katoa",
+   "i te kainga katoa", "mō te whare katoa", "mo te whare katoa", "te whare katoa", "i te whare katoa",
+   "puta noa i te whare", "puta noa i te kāinga", "puta noa i te kainga"
+  ],
+  "around": ["koa", "tēnā koa", "tena koa", "ngā mihi", "nga mihi", "kia ora", "e hoa", "rā", "ra"]
+ },
+ "liveModes": {
+  "standard": ["arowhānui", "arowhanui"],
+  "museum": [
+   "kaiārahi whare taonga", "kaiarahi whare taonga", "kaiārahi whare pupuri taonga",
+   "kaiarahi whare pupuri taonga"
+  ],
+  "accessibility": [
+   "kaiāwhina kāpō", "kaiawhina kapo", "kaiāwhina mō te hunga kāpō", "kaiawhina mo te hunga kapo"
+  ],
+  "reading": ["kaiāwhina pānui", "kaiawhina panui"],
+  "translator": ["kaiwhakawhiti reo mataora"],
+  "interpreter": ["kaiwhakawhiti reo", "kaiwhakamāori", "kaiwhakamaori"],
+  "tutor": ["kaiako reo"],
+  "golf": ["kaiāwhina korowha", "kaiawhina korowha", "kaiāwhina hahaupōro", "kaiawhina hahauporo"],
+  "observation": ["mātaitanga", "mataitanga", "mātai", "matai"],
+  "audioDescription": ["whakamārama ā-oro", "whakamarama a-oro", "whakaahuatanga ā-oro", "whakaahuatanga a-oro"],
+  "findSomething": [
+   "rapu mea", "rapu i tētahi mea", "rapu i tetahi mea", "rapua tētahi mea", "rapua tetahi mea",
+   "kimihia tētahi mea", "kimihia tetahi mea"
+  ],
+  "silent": ["wahangū", "wahangu", "ngū", "ngu"]
+ },
+ "modes": {
+  "mode-museum-guide": ["aratau whare taonga", "kaiārahi whare taonga", "kaiarahi whare taonga"],
+  "mode-reading-assistant": ["aratau pānui", "aratau panui", "kaiāwhina pānui", "kaiawhina panui"],
+  "mode-accessibility": ["aratau āheinga", "aratau aheinga", "kaiāwhina āheinga", "kaiawhina aheinga"],
+  "mode-travel-guide": ["aratau haerere", "kaiārahi haerere", "kaiarahi haerere"],
+  "mode-shopping-assistant": ["aratau hokohoko", "kaiāwhina hokohoko", "kaiawhina hokohoko"],
+  "mode-nature-guide": ["aratau taiao", "kaiārahi taiao", "kaiarahi taiao"],
+  "mode-meeting-assistant": ["aratau hui", "kaiāwhina hui", "kaiawhina hui"],
+  "mode-language-tutor": ["aratau ako reo", "kaiako reo"],
+  "mode-cooking-assistant": ["aratau tunu kai", "kaiāwhina tunu kai", "kaiawhina tunu kai"],
+  "mode-wine-sommelier": ["aratau wāina", "aratau waina", "mātanga wāina", "matanga waina"],
+  "mode-clinical-assistant": ["aratau haumanu", "kaiāwhina haumanu", "kaiawhina haumanu"],
+  "mode-nutrition-analyzer": ["aratau taioranga", "kaitātari taioranga", "kaitatari taioranga"],
+  "mode-fitness-coach": ["aratau whakapakari tinana", "kaiako whakapakari tinana"],
+  "mode-golf-caddy": ["aratau korowha", "kaiāwhina korowha", "kaiawhina korowha"],
+  "mode-feynman": ["aratau rangahau", "kaiāwhina rangahau", "kaiawhina rangahau"]
+ },
+ "notes": [
+  {"group": "all", "note": "Written by a machine on 2027-01-01. No native speaker has read it. The words are the app's own te reo Māori glossary, and every phrase the app's screens quote is here in the same words."},
+  {"group": "all", "note": "Macrons: the app lowercases but does not fold ā to a, so to the matcher \"kāti\" and \"kati\" are two words. Most phrases with a macron are listed a second time with none at all. A recogniser that drops only some of the macrons in a phrase is not heard. Folding macrons in the matcher for this language would do more than the second list, and would halve it; \"kati\" (closed) and \"matau\" beside \"mātau\" are the words to watch."},
+  {"group": "all", "note": "Regional forms: katau beside matau for right; kāhore, kāre, karekau and horekau beside kāore; au and ahau; passives in -tia and -hia where both are heard (pānuitia, pānuihia). Otherwise no one dialect's words."},
+  {"group": "all", "note": "Little words such as koa, mai, atu, anō and tonu go between the verb and its object (\"tangohia koa he whakaahua\"), where the matcher allows nothing. The commonest are written out; the rest of the combinations are not heard."},
+  {"group": "all", "note": "Sleep and wake-up are not in this sheet, and nothing here opens with their words: haere ki te moe, haere moe, e moe, me moe koe, e oho, oho mai, maranga."},
+  {"group": "stop", "phrase": "kāti", "note": "Mostly `whole`: \"kāti\" also opens a sentence as \"well then\" (\"Kāti, he aha te huarere?\"). \"whakamutua\", \"waiho\" and \"kaua e kōrero\" take an object (\"waiho te rama kia kā ana\"), and \"hei aha\" also asks what something is for."},
+  {"group": "interrupt", "phrase": "kati", "note": "\"kāti\" is found anywhere over the assistant's own voice. \"kati\" without the macron is there only alone, because it is also \"closed\", which the assistant may say itself (\"kua kati te toa\")."},
+  {"group": "stop", "phrase": "taihoa", "note": "Left out: it means wait, and is the teleprompter's pause."},
+  {"group": "goodbye", "phrase": "kia ora", "note": "Left out as thanks: with the assistant's name after them, \"kia ora\" and \"tēnā koe\" are hello. \"kia ora\" may follow a goodbye."},
+  {"group": "goodbye", "phrase": "moe mai rā", "note": "Sleep well. Left out: too close to telling the assistant to go to sleep."},
+  {"group": "goodbye", "phrase": "heoi anō", "note": "Alone it is \"that's all\"; inside a sentence it is \"however\", so it is `whole`."},
+  {"group": "photo", "phrase": "tangohia te whakaahua", "note": "\"Take the photo\" is left out: tango is also remove, so it is as likely \"remove the photo\"."},
+  {"group": "photo", "note": "`notBefore` holds the pronouns: \"i tango whakaahua au\" says that I took photos."},
+  {"group": "photoLandscape", "phrase": "whakapae", "note": "whakapae is level or horizontal. The word for scenery, horanuku, is left out. whakapae alone is left out because it also means to accuse."},
+  {"group": "photoSave", "note": "Kept apart from saying no: nothing in `around` is a negative."},
+  {"group": "narrationStartNarrating", "phrase": "whakaahua", "note": "whakaahua is both to describe and to photograph, so describing is whakamārama here and never whakaahua."},
+  {"group": "cameraQuestion", "phrase": "aha tērā", "note": "\"What's that?\" and \"what was that?\" are the same words, and the app's screens give them to the second. So the camera takes \"aha tērā\", which is inside them: after a quiet turn \"he aha tērā\" asks for the reply, and at any other time it sends a picture."},
+  {"group": "cameraQuestion", "phrase": "kei hea", "note": "\"Where is\" is left out: it mostly asks about something that is not in view."},
+  {"group": "cameraQuestion", "phrase": "whakaaturia mai", "note": "\"Show me\" is left out: it mostly asks for something in the app."},
+  {"group": "cameraShort", "phrase": "tēnā", "note": "tēnei, tēnā and tērā are `whole`: \"tēnā koe\" is hello, \"i tēnei rā\" is today and \"tērā wiki\" is a week."},
+  {"group": "cameraPointing", "phrase": "anei", "note": "\"Here is\" is left out: it introduces anything that is said next."},
+  {"group": "questionLeadIns", "phrase": "ka taea te", "note": "\"Is it possible to\" is left out: it is a common polite request."},
+  {"group": "wordsBefore", "phrase": "kāti", "note": "\"Well then\" cannot stand before a command, because it is the lens's own stop word."},
+  {"group": "stepRepeat", "phrase": "tāruatia", "note": "Also in whatWasThat and the lens's \"say that again\": one request, for whatever was said last."},
+  {"group": "approval", "phrase": "kei te pai", "note": "Left out as a yes: \"kei te pai\" is both \"that's fine\" and \"no thanks\", \"tukuna\" is both \"send it\" and \"let it go\", and \"taihoa\" is neither yes nor no."},
+  {"group": "approval", "phrase": "i ia wā", "note": "Left out of always: \"each time\" could ask to be asked each time."},
+  {"group": "liveModes", "note": "The glossary's words where it has them: arowhānui, mataora, kaiwhakawhiti reo, aratau."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "hoihoi", "why": "Said to noisy people, meaning \"you're noisy\"; not sure anyone says it to a device. The same goes for turituri, which is blunt."},
+  {"group": "stop", "phrase": "e tū", "why": "Stop, for something that is moving; also \"stand up\"."},
+  {"group": "stop", "phrase": "ka nui tēnā", "why": "That's enough; also a plain \"that is a lot\"."},
+  {"group": "stop", "phrase": "hei aha", "why": "Never mind, but \"hei aha?\" alone also asks \"what for?\"."},
+  {"group": "stop", "phrase": "kua nui tēnā", "why": "Written from \"that's enough\"; ka nui tēnā is likelier."},
+  {"group": "interrupt", "phrase": "kāti", "why": "If the assistant itself says \"kāti\" and the microphone hears it, it stops itself."},
+  {"group": "goodbye", "phrase": "ka kite", "why": "Also \"will see\"; it counts only at the end, and not after a question word."},
+  {"group": "goodbye", "phrase": "ā te wā", "why": "Heard for \"see you later\", but some say only mā te wā."},
+  {"group": "goodbye", "phrase": "heoi anō tāku", "why": "Closes a speech more than a chat."},
+  {"group": "goodbye", "phrase": "whakaotia te kōrerorero", "why": "Correct, but whakamutua is likelier."},
+  {"group": "goodbye", "phrase": "kei te haere au", "why": "Also the start of \"I'm going to…\"; it counts only when nothing follows."},
+  {"group": "photo", "phrase": "tango whakaahua", "why": "The bare verb is common in speech; careful speakers use the passive, tangohia."},
+  {"group": "photo", "phrase": "hopukina he whakaahua", "why": "From \"capture a photo\"; the glossary keeps hopu for recordings."},
+  {"group": "photo", "phrase": "whakaahuatia tēnei", "why": "Photograph this, but also \"describe this\"."},
+  {"group": "photoLandscape", "phrase": "whakaahua whakapae", "why": "The app's own wording for a landscape photo; not sure it is what people say."},
+  {"group": "photoLandscape", "phrase": "i te whakapae", "why": "Sideways on; may not be idiomatic."},
+  {"group": "photoSave", "phrase": "penapenahia", "why": "To save up or look after; tiakina is the app's word."},
+  {"group": "photoSave", "phrase": "puritia", "why": "Hold on to it; perhaps not said of a photo."},
+  {"group": "newTopic", "phrase": "tīmata anō", "why": "May mean \"do that again\" rather than a new conversation."},
+  {"group": "newTopic", "phrase": "wareware ki tēnā", "why": "Forget that; as an instruction it may sound odd, since wareware is not usually done on purpose."},
+  {"group": "newTopic", "phrase": "tautuhia anō te kōrerorero", "why": "From the app's word for reset; few would say it."},
+  {"group": "narrationStartNarrating", "phrase": "whakamāramatia mai tāu e kite ana", "why": "whakamārama is nearer \"explain\" than \"describe\"."},
+  {"group": "narrationStartNarrating", "phrase": "kōrerotia haeretia mai tāu e kite ana", "why": "The passive on both verbs is the rule, but it is a mouthful."},
+  {"group": "narrationStart", "phrase": "mātakitaki tonu", "why": "mātakitaki is mostly watching a show or television."},
+  {"group": "narrationStart", "phrase": "kia mataara", "why": "Be alert; a guess for \"keep an eye out\"."},
+  {"group": "cameraQuestion", "phrase": "he aha tēnei", "why": "Also opens general questions (\"he aha tēnei mea te hauora?\"), and those will send a picture."},
+  {"group": "cameraQuestion", "phrase": "he momo aha", "why": "What kind of; also in general questions, as in English."},
+  {"group": "cameraQuestion", "phrase": "he aha te waitohu", "why": "waitohu for brand is a dictionary word; many would say \"brand\"."},
+  {"group": "cameraQuestion", "phrase": "e hia ngā karori", "why": "Not sure karori is the word people use for calories."},
+  {"group": "cameraQuestion", "phrase": "e hia te utu", "why": "Also asks prices of things not in view, as in English."},
+  {"group": "cameraQuestion", "phrase": "matawaihia tēnei", "why": "Dictionary word for scan; people may say \"scan\"."},
+  {"group": "cameraPointing", "phrase": "ko tēnei", "why": "Also non-pointing (\"ko tēnei te pātai\"), as English \"this is\"."},
+  {"group": "captionsStart", "phrase": "tīmata ngā kupu hauraro", "why": "The app's own wording, kept because its screens quote it. \"Kupu hauraro\" is subtitles; the passive tīmataria is beside it."},
+  {"group": "captionsStart", "phrase": "tīmata ngā captions", "why": "Mixed with English; a guess at how people speak."},
+  {"group": "hintsStart", "phrase": "tīmata ngā tīwhiri mataora", "why": "The app's own wording. tīwhiri is a clue or hint, and mataora for \"live\" is a technical choice."},
+  {"group": "hintsAbout", "phrase": "whakarongo mō te kupu …", "why": "From \"listen for the word\"; the preposition may be ki."},
+  {"group": "talkThroughStart", "phrase": "ārahina au", "why": "Also asks for directions; it only counts while a procedure is open."},
+  {"group": "talkThroughJustGo", "phrase": "haere tonu me te kore pātai", "why": "Correct but bookish."},
+  {"group": "liveStart", "phrase": "tīmata he kōrerorero mataora", "why": "The app's own wording. Careful grammar would be \"tīmataria he kōrerorero mataora\", which is beside it."},
+  {"group": "lens.next", "phrase": "panuku", "why": "The app's own word: to slide or scroll on. Alone for \"next\" it may have to be learned. \"e whai ake\" is beside it."},
+  {"group": "lens.skip", "phrase": "hipa atu", "why": "Go past; may not be said of a step."},
+  {"group": "lens.zoomIn", "phrase": "topa mai", "why": "topa is a dictionary word for zoom; whakanuia, make it bigger, is likelier. The same goes for topa atu and topa ki."},
+  {"group": "lens.rows", "phrase": "ngā haupae", "why": "The app's word for a table's rows; rārangi is commoner, but it is the line and list word."},
+  {"group": "lens.dismiss", "phrase": "panaia", "why": "Push it away; may be too strong."},
+  {"group": "lens.hide", "phrase": "tangohia tēnā", "why": "Take that away; tango is also take, as in a photo."},
+  {"group": "lens.clear", "phrase": "ūkuia", "why": "Wipe it; said of a board more than a screen."},
+  {"group": "lens.closeUp", "phrase": "tirohanga tata", "why": "Written from \"closer look\"."},
+  {"group": "approval.yes", "phrase": "ka pai", "why": "The app's word for OK, but it is also praise (\"good\")."},
+  {"group": "approval.no", "phrase": "waiho", "why": "Leave it; taken as no, the safe reading."},
+  {"group": "approval.always", "phrase": "me whakaae i ngā wā katoa", "why": "You should always agree; a mild form of \"always allow\"."},
+  {"group": "liveModes.observation", "phrase": "mātaitanga", "why": "Dictionary word for observation; may not match the app's final name for the mode."},
+  {"group": "liveModes.golf", "phrase": "kaiāwhina korowha", "why": "korowha and hahaupōro are both golf; \"caddy\" has no settled word."}
+ ]
+}

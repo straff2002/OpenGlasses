@@ -16,6 +16,7 @@ enum ShippedModePhrases {
         "it": italian,
         "ja": japanese,
         "ko": korean,
+        "mi": maori,
         "nl": dutch,
         "pl": polish,
         "pt": portuguese,
@@ -222,6 +223,26 @@ enum ShippedModePhrases {
         "mode-fitness-coach": ["피트니스 모드", "피트니스 코치"],
         "mode-golf-caddy": ["골프 모드", "골프 캐디"],
         "mode-feynman": ["연구 모드", "연구원 모드"],
+    ]
+
+    private static let maori: [String: [String]] = [
+        "mode-museum-guide": ["aratau whare taonga", "kaiārahi whare taonga", "kaiarahi whare taonga"],
+        "mode-reading-assistant": ["aratau pānui", "aratau panui", "kaiāwhina pānui", "kaiawhina panui"],
+        "mode-accessibility": [
+            "aratau āheinga", "aratau aheinga", "kaiāwhina āheinga", "kaiawhina aheinga",
+        ],
+        "mode-travel-guide": ["aratau haerere", "kaiārahi haerere", "kaiarahi haerere"],
+        "mode-shopping-assistant": ["aratau hokohoko", "kaiāwhina hokohoko", "kaiawhina hokohoko"],
+        "mode-nature-guide": ["aratau taiao", "kaiārahi taiao", "kaiarahi taiao"],
+        "mode-meeting-assistant": ["aratau hui", "kaiāwhina hui", "kaiawhina hui"],
+        "mode-language-tutor": ["aratau ako reo", "kaiako reo"],
+        "mode-cooking-assistant": ["aratau tunu kai", "kaiāwhina tunu kai", "kaiawhina tunu kai"],
+        "mode-wine-sommelier": ["aratau wāina", "aratau waina", "mātanga wāina", "matanga waina"],
+        "mode-clinical-assistant": ["aratau haumanu", "kaiāwhina haumanu", "kaiawhina haumanu"],
+        "mode-nutrition-analyzer": ["aratau taioranga", "kaitātari taioranga", "kaitatari taioranga"],
+        "mode-fitness-coach": ["aratau whakapakari tinana", "kaiako whakapakari tinana"],
+        "mode-golf-caddy": ["aratau korowha", "kaiāwhina korowha", "kaiawhina korowha"],
+        "mode-feynman": ["aratau rangahau", "kaiāwhina rangahau", "kaiawhina rangahau"],
     ]
 
     private static let dutch: [String: [String]] = [

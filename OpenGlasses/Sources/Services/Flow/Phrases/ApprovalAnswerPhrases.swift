@@ -15,6 +15,7 @@ enum ApprovalAnswerPhrases {
         "it": italian,
         "ja": japanese,
         "ko": korean,
+        "mi": maori,
         "nl": dutch,
         "pl": polish,
         "pt": portuguese,
@@ -233,6 +234,38 @@ enum ApprovalAnswerPhrases {
         afterYes: ["다시 묻지 마", "다시 묻지 마세요", "더 이상 묻지 마", "더 이상 묻지 마세요"],
         wholeHome: ["집 전체", "집 전체에", "집 전체에서", "집 전체에 대해", "집안 전체", "집안 전체에", "온 집안", "온 집안에"],
         around: ["고마워", "고마워요", "감사합니다", "고맙습니다", "부탁해", "부탁해요"])
+
+    private static let maori = ApprovalAnswers(
+        yes: [
+            "āe", "ae", "whakaae", "whakaaetia", "whakaaetia tēnei", "whakaaetia tenei", "whakaaetia tēnā",
+            "whakaaetia tena", "āe mārika", "ae marika", "kei te whakaae au", "kei te whakaae ahau",
+            "e whakaae ana au", "e whakaae ana ahau", "whakaūngia", "whakaungia", "mahia", "mahia tēnā",
+            "mahia tena", "haere tonu", "ka pai",
+        ],
+        no: [
+            "kāo", "kao", "whakakāhore", "whakakahore", "whakakāhoretia", "whakakahoretia", "kāore",
+            "kaore", "kāhore", "kahore", "kāre", "kare", "karekau", "horekau", "kaua", "kaua rawa",
+            "kaua e mahia", "kaua e whakaaetia", "kāore au e whakaae", "kaore au e whakaae",
+            "kāore au i te whakaae", "kaore au i te whakaae", "whakakorea", "waiho", "kāti", "kati",
+        ],
+        always: [
+            "i ngā wā katoa", "i nga wa katoa", "whakaae i ngā wā katoa", "whakaae i nga wa katoa",
+            "whakaaetia i ngā wā katoa", "whakaaetia i nga wa katoa", "me whakaae i ngā wā katoa",
+            "me whakaae i nga wa katoa",
+        ],
+        afterYes: [
+            "kaua e pātai anō", "kaua e patai ano", "kaua e pātai mai anō", "kaua e patai mai ano",
+            "kaua anō e pātai mai", "kaua ano e patai mai",
+        ],
+        wholeHome: [
+            "mō te kāinga katoa", "mo te kainga katoa", "te kāinga katoa", "te kainga katoa",
+            "i te kāinga katoa", "i te kainga katoa", "mō te whare katoa", "mo te whare katoa",
+            "te whare katoa", "i te whare katoa", "puta noa i te whare", "puta noa i te kāinga",
+            "puta noa i te kainga",
+        ],
+        around: [
+            "koa", "tēnā koa", "tena koa", "ngā mihi", "nga mihi", "kia ora", "e hoa", "rā", "ra",
+        ])
 
     private static let dutch = ApprovalAnswers(
         yes: [

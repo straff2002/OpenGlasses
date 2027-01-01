@@ -20,7 +20,8 @@ final class QuickHelpTurnRecognizerTests: XCTestCase {
                      "Якого кольору це?", "Co vidíš?", "Jakou to má barvu?",
                      "Kde mám klíče?", "Přečti mi tohle.", "Co je tady napsáno?", "Co to je?", "ماذا ترى؟", "کیا لکھا ہے؟", "यहाँ क्या लिखा है।", "यह किस रंग का है?",
                      "मेरी चाबी कहां है?", "यह क्या है।", "מה כתוב כאן?", "これは何色ですか？",
-                     "이거 읽어 줘", "这是什么？", "這是什麼顏色？"] {
+                     "이거 읽어 줘", "这是什么？", "這是什麼顏色？",
+                     "He aha tēnei?", "He aha tau e kite ana?", "Kei hea aku kī?", "Pānuitia mai tēnei.", "He aha te tae o taku hāte?"] {
             XCTAssertTrue(QuickHelpTurnRecognizer.isQuickHelp(said), said)
         }
     }
@@ -33,7 +34,7 @@ final class QuickHelpTurnRecognizerTests: XCTestCase {
                      "Przeczytaj moje wiadomości", "Znajdź mi hotel w Rzymie", "Jaka będzie jutro pogoda?",
                      "Najdi mi hotel v Římě", "Jaké bude zítra počasí?",
                      "मेरे संदेश पढ़ो", "कल मौसम कैसा रहेगा?", "रोम में होटल ढूँढो", "帮我找一家餐厅",
-                     "レストランを探して"] {
+                     "レストランを探して", "Pānuitia aku karere", "He aha te huarere āpōpō?", "Kimihia he wharekai"] {
             XCTAssertFalse(QuickHelpTurnRecognizer.isQuickHelp(said), said)
         }
     }

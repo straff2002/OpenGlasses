@@ -8,6 +8,7 @@ final class ApprovalAnswersTests: XCTestCase {
     /// What a speaker of each language would say, by recogniser.
     private let said: [(language: String, yes: String, no: String, always: String, home: String)] = [
         ("ar-SA", "نعم من فضلك", "لا، شكرًا", "نعم، دائمًا", "دائمًا للبيت كله"),
+        ("mi-NZ", "Āe, tēnā koa.", "Kāo, ngā mihi.", "Āe, i ngā wā katoa.", "I ngā wā katoa mō te whare katoa."),
         ("cs-CZ", "Ano, prosím.", "Ne, díky.", "Ano, vždy.", "Vždy pro celý dům."),
         ("de-DE", "Ja, bitte.", "Nein, danke.", "Ja, immer.", "Immer für das ganze Haus."),
         ("es-ES", "Sí, por favor.", "No, gracias.", "Sí, siempre.", "Siempre en toda la casa."),
@@ -62,6 +63,7 @@ final class ApprovalAnswersTests: XCTestCase {
             ("es-ES", "sí pero mañana"), ("es-ES", "si llueve cierra la ventana"), ("es-ES", "no siempre"),
             ("fr-FR", "oui mais pas maintenant"), ("fr-FR", "pas toujours"), ("de-DE", "ja nein"),
             ("de-DE", "immer wieder dasselbe"), ("it-IT", "non sempre"), ("pt-BR", "nem sempre"),
+            ("mi-NZ", "kāore i ngā wā katoa"), ("mi-NZ", "ngā mihi"),
             ("nl-NL", "ja maar niet nu"), ("pl-PL", "nie zawsze"), ("cs-CZ", "ne vždy"),
             ("ru-RU", "да нет"), ("ru-RU", "не всегда"), ("uk-UA", "так само"), ("hu-HU", "nem mindig"),
             ("ja-JP", "はいといいえ"), ("ja-JP", "いつもではない"), ("ko-KR", "항상 그런 건 아니야"),
@@ -89,6 +91,7 @@ final class ApprovalAnswersTests: XCTestCase {
             }
         }
         for (language, text) in [
+            ("mi-NZ", "kāti te pātai"),
             ("cs-CZ", "přestaň se ptát"), ("de-DE", "hör auf zu fragen"), ("es-ES", "deja de preguntar"),
             ("fr-FR", "arrête de demander"), ("he-IL", "תפסיק לשאול"), ("hi-IN", "पूछना बंद करो"),
             ("it-IT", "smetti di chiedere"), ("ko-KR", "그만 물어봐"), ("nl-NL", "stop met vragen"),

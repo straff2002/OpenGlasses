@@ -159,7 +159,7 @@ final class CommandPhrasesTests: XCTestCase {
             "en": [2, 2, 16], "es": [5, 3, 8], "fr": [5, 2, 8], "it": [4, 1, 8], "pt": [4, 2, 9],
             "nl": [4, 2, 9], "de": [11, 6, 16], "pl": [6, 5, 14], "cs": [5, 3, 12], "hu": [4, 3, 7], "ru": [4, 2, 10],
             "uk": [5, 2, 10], "ar": [5, 4, 8], "ur": [3, 4, 8], "hi": [3, 6, 15], "he": [6, 6, 9], "ko": [6, 3, 7], "ja": [6, 3, 12],
-            "yue": [15, 12, 27], "zh": [9, 7, 17],
+            "yue": [15, 12, 27], "zh": [9, 7, 17], "mi": [4, 4, 9],
         ]
         XCTAssertEqual(AssistantSleepPhrases.sets.mapValues { [$0.sleep.count, $0.wake.count, $0.polite.count] },
                        counts)
@@ -221,7 +221,7 @@ final class CommandPhrasesTests: XCTestCase {
     /// Nothing else in the table needs an exception.
     func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
         let table = CommandPhrases.shipped
-        XCTAssertEqual(table.rows.count, 20)
+        XCTAssertEqual(table.rows.count, 21)
         let englishGroups = table.rows["en"]?.groups ?? [:]
         for (language, row) in table.rows {
             var said: [(command: String, phrase: String, units: [String])] = []

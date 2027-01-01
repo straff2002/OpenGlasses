@@ -23,6 +23,7 @@ final class ProcedureStepPhraseTests: XCTestCase {
         ("it-IT", "Avanti", "indietro", "ripeti", "Cos’era?"),
         ("ja-JP", "次へ", "戻る", "もう一度", "今のは何？"),
         ("ko-KR", "다음", "이전", "다시", "방금 뭐였어?"),
+        ("mi-NZ", "Ka pai, panuku", "hoki", "tāruatia", "He aha tērā?"),
         ("nl-NL", "Oké, volgende stap", "terug", "herhaal", "Wat was dat?"),
         ("pl-PL", "Okej, następny krok, proszę", "wróć", "powtórz", "Co to było?"),
         ("pt-BR", "Próximo", "voltar", "repetir", "O que foi isso?"),
@@ -64,7 +65,7 @@ final class ProcedureStepPhraseTests: XCTestCase {
     }
 
     /// "Yeah, next" on a step that asks yes or no is its answer, so "yeah" is no word before "next".
-    /// Nor is "ja" or "tak".
+    /// Nor is "ja", "tak" or "āe".
     func testYeahNextIsNotAPlainNext() {
         XCTAssertFalse(ProcedureVoiceDecider.isPlainNext("yeah, next", language: "en"))
         XCTAssertTrue(ProcedureVoiceDecider.isPlainNext("okay, next please", language: "en"))
@@ -72,6 +73,8 @@ final class ProcedureStepPhraseTests: XCTestCase {
         XCTAssertTrue(ProcedureVoiceDecider.isPlainNext("Okay, weiter", language: "de-DE"))
         XCTAssertFalse(ProcedureVoiceDecider.isPlainNext("tak, dalej", language: "pl-PL"))
         XCTAssertTrue(ProcedureVoiceDecider.isPlainNext("dobra, dalej", language: "pl-PL"))
+        XCTAssertFalse(ProcedureVoiceDecider.isPlainNext("āe, panuku", language: "mi-NZ"))
+        XCTAssertTrue(ProcedureVoiceDecider.isPlainNext("ka pai, panuku", language: "mi-NZ"))
     }
 
     // MARK: - Yes and no
@@ -79,7 +82,7 @@ final class ProcedureStepPhraseTests: XCTestCase {
     /// A yes puts a reading on the record, so it waits for a native speaker's read (Plan OV, tier 3).
     func testYesAndNoAreReadInEnglishAlone() {
         let confirmation = StepAnswer(recordAs: "confirmation", kind: .yesNo, label: "confirmation")
-        for yes in ["ja", "sí", "oui", "да", "はい", "是", "네", "כן", "نعم", "हाँ"] {
+        for yes in ["ja", "sí", "oui", "да", "はい", "是", "네", "כן", "نعم", "हाँ", "āe"] {
             if case .accepted = AnswerReader.read(yes, for: confirmation) { XCTFail("\(yes) was taken as an answer") }
         }
         guard case .accepted(let value) = AnswerReader.read("yes", for: confirmation) else { return XCTFail("yes") }

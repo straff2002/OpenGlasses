@@ -348,6 +348,7 @@ struct CommandPhrases: Equatable, Sendable {
         "ja": japanese,
         "yue": cantonese,
         "zh": chinese,
+        "mi": maori,
     ])
 
     private static let english = Row(
@@ -614,6 +615,13 @@ struct CommandPhrases: Equatable, Sendable {
             around: ["prosím", "teď", "už", "tak", "dobře", "ok", "okej", "hej", "děkuju", "děkuji", "díky",
                      "dobrou noc"]),
         .wakeUp: PhraseSet(phrases: ["probuď se", "vzbuď se", "vstávej"]),
+    ])
+
+    private static let maori = MaoriPhrases.row.adding([
+        .sleep: PhraseSet(
+            phrases: ["haere ki te moe", "haere moe", "e moe", "me moe koe"],
+            around: ["koa", "tēnā koa", "ināianei", "ka pai", "pai", "heoi", "kia ora", "ngā mihi", "pō mārie"]),
+        .wakeUp: PhraseSet(phrases: ["e oho", "oho mai", "maranga", "maranga mai"]),
     ])
 
     private static let hungarian = HungarianPhrases.row.adding([
