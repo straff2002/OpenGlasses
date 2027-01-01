@@ -29,6 +29,7 @@ enum FieldToolProfile {
         "remember_scene", "memory_search", "my_memory",
         "discover_capabilities", "app_help", "get_datetime", "get_weather", "where_am_i", "navigate",
         "get_directions", "find_nearby", "phone_call", "lookup_contact", "send_message",
+        "spoken_notification",
         "web_search", "flashlight", "device_info", "teleprompter", "playbook",
     ]
 

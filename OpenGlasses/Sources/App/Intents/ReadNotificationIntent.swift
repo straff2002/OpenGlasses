@@ -2,7 +2,7 @@ import AppIntents
 
 /// "Read Notification with Avenkin": the end of the Avenkin Read Notifications Shortcut, which starts
 /// when a notification arrives from an app the wearer chose. Its words are said in the wearer's glasses
-/// or headphones, or nothing happens (`ReadNotificationRun`). No model is involved.
+/// or headphones, or nothing happens (`ReadNotificationRun`). No model is involved in saying it.
 ///
 /// `AudioPlaybackIntent` tells iOS that it plays sound with the app in the background. Not
 /// `AudioRecordingIntent`: it opens no microphone, and iOS ends an app whose recording action returns

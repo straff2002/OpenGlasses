@@ -22,6 +22,7 @@ struct ReadNotificationsView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var adding = ShortcutAdding()
     @State private var apps: [NotificationReadoutApp] = []
+    @State private var answersQuestions = Config.answerAboutNotifications
 
     private let store = NotificationReadoutApps()
 
@@ -40,7 +41,10 @@ struct ReadNotificationsView: View {
                 }
             }
             if !apps.isEmpty { appsHeard }
-            if #available(iOS 27, *) { setUp }
+            if #available(iOS 27, *) {
+                questions
+                setUp
+            }
         }
         .onAppear { apps = store.all }
         // One may have been read while Avenkin was in the background.
@@ -84,6 +88,26 @@ struct ReadNotificationsView: View {
         }
     }
 
+    private var questions: some View {
+        Section {
+            Toggle(isOn: $answersQuestions) {
+                Text("Answer Questions About Them",
+                     comment: "Switch: lets you ask the assistant about a notification it has just said aloud. “Them” is the notifications.")
+            }
+            .disabled(Config.hipaaMode)
+            .onChange(of: answersQuestions) { _, isOn in
+                Config.answerAboutNotifications = isOn
+                if !isOn { SpokenNotifications.shared.deleteAll() }
+            }
+        } footer: {
+            if Config.hipaaMode {
+                Text("Not available while Medical Compliance is on.")
+            } else {
+                Text("For five minutes after one is said, you can ask about it, such as “What did she say?”. Your AI model then gets the words of the last few, and its answer is kept with your conversation. If you don't ask, the words are not sent, and they are never saved.")
+            }
+        }
+    }
+
     private var setUp: some View {
         Section {
             Text("1. Tap Add, choose Shortcuts, and add it there.")
@@ -95,7 +119,7 @@ struct ReadNotificationsView: View {
             Text("Set Up")
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
-                Text("A voice on your iPhone says the words. They are not sent to any AI model or voice service and are never kept: only the app's name, and when and whether its last notification was said, stay on your iPhone. People near you may hear them, so choose apps with that in mind. A notification that looks like a sign-in code is skipped. While Avenkin is asleep, talking or listening to you, a notification is skipped too, and it stays on your iPhone as usual.")
+                Text("A voice on your iPhone says the words, and they never go to a voice service. They go to an AI model only if you switch on Answer Questions About Them and then ask. Only the app's name, and when and whether its last notification was said, are saved, on your iPhone. People near you may hear them, so choose apps with that in mind. A notification that looks like a sign-in code is skipped. While Avenkin is asleep, talking or listening to you, a notification is skipped too, and it stays on your iPhone as usual.")
                 Text("If you've told Avenkin you're waiting on something, it looks for it in these notifications too, on your iPhone. When it finds it you get a notification, and only when it was found is kept.")
             }
         }

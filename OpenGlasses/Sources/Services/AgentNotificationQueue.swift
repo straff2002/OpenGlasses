@@ -306,6 +306,8 @@ class AgentNotificationQueue: ObservableObject {
             spokenMessage = message
         }
 
+        // Before it is said, so a reply that cuts in has it too.
+        appState.spokenResults.said(message, source: source, at: Date())
         let liveInjector = appState.activeLiveInjector
         let liveIdentity = liveInjector?.liveSessionIdentity
         await appState.speechService.speak(spokenMessage, source: .agent)
@@ -368,7 +370,7 @@ class AgentNotificationQueue: ObservableObject {
             }
             appState.lastResponse = response
             appState.speechService.stopThinkingSound()
-            await deliverImmediately(message: response, waitForResponse: true, source: "summary")
+            await deliverImmediately(message: response, waitForResponse: true, source: SpokenResults.summary)
         } catch {
             appState.speechService.stopThinkingSound()
             PrivacyLog.agent(.notifications, .summaryFailed, error: SafeErrorSummary(error))

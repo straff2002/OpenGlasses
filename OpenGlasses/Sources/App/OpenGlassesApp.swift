@@ -3515,6 +3515,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// starts at launch and moves on a wake word heard by mistake.
     private(set) var recentConversation = RecentConversation()
 
+    /// What was just said unasked, until a turn takes it (`addSpokenResultsToConversation()`).
+    var spokenResults = SpokenResults()
+
     /// Fixed words, counts, the app's own case names and `SafeErrorSummary` only: never a name, a
     /// part, a title, what was said or answered, an address, or an error's own words. The log is
     /// saved to a file, shown in the Developer panel and goes in a day's or a job's support report.
@@ -10793,6 +10796,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // reply below is filed against it: in push-to-talk `returnToWakeWord()` runs as soon as
         // the release delivers this transcript, before the model has answered.
         guidedJobFlow.prepareThreadForTurn(manuallyTriggered ? .tapToTalk : .wakeWord)
+        addSpokenResultsToConversation()
         let (turnThreadId, turnQuestionId) = recordVoiceQuestion(text)
 
         // Post-store voice-command chain (Plan BG P2): stop, goodbye, photo. Runs after the user
@@ -11425,6 +11429,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // A typed turn belongs to the job's conversation exactly as a spoken one does (Plan FO P1).
         guidedJobFlow.prepareThreadForTurn(.typed)
+        // Not for a Shortcut's unspoken question: it is no answer to what was just said.
+        if recordUserTurn, speakResponse { addSpokenResultsToConversation() }
 
         if recordUserTurn, imageData == nil, let request = AppHelp.request(query) {
             let reply = AppHelpEnvironment.current().answer(request)

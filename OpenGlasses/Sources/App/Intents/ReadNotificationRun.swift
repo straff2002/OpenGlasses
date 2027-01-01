@@ -9,7 +9,9 @@ import Foundation
 ///
 /// It never posts the notification again, sounds or fails: the phone already shows it, and a failure
 /// would have Shortcuts post one of its own each time. How it went is kept for the app's row in
-/// Read Notifications Aloud (`NotificationReadoutApps`), without the words.
+/// Read Notifications Aloud (`NotificationReadoutApps`), without the words. If the wearer switched on
+/// Answer Questions About Them, what was said is also held in memory for five minutes
+/// (`SpokenNotifications`).
 @MainActor
 enum ReadNotificationRun {
     private static var repeats = NotificationReadout.RepeatFilter()
@@ -51,6 +53,8 @@ enum ReadNotificationRun {
                          reason: app == nil ? PrivacyToken("readNotificationWithoutApp") : PrivacyToken("readNotification"),
                          characters: line.count)
         isSaying = true
+        // Before it is said, so the wearer can cut in and ask about it. Kept only if they chose that.
+        let kept = SpokenNotifications.shared.add(line, app: name)
         // The action doesn't wait for the voice, which can outlast the time iOS gives it. In the
         // background, iOS is asked not to suspend the app between the action's end and the voice.
         let time = SystemBackgroundTasks()
@@ -58,6 +62,8 @@ enum ReadNotificationRun {
         Task {
             let result = await say(line, app: app, with: voice(of: app))
             isSaying = false
+            // Nobody heard it, so nobody can be asking about it.
+            if let kept, result != .said, result != .cutShort { SpokenNotifications.shared.remove(kept) }
             apps.record(result, for: name)
             time.end(running)
         }

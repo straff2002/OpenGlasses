@@ -3,8 +3,8 @@ import Foundation
 /// What Avenkin says for a notification from an app the wearer chose, and when it says nothing. Pure;
 /// `ReadNotificationRun` does the speaking.
 ///
-/// The words are another app's: they are said as they came, never read as an instruction and never sent
-/// to a model.
+/// The words are another app's: they are said as they came and never read as an instruction. They go to
+/// a model only if the wearer switched that on and then asks about one (`SpokenNotificationTool`).
 enum NotificationReadout {
     /// About 20 seconds when read out.
     static let maxCharacters = 300

@@ -43,6 +43,8 @@ extension PromptInjectionPolicy {
         "list_notes",
         // "Why did you tell me that?" quotes the headline or the calendar entry (Plan JO).
         "watch",
+        // A notification's words: whoever sent the message wrote them (Plan OW).
+        "spoken_notification",
     ]
 
     /// How the name of every ready-made Shortcut's tool begins. Written here because this file is

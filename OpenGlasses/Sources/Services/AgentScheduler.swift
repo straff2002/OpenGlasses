@@ -273,7 +273,7 @@ class AgentScheduler: ObservableObject {
     }
 
     /// The source label a scheduled-task warning carries through the notification queue.
-    static let warningSource = "Scheduled task"
+    nonisolated static let warningSource = "Scheduled task"
 
     /// What the wearer is told after repeated failures: which task, and that it keeps trying.
     /// The task's name is theirs; it is said to them, never logged.
@@ -362,7 +362,7 @@ class AgentScheduler: ObservableObject {
     // MARK: - Goal check-ins (Plan IW P2)
 
     /// The source label a spoken check-in carries through the notification queue.
-    static let goalCheckInSource = "Goal check-in"
+    nonisolated static let goalCheckInSource = "Goal check-in"
 
     /// Bring the check-in tasks in line with the goals, run the ones that are due, file each in the
     /// digest, say at most the day's allowance, and record each on the activity trail.
@@ -609,7 +609,7 @@ class AgentScheduler: ObservableObject {
             if speakResult {
                 appState.agentNotificationQueue.enqueue(
                     message: processed,
-                    source: "Agent Task",
+                    source: SpokenResults.agentTask,
                     priority: .medium,
                     personaId: personaId,
                     personaName: personaName
