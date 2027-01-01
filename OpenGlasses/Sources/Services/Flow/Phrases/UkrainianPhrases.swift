@@ -22,6 +22,7 @@ enum UkrainianPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -234,6 +235,18 @@ enum UkrainianPhrases {
         phrases: [
             "горизонтальне фото", "горизонтальний знімок", "горизонтально", "в альбомній орієнтації",
             "в горизонтальній орієнтації", "у горизонтальній орієнтації",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "збережи", "збережи його", "збережи її", "збережи це", "збережи фото", "збережи знімок",
+            "збережіть", "збережіть його", "зберегти", "зберегти його",
+        ],
+        around: [
+            "і", "й", "та", "а потім", "потім", "і потім", "тільки", "лише", "просто", "окулярами",
+            "моїми окулярами", "через окуляри", "за допомогою окулярів", "локально", "на телефон",
+            "на телефоні", "у телефоні", "в телефоні", "у фото", "у фотографії", "у галерею", "в галерею",
+            "у галереї", "мені", "для мене",
         ])
 
     private static let newTopic = PhraseSet(

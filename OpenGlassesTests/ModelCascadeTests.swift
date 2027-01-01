@@ -283,8 +283,7 @@ final class ModelCascadeTests: XCTestCase {
                 attempt: { _ in "should-not-run" }
             )
             XCTFail("expected throw")
-        } catch let LLMError.missingAPIKey(message) {
-            XCTAssertTrue(message.localizedCaseInsensitiveContains("vision"), message)
+        } catch LLMError.noVisionModel {
         } catch { XCTFail("unexpected \(error)") }
     }
 
@@ -305,9 +304,6 @@ final class ModelCascadeTests: XCTestCase {
     func testNoEligibleCandidateMessages() {
         let text = ModelFallbackChain.TurnNeeds(requiresVision: false, isBackgrounded: false)
         XCTAssertEqual(ModelCascade.noEligibleCandidateMessage(candidates: [], needs: text), "No model configured")
-        let vision = ModelFallbackChain.TurnNeeds(requiresVision: true, isBackgrounded: false)
-        XCTAssertTrue(ModelCascade.noEligibleCandidateMessage(candidates: [cloud("a", vision: false)], needs: vision)
-            .contains("vision"))
         let background = ModelFallbackChain.TurnNeeds(requiresVision: false, isBackgrounded: true)
         XCTAssertTrue(ModelCascade.noEligibleCandidateMessage(candidates: [local("m")], needs: background)
             .contains("background"))

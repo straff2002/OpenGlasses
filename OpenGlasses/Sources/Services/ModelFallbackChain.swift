@@ -30,6 +30,8 @@ enum ModelFallbackChain {
         /// Effective prompt window in tokens. On-device models use their real (memory-safe)
         /// window; cloud models use a large sentinel so a local overflow always finds a bigger one.
         let contextTokens: Int
+        /// Apple's own on-device model, which a photo turn tries after the cloud models.
+        var isAppleOnDevice = false
     }
 
     /// Sentinel window for cloud models — far larger than any prompt we build, so `promptTooLong`
@@ -93,6 +95,9 @@ enum ModelFallbackChain {
                 // Per-candidate: a missing/expired credential (incl. refreshed-OAuth failure,
                 // which surfaces here) kills only this provider — another may still work.
                 return .terminalForCandidate
+            case .noVisionModel:
+                // Thrown only when no saved model can take the turn's picture.
+                return .visionUnavailable
             case .onDeviceUnavailable:
                 // This phone cannot run that model now; a cloud model still may.
                 return .terminalForCandidate
@@ -260,10 +265,12 @@ enum ModelFallbackChain {
         let candidates = orderedIds.compactMap { byId[$0] }.map(candidate(from:))
         guard requiresVision else { return candidates }
         // Honor a capable selection first, then prefer cloud vision over automatic local
-        // inference. Preserve the user's fallback order within each group.
+        // inference: Apple's model first, which is already on the phone, then a downloaded one.
+        // Preserve the user's fallback order within each group.
         let selected = candidates.filter { $0.id == activeId }
         let fallbacks = candidates.filter { $0.id != activeId }
-        let ordered = selected + fallbacks.filter { !$0.isLocalMLX } + fallbacks.filter(\.isLocalMLX)
+        let ordered = selected + fallbacks.filter { !$0.isLocalMLX && !$0.isAppleOnDevice }
+            + fallbacks.filter(\.isAppleOnDevice) + fallbacks.filter(\.isLocalMLX)
         guard let visionModelId,
               let chosen = ordered.first(where: { $0.id == visionModelId && $0.supportsVision }) else {
             return ordered
@@ -283,9 +290,10 @@ enum ModelFallbackChain {
             isLocalMLX: isLocalMLX,
             // A ChatGPT model sees only when its account's catalog says so, whatever the saved
             // override: the backend refuses images to a model that doesn't take them.
-            supportsVision: provider != .appleOnDevice && config.visionEnabled
+            supportsVision: config.visionEnabled
                 && (provider != .chatgpt || ChatGPTImageInput.accepts(config.model)),
-            contextTokens: window
+            contextTokens: window,
+            isAppleOnDevice: provider == .appleOnDevice
         )
     }
 }
@@ -295,7 +303,6 @@ extension ModelCascade {
     static func noEligibleCandidateMessage(candidates: [ModelFallbackChain.Candidate],
                                            needs: ModelFallbackChain.TurnNeeds) -> String {
         if candidates.isEmpty { return "No model configured" }
-        if needs.requiresVision { return "No vision-capable model configured — add one in Settings" }
         if needs.isBackgrounded { return "On-device models can't run in the background — add a cloud model" }
         return "No model configured"
     }
@@ -339,6 +346,8 @@ enum ModelCascade {
             candidates: candidates, tried: [], needs: needs,
             failure: .retryOtherModel, currentWindow: 0
         ) else {
+            // Not a key: a phone with only a text model was told its credentials didn't work.
+            if needs.requiresVision, !candidates.isEmpty { throw LLMError.noVisionModel }
             throw LLMError.missingAPIKey(noEligibleCandidateMessage(candidates: candidates, needs: needs))
         }
         // Initial capability filtering used to silently skip the selected model. Report

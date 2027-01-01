@@ -26,7 +26,7 @@ VIEW = {command: view for view, commands in LENS["views"].items() for command in
 # Groups that are one command to the wearer: a phrase may sit in more than one of them.
 COMMANDS = {
     "stop": "stop", "interrupt": "stop",
-    "goodbye": "goodbye", "photo": "photo", "photoLandscape": "photo", "newTopic": "newTopic",
+    "goodbye": "goodbye", "photo": "photo", "photoLandscape": "photo", "photoSave": "photo", "newTopic": "newTopic",
     "narrationStopNarrating": "narrationStopNarrating", "narrationStop": "narrationStop",
     "narrationStartNarrating": "narrationStartNarrating", "narrationStart": "narrationStart",
     "cameraQuestion": "camera", "cameraPointing": "camera", "cameraShort": "camera",

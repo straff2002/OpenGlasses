@@ -55,6 +55,8 @@ struct SafeErrorSummary: Equatable, CustomStringConvertible {
         /// An on-device model this phone cannot run now (not supported, switched off, still
         /// downloading). The detail is the reason.
         case unavailableOnDevice
+        /// The turn carried a picture and no saved model can look at one.
+        case noVisionModel
         /// Apple's on-device model failed with an error that isn't one of its own types. The detail
         /// is the end of the error's domain and the code is its own: the framework's, never a
         /// server's, so `TechnicalEventLine` keeps it (`AppleModelFailure`).
@@ -218,6 +220,8 @@ struct SafeErrorSummary: Equatable, CustomStringConvertible {
                                     detail: PrivacyToken(toolsRan ? "afterTools" : "beforeTools"))
         case .missingAPIKey:
             return SafeErrorSummary(category: .unknown, detail: PrivacyToken("missingAPIKey"))
+        case .noVisionModel:
+            return SafeErrorSummary(category: .noVisionModel)
         case .onDeviceUnavailable(let reason, _):
             return SafeErrorSummary(category: .unavailableOnDevice, detail: PrivacyToken(reason))
         case .invalidConfiguration:

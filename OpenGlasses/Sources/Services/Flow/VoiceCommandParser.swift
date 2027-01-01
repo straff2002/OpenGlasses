@@ -271,6 +271,11 @@ struct VoiceCommandParser {
         isPhoto(text) && table.heard(.photoLandscape, language: language).contains { $0.isSaid(in: text) }
     }
 
+    /// "take a photo and save it": a photo command with nothing in it to answer.
+    func isPhotoToSave(_ text: String) -> Bool {
+        isPhoto(text) && table.savesPhotoOnly(text, language: language)
+    }
+
     // MARK: - Persona wake-prefix
 
     /// A persona and the phrases that activate it (its wake phrases + aliases).

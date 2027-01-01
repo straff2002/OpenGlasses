@@ -48,6 +48,17 @@ final class AppleOnDeviceInstructionsTests: XCTestCase {
         XCTAssertTrue(built.text.contains("SAFETY"))
     }
 
+    func testAPhotoTurnIsToldAboutItsPhotoAndStillFits() {
+        var photo = inputs(memory: String(repeating: "prefers metric units; ", count: 60), job: busyJob,
+                           fieldAssistActive: true)
+        XCTAssertFalse(AppleOnDeviceInstructions.build(photo).text.contains("You CAN see it"))
+        photo.photo = LLMService.leanVisionBlock
+        let built = AppleOnDeviceInstructions.build(photo)
+        XCTAssertTrue(built.text.contains("You CAN see it"))
+        XCTAssertLessThanOrEqual(built.text.count, AppleOnDeviceInstructions.characterBudget)
+        XCTAssertEqual(built.blocks.reduce(0) { $0 + $1.characters }, built.text.count)
+    }
+
     func testTheReportedBlocksAddUpToWhatWasSent() {
         let built = AppleOnDeviceInstructions.build(inputs(memory: "partner = Alex", job: busyJob,
                                                            fieldAssistActive: true))

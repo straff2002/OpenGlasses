@@ -270,11 +270,16 @@ struct ModelFormView: View {
                     OGStatusLabel(warning, kind: .warn)
                 }
 
-                Toggle("Vision (Image Input)", isOn: $supportsVision)
+                // Apple's model says itself whether it takes pictures (`ApplePictureSupport`).
+                if selectedProvider != .appleOnDevice {
+                    Toggle("Vision (Image Input)", isOn: $supportsVision)
+                }
             } header: {
                 Text("Model")
             } footer: {
-                if !availableModels.isEmpty {
+                if selectedProvider == .appleOnDevice {
+                    EmptyView()
+                } else if !availableModels.isEmpty {
                     Text("Pick from the list or type a model ID. Turn on Vision to send photos to the AI.")
                 } else {
                     Text("Turn on Vision to send photos to the AI. Leave it off for text-only models.")

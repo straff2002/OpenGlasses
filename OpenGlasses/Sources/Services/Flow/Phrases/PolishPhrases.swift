@@ -27,6 +27,7 @@ enum PolishPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -370,6 +371,18 @@ enum PolishPhrases {
     private static let photoLandscape = PhraseSet(
         phrases: [
             "poziome zdjęcie", "zdjęcie poziome", "w poziomie", "w orientacji poziomej",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "zapisz je", "zapisz to", "zapisz ją", "zapisz", "zapisz zdjęcie", "zapisz fotkę",
+            "zapisać je", "zapisać", "zachowaj je", "zachowaj",
+        ],
+        around: [
+            "i", "a potem", "potem", "a następnie", "następnie", "tylko", "po prostu", "okularami",
+            "moimi okularami", "za pomocą okularów", "używając okularów", "lokalnie", "w telefonie",
+            "na telefonie", "w moim telefonie", "na moim telefonie", "w zdjęciach", "w galerii",
+            "do galerii", "mi", "dla mnie",
         ])
 
     private static let newTopic = PhraseSet(

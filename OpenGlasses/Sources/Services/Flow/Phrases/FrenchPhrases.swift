@@ -24,6 +24,7 @@ enum FrenchPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -253,6 +254,21 @@ enum FrenchPhrases {
         phrases: [
             "en paysage", "en mode paysage", "en format paysage", "photo paysage", "à l'horizontale",
             "photo horizontale",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "enregistre la", "enregistre le", "enregistre", "enregistre la photo",
+            "enregistre cette photo", "enregistrez la", "enregistrez la photo", "enregistrer",
+            "l'enregistrer", "sauvegarde la", "sauvegarde", "sauvegarde la photo", "sauvegarder",
+            "la sauvegarder", "garde la",
+        ],
+        around: [
+            "et", "et puis", "puis", "ensuite", "juste", "simplement", "seulement", "avec mes lunettes",
+            "avec les lunettes", "en utilisant mes lunettes", "de ça", "localement", "en local",
+            "sur mon téléphone", "sur le téléphone", "sur mon cellulaire", "sur mon iphone",
+            "dans mes photos", "dans photos", "dans la galerie", "dans ma galerie", "dans la pellicule",
+            "dans ma pellicule", "pour moi", "tu peux", "peux tu",
         ])
 
     private static let newTopic = PhraseSet(

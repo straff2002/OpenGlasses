@@ -258,6 +258,7 @@ final class HopAfterToolsTests: XCTestCase {
             (URLError(.timedOut), .retryOtherModel, "timedOut(URLError)#-1001"),
             (LocalLLMError.promptTooLong(tokens: 5_000, limit: 4_000), .needsBiggerWindow, "promptTooLong"),
             (LLMError.missingAPIKey("ChatGPT account not connected"), .terminalForCandidate, "unknown(missingAPIKey)"),
+            (LLMError.noVisionModel, .visionUnavailable, "noVisionModel"),
             (LLMError.modelDeclined(provider: "Claude"), .terminalForCandidate, "modelDeclined(refusal)"),
             (RequestContextBudget.CapacityError(toolsRanThisTurn: false), .retryOtherModel, "contextTooLarge(beforeTools)"),
             (LLMError.contextOverflow(provider: "Apple Intelligence", toolsRan: false), .retryOtherModel,

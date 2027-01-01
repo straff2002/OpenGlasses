@@ -10,7 +10,7 @@ import Foundation
 /// this path has its own instructions under `characterBudget` (about 1,200 tokens at four
 /// characters a token):
 ///
-/// - the wearer's persona, without its camera section (this model never sees a photo), condensed
+/// - the wearer's persona, without its camera section (a photo turn has `photo` instead), condensed
 ///   on a sentence boundary with `AppleToolSchema.condense` only when it does not fit whole;
 /// - the authored short app guide, spoken manners and safety policy
 ///   (`SystemPromptBuilder.onDeviceAppGuide`, `.onDeviceSpokenManners`,
@@ -89,6 +89,8 @@ enum AppleOnDeviceInstructions {
         var personalLibraryInUse: Bool = false
         /// Where the AI model is chosen, for the manuals line ("Settings > Assistant").
         var modelSettingsPath: String
+        /// What to say about the picture that goes with the turn. Nil without one.
+        var photo: String?
         /// A tour is in use, so the memory tags say whether a fact is the trip's (Plan OK P3).
         var tripActive: Bool = false
         var speakerLine: String
@@ -129,6 +131,7 @@ enum AppleOnDeviceInstructions {
         if !inputs.spokenManners.isEmpty {
             parts.append(("spoken manners (on-device)", inputs.spokenManners, nil))
         }
+        if let photo = nonEmpty(inputs.photo) { parts.append(("photo", photo, nil)) }
         if var job = inputs.job {
             // On the device nothing is saved to the job, so it never asks for what it can't keep.
             if inputs.includesManualsNote { job.questions = [] }
@@ -214,7 +217,7 @@ enum AppleOnDeviceInstructions {
             + "something was saved."
     }
 
-    /// The persona without its camera section: this model is never sent a photo, and the section
+    /// The persona without its camera section: most turns carry no photo, and the section
     /// insists it can see one.
     static func personaWithoutCamera(_ persona: String) -> String {
         persona

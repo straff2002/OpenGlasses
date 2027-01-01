@@ -265,7 +265,9 @@ final class ModelFetcherTests: XCTestCase {
     func testInferredVisionAlwaysOffProviders() {
         XCTAssertFalse(inferredVision(.groq, "llama-3.1-70b"))
         XCTAssertFalse(inferredVision(.local, "gemma-2b"))
-        XCTAssertFalse(inferredVision(.appleOnDevice, "apple"))
+        ApplePictureSupport.setForTesting(false)
+        defer { ApplePictureSupport.setForTesting(nil) }
+        XCTAssertFalse(inferredVision(.appleOnDevice, "apple"), "until its model says it takes pictures")
     }
 
     func testInferredVisionDeepSeekHeuristic() {

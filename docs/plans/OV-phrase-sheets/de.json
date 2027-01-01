@@ -392,6 +392,19 @@
   "photoLandscape": {
    "phrases": ["im querformat", "in querformat", "querformatfoto", "querformataufnahme"]
   },
+  "photoSave": {
+   "phrases": [
+    "speichere es", "speicher es", "speichere das", "speicher das", "speichere sie", "speicher sie",
+    "speichere das foto", "speicher das foto", "speichere das bild", "speicher das bild", "speichere",
+    "speicher", "speichern", "es speichern", "speichern sie es", "speichern sie das foto"
+   ],
+   "around": [
+    "und", "und dann", "dann", "danach", "nur", "einfach", "mit meiner brille", "mit der brille",
+    "davon", "hiervon", "lokal", "ab", "mir", "auf meinem handy", "auf dem handy", "auf meinem telefon",
+    "auf dem telefon", "auf meinem iphone", "in meinen fotos", "in den fotos", "in fotos",
+    "in meiner galerie", "in der galerie", "für mich"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "neues thema", "neuen thema", "anderes thema", "anderen thema", "themawechsel", "themenwechsel",
@@ -829,6 +842,7 @@
   "mode-feynman": ["recherchemodus", "modus recherche", "forschungsmodus"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-28, from the English sheet and the README, with the Dutch, French and Czech ones for shape. No native speaker has read it."},
   {"group": "all", "phrase": "du / sie", "note": "Informal du forms throughout, with the infinitive and noun forms people use to devices ('foto machen', 'untertitel an'). The Sie form is given only for the everyday commands."},

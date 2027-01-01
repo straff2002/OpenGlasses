@@ -32,7 +32,7 @@ final class PhraseSheetTests: XCTestCase {
 
     private static let groups: [String: Group] = [
         "stop": .stop, "interrupt": .interrupt, "goodbye": .goodbye, "photo": .photo,
-        "photoLandscape": .photoLandscape, "newTopic": .newTopic,
+        "photoLandscape": .photoLandscape, "photoSave": .photoSave, "newTopic": .newTopic,
         "narrationStopNarrating": .narrationStopNarrating, "narrationStop": .narrationStop,
         "narrationStartNarrating": .narrationStartNarrating, "narrationStart": .narrationStart,
         "cameraQuestion": .cameraQuestion, "cameraPointing": .cameraPointing, "cameraShort": .cameraShort,

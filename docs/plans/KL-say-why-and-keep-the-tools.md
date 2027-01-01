@@ -452,9 +452,10 @@ Two users sent reports on build 615, and the app failed both of them in ways the
   `announceConversationCueIfDue()` and goes straight on to classify and start the model. Every path after it
   that speaks now waits on the announcement first, so the disclosure is still heard whole: the cascade's reply
   and failure line already did; added to the `new_topic` reset, the tier-0 answer, `finishPhoneTurnWithoutModel`
-  and both lines of `runAgentTurn` (whose thinking sound now waits for the notice too). The photo command and
-  the realtime sessions still await the cue: the photo's line comes before its shutter tone by design, and a
-  realtime session must not open its audio over it.
+  and both lines of `runAgentTurn` (whose thinking sound now waits for the notice too). The realtime
+  sessions still await the cue: one must not open its audio over it. The photo command awaited it too until
+  2027-01-01, when a report showed the introduction holding the shutter for seven seconds; it now plays while
+  the camera works.
 - Tests: `SpeechSourceGuardTests` (the scrape finds the known sites; every speech-service call passes
   `source:`; no declaration defaults a `SpeechSource`; both `speaking` lines log it) and `SpeechSourceTests`
   (the rendered line and the event ring, the tokens, a queued notice keeping its source, the introduction's

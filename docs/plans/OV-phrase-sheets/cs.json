@@ -180,6 +180,17 @@
   "photoLandscape": {
    "phrases": ["na šířku", "v orientaci na šířku"]
   },
+  "photoSave": {
+   "phrases": [
+    "ulož ji", "ulož to", "ulož ho", "ulož", "ulož fotku", "ulož tu fotku", "ulož mi ji", "uložte ji",
+    "uložte to", "uložit ji", "uložit to", "uložit"
+   ],
+   "around": [
+    "a", "a pak", "pak", "potom", "jen", "jenom", "brýlemi", "mými brýlemi", "pomocí brýlí",
+    "pomocí mých brýlí", "lokálně", "do telefonu", "v telefonu", "do mobilu", "v mobilu", "do fotek",
+    "mezi fotky", "do galerie", "pro mě"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "nové téma", "jiné téma", "změň téma", "změníme téma", "nový rozhovor", "nová konverzace", "novou konverzaci",
@@ -438,6 +449,7 @@
   "mode-feynman": ["režim výzkum", "výzkumný režim"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-27, from the English and Ukrainian sheets. No native speaker has read it."},
   {"group": "all", "phrase": "ty / vy", "note": "Informal ty forms throughout; the vy form (přestaňte, vyfoťte, přečtěte to) only where people use it with a device."},

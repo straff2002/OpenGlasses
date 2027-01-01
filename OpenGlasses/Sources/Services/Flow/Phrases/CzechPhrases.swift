@@ -24,6 +24,7 @@ enum CzechPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -278,6 +279,17 @@ enum CzechPhrases {
 
     private static let photoLandscape = PhraseSet(
         phrases: ["na šířku", "v orientaci na šířku"])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "ulož ji", "ulož to", "ulož ho", "ulož", "ulož fotku", "ulož tu fotku", "ulož mi ji",
+            "uložte ji", "uložte to", "uložit ji", "uložit to", "uložit",
+        ],
+        around: [
+            "a", "a pak", "pak", "potom", "jen", "jenom", "brýlemi", "mými brýlemi", "pomocí brýlí",
+            "pomocí mých brýlí", "lokálně", "do telefonu", "v telefonu", "do mobilu", "v mobilu",
+            "do fotek", "mezi fotky", "do galerie", "pro mě",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

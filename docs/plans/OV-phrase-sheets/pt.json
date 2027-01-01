@@ -363,6 +363,19 @@
     "em formato paisagem"
    ]
   },
+  "photoSave": {
+   "phrases": [
+    "salva", "salve", "salva ela", "salva a foto", "salve a foto", "salvar", "salvá la", "guarda",
+    "guarde", "guarda a", "guarde a", "guarda a foto", "guarde a foto", "guardar", "guardá la"
+   ],
+   "around": [
+    "e", "e depois", "depois", "só", "somente", "apenas", "com meus óculos", "com os meus óculos",
+    "com os óculos", "usando meus óculos", "usando os meus óculos", "usando os óculos", "disso",
+    "localmente", "no meu celular", "no celular", "no meu telefone", "no telefone", "no meu telemóvel",
+    "no telemóvel", "nas minhas fotos", "nas fotos", "na minha galeria", "na galeria",
+    "no rolo da câmera", "pra mim", "para mim"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "novo assunto",
@@ -890,6 +903,7 @@
   "mode-feynman": ["modo pesquisa", "modo pesquisador"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
   {

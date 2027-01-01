@@ -412,9 +412,9 @@ final class CommandPhraseRowsTests: XCTestCase {
         case .interrupt: return VoiceCommandParser.interrupts(phrase, language: language, wakePhrases: [])
         case .goodbye: return parser.isGoodbye(phrase) && !parser.isStop(phrase) && narration == nil
         case .photo: return parser.isPhoto(phrase) && !parser.isStop(phrase) && narration == nil
-        case .photoLandscape:
+        case .photoLandscape, .photoSave:
             // Said with a photo command, never alone.
-            return CommandPhrases.shipped.heard(.photoLandscape, language: language).contains { $0.isSaid(in: phrase) }
+            return CommandPhrases.shipped.heard(group, language: language).contains { $0.isSaid(in: phrase) }
                 && !parser.isStop(phrase) && !parser.isGoodbye(phrase) && narration == nil
         case .newTopic:
             return ConversationClassifier.isBareNewTopicCommand(phrase, language: language)

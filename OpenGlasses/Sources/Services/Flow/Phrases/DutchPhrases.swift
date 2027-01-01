@@ -20,6 +20,7 @@ enum DutchPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -229,6 +230,18 @@ enum DutchPhrases {
         phrases: [
             "liggende foto", "horizontale foto", "in liggend formaat", "in landschapsmodus",
             "in landscape",
+        ])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "sla hem op", "sla het op", "sla die op", "sla 'm op", "sla op", "sla de foto op",
+            "sla hem lokaal op", "sla het lokaal op", "opslaan", "bewaar hem", "bewaar het", "bewaar die",
+            "bewaar 'm", "bewaar de foto", "bewaar", "bewaren",
+        ],
+        around: [
+            "en", "en dan", "dan", "daarna", "alleen", "gewoon", "met mijn bril", "met de bril", "hiervan",
+            "daarvan", "lokaal", "op mijn telefoon", "op de telefoon", "op mijn iphone", "in mijn foto's",
+            "bij mijn foto's", "in foto's", "in mijn galerij", "in de galerij", "voor mij",
         ])
 
     private static let newTopic = PhraseSet(

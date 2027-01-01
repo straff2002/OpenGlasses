@@ -14,7 +14,8 @@ on purpose, and spellings that depend on the recogniser. A reader starts with th
 The phrases, matching rules and mode phrases added on 2026-12-26, when the sheets became rows, are
 summed up in the first note of each file. The captions, live hints and talk-through phrases, the
 words around them and the lens's words were added on 2026-12-27. The live conversation phrases and the
-names of the live modes (Plan OU) were added on 2026-12-28.
+names of the live modes (Plan OU) were added on 2026-12-28. "…and save it" (`photoSave`) was added on
+2027-01-01.
 
 ## From a sheet to the app
 
@@ -39,6 +40,8 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.stop`, `interrupt` | Stop. `interrupt` is looked for anywhere while the assistant talks, so it holds only the barest words. |
 | `groups.goodbye` | Ends the conversation; `around`, `thanks`, `ambiguous` and `questionWords` are its matching rules. |
 | `groups.photo`, `newTopic` | A picture now; a fresh conversation. |
+| `groups.photoLandscape` | Said in a photo command, asks for a landscape one. |
+| `groups.photoSave` | Said in a photo command, asks for it to be saved. When the command is made only of the photo phrases, these and the words in `around`, the photo is saved and not described. So `around` holds only words that ask for nothing: "and", "with my glasses", "to my phone". Never put a "not" there. |
 | `groups.narration…` | Start and stop the running description, and the watching, for blind wearers. |
 | `groups.camera…` | A question about something in view, which sends a picture with it. |
 | `groups.captions…` | Captions on and off. |

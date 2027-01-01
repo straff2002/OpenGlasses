@@ -20,6 +20,7 @@ enum HebrewPhrases {
             .goodbye: goodbye,
             .photo: photo,
             .photoLandscape: photoLandscape,
+            .photoSave: photoSave,
             .newTopic: newTopic,
             .narrationStopNarrating: narrationStopNarrating,
             .narrationStop: narrationStop,
@@ -215,6 +216,19 @@ enum HebrewPhrases {
 
     private static let photoLandscape = PhraseSet(
         phrases: ["לרוחב", "תמונת רוחב", "תמונה אופקית", "במצב אופקי"])
+
+    private static let photoSave = PhraseSet(
+        phrases: [
+            "שמור", "ושמור", "שמרי", "ושמרי", "שמור אותה", "ושמור אותה", "שמרי אותה", "ושמרי אותה",
+            "שמור את זה", "ושמור את זה", "שמור את התמונה", "ושמור את התמונה", "תשמור", "ותשמור", "תשמרי",
+            "ותשמרי", "תשמור אותה", "ותשמור אותה", "תשמרי אותה", "ותשמרי אותה", "תשמור את זה",
+            "ותשמור את זה", "ולשמור", "ולשמור אותה",
+        ],
+        around: [
+            "ואז", "ואחר כך", "אחר כך", "רק", "פשוט", "לי", "עם המשקפיים", "עם המשקפיים שלי",
+            "באמצעות המשקפיים", "בעזרת המשקפיים", "מקומית", "באופן מקומי", "בטלפון", "בטלפון שלי",
+            "לטלפון", "לטלפון שלי", "בתמונות", "בתמונות שלי", "לתמונות", "בגלריה", "לגלריה",
+        ])
 
     private static let newTopic = PhraseSet(
         phrases: [

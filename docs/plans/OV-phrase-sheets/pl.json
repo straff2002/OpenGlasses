@@ -290,6 +290,18 @@
   "photoLandscape": {
    "phrases": ["poziome zdjęcie", "zdjęcie poziome", "w poziomie", "w orientacji poziomej"]
   },
+  "photoSave": {
+   "phrases": [
+    "zapisz je", "zapisz to", "zapisz ją", "zapisz", "zapisz zdjęcie", "zapisz fotkę", "zapisać je",
+    "zapisać", "zachowaj je", "zachowaj"
+   ],
+   "around": [
+    "i", "a potem", "potem", "a następnie", "następnie", "tylko", "po prostu", "okularami",
+    "moimi okularami", "za pomocą okularów", "używając okularów", "lokalnie", "w telefonie",
+    "na telefonie", "w moim telefonie", "na moim telefonie", "w zdjęciach", "w galerii", "do galerii",
+    "mi", "dla mnie"
+   ]
+  },
   "newTopic": {
    "phrases": [
     "nowy temat", "inny temat", "zmień temat", "zmieńmy temat", "zmieniamy temat", "zmienić temat",
@@ -611,6 +623,7 @@
   "mode-feynman": ["tryb badawczy", "tryb badacza"]
  },
  "notes": [
+  {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-28, from the English sheet, with the Czech one for its shape. No native speaker has read it."},
   {"group": "all", "phrase": "ty / infinitive", "note": "Informal ty forms, then the infinitive people also use as a command ('włączyć napisy', 'proszę zamknąć', 'możesz powtórzyć'). The pan and pani forms are left out: nobody says 'niech pan zrobi zdjęcie' to a phone."},
