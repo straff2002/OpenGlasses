@@ -1,6 +1,7 @@
 # Plan PW — Setup by What You Want It For (pick a purpose, see the few switches that matter, come back any time)
 
-**Status:** 📝 Drafted 2027-01-01. Nothing built. Seven decisions open, each with a recommendation.
+**Status:** 📝 Drafted 2027-01-01. Nothing built. The owner settled all seven decisions the
+same day, and chose to build P1 and P2 now rather than after the App Store launch.
 **Track:** App-wide, first use and settings.
 **Builds on:** [Plan KH](KH-from-capabilities-to-use.md) (the "What do you want it for first?" choice,
 the scenarios, Things to Try), [Plan NE](NE-settings-search-and-pins.md) (the settings index),
@@ -70,10 +71,10 @@ Each has at most five rows. A row that is already done says so and stays, so the
 | **Everyday life** | My Day (switch) · Morning briefing (switch, needs My Day) · Memory Suggestions (switch) · Your home (connect: Apple Home or Home Assistant) |
 | **Reading and seeing** | A model that can see pictures (connect, only when the chosen one can't) · Blind Assistant (the row from Plan OS P2, when built) · Reading Accessibility (switch) · Describe Screenshots (connect) |
 | **Getting around** | Location (permission) · Save where you park (switch) · My Day, for when to leave (switch) · Translated captions (connect) |
-| **Work** | My Day (switch) · Email and Message Checks (connect) · Meeting Records (connect) · My Manuals (connect) |
+| **Work** | My Day (switch) · Email and Message Checks (connect) · Meeting Records (connect) · My Manuals (connect, only for someone who has it) |
 | **Automation and agents** | Email and Message Checks (connect) · Let Avenkin work on its own (switch) · Your computer (connect, needs the switch) · Tool servers it can use (connect) · The whole path (link) |
 
-The rows are a first reading and the owner's to change. Each answers to one test: would someone who
+The rows are where P0 starts, and P0 may change them. Each answers to one test: would someone who
 picked this purpose miss it if it were off?
 
 ### The advanced list
@@ -159,8 +160,8 @@ opened Everyday.
 - **P3, a phone pass.** A new install; an existing one; VoiceOver through one list; the largest text
   size; one right-to-left language. New words go to the string catalog in a change of their own.
 
-P1 and P2 can go in one pull request. They are listed apart because P1 stands alone if the first-run
-change is not wanted.
+P1 and P2 are built now, in one pull request, and P0 runs beside them: what it finds changes the lists,
+which are data. The Reading Accessibility fix is a change of its own.
 
 ## Tests
 
@@ -187,20 +188,17 @@ The app sends no usage data, so this is checked by watching people:
 - Someone who already had the app finds Set up without being told where it is.
 - Someone who wants the advanced parts pairs a computer or adds a tool server on the first day.
 
-## Decisions for the owner
+## Decisions
 
-1. **A list you switch yourself, or profiles that switch for you?** Recommended: the list, for the
-   reasons above.
-2. **Is Automation and agents shown to everyone on first run?** Recommended: yes, last. The other way is
-   to keep it for Things to Try, which is calmer for a newcomer and hides it from the people who asked.
-3. **Does the list come before the first try, or after?** Recommended: before, with Try it now at the
-   bottom of it. Trying first is quicker, but the list is then easy to miss.
-4. **Are the five lists right?** Recommended: start with the table, and change it from P0.
-5. **Does My Manuals belong under Work?** It needs a purchase. Recommended: show it only to someone who
-   has it, so setup never sells anything.
-6. **What is it called?** Recommended: "Set up", with "Automation and agents" for the fifth purpose, to
-   match the name in Settings.
-7. **When?** Recommended: P0 now, and P1 and P2 after the App Store launch, since P2 changes the first
+**Taken by the owner, 2027-01-01. The first six are as recommended; the seventh is not:**
+
+1. **A list you switch yourself,** not profiles that switch for you.
+2. **Automation and agents is shown to everyone on first run,** last in the list.
+3. **The list comes before the first try,** with Try it now at the bottom of it.
+4. **The five lists start as the table has them,** and P0 changes them.
+5. **My Manuals is under Work only for someone who has it,** so setup never sells anything.
+6. **It is called "Set up",** and the fifth purpose "Automation and agents", to match Settings.
+7. **Build it now.** The recommendation was to wait for the App Store launch, since P2 changes the first
    thing every new person sees.
 
 ## Out of scope
