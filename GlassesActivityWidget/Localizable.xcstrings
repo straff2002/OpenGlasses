@@ -81,6 +81,12 @@
             "value" : ", 배터리 %@"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", pūhiko %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", 충전 중"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", e whakahiko ana"
           }
         },
         "nl" : {
@@ -348,6 +360,12 @@
             "value" : "듣기 빠른 전환 버튼과, 안경을 사용하는 동안 안경의 연결 상태와 배터리를 표시합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He kaiwhakawhiti tere mō Whakarongo, me te hononga me te pūhiko o ō mōhiti ina whakamahia e koe."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -478,6 +496,12 @@
             "value" : "듣기를 빠르게 켜고 끕니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He kaiwhakawhiti whakarongo tere."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -606,6 +630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "질문"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pātai"
           }
         },
         "nl" : {
@@ -740,6 +770,12 @@
             "value" : "Avenkin에게 물어보세요"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pātai ki a Avenkin"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -871,6 +907,12 @@
             "value" : "잠자는 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E moe ana"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -996,6 +1038,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "mi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -1131,6 +1179,12 @@
             "value" : "Avenkin 듣기"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E whakarongo ana a Avenkin"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1259,6 +1313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결하다"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hono"
           }
         },
         "nl" : {
@@ -1391,6 +1451,12 @@
             "value" : "연결됨"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua hono"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1519,6 +1585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결 중…"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E hono ana…"
           }
         },
         "nl" : {
@@ -1651,6 +1723,12 @@
             "value" : "설명"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamārama"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1779,6 +1857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 비활성화"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakaweto whakarongo"
           }
         },
         "nl" : {
@@ -1911,6 +1995,12 @@
             "value" : "연결 해제됨"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua momotu"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2039,6 +2129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "라이브 힌트 세션을 종료합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutua te wātū tīwhiri mataora."
           }
         },
         "nl" : {
@@ -2171,6 +2267,12 @@
             "value" : "안경"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngā mōhiti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2299,6 +2401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "안경 연결됨"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua hono ngā mōhiti"
           }
         },
         "nl" : {
@@ -2431,6 +2539,12 @@
             "value" : "안경 연결 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E hono ana ngā mōhiti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2559,6 +2673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "안경이 마지막으로 연결된 시간: %@"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I kitea whakamutungatia ngā mōhiti e hono ana i te %@"
           }
         },
         "nl" : {
@@ -2691,6 +2811,12 @@
             "value" : "안경이 연결되지 않음"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore i te hono ngā mōhiti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2819,6 +2945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "안경 일시 중지됨"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua tatari ngā mōhiti"
           }
         },
         "nl" : {
@@ -2951,6 +3083,12 @@
             "value" : "마지막 연결 확인 %@"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I kitea whakamutungatia e hono ana %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3079,6 +3217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakarongo"
           }
         },
         "nl" : {
@@ -3211,6 +3355,12 @@
             "value" : "듣는 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E whakarongo ana"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3339,6 +3489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣는 중…"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E whakarongo ana..."
           }
         },
         "nl" : {
@@ -3472,6 +3628,12 @@
             "value" : "라이브 힌트: 듣는 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tīwhiri mataora: e whakarongo ana"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3600,6 +3762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "추가된 안경 없음"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore he mōhiti kua tāpirihia"
           }
         },
         "nl" : {
@@ -3734,6 +3902,12 @@
             "value" : "끄기"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weto"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3862,6 +4036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "켜기"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kā"
           }
         },
         "nl" : {
@@ -3996,6 +4176,12 @@
             "value" : "Avenkin를 열고 깨우는 말 없이 바로 듣기 시작하세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huakina a Avenkin, ka tīmata tonu te whakarongo, kāore he kupu whakaoho."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4124,6 +4310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin을 열고 웨이크 워드 듣기를 켭니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huakina a Avenkin, ka whakakā i te whakarongo kupu whakaoho."
           }
         },
         "nl" : {
@@ -4256,6 +4448,12 @@
             "value" : "사진"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakaahua"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4384,6 +4582,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 듣기"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tāruarua"
           }
         },
         "nl" : {
@@ -4516,6 +4720,12 @@
             "value" : "힌트 반복"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tāruarua i te tīwhiri"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4644,6 +4854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "리플레이"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakaatu anō"
           }
         },
         "nl" : {
@@ -4776,6 +4992,12 @@
             "value" : "마지막 라이브 힌트를 다시 말하거나 표시합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kīia mai, whakaaturia mai anō rānei te tīwhiri mataora whakamutunga."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4904,6 +5126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 상태 설정"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tautuhi i te āhua whakarongo"
           }
         },
         "nl" : {
@@ -5036,6 +5264,12 @@
             "value" : "건너뛰기"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peke"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5164,6 +5398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "힌트 건너뛰기"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peke i te tīwhiri"
           }
         },
         "nl" : {
@@ -5296,6 +5536,12 @@
             "value" : "말하는 중…"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E kōrero ana..."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5424,6 +5670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 시작"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tīmata i te whakarongo"
           }
         },
         "nl" : {
@@ -5556,6 +5808,12 @@
             "value" : "중지"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5684,6 +5942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 중지"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu i te whakarongo"
           }
         },
         "nl" : {
@@ -5816,6 +6080,12 @@
             "value" : "라이브 힌트 중지"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu i ngā tīwhiri mataora"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5944,6 +6214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재생 중인 라이브 힌트를 멈춥니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu i te tīwhiri mataora e kōrerotia ana."
           }
         },
         "nl" : {
@@ -6076,6 +6352,12 @@
             "value" : "웨이크 워드 감지를 중지합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutua te kimi kupu whakaoho."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6204,6 +6486,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "말하기"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kōrero"
           }
         },
         "nl" : {
@@ -6337,6 +6625,12 @@
             "value" : "말하며 진행으로 작업 안내 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E ārahi ana i a koe i te mahi mā te kōrero"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6465,6 +6759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "생각 중…"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E whakaaro ana..."
           }
         },
         "nl" : {
@@ -6597,6 +6897,12 @@
             "value" : "듣기 전환"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takahuri i te whakarongo"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6725,6 +7031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "웨이크 워드 듣기를 켜거나 끕니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakakā, whakaweto rānei i te whakarongo mō te kupu whakaoho."
           }
         },
         "nl" : {
@@ -6857,6 +7169,12 @@
             "value" : "웨이크 워드 듣기를 켜거나 끕니다. Avenkin은 백그라운드에 유지됩니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakakāngia, whakawetohia rānei te whakarongo mō te kupu whakaoho. Ka noho a Avenkin ki te papamuri."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6985,6 +7303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "웨이크 워드 듣기를 켜거나 끕니다. 켜면 Avenkin이 열립니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakakāngia, whakawetohia rānei te whakarongo mō te kupu whakaoho. Ki te whakakāngia, ka huaki a Avenkin."
           }
         },
         "nl" : {

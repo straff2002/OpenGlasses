@@ -88,6 +88,12 @@
             "value" : "%1$@의 질문: %2$@"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te pātai a %1$@: %2$@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -219,6 +225,12 @@
             "value" : "완료되지 않았습니다: %@"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore i oti: %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -348,6 +360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "승인 대기 중: %@"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E tatari ana ki tō whakaaetanga: %@"
           }
         },
         "nl" : {

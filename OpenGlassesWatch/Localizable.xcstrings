@@ -84,6 +84,12 @@
             "value" : "%@(Beta)"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Beta)"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -226,6 +232,12 @@
             "value" : "iPhone의 %@"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ i te iPhone"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -354,6 +366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld분 전"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min kua hipa"
           }
         },
         "nl" : {
@@ -486,6 +504,12 @@
             "value" : "자전거로 %lld분"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min mā te paihikara"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -614,6 +638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "차로 %lld분"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min mā te motokā"
           }
         },
         "nl" : {
@@ -746,6 +776,12 @@
             "value" : "도보 %lld분"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min mā raro"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -876,6 +912,12 @@
             "value" : "iPhone에 %lld개 더"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld atu anō kei tō iPhone"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1004,6 +1046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 iPhone에 %lld개 더 있습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld atu anō mō tēnei rā kei tō iPhone."
           }
         },
         "nl" : {
@@ -1140,6 +1188,12 @@
             "value" : "종일"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te rā katoa"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1268,6 +1322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 기준"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nō te %@"
           }
         },
         "nl" : {
@@ -1402,6 +1462,12 @@
             "value" : "Avenkin에게 물어보세요"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pātai ki a Avenkin"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1533,6 +1599,12 @@
             "value" : "잠자는 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E moe ana"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1658,6 +1730,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "mi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -1793,6 +1871,12 @@
             "value" : "Avenkin이 캘린더를 읽을 수 없습니다. iPhone에서 접근을 허용하세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore e taea e Avenkin te pānui i tō maramataka. Whakaaetia te uru i tō iPhone."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1923,6 +2007,12 @@
             "value" : "Avenkin이 마이크를 사용할 수 없습니다. 워치의 설정, 개인정보 보호 및 보안, 마이크에서 허용하세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore e taea e Avenkin te whakamahi i te hopuoro. Whakaaetia i tō wati i Settings, Privacy & Security, Microphone."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2048,6 +2138,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin: %@"
+          }
+        },
+        "mi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin: %@"
@@ -2183,6 +2279,12 @@
             "value" : "배터리 %lld퍼센트"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pūhiko %lld ōrau"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2311,6 +2413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "달력"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maramataka"
           }
         },
         "nl" : {
@@ -2443,6 +2551,12 @@
             "value" : "iPhone의 나의 하루에서 캘린더가 꺼져 있습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua weto te Maramataka i Taku rā i tō iPhone."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2571,6 +2685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결하다"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hono"
           }
         },
         "nl" : {
@@ -2703,6 +2823,12 @@
             "value" : "받아쓰기"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakatuhi ā-waha"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2831,6 +2957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone에서 길 안내를 시작했습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua tīmata ngā ara i tō iPhone."
           }
         },
         "nl" : {
@@ -2965,6 +3097,12 @@
             "value" : "닫기"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kati"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3095,6 +3233,12 @@
             "value" : "종료"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3223,6 +3367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비공개 종료"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu tūmataiti"
           }
         },
         "nl" : {
@@ -3356,6 +3506,12 @@
             "value" : "비공개 대화 종료"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu kōrerorero tūmataiti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3484,6 +3640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이벤트"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takahanga"
           }
         },
         "nl" : {
@@ -3616,6 +3778,12 @@
             "value" : "의료 규정 준수가 켜져 있는 동안 이벤트 이름과 장소는 숨겨집니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka hunaia ngā ingoa takahanga me ngā wāhi i te wā e kā ana te Tautukunga hauora."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3746,6 +3914,12 @@
             "value" : "안경 연결됨"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua hono ngā mōhiti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3874,6 +4048,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "출발"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haere"
           }
         },
         "nl" : {
@@ -4012,6 +4192,12 @@
             "value" : "최고 %1$@  최저 %2$@"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T %1$@  I %2$@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4140,6 +4326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "직선 거리"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "he rārangi tōtika"
           }
         },
         "nl" : {
@@ -4272,6 +4464,12 @@
             "value" : "iPhone 연결됨"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua hono te iPhone"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4400,6 +4598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone에 연결할 수 없음"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore e taea te whakapā ki te iPhone"
           }
         },
         "nl" : {
@@ -4532,6 +4736,12 @@
             "value" : "메인 화면에 유지"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiho ki te mata matua"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4660,6 +4870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "나중에"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ā muri ake"
           }
         },
         "nl" : {
@@ -4792,6 +5008,12 @@
             "value" : "법적 귀속"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngā kōrero ture"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4920,6 +5142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "목록"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rārangi"
           }
         },
         "nl" : {
@@ -5052,6 +5280,12 @@
             "value" : "듣기"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakarongo"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5180,6 +5414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣는 중"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E whakarongo ana"
           }
         },
         "nl" : {
@@ -5312,6 +5552,12 @@
             "value" : "의료 로컬 전용이 켜져 있는 동안 지도는 꺼집니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua weto ngā mahere whenua i te wā e kā ana te aratau hauora ā-rohe anake."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5440,6 +5686,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "더 보기"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ētahi atu"
           }
         },
         "nl" : {
@@ -5574,6 +5826,12 @@
             "value" : "다음"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panuku"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5704,6 +5962,12 @@
             "value" : "연결할 수 없음"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore e taea te whakapā"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5832,6 +6096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 캘린더에 다른 일정이 없습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore he mea kē atu i tō maramataka i tēnei rā."
           }
         },
         "nl" : {
@@ -5971,6 +6241,12 @@
             "value" : "녹음된 내용이 없습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore he mea i hopukina."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6099,6 +6375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지금"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ināianei"
           }
         },
         "nl" : {
@@ -6231,6 +6513,12 @@
             "value" : "Now Playing"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E tangi ana ināianei"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6359,6 +6647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now Playing, 캘린더, 날씨"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiata o nāianei, maramataka, huarere"
           }
         },
         "nl" : {
@@ -6491,6 +6785,12 @@
             "value" : "지금 표시 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E whakaaturia ana ināianei"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6619,6 +6919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "현재: %1$@"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ināianei: %@"
           }
         },
         "nl" : {
@@ -6751,6 +7057,12 @@
             "value" : "이 내용을 보려면 iPhone에서 Avenkin을 여세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huakina a Avenkin i tō iPhone kia kite i tēnei."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6881,6 +7193,12 @@
             "value" : "오늘 정보를 업데이트하려면 iPhone에서 Avenkin을 여세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huakina a Avenkin i tō iPhone hei whakahou i tēnei rā."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7009,6 +7327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone에서 Avenkin을 연 다음 다시 시도하세요."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huakina a Avenkin i tō iPhone, ka ngana anō."
           }
         },
         "nl" : {
@@ -7142,6 +7466,12 @@
             "value" : "일시 중지됨"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua tatari"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7270,6 +7600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전화, Siri 또는 다른 앱 때문에 일시 정지되었습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua tatari nā tētahi waea, nā Siri, nā tētahi atu taupānga rānei."
           }
         },
         "nl" : {
@@ -7402,6 +7738,12 @@
             "value" : "일시 정지되었습니다. 계속하려면 “재개”를 탭하세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua tatari. Pātōhia te Haere anō kia haere tonu."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7532,6 +7874,12 @@
             "value" : "페르소나"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngā tuakiri"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7660,6 +8008,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakaahua"
           }
         },
         "nl" : {
@@ -7793,6 +8147,12 @@
             "value" : "비공개"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tūmataiti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7922,6 +8282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비공개 대화. 아무것도 보관되지 않습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kōrerorero tūmataiti. Kāore tētahi wāhi ōna e puritia."
           }
         },
         "nl" : {
@@ -8054,6 +8420,12 @@
             "value" : "빠른 작업"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngā mahi tere"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8182,6 +8554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone에서 메시지를 읽으세요."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pānuitia te karere i tō iPhone."
           }
         },
         "nl" : {
@@ -8314,6 +8692,12 @@
             "value" : "준비"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua rite"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8444,6 +8828,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최근"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nō nā tata nei"
           }
         },
         "nl" : {
@@ -8583,6 +8973,12 @@
             "value" : "녹음"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopu"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8711,6 +9107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "동영상 녹화"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopu ataata"
           }
         },
         "nl" : {
@@ -8843,6 +9245,12 @@
             "value" : "녹음"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E hopu ana"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8971,6 +9379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "녹음을 시작할 수 없었습니다. 다시 시도하세요."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore i taea te tīmata i te hopu. Ngana anō."
           }
         },
         "nl" : {
@@ -9103,6 +9517,12 @@
             "value" : "저장할 수 없어 녹음을 중지했습니다. 그때까지 녹음된 내용은 보관되어 있습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mutu te hopu nā te mea kāore i taea te tiaki. Kua puritia ngā mea i hopukina tae noa ki taua wā."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9231,6 +9651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "워치의 저장 공간이 거의 다 차서 녹음을 중지했습니다. 녹음된 내용은 보관되어 있습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mutu te hopu nā te mea kua tata kī tō wati. Kua puritia ngā mea i hopukina."
           }
         },
         "nl" : {
@@ -9363,6 +9789,12 @@
             "value" : "비디오 녹화 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E hopu ataata ana"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9491,6 +9923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone을 기다리는 녹음: %lld개"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngā hopukanga e tatari ana ki tō iPhone: %lld"
           }
         },
         "nl" : {
@@ -9623,6 +10061,12 @@
             "value" : "워치의 마이크로 녹음합니다. iPhone이 가까이 있지 않아도 됩니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka hopu mā te hopuoro o tō wati. Kāore he take kia tata tō iPhone."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9751,6 +10195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메인 화면에서 제거"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tango i te mata matua"
           }
         },
         "nl" : {
@@ -9883,6 +10333,12 @@
             "value" : "응답"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakautu"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10011,6 +10467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재개"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haere anō"
           }
         },
         "nl" : {
@@ -10143,6 +10605,12 @@
             "value" : "iPhone에서 실행됩니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakahaerehia i tō iPhone."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10273,6 +10741,12 @@
             "value" : "안경으로 찍은 사진을 저장합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka tiaki i tētahi whakaahua mai i ō mōhiti."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10401,6 +10875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "절전"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moe"
           }
         },
         "nl" : {
@@ -10534,6 +11014,12 @@
             "value" : "비공개 대화 시작"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tīmata i tētahi kōrerorero tūmataiti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10662,6 +11148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone에서 도보 길 안내를 시작합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka tīmata i te ara hīkoi i tō iPhone."
           }
         },
         "nl" : {
@@ -10794,6 +11286,12 @@
             "value" : "중지"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10922,6 +11420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 중지"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu i te whakarongo"
           }
         },
         "nl" : {
@@ -11056,6 +11560,12 @@
             "value" : "녹음 중지"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu i te hopu"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11184,6 +11694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "받아쓰기 중지"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu i te tuhi kōrero"
           }
         },
         "nl" : {
@@ -11316,6 +11832,12 @@
             "value" : "동영상 중지"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakamutu i te ataata"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11444,6 +11966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 찍기"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tango whakaahua"
           }
         },
         "nl" : {
@@ -11576,6 +12104,12 @@
             "value" : "안경으로 사진을 찍은 뒤 그 사진에 대해 묻습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka tango whakaahua mā ō mōhiti, kātahi ka pātai mō taua whakaahua."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11704,6 +12238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "핀을 탭하면 항목을 메인 화면에도 표시합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pātōhia te titi kia noho hoki tētahi mea ki te mata matua."
           }
         },
         "nl" : {
@@ -11836,6 +12376,12 @@
             "value" : "실패했습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore tērā i mahi."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11964,6 +12510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마이크가 아직 사용 중입니다. 잠시 후 다시 시도하세요."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kei te whakamahia tonu te hopuoro. Ngana anō ākuanei."
           }
         },
         "nl" : {
@@ -12096,6 +12648,12 @@
             "value" : "워치에 녹음할 저장 공간이 부족합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore i te rahi te wāhi i tō wati hei hopu."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12224,6 +12782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tēnei rā"
           }
         },
         "nl" : {
@@ -12356,6 +12920,12 @@
             "value" : "워치에서 오늘 보기가 꺼져 있습니다. iPhone의 Avenkin에서 Apple Watch 항목에서 켜세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua weto a I tēnei rā ki tō wati. Whakakāngia i Avenkin i tō iPhone, i raro i a Apple Watch."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12484,6 +13054,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전사"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuhi kōrero"
           }
         },
         "nl" : {
@@ -12616,6 +13192,12 @@
             "value" : "오늘 정보를 업데이트하려면 iPhone 잠금을 해제하세요."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wewetehia tō iPhone hei whakahou i tēnei rā."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12744,6 +13326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 업데이트됨"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua whakahoutia: %@"
           }
         },
         "nl" : {
@@ -12876,6 +13464,12 @@
             "value" : "비디오"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ataata"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13004,6 +13598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone 대기 중: %lld개"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E tatari ana ki tō iPhone: %lld"
           }
         },
         "nl" : {
@@ -13136,6 +13736,12 @@
             "value" : "날씨"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huarere"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13264,6 +13870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "날씨 데이터 출처는 그곳과 iPhone의 Avenkin 나의 하루에 나와 있습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kei reira te rārangi o ngā puna raraunga huarere, kei raro hoki i Taku rā i Avenkin i tō iPhone."
           }
         },
         "nl" : {
@@ -13396,6 +14008,12 @@
             "value" : "iPhone의 나의 하루에서 날씨가 꺼져 있습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kua weto te huarere i roto i Taku rā i tō iPhone."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13524,6 +14142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "의료 로컬 전용이 켜져 있는 동안 날씨는 꺼집니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka weto te huarere i te wā e kā ana te aratau hauora ā-rohe anake."
           }
         },
         "nl" : {
@@ -13656,6 +14280,12 @@
             "value" : "지금은 날씨를 사용할 수 없습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore te huarere i te wātea ināianei."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13784,6 +14414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "날씨를 보려면 iPhone의 위치 정보가 필요합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me whai te huarere i tō tauwāhi i tō iPhone."
           }
         },
         "nl" : {
@@ -13916,6 +14552,12 @@
             "value" : "현재 위치"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kei hea koe"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14046,6 +14688,12 @@
             "value" : "캘린더를 읽을 수 없었습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore i taea te pānui i tō maramataka."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14174,6 +14822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마지막 녹음이 중간에 끊겼습니다. 그때까지 녹음된 내용은 보관되어 있습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I mutu moata tō hopukanga whakamutunga. Ka puritia ngā mea i hopukina tae noa ki taua wā."
           }
         },
         "nl" : {

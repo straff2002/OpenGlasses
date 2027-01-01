@@ -89,6 +89,12 @@
             "value" : "Avenkin은 휴대폰이 무음 모드일 때도 음성으로 설정한 알람을 울립니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakatangi a Avenkin i ngā pūoho i tautuhia ā-waha e koe, ahakoa kua wahangū te waea."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -225,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 보관함 또는 Apple Music 카탈로그의 음악을 재생하고, 요청하면 보관함에 음악을 추가하며, 음성으로 재생을 핸즈프리로 제어합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakatangi a Avenkin i ngā pūoro nō tō kohinga, nō te kātaroka Apple Music rānei, ka tāpiri pūoro ki tō kohinga ina tonoa e koe, ka whakahaere hoki i te whakatangi, ringa wātea, ā-waha."
           }
         },
         "nl" : {
@@ -365,6 +377,12 @@
             "value" : "Avenkin은 Bluetooth를 사용하여 스마트 안경(Ray-Ban Meta 또는 EVEN Realities G2)과 스마트 링에 연결합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i te Bluetooth hei hono ki ō mōhiti atamai (Ray-Ban Meta, EVEN Realities G2 rānei) me tō rīngi atamai."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -501,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 Bluetooth를 사용하여 스마트 안경(Ray-Ban Meta 또는 EVEN Realities G2)과 스마트 링에 연결합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i te Bluetooth hei hono ki ō mōhiti atamai (Ray-Ban Meta, EVEN Realities G2 rānei) me tō rīngi atamai."
           }
         },
         "nl" : {
@@ -641,6 +665,12 @@
             "value" : "Avenkin은 다가오는 일정을 알려 주고 핸즈프리로 새 일정을 만들기 위해 캘린더에 접근합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka uru a Avenkin ki tō maramataka hei whakamōhio i a koe ki ngā takahanga e tū mai nei, hei waihanga hoki i ngā mea hou, ringa wātea."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -777,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 다가오는 일정을 알려 주고 핸즈프리로 새 일정을 만들기 위해 캘린더에 접근합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka uru a Avenkin ki tō maramataka hei whakamōhio i a koe ki ngā takahanga e tū mai nei, hei waihanga hoki i ngā mea hou, ringa wātea."
           }
         },
         "nl" : {
@@ -917,6 +953,12 @@
             "value" : "Avenkin은 설정 코드를 스캔하고 AI가 분석할 사진과 동영상을 촬영하기 위해 카메라를 사용합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i te kāmera hei matawai i ngā waehere whakaritenga, hei hopu whakaahua me te ataata mā te AI e tātari."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 이름만으로 핸즈프리로 전화를 걸고, 메시지를 보내고, 이메일 수신자를 지정할 수 있도록 연락처를 조회합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka kimi a Avenkin i ngā hoapā kia taea ai e koe te waea atu, te tuku karere me te tuku īmēra mā te ingoa, ringa wātea."
           }
         },
         "nl" : {
@@ -1193,6 +1241,12 @@
             "value" : "Avenkin은 의료 모드나 설정 잠금이 켜져 있을 때 Face ID로 앱 잠금을 해제하여 본인만 열 수 있게 합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i a Face ID hei wewete i te taupānga ina kā te Aratau hauora, te raka Tautuhinga rānei, kia taea ai e koe anake te huaki."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1329,6 +1383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 “잠은 잘 잤어?” 같은 질문에 답하고 피트니스 활동을 알려 주기 위해 Apple Health에서 심박수, 휴식 시 심박수, 수면, 걸음 수, 운동 기록을 읽습니다. 설정에서 ‘AI와 건강 데이터 공유’를 켠 경우에만 이 수치가 선택한 AI 제공업체로 전송되며, 그렇지 않으면 Avenkin이 직접 읽어 주고 데이터는 휴대폰에만 남습니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka pānui a Avenkin i tō pātukinga manawa, tō pātukinga manawa i te okiokinga, te moe, ngā hipanga me ngā whakapakari tinana i Apple Health hei whakautu i ngā pātai pēnei i te \"i pēhea taku moe?\", hei kōrero hoki ki a koe mō ō mahi pakaritanga. Ka tukuna ēnei tau ki te kaiwhakarato AI i kōwhiria e koe mēnā anake ka whakakāngia e koe a \"Tiri raraunga hauora ki te AI\" i Tautuhinga; ki te kore, mā Avenkin tonu e kōrero ki a koe, ā, ka noho ki tō waea."
           }
         },
         "nl" : {
@@ -1469,6 +1529,12 @@
             "value" : "Avenkin은 피트니스 코칭 세션의 운동 데이터와 스마트 링이 측정한 심박수, 혈중 산소, 수면, 걸음 수를 Apple Health에 저장합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka tiaki a Avenkin ki Apple Health i ngā raraunga whakapakari tinana nō ngā wātū whakangungu pakaritanga, me te pātukinga manawa, te hāora toto, te moe me ngā hipanga ka inea e tō rīngi atamai."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1605,6 +1671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 음성으로 스마트 홈 기기를 핸즈프리로 제어합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakahaere a Avenkin i ō pūrere kāinga atamai, ringa wātea, ā-waha."
           }
         },
         "nl" : {
@@ -1745,6 +1817,12 @@
             "value" : "Avenkin은 사용자의 에이전트 게이트웨이, AI 서버 및 MCP 도구에 연결하고, 주소를 입력하지 않고도 자체 호스팅 AI 서버(Ollama, LM Studio, vLLM, LocalAI)를 찾고, 사용자 네트워크의 서버로 동영상을 스트리밍하고, 사용자가 선택한 사진을 사용자의 컴퓨터로 보내기 위해 로컬 네트워크를 사용합니다. 이 휴대폰이 회사의 Avenkin Office에 참여한 경우 해당 Office에도 연결합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i tō whatunga ā-rohe hei hono ki tō ake kūaha māngai, ngā tūmau AI me ngā taputapu hangarau MCP, hei kimi i ngā tūmau AI whaiaro (Ollama, LM Studio, vLLM, LocalAI) me te kore e patopato wāhitau, hei pāho ataata ki tētahi tūmau i tō ake whatunga, hei tuku hoki i tētahi whakaahua ka kōwhiria e koe ki tō ake rorohiko. Ka hono hoki ki te Avenkin Office a tō kamupene, mēnā kua uru tēnei waea ki tētahi."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1881,6 +1959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 위치 기반 알림을 설정한 장소에 도착하거나 그 장소를 떠날 때 알려 주기 위해 백그라운드에서 위치를 사용합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i tō tauwāhi i te papamuri hei whakamōhio i a koe ina tae koe ki tētahi wāhi, ina wehe rānei i tētahi wāhi, i tautuhi ai koe i tētahi whakamaumahara tauwāhi."
           }
         },
         "nl" : {
@@ -2021,6 +2105,12 @@
             "value" : "Avenkin은 현재 위치에 따라 상황에 맞는 답변을 제공하기 위해 위치를 사용합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i tō tauwāhi hei whakarato i ngā whakautu e hāngai ana ki te wāhi kei reira koe."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2157,6 +2247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 웨이크 워드를 듣고 음성 명령을 텍스트로 변환하기 위해 마이크 접근 권한이 필요합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me whai urunga hopuoro a Avenkin hei whakarongo mō ngā kupu whakaoho, hei tuhi hoki i ō whakahau ā-waha."
           }
         },
         "nl" : {
@@ -2297,6 +2393,12 @@
             "value" : "Avenkin은 일일 활동을 알려 드리기 위해 걸음 수와 걷기 거리를 읽습니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka pānui a Avenkin i te maha o ō hipanga me te tawhiti o tō hīkoi hei pūrongo i ngā mahi o ia rā."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2433,6 +2535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 촬영한 사진과 동영상을 사진 라이브러리에 저장합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka tiaki a Avenkin i ngā whakaahua me ngā ataata ka hopukina e koe ki tō kohinga whakaahua."
           }
         },
         "nl" : {
@@ -2573,6 +2681,12 @@
             "value" : "Avenkin은 촬영한 사진을 전용 앨범으로 정리하기 위해 사진 라이브러리에 접근합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka uru a Avenkin ki tō kohinga whakaahua hei whakarite i ngā whakaahua ka hopukina e koe ki tētahi pukaahua motuhake."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2709,6 +2823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 핸즈프리로 미리 알림을 설정할 수 있도록 미리 알림을 생성하고 관리합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka waihanga, ka whakahaere a Avenkin i ngā whakamaumahara kia taea ai e koe te tautuhi, ringa wātea."
           }
         },
         "nl" : {
@@ -2849,6 +2969,12 @@
             "value" : "Avenkin은 핸즈프리로 미리 알림을 설정할 수 있도록 미리 알림을 생성하고 관리합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka waihanga, ka whakahaere a Avenkin i ngā whakamaumahara kia taea ai e koe te tautuhi, ringa wātea."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2985,6 +3111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin은 웨이크 워드를 감지하고 AI 어시스턴트에게 하는 음성 질문을 텍스트로 변환하기 위해 음성 인식을 사용합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka whakamahi a Avenkin i te tautohu reo hei kite i te kupu whakaoho, hei tuhi hoki i ō pātai ā-waha mā te kaiāwhina AI."
           }
         },
         "nl" : {

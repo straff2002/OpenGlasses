@@ -81,6 +81,12 @@
             "value" : "Avenkin"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 컴플리케이션을 설정합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whirihorahia te complication whakarongo."
           }
         },
         "nl" : {
@@ -341,6 +353,12 @@
             "value" : "사진 메모 컴플리케이션을 설정합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whirihorahia te complication tuhipoka whakaahua."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전사 컴플리케이션을 설정합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whirihorahia te complication tuhi kōrero."
           }
         },
         "nl" : {
@@ -601,6 +625,12 @@
             "value" : "듣기"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakarongo"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "듣기 설정"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whirihoranga whakarongo"
           }
         },
         "nl" : {
@@ -861,6 +897,12 @@
             "value" : "듣는 중"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E whakarongo ana"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AI 응답 없음"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kāore he whakautu AI"
           }
         },
         "nl" : {
@@ -1121,6 +1169,12 @@
             "value" : "사진"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakaahua"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1249,6 +1303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사진 메모"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuhipoka whakaahua"
           }
         },
         "nl" : {
@@ -1381,6 +1441,12 @@
             "value" : "사진 메모 설정"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whirihoranga tuhipoka whakaahua"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1509,6 +1575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "녹음"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E hopu ana"
           }
         },
         "nl" : {
@@ -1641,6 +1713,12 @@
             "value" : "무음 · 대화 기록에 추가됨"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wahangū · kua tāpirihia ki te tuhinga kōrero"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1769,6 +1847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "소리 없이 사진을 촬영하여 회의 대화 기록에 추가합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangohia wahangūtia he whakaahua, ka tāpiri ki te tuhinga kōrero o te hui."
           }
         },
         "nl" : {
@@ -1901,6 +1985,12 @@
             "value" : "AI 응답 없이 전사를 시작/중지합니다."
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tīmata, whakamutu rānei i te tuhi kōrero, kāore he whakautu AI."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "탭하여 중지"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pātōhia hei whakamutu"
           }
         },
         "nl" : {
@@ -2161,6 +2257,12 @@
             "value" : "듣기 전환"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takahuri i te whakarongo"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2289,6 +2391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "안경의 듣기를 전환합니다."
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whakakā, whakaweto rānei i te whakarongo i ō mōhiti."
           }
         },
         "nl" : {
@@ -2421,6 +2529,12 @@
             "value" : "전사 전환"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takahuri i te tuhi kōrero"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2551,6 +2665,12 @@
             "value" : "전사"
           }
         },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuhi kōrero"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2679,6 +2799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전사 설정"
+          }
+        },
+        "mi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whirihoranga tuhi kōrero"
           }
         },
         "nl" : {
