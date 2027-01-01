@@ -11,11 +11,15 @@ struct MyDayComposer: Sendable {
         self.maxItems = max(1, maxItems)
     }
 
-    func compose(inputs: MyDayInputs, now: Date) -> MyDaySnapshot {
-        let period = period(at: now)
-        let startOfToday = calendar.startOfDay(for: now)
-        let startOfTomorrow = calendar.date(byAdding: .day, value: 1, to: startOfToday) ?? now
-        let endOfTomorrow = calendar.date(byAdding: .day, value: 1, to: startOfTomorrow) ?? startOfTomorrow
+    /// `span` is the stretch to cover for a wearer who works shifts (Plan PS); without one it is the
+    /// calendar day, with the period read from the hour.
+    func compose(inputs: MyDayInputs, now: Date, span: MyDaySpan? = nil) -> MyDaySnapshot {
+        let span = span ?? .calendarDay(at: now, calendar: calendar)
+        let period = span.period
+        // Before midnight, with the briefing for a shift that starts just after it, today is still today.
+        let startOfToday = min(span.startOfDay, calendar.startOfDay(for: now))
+        let startOfTomorrow = span.startOfNextDay
+        let endOfTomorrow = span.endOfNextDay
 
         // An all-day event today is briefing information, not a commitment: "today is someone's
         // birthday" is worth a slot over breakfast and is noise by lunchtime, because there is
@@ -23,7 +27,7 @@ struct MyDayComposer: Sendable {
         // Tomorrow's all-day events are untouched — the evening preview below is forward-looking,
         // which is a different question.
         let todayEvents = inputs.events
-            .filter { $0.endDate > now && $0.startDate < startOfTomorrow }
+            .filter { $0.endDate > now && $0.startDate < ($0.isAllDay ? startOfTomorrow : span.end) }
             .filter { period == .morning || !$0.isAllDay }
             .sorted(by: eventOrder)
         let tomorrowEvents = inputs.events
@@ -50,7 +54,8 @@ struct MyDayComposer: Sendable {
                 reminder,
                 now: now,
                 startOfToday: startOfToday,
-                startOfTomorrow: startOfTomorrow
+                startOfTomorrow: startOfTomorrow,
+                endOfToday: span.end
             ) else { continue }
             ranked.append(item)
         }
@@ -102,7 +107,7 @@ struct MyDayComposer: Sendable {
                 // of the morning's count and no part of the afternoon's, which keeps the sentence
                 // and the rows telling the same story.
                 todayCommitments: inputs.events.filter {
-                    $0.startDate >= startOfToday && $0.startDate < startOfTomorrow
+                    $0.startDate >= startOfToday && $0.startDate < ($0.isAllDay ? startOfTomorrow : span.end)
                         && (period == .morning || !$0.isAllDay)
                 }.count,
                 overdueReminders: inputs.reminders.filter {
@@ -119,13 +124,6 @@ struct MyDayComposer: Sendable {
             sourceStates: inputs.sourceStates.sorted { $0.source.rawValue < $1.source.rawValue },
             nextRefreshAt: calendar.date(byAdding: .minute, value: 15, to: now)
         )
-    }
-
-    private func period(at date: Date) -> MyDayPeriod {
-        let hour = calendar.component(.hour, from: date)
-        if hour < 12 { return .morning }
-        if hour < 18 { return .daytime }
-        return .evening
     }
 
     private func eventOrder(_ lhs: MyDayCalendarEvent, _ rhs: MyDayCalendarEvent) -> Bool {
@@ -247,11 +245,12 @@ struct MyDayComposer: Sendable {
         _ reminder: MyDayReminder,
         now: Date,
         startOfToday: Date,
-        startOfTomorrow: Date
+        startOfTomorrow: Date,
+        endOfToday: Date
     ) -> RankedItem? {
         guard let dueDate = reminder.dueDate else { return nil }
         let isOverdue = reminder.hasTime ? dueDate < now : dueDate < startOfToday
-        let isDueToday = dueDate >= startOfToday && dueDate < startOfTomorrow
+        let isDueToday = dueDate >= startOfToday && dueDate < (reminder.hasTime ? endOfToday : startOfTomorrow)
         guard isOverdue || isDueToday else { return nil }
 
         let rank = isOverdue ? 2 : 3

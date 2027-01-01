@@ -77,8 +77,10 @@ final class EveningCheckInService: ObservableObject {
         return collection
     }
 
-    /// Whether `now` is at or after today's check-in time (the wearer's, else the default).
+    /// Whether `now` is at or after today's check-in time (the wearer's, else the default, else half
+    /// an hour before their shift ends).
     func isAfterCheckInTime(_ now: Date) -> Bool {
+        if let days = settings().wakingDays(calendar: calendar()) { return days.isAfterCheckIn(now) }
         let parts = calendar().dateComponents([.hour, .minute], from: now)
         let minute = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
         return minute >= settings().resolvedCheckInMinutes

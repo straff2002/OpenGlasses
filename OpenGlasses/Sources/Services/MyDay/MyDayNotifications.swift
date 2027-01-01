@@ -27,6 +27,7 @@ enum MyDayNotificationAfterRun: Equatable, Sendable {
 
 /// One My Day delivery's notifications: how they are named, what they say and when they fire.
 protocol MyDayNotificationRules {
+    static var slot: MyDayDeliverySlot { get }
     static var identifierPrefix: String { get }
     /// The `userInfo` key a tap reads: the day key, nothing else.
     static var dayKeyInfoKey: String { get }
@@ -35,7 +36,8 @@ protocol MyDayNotificationRules {
     /// The participant id in the shared background wake. A literal: it is logged.
     static var backgroundID: String { get }
     static func isOn(_ settings: MyDayDeliverySettings) -> Bool
-    /// The minute of the day the running app would deliver at, or nil when it never would.
+    /// The minute of the day the running app would deliver at, or nil when it never would. For a
+    /// wearer with no shift pattern; with one, `WakingDays.dueTime` says it for each day.
     static func dueMinute(_ settings: MyDayDeliverySettings) -> Int?
 }
 
@@ -79,12 +81,48 @@ extension MyDayNotificationRules {
         return MyDayDeliveryPolicy.isQuiet(minute: fire, settings: settings) ? nil : fire
     }
 
+    /// When that day's notification fires for a wearer with a shift pattern, or nil when it would be
+    /// inside quiet hours.
+    private static func fireTime(_ days: WakingDays, on date: ShiftDate) -> Date? {
+        guard let due = days.dueTime(of: slot, on: date) else { return nil }
+        let fire = due.addingTimeInterval(Double(delayMinutes) * 60)
+        return days.isQuiet(at: fire) ? nil : fire
+    }
+
+    /// The minute of the day a day's identifier carries: when its delivery is due.
+    static func identifierMinutes(dayKey: String, now: Date, calendar: Calendar,
+                                  settings: MyDayDeliverySettings) -> Int {
+        guard let days = settings.wakingDays(calendar: calendar) else { return dueMinute(settings) ?? 0 }
+        return days.date(key: dayKey, near: now).flatMap { days.dueTime(of: slot, on: $0) }
+            .map { MyDayDeliveryPolicy.minuteOfDay(for: $0, calendar: calendar) } ?? 0
+    }
+
+    /// The week ahead for a wearer with a shift pattern. It looks from yesterday, whose night shift's
+    /// check-in may still be to come, to the day after the week, whose briefing may be the evening before.
+    private static func wanted(_ days: WakingDays, now: Date, lastDayKey: String) -> [MyDayNotificationRequest] {
+        let today = days.date(of: now)
+        let ahead = (-1...daysAhead).compactMap { offset -> (fire: Date, request: MyDayNotificationRequest)? in
+            let date = today.adding(offset), dayKey = days.key(date)
+            guard dayKey != lastDayKey, let due = days.dueTime(of: slot, on: date),
+                  let fire = fireTime(days, on: date), fire > now else { return nil }
+            let minutes = MyDayDeliveryPolicy.minuteOfDay(for: due, calendar: days.calendar)
+            let parts = days.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            return (fire, MyDayNotificationRequest(identifier: identifier(dayKey: dayKey, minutes: minutes),
+                                                   dayKey: dayKey, fireAt: parts))
+        }
+        return ahead.sorted { $0.fire < $1.fire }.prefix(daysAhead).map(\.request)
+    }
+
     /// The days that should have a notification waiting: none while the delivery is off; otherwise
     /// one for each of the next `daysAhead` days, starting today unless today's notification time
     /// has passed or today's delivery has already run.
     static func wanted(now: Date, calendar: Calendar, settings: MyDayDeliverySettings,
                        lastDayKey: String) -> [MyDayNotificationRequest] {
-        guard isOn(settings), let due = dueMinute(settings), let fireMinute = fireMinute(settings) else { return [] }
+        guard isOn(settings) else { return [] }
+        if let days = settings.wakingDays(calendar: calendar) {
+            return wanted(days, now: now, lastDayKey: lastDayKey)
+        }
+        guard let due = dueMinute(settings), let fireMinute = fireMinute(settings) else { return [] }
         let minutes = MyDayDeliveryPolicy.bounded(due)
         let today = calendar.startOfDay(for: now)
         var requests: [MyDayNotificationRequest] = []
@@ -118,6 +156,9 @@ extension MyDayNotificationRules {
                         pending: [String], shown: [String]) -> Bool {
         if shown.contains(where: { self.dayKey(of: $0) == dayKey }) { return true }
         if pending.contains(where: { self.dayKey(of: $0) == dayKey }) { return false }
+        if let days = settings.wakingDays(calendar: calendar) {
+            return days.date(key: dayKey, near: now).flatMap { fireTime(days, on: $0) }.map { now >= $0 } ?? false
+        }
         guard let fireMinute = fireMinute(settings) else { return false }
         return MyDayDeliveryPolicy.minuteOfDay(for: now, calendar: calendar) >= fireMinute
     }
@@ -243,10 +284,11 @@ final class MyDayNotificationScheduler {
                                                    object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in await self?.reconcile() }
         })
-        observers.append(notifications.addObserver(forName: UserDefaults.didChangeNotification,
-                                                   object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.reconcileSoon() }
-        })
+        for change in [UserDefaults.didChangeNotification, ShiftStore.didChange] {
+            observers.append(notifications.addObserver(forName: change, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.reconcileSoon() }
+            })
+        }
         Task { @MainActor [weak self] in await self?.reconcile() }
     }
 
@@ -265,8 +307,10 @@ final class MyDayNotificationScheduler {
     @discardableResult
     func reconcile() async -> Bool {
         let now = self.now()
-        lastReconciledAt = now
         let current = settings()
+        // Not known yet whether there are shifts: what is waiting stays as it is until they can be read.
+        guard !current.shiftsLocked else { return false }
+        lastReconciledAt = now
         let isOn = rules.isOn(current)
         let justTurnedOn = wasOn == false && isOn
         wasOn = isOn
@@ -295,7 +339,8 @@ final class MyDayNotificationScheduler {
         let current = settings()
         let wentOff = rules.wentOff(dayKey: dayKey, now: now(), calendar: calendar(), settings: current,
                                     pending: pending, shown: shown)
-        switch rules.afterRun(dayKey: dayKey, minutes: rules.dueMinute(current) ?? 0, delivered: delivered,
+        let minutes = rules.identifierMinutes(dayKey: dayKey, now: now(), calendar: calendar(), settings: current)
+        switch rules.afterRun(dayKey: dayKey, minutes: minutes, delivered: delivered,
                               spoke: spoke, wentOff: wentOff, known: pending + shown) {
         case .remove(let identifiers):
             center.remove(pending: identifiers.filter(pending.contains), delivered: identifiers.filter(shown.contains))

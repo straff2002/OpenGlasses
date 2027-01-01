@@ -163,6 +163,7 @@ subject column distinguishes the wearer from a third party who never installed t
 | savedNotes | `NotesStorage` | personalMemory | wearer | platformDefault | no | cap 50 | none — the wearer's own notes; the cap is what expires them | none — free-text notes are not indexed by person |
 | scenarioProgress | `ScenarioProgressStore` | preference | wearer | platformDefault | no | none | `ScenarioProgressStore.deleteAll()` | n/a — no subject linkage |
 | semanticMemory | `SemanticMemoryStore` | personalMemory | wearer | completeUntilFirstUserAuthentication | yes | expires_at purge, wearer history retention days, budget eviction | `SemanticMemoryStore.clearAll()` | `SemanticMemoryStore.forget(_:)` |
+| shiftPattern | `ShiftStore` | personalMemory | wearer | completeUntilFirstUserAuthentication | yes | one pattern, kept until the wearer clears it; a changed date goes 60 days after it | `ShiftStore.deleteAll()` | n/a — no subject linkage |
 | skillPacks | `SkillPackStore` | skillDefinition | none | platformDefault | no | none | none — packs are uninstalled individually | n/a — no subject linkage |
 | socialContext | `SocialContextStore` | socialProfile | thirdPartySubject | completeUntilFirstUserAuthentication | yes | none | none — people are forgotten one at a time | `SocialContextStore.clearFacts(for:)` |
 | spotlightIndex | `SpotlightIndexService` | derivedIndex | wearer | operatingSystemManaged | no | none | `SpotlightIndexService.purgeAll()` | `SpotlightIndexing.delete(ids:)` |

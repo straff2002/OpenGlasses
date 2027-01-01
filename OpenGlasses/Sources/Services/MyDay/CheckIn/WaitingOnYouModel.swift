@@ -110,6 +110,17 @@ enum WaitingOnYouSection {
         return !isEmpty && minute >= checkInMinutes
     }
 
+    /// The same, following the wearer's shifts when they have a pattern (Plan PS): a night shift has no
+    /// evening, and its check-in comes the next morning.
+    static func isVisible(settings: MyDayDeliverySettings, isEmpty: Bool, now: Date, calendar: Calendar) -> Bool {
+        guard let days = settings.wakingDays(calendar: calendar) else {
+            return isVisible(checkInEnabled: settings.checkInEnabled, isEmpty: isEmpty, now: now,
+                             calendar: calendar, checkInMinutes: settings.resolvedCheckInMinutes)
+        }
+        guard settings.checkInEnabled else { return false }
+        return days.span(at: now).period == .evening || (!isEmpty && days.isAfterCheckIn(now))
+    }
+
     @MainActor
     static func rows(_ collection: OpenLoopCollection, canReview: @MainActor (UUID) -> Bool) -> [WaitingOnYouRow] {
         collection.loops.map { loop in
@@ -162,10 +173,8 @@ final class WaitingOnYouScreenModel: ObservableObject {
         let settings = settings()
         rows = WaitingOnYouSection.rows(collection, canReview: handlers.canReview)
         unavailable = collection.unavailable
-        isVisible = WaitingOnYouSection.isVisible(checkInEnabled: settings.checkInEnabled,
-                                                  isEmpty: collection.isEmpty, now: now,
-                                                  calendar: calendar(),
-                                                  checkInMinutes: settings.resolvedCheckInMinutes)
+        isVisible = WaitingOnYouSection.isVisible(settings: settings, isEmpty: collection.isEmpty, now: now,
+                                                  calendar: calendar())
     }
 
     func perform(_ action: WaitingOnYouAction, now: Date = Date()) async {

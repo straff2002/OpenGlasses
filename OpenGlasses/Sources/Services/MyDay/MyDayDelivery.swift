@@ -58,6 +58,11 @@ struct MyDayDeliverySettings: Equatable, Sendable {
     var checkInMinutes: Int? = nil
     /// Field Assist is on (entitled and switched on): the default check-in time is 17:00.
     var fieldAssistOn = false
+    /// The wearer's shifts (Plan PS), or nil without a pattern: every time above is then the same each
+    /// day. With one, `wakingDays(calendar:)` says when each day's deliveries and quiet hours are.
+    var shifts: ShiftPlan? = nil
+    /// Whether there is a pattern can't be read yet: the phone has not been unlocked since it started.
+    var shiftsLocked = false
 
     /// The check-in's time: the wearer's own, else the default for the kind of day it is.
     var resolvedCheckInMinutes: Int {
@@ -65,7 +70,8 @@ struct MyDayDeliverySettings: Equatable, Sendable {
     }
 
     static var current: Self {
-        .init(
+        let shifts = ShiftStore.shared.reading
+        var settings = Self(
             myDayEnabled: Config.myDayEnabled,
             morningEnabled: Config.myDayMorningDeliveryEnabled,
             morningMinutes: Config.myDayMorningDeliveryMinutes,
@@ -79,6 +85,9 @@ struct MyDayDeliverySettings: Equatable, Sendable {
             checkInMinutes: Config.myDayCheckInMinutes,
             fieldAssistOn: Config.fieldAssistActive
         )
+        if case .plan(let plan) = shifts { settings.shifts = plan }
+        settings.shiftsLocked = shifts == .locked
+        return settings
     }
 }
 
@@ -127,53 +136,34 @@ enum MyDayDeliveryPolicy {
         lastCheckInDayKey: String = ""
     ) -> MyDayDeliveryDecision {
         guard settings.myDayEnabled else { return .notDue }
-        let dayKey = self.dayKey(for: now, calendar: calendar)
-        let minute = minuteOfDay(for: now, calendar: calendar)
-        let eveningMinutes = bounded(settings.eveningMinutes)
-        let checkInMinutes = bounded(settings.resolvedCheckInMinutes)
+        guard !settings.shiftsLocked else { return .deferred(.protectedData) }
 
-        let candidates: [(MyDayDeliverySlot, Bool, Int, String)] = [
-            (.morning, settings.morningEnabled, bounded(settings.morningMinutes), lastMorningDayKey),
-            (.evening, settings.eveningEnabled, eveningMinutes, lastEveningDayKey),
-            (.checkIn, settings.checkInEnabled, checkInMinutes, lastCheckInDayKey),
-        ]
-
-        guard let due = candidates.first(where: { _, enabled, scheduled, deliveredDay in
-            enabled
-                && deliveredDay != dayKey
-                && minute >= scheduled
-                && minute - scheduled <= deliveryWindowMinutes
-        })?.0 else {
+        let owed = self.owed(now: now, calendar: calendar, settings: settings, delivered: [
+            .morning: lastMorningDayKey, .evening: lastEveningDayKey, .checkIn: lastCheckInDayKey,
+        ])
+        guard let due = owed.first(where: { (0...deliveryWindowMinutes).contains($0.minutesLate) }) else {
             return .notDue
         }
+        let dayKey = due.dayKey
 
         // The evening briefing and the check-in, both still owed today and close together, go as
         // one — whichever came due first — with the check-in leading. Each keeps its own day key,
         // so neither is ever delivered twice; one already past its own window is not carried along.
         let slot: MyDayDeliverySlot
         let alsoDelivers: MyDayDeliverySlot?
-        if due != .morning,
-           settings.eveningEnabled, lastEveningDayKey != dayKey,
-           settings.checkInEnabled, lastCheckInDayKey != dayKey,
-           mergesEvening(settings),
-           minute - eveningMinutes <= deliveryWindowMinutes,
-           minute - checkInMinutes <= deliveryWindowMinutes {
+        let pair = owed.filter { $0.slot != .morning && $0.dayKey == dayKey }
+        if due.slot != .morning, pair.count == 2,
+           pair.allSatisfy({ $0.minutesLate <= deliveryWindowMinutes }),
+           mergesEvening(settings, dayKey: dayKey, now: now, calendar: calendar) {
             slot = .checkIn
             alsoDelivers = .evening
         } else {
-            slot = due
+            slot = due.slot
             alsoDelivers = nil
         }
 
         guard context.isProtectedDataAvailable else { return .deferred(.protectedData) }
-        if settings.quietHoursEnabled,
-           isQuiet(
-               minute: minute,
-               start: bounded(settings.quietStartMinutes),
-               end: bounded(settings.quietEndMinutes)
-           ) {
-            return .deferred(.quietHours)
-        }
+        if isQuiet(at: now, calendar: calendar, settings: settings) { return .deferred(.quietHours) }
         guard context.sourceAccessReady else { return .deferred(.sourceAccess) }
 
         let wearerPresent = context.presence == .active || context.presence == .present
@@ -189,9 +179,53 @@ enum MyDayDeliveryPolicy {
         return .deliver(slot: slot, dayKey: dayKey, speak: speak, alsoDelivers: alsoDelivers)
     }
 
-    /// Whether the evening briefing and the check-in are close enough to be delivered as one.
-    static func mergesEvening(_ settings: MyDayDeliverySettings) -> Bool {
-        abs(bounded(settings.eveningMinutes) - bounded(settings.resolvedCheckInMinutes)) <= mergeMinutes
+    /// A delivery that is switched on and has not run for its day. Late is negative before its time.
+    private struct Owed {
+        let slot: MyDayDeliverySlot
+        let dayKey: String
+        let minutesLate: Int
+    }
+
+    /// In the order they are considered: morning, evening, check-in.
+    private static func owed(now: Date, calendar: Calendar, settings: MyDayDeliverySettings,
+                             delivered: [MyDayDeliverySlot: String]) -> [Owed] {
+        let all: [(slot: MyDayDeliverySlot, isOn: Bool, minutes: Int)] = [
+            (.morning, settings.morningEnabled, settings.morningMinutes),
+            (.evening, settings.eveningEnabled, settings.eveningMinutes),
+            (.checkIn, settings.checkInEnabled, settings.resolvedCheckInMinutes),
+        ]
+        let slots = all.filter { $0.isOn }
+
+        guard let days = settings.wakingDays(calendar: calendar) else {
+            let dayKey = self.dayKey(for: now, calendar: calendar)
+            let minute = minuteOfDay(for: now, calendar: calendar)
+            return slots.filter { delivered[$0.slot] != dayKey }.map {
+                Owed(slot: $0.slot, dayKey: dayKey, minutesLate: minute - bounded($0.minutes))
+            }
+        }
+        // A night shift's check-in comes the next morning, and the briefing for one that starts just
+        // after midnight the evening before. Newest first, stopping at the one that ran: nothing
+        // from before it is owed any more.
+        let today = days.date(of: now)
+        return slots.map(\.slot).flatMap { slot -> [Owed] in
+            var owed: [Owed] = []
+            for date in [today.adding(1), today, today.adding(-1)] {
+                let dayKey = days.key(date)
+                if delivered[slot] == dayKey { break }
+                guard let time = days.time(of: slot, on: date) else { continue }
+                owed.append(Owed(slot: slot, dayKey: dayKey,
+                                 minutesLate: Int((now.timeIntervalSince(time) / 60).rounded(.down))))
+            }
+            return owed
+        }
+    }
+
+    /// Whether that day's evening briefing and check-in are close enough to be delivered as one.
+    static func mergesEvening(_ settings: MyDayDeliverySettings, dayKey: String, now: Date, calendar: Calendar) -> Bool {
+        if let days = settings.wakingDays(calendar: calendar) {
+            return days.date(key: dayKey, near: now).map(days.mergesEvening(on:)) ?? false
+        }
+        return abs(bounded(settings.eveningMinutes) - bounded(settings.resolvedCheckInMinutes)) <= mergeMinutes
     }
 
     static func dayKey(for date: Date, calendar: Calendar) -> String {
@@ -210,11 +244,14 @@ enum MyDayDeliveryPolicy {
     }
 
     /// Whether `date` falls in the wearer's quiet hours, when they are on. Shared with the cards'
-    /// notifications (Plan KT §5.3), which quiet hours hold back the same way.
+    /// notifications (Plan KT §5.3), which quiet hours hold back the same way. They follow the
+    /// wearer's shifts when there is a pattern (Plan PS).
     static func isQuiet(at date: Date, calendar: Calendar, settings: MyDayDeliverySettings) -> Bool {
-        isQuiet(minute: minuteOfDay(for: date, calendar: calendar), settings: settings)
+        if let days = settings.wakingDays(calendar: calendar) { return days.isQuiet(at: date) }
+        return isQuiet(minute: minuteOfDay(for: date, calendar: calendar), settings: settings)
     }
 
+    /// The hours the wearer set, whatever their shifts: only for a day without one.
     static func isQuiet(minute: Int, settings: MyDayDeliverySettings) -> Bool {
         guard settings.quietHoursEnabled else { return false }
         return isQuiet(minute: minute, start: bounded(settings.quietStartMinutes), end: bounded(settings.quietEndMinutes))
@@ -336,9 +373,10 @@ final class MyDayScheduledDeliveryService: ObservableObject {
         case .morning:
             return decide(now: now, presence: .active, lastMorningDayKey: "")
         case .checkIn:
+            let merges = MyDayDeliveryPolicy.mergesEvening(settings(), dayKey: dayKey, now: now,
+                                                           calendar: calendarProvider())
             return decide(now: now, presence: .active, lastMorningDayKey: dayKey,
-                          lastEveningDayKey: MyDayDeliveryPolicy.mergesEvening(settings()) ? "" : dayKey,
-                          lastCheckInDayKey: "")
+                          lastEveningDayKey: merges ? "" : dayKey, lastCheckInDayKey: "")
         case .evening:
             return .notDue
         }

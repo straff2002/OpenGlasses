@@ -72,6 +72,8 @@ enum SensitiveStore: String, CaseIterable {
     case keepAsking
     /// What the wearer asked to be told about when it turns up (Plan JO).
     case watchers
+    /// The shifts the wearer works (Plan PS).
+    case shiftPattern
     /// The My Day cards' state and the wearer's edits of their drafts (Plan KT P1).
     case preparedCards
     /// The wearer's style note for drafts and the edit learner's counts (Plan KT P2).
@@ -657,6 +659,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "WatcherStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/Watching/WatcherStore.swift"],
                           location: "Application Support/Watching/watchers.json")
+
+        case .shiftPattern:
+            // The shifts the wearer works (Plan PS): the repeating days with their times and what the
+            // wearer calls each, and the dates that differ. It says when they are away from home, so it
+            // is excluded from backup. First-unlock because My Day's notifications are topped up with
+            // the phone locked. Nothing in it is about another person.
+            return Record(store: self, dataClass: .personalMemory, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("one pattern, kept until the wearer clears it; a changed date goes "
+                                             + "\(ShiftPlan.changeKeptDays) days after it"),
+                          deleteAll: .api("ShiftStore.deleteAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "ShiftStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/MyDay/Shifts/ShiftStore.swift"],
+                          location: "Application Support/Shifts/shifts.json")
 
         case .preparedCards:
             // What the wearer did with each My Day card (Plan KT §3.5): its state, their edit of
