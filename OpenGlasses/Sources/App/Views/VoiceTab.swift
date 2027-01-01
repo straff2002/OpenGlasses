@@ -299,8 +299,7 @@ struct VoiceTab: View {
         case .livePreview:
             showPreview = true
         case .run(let entry):
-            guard scenarios.begin(entry, acceptsTurn: appState.acceptsTypedTurn) == .run else { return }
-            Task { await HomeGridDispatcher.run(.builtIn(entry.scenario.action), on: appState) }
+            Task { await appState.runSuggestion(entry) }
         }
     }
 
@@ -335,8 +334,7 @@ struct VoiceTab: View {
             _ = scenarios.takePendingFirstTurn()
         case .run(let scenario):
             guard scenarios.takePendingFirstTurn() != nil else { return }
-            scenarios.markTried(scenario.id)
-            Task { await HomeGridDispatcher.run(.builtIn(scenario.action), on: appState) }
+            Task { await appState.runSuggestion(ScenarioEntry(scenario: scenario, readiness: .ready)) }
         }
     }
 

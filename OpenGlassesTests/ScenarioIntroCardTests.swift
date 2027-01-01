@@ -318,6 +318,20 @@ final class ScenarioIntroCardTests: XCTestCase {
         XCTAssertEqual(store.progress.tried, [])
     }
 
+    /// Every tap on a suggestion goes through `AppState.runSuggestion`, which asks about sharing
+    /// first. A view that ran one itself would be refused after a Not now (build 858 report).
+    func testNoViewRunsASuggestionAroundTheSharingQuestion() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources/App/Views")
+        let files = try FileManager.default.contentsOfDirectory(at: views, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "swift" }
+        XCTAssertFalse(files.isEmpty)
+        for file in files {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            XCTAssertFalse(source.contains("HomeGridDispatcher.run(.builtIn("), file.lastPathComponent)
+        }
+    }
+
     func testAStepWithNowhereToGoDoesNothing() throws {
         let scenario = try XCTUnwrap(ScenarioCatalog.scenario(id: "day-ahead"))
         let card = ScenarioEntry(scenario: scenario, readiness: .needsSetup(.turnOnFeature))

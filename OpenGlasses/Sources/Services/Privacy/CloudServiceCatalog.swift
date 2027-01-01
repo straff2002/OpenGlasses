@@ -46,6 +46,15 @@ enum CloudServiceCatalog {
         return merged
     }
 
+    /// The provider whose own address this is, or nil for anyone else's.
+    static func provider(atOrigin origin: String) -> LLMProvider? {
+        LLMProvider.allCases.first { provider in
+            // A custom server's default address is OpenAI's, which OpenAI already answers for.
+            guard provider != .custom, let url = URL(string: provider.defaultBaseURL) else { return false }
+            return (try? CloudProcessingTerms(url: url, scope: .conversation).origin) == origin
+        }
+    }
+
     /// What a saved model reaches, or nil for an on-device model and one with nothing to send
     /// with. `accountConnected` is the sign-in that stands in for a key on that provider.
     static func route(for model: ModelConfig, accountConnected: Bool, vertexURL: URL?) -> CloudServiceRoute? {
@@ -140,6 +149,16 @@ enum CloudServiceFactsProvider {
         routes += liveRoutes()
         routes += searchRoutes()
         return routes
+    }
+
+    /// Where a tapped suggestion's words would go, or nil when they stay on the phone. A picture
+    /// goes to the Vision model first when one is chosen (`LLMService.cascadeStartOrder`).
+    static func suggestionService(takesPicture: Bool) -> CloudService? {
+        guard !Config.hipaaLocalOnly else { return nil }
+        let vision = takesPicture ? Config.visionRoleModelId : nil
+        let model = vision.flatMap { id in Config.savedModels.first { $0.id == id } } ?? Config.activeModel
+        guard let route = model.flatMap(modelRoute) else { return nil }
+        return CloudServiceCatalog.services(routes: [route]).first
     }
 
     static func modelRoute(_ model: ModelConfig) -> CloudServiceRoute? {

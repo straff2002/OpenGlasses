@@ -2793,6 +2793,10 @@ enum PrivacyLog {
         case turnCancelled, responseCancelled, playbackStopped, alreadyProcessing
         case utteranceHeld, utteranceRejected, utteranceStaleDropped
         case bargeIn, consentAnsweredByVoice
+        /// Cloud AI Sharing was answered, or a permission withdrawn. `detail` is "allowed",
+        /// "notNow" or "withdrawn", `state` the use (`CloudProcessingScope`), `provider` the
+        /// provider when the app knows the address, and `item` the address, fingerprinted.
+        case sharingAnswered
         case voiceCommandHandled, voiceCommandDemoted, intentIgnored
         case turnClassified, directToolAnswered, directToolFellBack, turnCompleted
         case modeSwitchRedialed, modeSwitchRedialFailed
@@ -2825,10 +2829,11 @@ enum PrivacyLog {
     /// is about someone other than the wearer.
     @discardableResult
     static func app(_ event: AppEvent, detail: PrivacyToken? = nil, state: PrivacyToken? = nil,
-                    tool: PrivacyToken? = nil, model: PrivacyToken? = nil,
+                    tool: PrivacyToken? = nil, provider: PrivacyToken? = nil, model: PrivacyToken? = nil,
                     item: PrivateIdentifier? = nil, count: Int? = nil, characters: Int? = nil,
                     success: Bool? = nil, error: SafeErrorSummary? = nil) -> PrivacyEvent {
         var fields: [PrivacyEvent.Field] = [.init(.event, .token(PrivacyToken(event.rawValue)))]
+        if let provider { fields.append(.init(.provider, .token(provider))) }
         if let detail { fields.append(.init(.detail, .token(detail))) }
         if let state { fields.append(.init(.state, .token(state))) }
         if let tool { fields.append(.init(.tool, .token(tool))) }

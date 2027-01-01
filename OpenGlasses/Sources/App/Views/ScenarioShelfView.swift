@@ -33,7 +33,7 @@ struct ScenarioShelfView<Fallback: View>: View {
     private func open(_ entry: ScenarioEntry) {
         guard runningID == nil else { return }
         // Busy, a turn sent now is dropped without a word. The card stays and nothing is marked.
-        switch store.begin(entry, acceptsTurn: appState.acceptsTypedTurn) {
+        switch ScenarioCardTap.resolve(entry, acceptsTurn: appState.acceptsTypedTurn) {
         case .openSettings(let destination):
             appState.openSettings(destination)
         case .nothing:
@@ -42,7 +42,7 @@ struct ScenarioShelfView<Fallback: View>: View {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             runningID = entry.id
             Task {
-                await HomeGridDispatcher.run(.builtIn(entry.scenario.action), on: appState)
+                await appState.runSuggestion(entry)
                 runningID = nil
             }
         }
