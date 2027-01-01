@@ -87,6 +87,12 @@ enum ScenarioFirstRun {
         }
     }
 
+    /// The first turn for a Set up purpose: its group's, or none for the advanced list. Pure.
+    static func firstTurn(settingUp purpose: SetupPurpose, in context: ScenarioContext,
+                          scenarios: [Scenario]) -> Scenario? {
+        purpose.intent.flatMap { firstTurn(for: $0, in: context, scenarios: scenarios) }
+    }
+
     /// What the Voice tab does with a pending first turn.
     enum Consumption: Equatable {
         /// Onboarding is still up, or the app would drop a turn right now. It stays stored and is

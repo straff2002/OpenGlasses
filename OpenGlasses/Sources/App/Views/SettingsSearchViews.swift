@@ -263,12 +263,17 @@ struct SettingsIndexDestinationScreen: View {
             return AnyView(ShortcutCatalogueView())
         case .readNotifications:
             return AnyView(ReadNotificationsView())
+        case .automationPath:
+            return AnyView(AutomationPathView(appState: appState, switchOn: Config.agentModeEnabled,
+                                              switchShown: adminGate.presentation(.key(.agentModeEnabled)).isShown))
         // Voice & Triggers
         case .buttonsAndGestures:
             return AnyView(ButtonsAndGesturesView(appState: appState))
         case .sounds:
             return AnyView(SoundsSettingsView(appState: appState))
         // Everyday
+        case .setUp:
+            return AnyView(SetUpView())
         case .memory:
             return AnyView(MemoryView(model: appState.memoryFacts.makeScreenModel()))
         case .goals:
