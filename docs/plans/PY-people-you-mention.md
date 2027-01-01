@@ -194,7 +194,7 @@ deletes a contact, clears a field or merges two cards. An account that can't be 
 
 ## Phases
 
-- **P0, rules, no screens.** The index, the finder, `ConversationPeople`, the line for the agent, the
+- **P0, rules, no screens.** Starts once PR 1765 is in, since it takes over that PR's name check. The index, the finder, `ConversationPeople`, the line for the agent, the
   link maker, the new-contact draft with its read-back and duplicate check. Contacts sits behind a seam, so
   tests use made-up cards. Starts by checking, on real dictation in several languages, that names arrive
   with capitals, since the single-name rule rests on it.

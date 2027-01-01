@@ -67,4 +67,5 @@ per-symbology) shared by the three barcode consumers; fixture tests with a mid-s
 **P3 — Badge contact capture.** vCard/MECARD parser (pure, fixture-tested) + merge with OCR fields
 (`preferred()` precedence: barcode > OCR; never average) + confirm-and-save flow into Contacts and
 the person timeline. `BadgeScanTool` output gains the structured record; existing badge-OCR behavior
-unchanged when no barcode is present.
+unchanged when no barcode is present. The save goes through the one contact writer in
+[Plan PY](PY-people-you-mention.md) P3, shared with FH.
