@@ -11,21 +11,25 @@ enum RecordingTranscriptionOutcome: Equatable, Sendable {
 
 /// Transcribes a saved recording, keeping the time of each line. Cloud diarization goes first when
 /// the wearer opted in (and not in Medical Compliance mode), then Apple's on-device long-form
-/// transcriber, then the downloaded SenseVoice model. Each takes over when the one before can't run,
-/// fails or hears nothing.
+/// transcriber, then the downloaded TinyASR model for the language (Plan PX), then the downloaded
+/// SenseVoice model. Each takes over when the one before can't run, fails or hears nothing.
 @MainActor
 final class RecordingTranscriber {
 
-    /// The three transcribers, as functions so a test can stand in for each.
+    /// The transcribers, as functions so a test can stand in for each.
     struct Engines {
         var cloud: @MainActor (URL) async throws -> [SpeakerTurn]
         /// Nil when it can't run for this language or this file.
         var apple: @MainActor (URL) async throws -> [RecordedLine]?
+        /// Nil when no model for this language is on the phone.
+        var tinyASR: @MainActor (URL) async throws -> [RecordedLine]?
+        /// False too for a language it doesn't have: it would write that down as one it does.
         var senseVoiceIsReady: @MainActor () -> Bool
         var senseVoice: @MainActor (_ samples: [Float], _ sampleRate: Double) async throws -> String
     }
 
     private let engines: Engines
+    private let locale: () -> Locale
     private let chunkDuration: TimeInterval
     /// Whether a saved recording may be uploaded to Deepgram. The cloud-diarization opt-in, a key,
     /// and HIPAA mode off — `Config.isDiarizationConfigured`, the gate every diarization path takes.
@@ -36,10 +40,12 @@ final class RecordingTranscriber {
 
     init(
         engines: Engines,
+        locale: @escaping () -> Locale = { SpeechLocaleResolver.current },
         chunkDuration: TimeInterval = 30,
         deepgramAllowed: @escaping () -> Bool = { Config.isDiarizationConfigured }
     ) {
         self.engines = engines
+        self.locale = locale
         self.chunkDuration = chunkDuration
         self.deepgramAllowed = deepgramAllowed
     }
@@ -55,7 +61,10 @@ final class RecordingTranscriber {
             engines: Engines(
                 cloud: { try await deepgram.diarize(fileURL: $0, mimeType: RecordingTranscriber.mimeType(for: $0)) },
                 apple: { try await AppleFileTranscriber.lines(in: $0) },
-                senseVoiceIsReady: { senseVoice.isReady },
+                tinyASR: { try await TinyASRTranscriber.lines(in: $0) },
+                senseVoiceIsReady: {
+                    senseVoice.isReady && ASRModelBundle.hears(SpeechLocaleResolver.current)
+                },
                 senseVoice: { try await senseVoice.transcribe(samples: $0, sampleRate: $1) }),
             chunkDuration: chunkDuration,
             deepgramAllowed: deepgramAllowed)
@@ -81,25 +90,25 @@ final class RecordingTranscriber {
         }
 
         var heardNothing = false
-        do {
-            if let lines = try await engines.apple(fileURL) {
-                if !lines.isEmpty { return Self.success(lines) }
-                heardNothing = true
+        for transcribe in [engines.apple, engines.tinyASR] {
+            do {
+                if let lines = try await transcribe(fileURL) {
+                    if !lines.isEmpty { return Self.success(lines) }
+                    heardNothing = true
+                }
+            } catch is CancellationError {
+                return .failure("Transcription was cancelled.")
+            } catch {
+                providerFailures.append(error.localizedDescription)
             }
-        } catch is CancellationError {
-            return .failure("Transcription was cancelled.")
-        } catch {
-            providerFailures.append(error.localizedDescription)
+            guard !Task.isCancelled else { return .failure("Transcription was cancelled.") }
         }
-        guard !Task.isCancelled else { return .failure("Transcription was cancelled.") }
 
         guard engines.senseVoiceIsReady() else {
             // It was listened to and there was no speech in it: finished, not failed.
             if heardNothing { return Self.success([]) }
             if providerFailures.isEmpty {
-                return .unavailable(
-                    "Configure Deepgram or download the on-device speech recognition model."
-                )
+                return .unavailable(Self.whatIsNeeded(for: locale()))
             }
             return .failure(providerFailures.joined(separator: " "))
         }
@@ -128,6 +137,20 @@ final class RecordingTranscriber {
             providerFailures.append(error.localizedDescription)
             return .failure(providerFailures.joined(separator: " "))
         }
+    }
+
+    /// What would make a recording in this language possible to transcribe.
+    static func whatIsNeeded(for locale: Locale) -> String {
+        if let bundle = TinyASRModelBundle.bundle(for: locale) {
+            return String(localized: "Download \(bundle.displayName) to transcribe on this phone.",
+                          comment: "Why a recording has no transcript. The placeholder is one or two languages, such as Czech and Polish.")
+        }
+        guard !ASRModelBundle.hears(locale) else {
+            return String(localized: "Configure Deepgram or download the on-device speech recognition model.")
+        }
+        let language = locale.language.languageCode.flatMap { Locale.current.localizedString(forLanguageCode: $0.identifier) }
+        return String(localized: "Transcribing \(language ?? locale.identifier) isn't ready on this phone. Try again later, or configure Deepgram.",
+                      comment: "Why a recording has no transcript. The placeholder is a language.")
     }
 
     private static func success(_ heard: [RecordedLine]) -> RecordingTranscriptionOutcome {

@@ -53,6 +53,10 @@ wearer on the Blind Assistant preset with accessibility mode off has the sharp-c
 reading tool. That is recorded here and deliberately not changed in PR4: the registration gate is a
 settings question, and changing which tools a wearer's model sees is not a reading-quality change.
 
+Since 2027-01-01 the four tools are registered wherever there is a camera and offered only while the
+setting is on (`AccessibilityTierTool`), so the switch works from the next turn instead of the next
+launch. What the finding says about a wearer with the setting off still holds.
+
 ### Finding 4 — Direct mode has no deterministic reading route, and should not get one here
 
 Tier 0 exists for requests the app can answer without an LLM turn, and every current entry takes no

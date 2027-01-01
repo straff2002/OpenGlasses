@@ -116,6 +116,10 @@ packages:
   # pins in Vendor/NeuTTS/REVISION, without usage reporting.
   NeuTTS:
     path: Vendor/NeuTTS
+  # Vendored TinyASR engine for transcribing saved recordings (Plan PX). Local package; the binary is
+  # committed and built by Scripts/build-tinyasr-framework.sh from the pin in Vendor/TinyASR/REVISION.
+  TinyASR:
+    path: Vendor/TinyASR
   # Vendored MediaPipe Tasks Vision (Plan CK fingerspelling landmark pipeline). Local
   # package; binaries under Vendor/MediaPipeTasks/Frameworks are FETCHED, not committed —
   # run Scripts/fetch-mediapipe-frameworks.sh once after cloning (CI does it post-clone).
@@ -241,8 +245,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app
-        MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "985"
+        MARKETING_VERSION: "2027.1"
+        CURRENT_PROJECT_VERSION: "987"
         # The commit the project was generated at, for support reports (AppBuildIdentity).
         # Scripts/generate-xcodeproj.sh exports it; the Info.plist reads it as $(...). Stamped at
         # generation, not by a build phase: script sandboxing keeps a phase out of .git.
@@ -318,6 +322,8 @@ targets:
         product: SherpaOnnxWrapper
       - package: NeuTTS
         product: NeuTTS
+      - package: TinyASR
+        product: TinyASR
       - package: MediaPipeTasks
         product: MediaPipeTasksShim
       - package: LlamaCpp
@@ -359,8 +365,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.GlassesActivityWidget
-        MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "985"
+        MARKETING_VERSION: "2027.1"
+        CURRENT_PROJECT_VERSION: "987"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -397,8 +403,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.ShareExtension
-        MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "985"
+        MARKETING_VERSION: "2027.1"
+        CURRENT_PROJECT_VERSION: "987"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -441,8 +447,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.NotificationExtension
-        MARKETING_VERSION: "2026.12"
-        CURRENT_PROJECT_VERSION: "985"
+        MARKETING_VERSION: "2027.1"
+        CURRENT_PROJECT_VERSION: "987"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic

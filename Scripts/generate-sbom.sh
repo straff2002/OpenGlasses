@@ -279,6 +279,27 @@ for name, version, license_id, prefix in [
         ],
     })
 
+# TinyASR (Plan PX): a committed framework built from one pinned source with no dependencies.
+tinyasr = key_values(read("Vendor/TinyASR/REVISION"))
+tinyasr_lib = [line.split()[0] for line in read("Vendor/TinyASR/SHA256SUMS").splitlines()
+               if line.endswith("ios-arm64/TinyASR.framework/TinyASR")]
+if not tinyasr_lib:
+    die("Vendor/TinyASR/SHA256SUMS has no device library entry")
+add({
+    "type": "library",
+    "bom-ref": "vendor/tinyasr",
+    "name": "TinyASR",
+    "version": tinyasr["tinyasr_version"],
+    "licenses": [{"license": {"id": tinyasr["tinyasr_license"]}}],
+    "externalReferences": [{"type": "distribution", "url": tinyasr["tinyasr_repository"]}],
+    "hashes": [{"alg": "SHA-256", "content": tinyasr_lib[0]}],
+    "properties": [
+        {"name": "openglasses:revision", "value": tinyasr["tinyasr_commit"]},
+        {"name": "openglasses:acquisition", "value": "built from source with this app's own interface; committed"},
+        {"name": "openglasses:source", "value": "Vendor/TinyASR/REVISION"},
+    ],
+})
+
 # MediaPipe Tasks: fetched, not committed. The two distribution archives and their sha256 are the
 # pin, and they live in the fetch script — the only place they exist.
 mediapipe = read("Scripts/fetch-mediapipe-frameworks.sh")
@@ -467,6 +488,25 @@ for part, digest in zip(("backbone", "decoder"), neutts_digests):
         "description": "NeuTTS on-device text-to-speech.",
         "licenses": [{"license": {"name": "NeuTTS Open License 1.1"}}],
         "externalReferences": [{"type": "distribution", "url": neutts_release}],
+        "hashes": [{"alg": "SHA-256", "content": digest}],
+    })
+
+# The TinyASR models (Plan PX), at a fixed version of their publisher's repository, each file pinned
+# by digest.
+tinyasr_bundle = read("OpenGlasses/Sources/Services/ASR/TinyASRModelBundle.swift")
+tinyasr_revision = one(r'revision = "([0-9a-f]{40})"', tinyasr_bundle, "revision in TinyASRModelBundle.swift")[0]
+tinyasr_files = re.findall(r'name: "([^"]+)", bytes: [\d_]+,\s*sha256: "([0-9a-f]{64})"', tinyasr_bundle)
+if len(tinyasr_files) != 7:
+    die("TinyASRModelBundle.swift does not pin its seven files")
+for name, digest in tinyasr_files:
+    add({
+        "type": "machine-learning-model",
+        "bom-ref": "model/asr/tinyasr/%s" % name,
+        "name": "TinyASR (%s)" % name,
+        "version": tinyasr_revision,
+        "description": "On-device transcription of saved recordings.",
+        "licenses": [{"license": {"id": "MIT" if name.startswith("silero") else "Apache-2.0"}}],
+        "externalReferences": [{"type": "distribution", "url": "https://huggingface.co/TelegramMessenger/TinyASR"}],
         "hashes": [{"alg": "SHA-256", "content": digest}],
     })
 

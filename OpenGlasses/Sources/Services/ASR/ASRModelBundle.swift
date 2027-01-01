@@ -48,6 +48,11 @@ struct ASRModelBundle: HuggingFaceModelBundle {
         }
     }
 
+    /// Whether the model has this language. Given another, it writes down the nearest of its own.
+    static func hears(_ locale: Locale) -> Bool {
+        ["zh", "en", "ja", "ko", "yue"].contains(locale.language.languageCode?.identifier ?? "")
+    }
+
     /// The shipped bundle: SenseVoice int8, multilingual (zh/en/ja/ko/yue), ~240 MB.
     static let senseVoiceMultiLang = ASRModelBundle(
         id: "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17",

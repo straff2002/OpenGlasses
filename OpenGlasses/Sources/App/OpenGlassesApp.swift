@@ -9285,7 +9285,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 },
                 conditions: { BuildAddOnTool.liveConditions() },
                 nativeCapabilities: {
-                    registry.allTools.compactMap { tool in
+                    registry.listedTools.compactMap { tool in
                         (tool is SkillPackToolWrapper || tool is AddOnToolWrapper) ? nil
                             : AddOnAuthoringPreflight.Capability(name: tool.name, summary: tool.description)
                     }
