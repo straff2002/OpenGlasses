@@ -159,11 +159,12 @@ final class CommandPhrasesTests: XCTestCase {
             "en": [2, 2, 16], "es": [5, 3, 8], "fr": [5, 2, 8], "it": [4, 1, 8], "pt": [4, 2, 9],
             "nl": [4, 2, 9], "de": [11, 6, 16], "pl": [6, 5, 14], "cs": [5, 3, 12], "hu": [4, 3, 7], "ru": [4, 2, 10],
             "uk": [5, 2, 10], "ar": [5, 4, 8], "ur": [3, 4, 8], "hi": [3, 6, 15], "he": [6, 6, 9], "ko": [6, 3, 7], "ja": [6, 3, 12],
+            "sv": [8, 5, 8], "da": [8, 5, 16], "nb": [6, 4, 11], "fi": [8, 5, 11], "th": [8, 5, 15], "id": [8, 5, 15], "ms": [8, 5, 13],
             "yue": [15, 12, 27], "zh": [9, 7, 17], "mi": [4, 4, 9],
         ]
         XCTAssertEqual(AssistantSleepPhrases.sets.mapValues { [$0.sleep.count, $0.wake.count, $0.polite.count] },
                        counts)
-        XCTAssertEqual(Set(AssistantSleepPhrases.sets.filter { $0.value.unspaced }.keys), ["ja", "yue", "zh"])
+        XCTAssertEqual(Set(AssistantSleepPhrases.sets.filter { $0.value.unspaced }.keys), ["ja", "th", "yue", "zh"])
     }
 
     // MARK: - Every row
@@ -221,7 +222,7 @@ final class CommandPhrasesTests: XCTestCase {
     /// Nothing else in the table needs an exception.
     func testNoPhraseIsOrOpensAnotherCommandsPhrase() {
         let table = CommandPhrases.shipped
-        XCTAssertEqual(table.rows.count, 21)
+        XCTAssertEqual(table.rows.count, 28)
         let englishGroups = table.rows["en"]?.groups ?? [:]
         for (language, row) in table.rows {
             var said: [(command: String, phrase: String, units: [String])] = []
@@ -289,6 +290,7 @@ final class CommandPhrasesTests: XCTestCase {
         XCTAssertEqual(CommandPhrases.languageCode("zh_CN"), "zh")
         XCTAssertEqual(CommandPhrases.languageCode("yue-HK"), "zh")
         XCTAssertEqual(CommandPhrases.languageCode("nl-BE"), "nl")
+        XCTAssertEqual(CommandPhrases.languageCode("no-NO"), "nb")
     }
 
     // MARK: - Consent

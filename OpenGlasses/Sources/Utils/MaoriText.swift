@@ -43,12 +43,12 @@ enum MaoriText {
     }
 
     /// The language of `text` for anything that would ask the recogniser for its best guess:
-    /// Māori when it is, else the recogniser's answer.
+    /// Māori when it is, else the recogniser's answer, with Malay told from Indonesian.
     static func dominantLanguageCode(of text: String) -> String? {
         if isMaori(text) { return languageCode }
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
-        return recognizer.dominantLanguage?.rawValue
+        return recognizer.dominantLanguage.map { RecognisedLanguage.settled($0.rawValue) }
     }
 
     // MARK: - Spelling

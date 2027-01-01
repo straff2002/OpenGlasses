@@ -4,7 +4,7 @@ import UIKit
 /// Names the dominant color in the glasses view (accessibility — colorblind / low-vision). Computes
 /// the average color on-device (no LLM) and maps it to a human name via `ColorNamer`.
 @MainActor
-final class ColorIdentifierTool: NativeTool {
+final class ColorIdentifierTool: NativeTool, AccessibilityTierTool {
     let name = "identify_color"
     let description = """
     Name the dominant color of what the user is looking at, using the camera. On-device, no \

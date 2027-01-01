@@ -78,15 +78,21 @@ final class RecordingTranscriptTests: XCTestCase {
         _ tried: Tried, cloudAllowed: Bool = false,
         cloud: Result<[SpeakerTurn], Error> = .success([]),
         apple: Result<[RecordedLine]?, Error> = .success(nil),
-        senseVoice: String? = nil
+        tinyASR: Result<[RecordedLine]?, Error> = .success(nil),
+        senseVoice: String? = nil, language: String = "en-US"
     ) -> RecordingTranscriber {
         RecordingTranscriber(
             engines: .init(
                 cloud: { _ in tried.engines.append("cloud"); return try cloud.get() },
                 apple: { _ in tried.engines.append("apple"); return try apple.get() },
+                tinyASR: { _ in
+                    let lines = try tinyASR.get()
+                    if lines != nil { tried.engines.append("tinyasr") }
+                    return lines
+                },
                 senseVoiceIsReady: { senseVoice != nil },
                 senseVoice: { _, _ in tried.engines.append("sensevoice"); return senseVoice ?? "" }),
-            chunkDuration: 1, deepgramAllowed: { cloudAllowed })
+            locale: { Locale(identifier: language) }, chunkDuration: 1, deepgramAllowed: { cloudAllowed })
     }
 
     private let turns = [SpeakerTurn(speaker: 0, text: "Is it stuck?", start: 0.5, end: 2),
@@ -133,6 +139,36 @@ final class RecordingTranscriptTests: XCTestCase {
             XCTAssertEqual(lines.map(\.start), [0, 1, 2])
             XCTAssertEqual(lines.map(\.end), [1, 2, 2.5])
         }
+    }
+
+    func testTinyASRTakesOverFromAppleAndGoesBeforeSenseVoice() async {
+        for apple: Result<[RecordedLine]?, Error> in [.success(nil), .failure(Broken()), .success([])] {
+            let tried = Tried()
+            let outcome = await transcriber(tried, apple: apple, tinyASR: .success(appleLines), senseVoice: "x")
+                .transcribe(fileURL: folder)
+            XCTAssertEqual(tried.engines, ["apple", "tinyasr"])
+            XCTAssertEqual(outcome, .success("Is it stuck?", lines: appleLines))
+        }
+    }
+
+    func testARecordingTinyASRHeardNothingInIsFinishedAndAnErrorIsNot() async {
+        let silent = await transcriber(Tried(), tinyASR: .success([])).transcribe(fileURL: folder)
+        XCTAssertEqual(silent, .success("", lines: []))
+        let broken = await transcriber(Tried(), tinyASR: .failure(Broken())).transcribe(fileURL: folder)
+        XCTAssertEqual(broken, .failure("It broke."))
+    }
+
+    func testWhatIsNeededDependsOnTheLanguage() async {
+        func reason(_ language: String) async -> String {
+            guard case .unavailable(let reason) = await transcriber(Tried(), language: language)
+                .transcribe(fileURL: folder) else { return "not unavailable" }
+            return reason
+        }
+        let polish = await reason("pl-PL"), english = await reason("en-NZ"), swedish = await reason("sv-SE")
+        let name = TinyASRModelBundle.bundle(for: Locale(identifier: "pl-PL"))?.displayName ?? "none"
+        XCTAssertTrue(polish.contains(name), polish)
+        XCTAssertTrue(english.contains("speech recognition model"), english)
+        XCTAssertFalse(swedish.contains("download"), swedish)
     }
 
     func testWithNothingReadyItSaysWhy() async {

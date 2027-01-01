@@ -30,6 +30,13 @@ final class ProcedureStepPhraseTests: XCTestCase {
         ("ru-RU", "Дальше", "назад", "повтори", "Что это было?"),
         ("uk-UA", "Далі", "назад", "повтори", "Що це було?"),
         ("ur-PK", "اگلا", "واپس", "دہرائیں", "وہ کیا تھا؟"),
+        ("sv-SE", "nästa", "tillbaka", "upprepa", "vad var det"),
+        ("da-DK", "næste", "tilbage", "gentag", "Hvad var det?"),
+        ("nb-NO", "neste", "tilbake", "gjenta", "hva var det"),
+        ("fi-FI", "seuraava vaihe", "takaisin", "toista", "mitä se oli"),
+        ("th-TH", "ขั้นตอนถัดไป", "ย้อนกลับ", "ทวนอีกครั้ง", "เมื่อกี้ว่าอะไร"),
+        ("id-ID", "lanjut", "kembali", "ulangi", "apa tadi"),
+        ("ms-MY", "seterusnya", "balik", "ulang", "apa tadi"),
         ("zh-CN", "下一步", "返回", "重复", "刚才是什么？"),
         ("zh-TW", "下一步", "返回", "重複", "剛才是什麼？"),
         ("zh-HK", "下一步", "返去", "再講一次", "頭先係咩？"),
@@ -59,7 +66,14 @@ final class ProcedureStepPhraseTests: XCTestCase {
                                  ("следующий фильтр грязный", "ru-RU"), ("次のフィルターが汚れています", "ja-JP"),
                                  ("下一步我要检查过滤器", "zh-CN"),
                                  ("Der nächste Filter ist schmutzig", "de-DE"),
-                                 ("następny filtr jest brudny", "pl-PL"), ("다음 필터가 더러워요", "ko-KR")] {
+                                 ("następny filtr jest brudny", "pl-PL"), ("다음 필터가 더러워요", "ko-KR"),
+                                 ("nästa vecka ska vi till göteborg", "sv-SE"),
+                                 ("hvornår kører det næste tog", "da-DK"),
+                                 ("når er neste møte", "nb-NO"),
+                                 ("milloin seuraava bussi lähtee", "fi-FI"),
+                                 ("สัปดาห์ถัดไปมีประชุมไหม", "th-TH"),
+                                 ("kapan kereta berikutnya datang", "id-ID"),
+                                 ("minggu seterusnya saya cuti", "ms-MY")] {
             XCTAssertNil(command(text, language), "\(language): \(text)")
         }
     }

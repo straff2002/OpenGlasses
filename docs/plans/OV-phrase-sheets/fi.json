@@ -1,0 +1,551 @@
+{
+ "language": "fi",
+ "serves": ["fi-FI"],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "miten", "miten voin", "miten minä", "kuinka", "kuinka voin", "miksi", "mitä tapahtuu jos", "mitä jos",
+  "mitä tarkoittaa", "mitä tekee", "voiko", "onko mahdollista", "tiedätkö miten", "tiedätkö kuinka",
+  "mikä on paras tapa", "jos sanon", "milloin kannattaa", "osaatko kertoa miten"
+ ],
+ "wordsBefore": [
+  "ok", "okei", "okay", "hei", "no", "joo", "juu", "niin", "nyt", "sitten", "tota", "öö", "kuule", "ole hyvä",
+  "please"
+ ],
+ "wordsAfter": ["kiitos", "kiitti", "nyt", "jo", "ole hyvä", "please", "heti"],
+ "lens": {
+  "articles": [],
+  "next": ["seuraava", "seuraavaan", "seuraavaksi"],
+  "nextPage": ["seuraava sivu", "seuraavalle sivulle", "sivu eteenpäin", "seuraavalle"],
+  "nextLine": ["seuraava rivi", "rivi eteenpäin", "seuraavalle riville", "eteenpäin"],
+  "nextCard": ["seuraava kortti", "seuraavaan korttiin", "näytä seuraava kortti"],
+  "done": [
+   "valmis", "tehty", "se on tehty", "on tehty", "hoidettu", "seuraava vaihe", "seuraavaan vaiheeseen",
+   "merkitse tehdyksi", "merkitse valmiiksi", "tämä on valmis"
+  ],
+  "skip": ["ohita", "ohita tämä", "ohita vaihe", "ohita tämä vaihe", "hyppää yli", "hypätään yli", "skippaa"],
+  "back": ["takaisin", "palaa", "mene takaisin", "palaa takaisin", "edellinen", "taaksepäin", "takaspäin"],
+  "previousPage": ["edellinen sivu", "edelliselle sivulle", "sivu taaksepäin"],
+  "previousLine": ["edellinen rivi", "edelliselle riville", "rivi taaksepäin"],
+  "previousCard": ["edellinen kortti", "edelliseen korttiin"],
+  "previousStep": ["edellinen vaihe", "edelliseen vaiheeseen", "vaihe taaksepäin"],
+  "briefing": [
+   "mitä uutta", "mitä on uutta", "onko mitään uutta", "onko uutta", "näytä katsaus", "katsaus", "mitä on valmiina",
+   "mikä on valmiina", "onko minulle jotain", "onko mulle jotain", "mitä seuraavaksi", "kerro mitä on tapahtunut"
+  ],
+  "close": ["sulje", "sulje se", "sulje tämä", "sulje tuo", "kiinni"],
+  "hide": ["piilota", "piilota se", "piilota tämä", "laita pois", "pistä pois"],
+  "clear": ["tyhjennä", "tyhjennä näyttö", "pyyhi pois"],
+  "closePage": ["sulje sivu", "sulje tämä sivu"],
+  "exit": ["poistu", "peruuta", "keskeytä", "poistu valikosta"],
+  "showAnswerAgain": [
+   "näytä uudestaan", "näytä uudelleen", "näytä se uudestaan", "näytä se uudelleen", "näytä vastaus",
+   "näytä vastaus uudestaan", "näytä vastaus uudelleen", "takaisin vastaukseen", "palaa vastaukseen",
+   "näytä keskustelu", "tuo se takaisin", "tuo vastaus takaisin"
+  ],
+  "earlierAnswer": [
+   "edellinen vastaus", "näytä edellinen vastaus", "aiempi vastaus", "näytä aiempi vastaus", "aikaisempi vastaus",
+   "sitä edellinen vastaus", "aiemmin"
+  ],
+  "latestAnswer": [
+   "uusin vastaus", "näytä uusin vastaus", "viimeisin vastaus", "näytä viimeisin vastaus", "uusin",
+   "takaisin uusimpaan"
+  ],
+  "sayAgain": ["sano uudestaan", "sano uudelleen", "sano se uudestaan", "sano se uudelleen", "toista", "toista se"],
+  "openMenu": ["avaa valikko", "valikko", "näytä valikko", "avaa valikot", "valikko auki"],
+  "showToday": [
+   "näytä päiväni", "näytä mun päivä", "näytä minun päiväni", "näytä tämä päivä", "näytä tänään",
+   "näytä päivän ohjelma"
+  ],
+  "stop": ["lopeta", "pysäytä", "seis"],
+  "stopVideo": ["pysäytä video", "lopeta video", "sammuta video", "video seis"],
+  "stopTeleprompter": ["sulje teleprompteri", "lopeta teleprompteri", "sammuta teleprompteri", "teleprompteri pois"],
+  "dismiss": ["hylkää", "hylkää se", "kuittaa", "ei kiinnosta", "poista kortti"],
+  "later": ["myöhemmin", "ei nyt", "muistuta myöhemmin", "muistuta minua myöhemmin"],
+  "notUseful": ["ei hyödyllinen", "ei ole hyödyllinen", "tästä ei ole hyötyä", "ei auttanut", "turha tieto"],
+  "readMessage": ["lue viesti", "lue viesti minulle", "lue se", "lue se minulle", "lue se ääneen", "lue viesti ääneen"],
+  "sendOnPhone": [
+   "lähetä puhelimesta", "lähetä se puhelimesta", "lähetä puhelimella", "laita puhelimeen", "laita se puhelimeen",
+   "siirrä puhelimeen"
+  ],
+  "pause": ["tauko", "pidä tauko", "odota", "odota hetki", "hetkinen", "tauolle"],
+  "resume": ["jatka", "jatketaan", "jatka lukemista", "anna mennä", "toista eteenpäin"],
+  "restart": ["aloita alusta", "alusta", "takaisin alkuun", "alkuun", "alusta uudestaan"],
+  "faster": ["nopeammin", "vähän nopeammin", "lisää vauhtia"],
+  "slower": ["hitaammin", "vähän hitaammin", "hidasta", "liian nopea", "liian nopeasti"],
+  "zoomIn": ["lähennä", "zoomaa", "zoomaa lähemmäs", "lähemmäs", "suurenna"],
+  "zoomOut": ["loitonna", "zoomaa ulos", "zoomaa kauemmas", "kauemmas", "pienennä"],
+  "wholePage": ["koko sivu", "näytä koko sivu", "koko sivu näkyviin"],
+  "up": ["ylös", "ylöspäin", "siirry ylös", "mene ylös"],
+  "down": ["alas", "alaspäin", "siirry alas", "mene alas"],
+  "left": ["vasemmalle", "siirry vasemmalle", "mene vasemmalle"],
+  "right": ["oikealle", "siirry oikealle", "mene oikealle"],
+  "topLeft": ["vasen yläkulma", "ylös vasemmalle", "vasemmalle ylös", "vasempaan yläkulmaan"],
+  "topRight": ["oikea yläkulma", "ylös oikealle", "oikealle ylös", "oikeaan yläkulmaan"],
+  "bottomLeft": ["vasen alakulma", "alas vasemmalle", "vasemmalle alas", "vasempaan alakulmaan"],
+  "bottomRight": ["oikea alakulma", "alas oikealle", "oikealle alas", "oikeaan alakulmaan"],
+  "nextDiagram": ["seuraava kaavio", "näytä toinen kaavio", "seuraava piirros", "seuraava kuva", "näytä toinen kuva"],
+  "showPage": ["näytä sivu", "sivu", "näytä kuva", "kuva"],
+  "readPage": ["lue", "lue tämä", "näytä teksti", "teksti", "lue teksti"],
+  "closeUp": ["lähikuva", "näytä lähikuva", "katso lähempää", "katsotaan lähempää", "tarkemmin"],
+  "rightHalf": ["oikea puolisko", "oikea puoli", "näytä oikea puoli"],
+  "leftHalf": ["vasen puolisko", "vasen puoli", "näytä vasen puoli"],
+  "goToBottom": ["sivun loppuun", "loppuun", "aivan alas", "sivun alareunaan", "mene sivun loppuun"],
+  "rows": ["näytä rivit", "rivit", "taulukko riveinä", "lue taulukko", "näytä taulukko riveinä"],
+  "showRow": ["näytä rivi …", "näytä …", "näytä minulle rivi …"],
+  "zoomInto": ["lähennä …", "zoomaa …", "suurenna …"],
+  "diagramAt": ["… kaavio", "… piirros", "… kuva"],
+  "placeTable": ["taulukkoa", "taulukkoon", "taulukko"],
+  "placeDiagram": ["kaaviota", "kaavioon", "kaavio", "piirrosta", "piirrokseen", "kuvaa", "kuvaan"],
+  "placeTop": ["yläosaa", "yläosaan", "yläreunaa", "yläreunaan", "yläosa"],
+  "placeLeft": ["vasenta puolta", "vasempaan puoleen", "vasenta reunaa", "vasempaan reunaan", "vasenta", "vasempaan"],
+  "placeMiddle": ["keskiosaa", "keskiosaan", "keskikohtaa", "keskikohtaan", "keskustaa", "keskelle"],
+  "placeRight": ["oikeaa puolta", "oikeaan puoleen", "oikeaa reunaa", "oikeaan reunaan", "oikeaa", "oikeaan"],
+  "placeBottom": ["alaosaa", "alaosaan", "alareunaa", "alareunaan", "alaosa"],
+  "placeTopLeft": ["vasenta yläkulmaa", "ylävasenta kulmaa", "ylävasempaan"],
+  "placeTopRight": ["oikeaa yläkulmaa", "yläoikeaa kulmaa", "yläoikeaan"],
+  "placeBottomLeft": ["vasenta alakulmaa", "alavasenta kulmaa", "alavasempaan"],
+  "placeBottomRight": ["oikeaa alakulmaa", "alaoikeaa kulmaa", "alaoikeaan"],
+  "positionTop": ["ylempi", "ylin", "ylhäällä oleva", "yläpuolinen"],
+  "positionBottom": ["alempi", "alin", "alhaalla oleva", "alapuolinen"],
+  "positionLeft": ["vasen", "vasemmanpuoleinen", "vasemmalla oleva"],
+  "positionRight": ["oikea", "oikeanpuoleinen", "oikealla oleva"],
+  "positionFirst": ["ensimmäinen", "eka"],
+  "positionSecond": ["toinen", "toka"],
+  "positionThird": ["kolmas"],
+  "positionLast": ["viimeinen", "vika"]
+ },
+ "groups": {
+  "stop": {
+   "phrases": [
+    "lopeta", "stop", "stoppi", "seis", "ole hiljaa", "olehan hiljaa", "olisitko hiljaa", "ole vaiti", "lopeta jo",
+    "lopeta puhuminen", "lopeta puhumasta", "lopeta lukeminen", "lopeta lukemasta", "lakkaa puhumasta",
+    "voit lopettaa", "voitko lopettaa", "voisitko lopettaa", "lopetatko"
+   ],
+   "joinedEndings": [],
+   "whole": [
+    "hiljaa", "hiljaa nyt", "hiljaa jo", "ole jo hiljaa", "shh", "hys", "riittää", "jo riittää", "se riittää",
+    "riittää jo", "tuo riittää", "nyt riittää", "riittää kiitos", "kiitos riittää", "älä puhu", "älä puhu enää",
+    "älä lue", "älä lue enää", "hiljene", "vaikene", "suu kiinni", "peruuta", "peru", "kumoa", "keskeytä", "pysäytä",
+    "anna olla", "antaa olla", "ei mitään", "ei se mitään", "unohda", "unohda koko juttu", "ei tarvitse",
+    "ei tarvitse jatkaa", "ei enää", "ei kiitos", "poikki"
+   ],
+   "questionOpenings": ["älä", "mitä tapahtuu jos sanon", "mitä jos sanon", "miten sanotaan"]
+  },
+  "interrupt": {
+   "phrases": ["lopeta", "stop", "stop stop", "stoppi", "seis"],
+   "whole": ["hiljaa", "ole hiljaa", "riittää", "se riittää", "jo riittää", "suu kiinni", "hys"]
+  },
+  "goodbye": {
+   "phrases": [
+    "näkemiin", "hei hei", "moi moi", "heippa heippa", "moikka moikka", "kuulemiin", "hyvästi", "nähdään",
+    "nähdään taas", "nähdään huomenna", "nähdään myöhemmin", "kuullaan", "kuullaan taas", "palaillaan",
+    "palataan myöhemmin", "jutellaan myöhemmin", "puhutaan myöhemmin", "siinä kaikki", "tässä kaikki",
+    "se oli siinä", "siinä oli kaikki", "se oli kaikki", "tämä oli tässä", "lopetetaan tähän", "lopetellaan tähän",
+    "päätä keskustelu", "päätetään keskustelu", "sulje keskustelu", "keskustelu päättyy", "hyvää päivänjatkoa",
+    "mukavaa päivänjatkoa", "hyvää illanjatkoa", "hyvää viikonloppua", "mun pitää mennä", "minun pitää mennä",
+    "minun täytyy mennä", "mun täytyy mennä", "mun pitää nyt mennä", "minun täytyy nyt mennä", "mun pitää lähteä",
+    "minun täytyy lähteä", "pitää tästä mennä", "täytyy tästä lähteä"
+   ],
+   "around": [
+    "kiitos", "kiitti", "kiitoksia", "paljon", "oikein", "ja", "no", "joo", "juu", "ok", "okei", "nyt", "sitten",
+    "niin", "hei", "moi", "avusta", "avustasi", "kaikesta", "tältä erää", "tällä kertaa", "tältä päivältä", "tänään",
+    "näkemiin", "hei hei", "moi moi", "moikka", "heippa", "kuulemiin", "nähdään", "siinä kaikki",
+    "hyvää päivänjatkoa", "hyvää yötä", "öitä", "hyvää illanjatkoa", "mukavaa päivänjatkoa"
+   ],
+   "thanks": [
+    "kiitos", "kiitti", "kiitoksia", "kiitos paljon", "paljon kiitoksia", "kiitti paljon", "kiitos avusta",
+    "iso kiitos"
+   ],
+   "ambiguous": [
+    "siinä kaikki", "tässä kaikki", "se oli siinä", "siinä oli kaikki", "se oli kaikki", "nähdään",
+    "mun pitää mennä", "minun pitää mennä", "minun täytyy mennä", "mun täytyy mennä", "mun pitää nyt mennä",
+    "minun täytyy nyt mennä", "mun pitää lähteä", "minun täytyy lähteä"
+   ],
+   "questionWords": [
+    "miten", "kuinka", "missä", "minne", "mihin", "mistä", "milloin", "koska", "mitä", "mikä", "minkä", "miksi",
+    "kuka", "kenen", "paljonko", "montako", "millä", "milloinka", "onko", "oliko", "että", "jos", "kun"
+   ],
+   "whole": [
+    "heippa", "moikka", "heido", "tsau", "adios", "hyvää yötä", "öitä", "hyvää illanjatkoa hei", "pitää mennä",
+    "täytyy mennä", "pitää lähteä", "täytyy lähteä", "lähden nyt", "ei muuta", "ei muuta kiitos",
+    "en tarvitse muuta", "olen lopettanut tältä erää"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "ota kuva", "ota valokuva", "ota foto", "ota otos", "ota kuva tästä", "ota kuva tuosta", "ota minusta kuva",
+    "ota musta kuva", "ota meistä kuva", "ota minulle kuva", "ota mulle kuva", "nappaa kuva", "nappaa valokuva",
+    "napsaise kuva", "napsauta kuva", "räpsäise kuva", "räpsää kuva", "räppää kuva", "otetaan kuva", "otatko kuvan",
+    "ottaisitko kuvan", "voitko ottaa kuvan", "voisitko ottaa kuvan", "voitko ottaa valokuvan",
+    "saisinko kuvan tästä", "valokuvaa tämä", "ota vaakakuva", "nappaa vaakakuva", "ota vaakasuuntainen kuva"
+   ],
+   "whole": ["valokuva", "kuva tästä", "kuva kiitos", "ottaa kuva", "ota yksi", "kuvaa tämä kuvaksi"],
+   "notBefore": ["näytöstä", "näytöltä", "ruudusta", "ruudulta"]
+  },
+  "photoLandscape": {
+   "phrases": [
+    "vaakakuva", "vaakakuvan", "vaakakuvana", "vaakasuunnassa", "vaakasuuntaisena", "vaakasuuntainen",
+    "vaaka asennossa", "vaakatasossa", "vaakana"
+   ]
+  },
+  "photoSave": {
+   "phrases": [
+    "tallenna", "tallenna se", "tallenna tämä", "tallenna kuva", "tallenna se kuva", "tallenna valokuva",
+    "säästä se", "säästä kuva", "laita talteen", "laita se talteen", "ota talteen", "ota se talteen",
+    "pistä talteen"
+   ],
+   "around": [
+    "ja", "sitten", "ja sitten", "vain", "pelkästään", "voitko", "voisitko", "laseilla", "mun laseilla",
+    "minun laseillani", "näillä laseilla", "laseista", "kameralla", "minulle", "mulle", "puhelimeen", "puhelimeeni",
+    "mun puhelimeen", "iphoneen", "kuviin", "kuviini", "valokuviin", "galleriaan", "myöhemmäksi", "tästä", "tuosta",
+    "siitä", "minusta", "meistä"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "uusi aihe", "uusi keskustelu", "vaihda aihetta", "vaihdetaan aihetta", "aloita alusta", "aloitetaan alusta",
+    "aloitetaan puhtaalta pöydältä", "tyhjennä keskustelu", "pyyhi keskustelu", "nollaa keskustelu",
+    "unohda tämä keskustelu", "unohda tuo keskustelu", "unohda tuo", "unohda äskeinen", "uusi juttu",
+    "puhutaan jostain muusta", "jutellaan muusta", "toinen aihe"
+   ],
+   "around": [
+    "ok", "okei", "no", "niin", "hei", "nyt", "sitten", "kiitos", "kiitti", "voitko", "voisitko", "haluan",
+    "haluaisin", "aloita", "aloitetaan", "otetaan", "joo", "ihan", "kokonaan", "jo", "voidaanko", "voisimmeko"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "lopeta kuvailu", "lopeta kuvaileminen", "lopeta kuvailemasta", "lakkaa kuvailemasta", "älä kuvaile",
+    "kuvailu seis", "lopeta selostus", "lopeta selostaminen", "lopeta selostamasta", "lakkaa selostamasta",
+    "älä selosta", "lopeta kertominen mitä näet", "älä kerro mitä näet", "selostus pois", "kuvailu pois"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "lopeta tarkkailu", "lopeta tarkkaileminen", "lopeta seuraaminen", "lopeta katsominen", "lopeta katseleminen",
+    "lakkaa katsomasta", "lakkaa tarkkailemasta", "sammuta kuvailu", "sammuta selostus", "sammuta tarkkailu",
+    "kytke tarkkailu pois", "tarkkailu pois"
+   ],
+   "whole": ["älä katso", "älä katso enää", "älä tarkkaile", "älä seuraa", "älä enää tarkkaile", "lopeta katselu"]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "aloita kuvailu", "käynnistä kuvailu", "ala kuvailla", "rupea kuvailemaan", "kuvaile mitä näet",
+    "kuvaile minulle mitä näet", "kuvaile kaikki mitä näet", "kuvaile ympäristöä", "kuvaile kun kävelen",
+    "jatka kuvailua", "kerro mitä näet koko ajan", "kerro mitä näet kun kävelen", "selosta mitä näet",
+    "selosta ympäristöä", "aloita selostus", "käynnistä selostus", "ala selostaa", "kuvailu päälle",
+    "selostus päälle", "aloita kuvailu uudestaan"
+   ],
+   "whole": ["kuvaile koko ajan", "kuvaile lisää koko ajan", "selosta", "jatka selostamista"]
+  },
+  "narrationStart": {
+   "phrases": [
+    "tarkkaile ympäristöä", "seuraa mitä näen", "pidä silmät auki", "aloita tarkkailu", "käynnistä tarkkailu",
+    "ala tarkkailla", "vahdi ympäristöä", "pidä ympäristöä silmällä", "seuraa ympäristöä", "tarkkailu päälle"
+   ],
+   "whole": ["tarkkaile", "aloita seuraaminen", "ala katsella", "jatka katsomista", "jatka tarkkailua", "katso koko ajan"]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "mitä näet", "mitä sinä näet", "mitä sä näet", "mitä näet tässä", "mitä näkyy", "mitä tässä näkyy",
+    "mitä tuolla näkyy", "näetkö tämän", "näetkö tuon", "näetkö tätä", "näetkö mitään", "näetkö jossain",
+    "katso tätä", "katso tuota", "katso tänne", "katso tämä", "kato tätä", "kato tota", "vilkaise tätä",
+    "vilkaise tuota", "tsekkaa tämä", "mitä katson", "mitä minä katson", "mitä mä katson", "mikä tämä on",
+    "mikä tää on", "mikä tuo on", "mikä toi on", "mitä tämä on", "mitä tää on", "mitä tuo on", "mitä nämä ovat",
+    "mikä nää on", "mitä nuo ovat", "mitä tässä on", "mitä tuossa on", "mitä tuolla on", "kerro mikä tämä on",
+    "näytä minulle mitä näet", "mitä pidän kädessäni", "mitä minulla on kädessä", "mitä mulla on kädessä",
+    "mitä on edessäni", "mitä edessäni on", "mitä mun edessä on", "edessäni oleva", "mitä ympärilläni on",
+    "mitä on ympärilläni", "mitä mun ympärillä on", "vasemmalla puolellani", "oikealla puolellani",
+    "mitä takanani on", "kuvaile tämä", "kuvaile tuo", "kuvaile tää", "kuvaile toi", "kuvaile mitä", "kuvaile huone",
+    "kuvaile minulle tämä", "lue tämä", "lue tää", "lue tuo", "lue toi", "lue nämä", "lue tämä minulle",
+    "lue tää mulle", "voitko lukea tämän", "voisitko lukea tämän", "lue kyltti", "lue tuo kyltti", "lue ruokalista",
+    "lue etiketti", "lue teksti", "lue lappu", "mitä tässä lukee", "mitä tuossa lukee", "mitä siinä lukee",
+    "mitä tuolla lukee", "mitä kyltissä lukee", "mitä etiketissä lukee", "mitä paketissa lukee",
+    "mitä tässä sanotaan", "mitä tähän on kirjoitettu", "mitä siihen on kirjoitettu", "tunnista tämä",
+    "tunnista tuo", "tunnistatko tämän", "millainen tämä on", "minkä merkkinen", "mitä merkkiä tämä on",
+    "mikä merkki tämä on", "mikä malli tämä on", "mikä kasvi", "mikä tämä kasvi on", "mikä kukka",
+    "mikä puu tämä on", "mikä lintu", "mikä eläin", "mikä ötökkä", "mikä hyönteinen", "mikä sieni tämä on",
+    "mikä maalaus", "mikä taideteos", "kuka on maalannut", "kuka maalasi", "kuka on tehnyt tämän",
+    "kuka tämän on valmistanut", "missä olen", "missä minä olen", "missä mä olen", "missä ollaan", "mikä rakennus",
+    "mikä katu tämä on", "millä kadulla olen", "mikä kauppa tämä on", "mihin suuntaan", "kumpaan suuntaan",
+    "kuinka kaukana", "miten pääsen", "missä on ovi", "missä ovi on", "missä on uloskäynti", "missä on sisäänkäynti",
+    "missä on portaat", "mikä ruoka tämä on", "mikä annos tämä on", "paljonko kaloreita tässä",
+    "montako kaloria tässä", "mitä ainesosia", "mitä tässä on sisällä", "mitä tämä sisältää", "paljonko tämä maksaa",
+    "mitä tämä maksaa", "kuinka paljon tämä maksaa", "mikä on tämän hinta", "lue hinta", "skannaa tämä",
+    "skannaa tuo", "skannaa koodi", "skannaa viivakoodi", "skannaa qr koodi", "lue qr koodi", "lue viivakoodi",
+    "käännä tämä", "käännä tää", "käännä tuo", "käännä kyltti", "käännä ruokalista", "voitko kääntää tämän",
+    "mitä kieltä tämä on", "millä kielellä tämä on", "mikä väri", "minkä värinen", "minkä värisiä", "minkä väriset",
+    "mikä tämän väri on", "mikä seteli", "minkä arvoinen seteli", "mikä kolikko"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "tämä tässä", "tää tässä", "tuo tuolla", "toi tuolla", "tuo tuossa", "toi tossa", "tässä näin", "tuolla noin",
+    "tuossa noin", "tässä kädessäni", "tässä mun kädessä", "tätä tässä", "tuota tuolla", "juuri tässä", "just tässä",
+    "tuolla päin", "tämä juttu tässä", "entä tämä tässä"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "mikä tämä", "mikä tää", "mikä tuo", "mikä toi", "mikäs tämä", "mikäs tuo", "kuvaile", "skannaa", "mitä tässä",
+    "mitä tuossa", "mitä siellä"
+   ],
+   "whole": [
+    "tämä", "tää", "tuo", "toi", "nämä", "lue", "lue nyt", "katso", "kato", "katsos", "vilkaise", "näetkö",
+    "näetkö sen", "missä olen nyt", "entä tämä", "entä tuo", "no tämä", "käännä", "tunnista", "mitäs tässä"
+   ],
+   "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "tekstitys päälle", "tekstitykset päälle", "laita tekstitys päälle", "laita tekstitykset päälle",
+    "pistä tekstitys päälle", "pane tekstitys päälle", "kytke tekstitys päälle", "aloita tekstitys",
+    "käynnistä tekstitys", "näytä tekstitys", "näytä tekstitykset", "avaa tekstitys", "livetekstitys päälle",
+    "laita livetekstitys päälle", "aloita livetekstitys", "käynnistä livetekstitys", "näytä livetekstitys",
+    "päälle tekstitys", "haluan tekstityksen", "tekstitys käyntiin"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "tekstitys pois", "tekstitys pois päältä", "tekstitykset pois", "laita tekstitys pois",
+    "laita tekstitykset pois", "kytke tekstitys pois", "sammuta tekstitys", "sammuta tekstitykset",
+    "lopeta tekstitys", "piilota tekstitys", "piilota tekstitykset", "ota tekstitys pois", "sulje tekstitys",
+    "sammuta livetekstitys", "lopeta livetekstitys", "livetekstitys pois", "ei enää tekstitystä", "tekstitys seis"
+   ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "aloita livevihjeet", "livevihjeet päälle", "laita livevihjeet päälle", "käynnistä livevihjeet",
+    "kytke livevihjeet päälle", "vihjeet päälle", "laita vihjeet päälle", "aloita vihjeet", "käynnistä vihjeet",
+    "kytke vihjeet päälle", "anna vihjeitä tässä palaverissa", "anna vihjeitä tässä kokouksessa",
+    "vihjaa minulle tässä palaverissa", "vihjaa mulle tässä kokouksessa", "ala antaa vihjeitä",
+    "rupea antamaan vihjeitä", "aloita vihjaaminen"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "lopeta vihjeet", "lopeta livevihjeet", "vihjeet pois", "livevihjeet pois", "vihjeet pois päältä",
+    "laita vihjeet pois", "laita livevihjeet pois", "sammuta vihjeet", "sammuta livevihjeet", "kytke vihjeet pois",
+    "kytke livevihjeet pois", "lopeta vihjaaminen", "lopeta vihjeiden antaminen", "ei enää vihjeitä",
+    "älä anna enää vihjeitä"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "näytä vihje", "näytä vihjeet", "näytä vihje uudestaan", "näytä vihje uudelleen", "näytä vihjeet uudestaan",
+    "näytä vihjeet uudelleen", "näytä viimeisin vihje", "näytä edellinen vihje", "näytä minulle vihje",
+    "näytä mulle vihjeet", "tuo vihje takaisin", "tuo vihjeet takaisin"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "kuuntele sanaa …", "tarkkaile sanaa …", "seuraa sanaa …", "vihjaa sanasta …", "vihjaa minulle sanasta …",
+    "anna vihje sanasta …", "anna vihjeitä sanasta …", "anna vihjeitä aiheesta …", "vihjaa aiheesta …",
+    "lisää avainsana …", "lisää vihjesana …"
+   ]
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "opasta minua", "opasta mua", "opasta minua tässä", "opasta mua tässä", "opasta minut tämän läpi",
+    "opasta mut tämän läpi", "opasta minua tämän työn läpi", "opasta mua tämän työn läpi",
+    "opasta minua vaihe vaiheelta", "opasta mua vaihe vaiheelta", "opasta minua toimenpiteen läpi",
+    "ohjaa minut tämän läpi", "neuvo minua vaihe vaiheelta", "aloita ääniopastus", "käynnistä ääniopastus",
+    "ääniopastus päälle", "laita ääniopastus päälle"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "lopeta ääniopastus", "ääniopastus pois", "sammuta ääniopastus", "laita ääniopastus pois", "lopeta opastus",
+    "lopeta opastaminen", "lopeta minun opastaminen", "lopeta mun opastaminen", "lakkaa opastamasta",
+    "älä opasta enää", "älä opasta minua", "ääniopastus seis"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "jatka kysymättä", "etene kysymättä", "jatka vain kysymättä", "jatka eteenpäin kysymättä",
+    "siirry seuraavaan kysymättä", "mene eteenpäin kysymättä", "älä kysy joka kerta vaan jatka", "jatka äläkä kysy",
+    "etene äläkä kysele", "älä kysy joka kerta", "älä kysele joka välissä"
+   ]
+  },
+  "liveStart": {
+   "phrases": [
+    "aloita livekeskustelu", "aloita live keskustelu", "käynnistä livekeskustelu", "avaa livekeskustelu",
+    "aloita liveistunto", "käynnistä liveistunto", "aloita live istunto", "aloita livechatti", "aloita livetila",
+    "käynnistä livetila", "livekeskustelu päälle"
+   ]
+  },
+  "liveStartMode": {"phrases": ["aloita …", "käynnistä …", "aloita tila …", "käynnistä tila …", "laita … päälle", "kytke … päälle"]},
+  "stepNext": {
+   "phrases": [
+    "seuraava", "seuraava vaihe", "seuraavaan", "seuraavaan vaiheeseen", "seuraava kohta", "jatka", "jatketaan",
+    "eteenpäin", "mennään eteenpäin", "siirry seuraavaan"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "toista", "toista vaihe", "toista se", "toista kohta", "sano uudestaan", "sano uudelleen", "sano se uudestaan",
+    "uudestaan", "uudelleen", "vielä kerran", "lue uudestaan", "lue vaihe uudestaan", "mitä se oli"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "mitä se oli", "mitä tuo oli", "mitä sanoit", "mitä sä sanoit", "mikä se oli", "mitä teit", "mitä sä teit",
+    "mitä tapahtui", "sano se", "sano uudestaan", "sano se uudestaan", "toista se", "toista"
+   ]
+  }
+ },
+ "approval": {
+  "yes": [
+   "kyllä", "joo", "juu", "jep", "hyväksyn", "hyväksy", "vahvistan", "vahvista", "salli", "sallin", "tee se",
+   "anna mennä", "selvä", "jatka"
+  ],
+  "no": [
+   "ei", "en", "älä", "en hyväksy", "hylkää", "peruuta", "kumoa", "lopeta", "stop", "en salli", "älä salli",
+   "älä tee sitä", "ei kiitos", "en halua"
+  ],
+  "always": ["aina", "salli aina", "sallin aina", "hyväksy aina", "hyväksyn aina", "aina kyllä", "kyllä aina"],
+  "afterYes": ["älä kysy enää", "älä kysy uudestaan", "älä kysy jatkossa", "älä enää kysy"],
+  "wholeHome": ["koko kodissa", "koko kotiin", "koko talossa", "koko asunnossa", "koko koti", "koko talo", "koko taloudessa"],
+  "around": ["kiitos", "kiitti", "ole hyvä", "se", "sen", "vain"]
+ },
+ "liveModes": {
+  "standard": ["vakio", "vakiotila", "perustila"],
+  "museum": ["museo-opas", "museoopas"],
+  "accessibility": ["näkövammaisten avustaja"],
+  "reading": ["lukuavustaja"],
+  "translator": ["livekääntäjä", "live kääntäjä"],
+  "interpreter": ["tulkki", "tulkkaus"],
+  "tutor": ["kieltenopettaja", "kielenopettaja"],
+  "golf": ["golfcaddie", "golf caddie", "caddie"],
+  "observation": ["havainnointi", "havainnointitila"],
+  "audioDescription": ["kuvailutulkkaus"],
+  "findSomething": ["etsintä", "tavaroiden etsintä", "etsi jokin"],
+  "silent": ["hiljainen tila", "äänetön tila", "hiljainen"]
+ },
+ "modes": {
+  "mode-museum-guide": ["museotila", "museo-opas"],
+  "mode-reading-assistant": ["lukutila", "lukuavustaja"],
+  "mode-accessibility": ["esteettömyystila", "näkövammaisten avustaja"],
+  "mode-travel-guide": ["matkailutila", "matkaopas"],
+  "mode-shopping-assistant": ["ostostila", "ostosavustaja"],
+  "mode-nature-guide": ["luontotila", "luonto-opas"],
+  "mode-meeting-assistant": ["kokoustila", "kokousavustaja"],
+  "mode-language-tutor": ["kielitila", "kieltenopettaja"],
+  "mode-cooking-assistant": ["kokkaustila", "keittiöavustaja"],
+  "mode-wine-sommelier": ["viinitila", "sommelier tila"],
+  "mode-clinical-assistant": ["kliininen tila", "kliininen avustaja"],
+  "mode-nutrition-analyzer": ["ravintotila", "ravintoanalyysi"],
+  "mode-fitness-coach": ["kuntoilutila", "kuntovalmentaja"],
+  "mode-golf-caddy": ["golftila", "golf tila"],
+  "mode-feynman": ["tutkimustila", "feynman tila"]
+ },
+ "notes": [
+  {
+   "group": "all",
+   "note": "Written by a machine on 2027-01-01, from the English sheet. No native speaker has read it."
+  },
+  {
+   "group": "all",
+   "phrase": "mä, sä, tää, toi",
+   "note": "Standard Finnish with the common spoken forms (mä, sä, tää, toi, kato, mee) where a recogniser is likely to write them. The user is addressed in the singular; no plural or formal imperatives."
+  },
+  {"group": "all", "note": "Regional and slang forms (mie, sie, tsiigaa) are left out."},
+  {
+   "group": "stop",
+   "phrase": "hiljaa, riittää, peruuta, anna olla",
+   "note": "Only as everything said: each also sits in ordinary sentences ('puhu hiljaa', 'peruuta aika', 'anna olla auki')."
+  },
+  {
+   "group": "stop",
+   "phrase": "questionOpenings: älä",
+   "note": "'Älä' in front turns a stop into its opposite ('älä lopeta')."
+  },
+  {"group": "stop", "phrase": "turpa kiinni", "note": "LEFT OUT as abuse."},
+  {
+   "group": "goodbye",
+   "phrase": "hei, moi, terve",
+   "note": "LEFT OUT bare: each is also a greeting. 'Heippa' and 'moikka' count only as everything said."
+  },
+  {"group": "goodbye", "phrase": "valmis", "note": "LEFT OUT. Said after a step of a recipe or a procedure."},
+  {
+   "group": "goodbye",
+   "phrase": "lopeta keskustelu",
+   "note": "LEFT OUT: 'lopeta' is a stop word and would open it. 'Päätä keskustelu' is listed instead."
+  },
+  {"group": "photo", "phrase": "kuvaa tämä", "note": "LEFT OUT. 'Kuvaa' also means film and describe."},
+  {"group": "photo", "phrase": "notBefore", "note": "'Ota kuva näytöstä' asks for a screenshot."},
+  {
+   "group": "photoLandscape",
+   "phrase": "maisemakuva",
+   "note": "LEFT OUT. 'Maisemakuva' is a picture of scenery, not a landscape-shaped one."
+  },
+  {
+   "group": "cameraShort",
+   "phrase": "kuva",
+   "note": "'Kuva' bare is the lens's 'show the picture', so it does not take a photo."
+  },
+  {
+   "group": "cameraQuestion",
+   "phrase": "lue minulle",
+   "note": "LEFT OUT bare: 'lue minulle' asks for messages or news."
+  },
+  {
+   "group": "hintsAbout",
+   "phrase": "… sanaa",
+   "note": "The word is named after 'sana' or 'aiheesta', so it stays in the form captions will hear it in most often, the basic one. Finnish inflection means other cases of the word are not caught."
+  },
+  {
+   "group": "lens.zoomInto",
+   "phrase": "taulukkoa / taulukkoon",
+   "note": "Finnish inflects the place after the verb (lähennä taulukkoa, zoomaa taulukkoon), so the place words are listed in the partitive and illative."
+  }
+ ],
+ "uncertain": [
+  {
+   "group": "stop",
+   "phrase": "seis",
+   "why": "Natural as a shout to a person or a machine; may be heard as part of 'seis' idioms."
+  },
+  {
+   "group": "interrupt",
+   "phrase": "lopeta",
+   "why": "Looked for anywhere while the assistant talks, so a Finnish answer that says 'lopeta' may cut itself off if echo cancelling fails."
+  },
+  {"group": "stop", "phrase": "ei kiitos", "why": "Also a plain answer to an offer."},
+  {"group": "goodbye", "phrase": "kuullaan", "why": "Casual parting; also 'let's hear it'."},
+  {"group": "goodbye", "phrase": "se oli siinä", "why": "Can close a plain remark."},
+  {"group": "goodbye", "phrase": "nähdään", "why": "Also 'we'll see' and 'is seen'."},
+  {"group": "photo", "phrase": "räpsää kuva", "why": "Colloquial; the recogniser may write 'räpsi'."},
+  {"group": "photoLandscape", "phrase": "vaakana", "why": "Understood but clipped."},
+  {
+   "group": "narrationStartNarrating",
+   "phrase": "selosta mitä näet",
+   "why": "'Selostaa' is a sports commentator's verb; 'kuvaile' is likelier."
+  },
+  {"group": "narrationStart", "phrase": "pidä silmät auki", "why": "May be said to a person."},
+  {
+   "group": "cameraQuestion",
+   "phrase": "miten pääsen",
+   "why": "Also asks for directions with nothing in view, as 'how do i get' does."
+  },
+  {
+   "group": "hintsStart",
+   "phrase": "livevihjeet päälle",
+   "why": "The app's own name; people may say only 'vihjeet' or 'vinkit'."
+  },
+  {
+   "group": "talkThroughStart",
+   "phrase": "aloita ääniopastus",
+   "why": "The app's own name for talk-through; may sound like a museum audio guide."
+  },
+  {"group": "lens.diagramAt", "phrase": "toka kaavio", "why": "Colloquial ordinal."},
+  {"group": "lens.exit", "phrase": "keskeytä", "why": "Closer to 'interrupt' than 'exit'."},
+  {
+   "group": "liveModes",
+   "phrase": "etsintä",
+   "why": "The name of 'find something' is a guess; check it against the app's own."
+  },
+  {"group": "approval.yes", "phrase": "selvä", "why": "More 'got it' than 'yes'."},
+  {"group": "modes", "phrase": "feynman tila", "why": "The mode's Finnish name is a guess."}
+ ]
+}

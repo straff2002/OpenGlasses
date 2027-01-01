@@ -71,6 +71,19 @@ final class LensPhraseTests: XCTestCase {
         neither: ["amplia a fiação", "na próxima vez que a gente se encontrar", "para a casa",
                   "me mostra o diagrama elétrico da unidade externa", "o que tem no menu hoje"])
 
+    private static let speechPtPT = LensSpeech(
+        language: "pt-PT",
+        page: ["amplia, por favor": .zoomIn, "amplia a tabela": .zoomIntoTable,
+               "canto superior esquerdo": .corner(.topLeft), "em baixo à direita": .corner(.bottomRight),
+               "o segundo diagrama": .diagram(.second), "página seguinte": .nextPage,
+               "mostra a linha E7": .showRow("e7")],
+        task: ["concluído": .complete, "salta este passo": .skip, "voltar": .back],
+        answer: ["seguinte": .next, "fecha isso": .close],
+        cards: ["lembra-me mais tarde": .later, "lê a mensagem": .readIt],
+        prompter: ["mais depressa": .faster, "fecha o teleponto": .stop],
+        reopen: "mostra isso outra vez", menu: "abre o menu",
+        neither: ["da próxima vez que nos virmos", "salta à vista", "o que há no menu de hoje"])
+
     private static let speechFr = LensSpeech(
         language: "fr-CA",
         page: ["Ok, agrandis": .zoomIn, "zoome sur le tableau": .zoomIntoTable,
@@ -166,6 +179,167 @@ final class LensPhraseTests: XCTestCase {
         reopen: "whakaaturia anō", menu: "whakaaturia te tahua",
         neither: ["whakanuia ngā waea", "āhea tāua ka tūtaki anō", "hoki ki te tari",
                   "whakaaturia mai te hoahoa waea o te waeine o waho", "he aha kei te rārangi kai i tēnei rā"])
+    private static let speechSv = LensSpeech(
+        language: "sv-SE",
+        page: ["zooma in": .zoomIn,
+               "zooma in på tabellen": .zoomIntoTable,
+               "zooma in på övre vänstra hörnet": .zoomInto(.topLeft),
+               "det andra diagrammet": .diagram(.second),
+               "det nedre diagrammet": .diagram(.bottom),
+               "nästa sida": .nextPage,
+               "visa rad e7": .showRow("e7")],
+        task: ["klart": .complete,
+               "hoppa över": .skip,
+               "gå tillbaka": .back],
+        answer: ["nästa": .next,
+                 "stäng": .close],
+        cards: ["inte nu": .later,
+                "läs meddelandet": .readIt],
+        prompter: ["snabbare": .faster,
+                   "börja om": .restart,
+                   "stoppa telepromptern": .stop],
+        reopen: "visa svaret igen", menu: "öppna menyn",
+        neither: ["nästa vecka åker vi till stockholm", "jag måste stänga fönstret i köket",
+                  "det var klart väder igår", "till höger om kyrkan ligger ett kafé", "vi tar det senare i veckan"])
+
+    private static let speechDa = LensSpeech(
+        language: "da-DK",
+        page: ["zoom ind": .zoomIn,
+               "zoom ind på tabellen": .zoomIntoTable,
+               "zoom ind på øverste venstre hjørne": .zoomInto(.topLeft),
+               "det andet diagram": .diagram(.second),
+               "det nederste diagram": .diagram(.bottom),
+               "næste side": .nextPage,
+               "vis række E7": .showRow("e7")],
+        task: ["færdig": .complete,
+               "spring over": .skip,
+               "tilbage": .back],
+        answer: ["næste side": .next,
+                 "luk": .close],
+        cards: ["senere": .later,
+                "læs den": .readIt],
+        prompter: ["hurtigere": .faster,
+                   "forfra": .restart,
+                   "stop teleprompteren": .stop],
+        reopen: "vis det igen", menu: "åbn menuen",
+        neither: ["jeg er færdig med arbejdet klokken fem", "husk at lukke vinduet i aften",
+                  "den næste bus kører om ti minutter", "drej til venstre ved kirken og så ligeud",
+                  "vi kan tage den diskussion senere på ugen"])
+
+    private static let speechNb = LensSpeech(
+        language: "nb-NO",
+        page: ["zoom inn": .zoomIn,
+               "zoom inn på tabellen": .zoomIntoTable,
+               "zoom inn på øverste venstre hjørne": .zoomInto(.topLeft),
+               "det andre diagrammet": .diagram(.second),
+               "den nederste tegningen": .diagram(.bottom),
+               "neste side": .nextPage,
+               "vis rad e7": .showRow("e7")],
+        task: ["ferdig": .complete,
+               "hopp over": .skip,
+               "tilbake": .back],
+        answer: ["neste side": .next,
+                 "lukk": .close],
+        cards: ["senere": .later,
+                "les meldingen": .readIt],
+        prompter: ["raskere": .faster,
+                   "start på nytt": .restart,
+                   "stopp teleprompteren": .stop],
+        reopen: "vis det igjen", menu: "åpne menyen",
+        neither: ["neste møte er klokka tre", "lukk døren etter deg når du går", "jeg kommer tilbake senere i kveld",
+                  "kan du vise meg veien til venstre bygning", "vi kan hoppe over til naboen"])
+
+    private static let speechFi = LensSpeech(
+        language: "fi-FI",
+        page: ["lähennä": .zoomIn,
+               "lähennä taulukkoa": .zoomIntoTable,
+               "zoomaa vasempaan yläkulmaan": .zoomInto(.topLeft),
+               "toinen kaavio": .diagram(.second),
+               "alempi kaavio": .diagram(.bottom),
+               "seuraava sivu": .nextPage,
+               "näytä rivi e7": .showRow("e7")],
+        task: ["valmis": .complete,
+               "ohita tämä vaihe": .skip,
+               "edellinen vaihe": .back],
+        answer: ["seuraava sivu": .next,
+                 "sulje": .close],
+        cards: ["myöhemmin": .later,
+                "lue viesti": .readIt],
+        prompter: ["nopeammin": .faster,
+                   "aloita alusta": .restart,
+                   "sulje teleprompteri": .stop],
+        reopen: "näytä vastaus uudelleen", menu: "avaa valikko",
+        neither: ["milloin seuraava juna lähtee", "olen jo valmis lähtemään huomenna", "voitko sulkea ikkunan",
+                  "ravintolan valikko oli todella pitkä", "luin sen kirjan loppuun eilen illalla"])
+
+    private static let speechTh = LensSpeech(
+        language: "th-TH",
+        page: ["ซูมเข้าหน่อย": .zoomIn,
+               "ซูมที่ตาราง": .zoomIntoTable,
+               "ซูมไปที่มุมซ้ายบน": .zoomInto(.topLeft),
+               "แผนภาพที่สอง": .diagram(.second),
+               "รูปด้านล่าง": .diagram(.bottom),
+               "หน้าถัดไป": .nextPage,
+               "แสดงแถว e7": .showRow("e7")],
+        task: ["เสร็จแล้วครับ": .complete,
+               "ข้ามขั้นตอนนี้": .skip,
+               "ย้อนกลับ": .back],
+        answer: ["หน้าต่อไป": .next,
+                 "ปิดเลย": .close],
+        cards: ["ไว้ทีหลัง": .later,
+                "อ่านข้อความให้ฟัง": .readIt],
+        prompter: ["เร็วขึ้นหน่อย": .faster,
+                   "เริ่มจากต้น": .restart,
+                   "หยุดเครื่องบอกบท": .stop],
+        reopen: "ขอดูอีกที", menu: "เปิดเมนู",
+        neither: ["บ้านหลังต่อไปอยู่ซอยไหน", "ร้านนี้ปิดกี่โมง", "ลูกทำการบ้านเสร็จแล้วหรือยัง",
+                  "เลี้ยวซ้ายตรงแยกข้างหน้า", "เดี๋ยวฉันกลับบ้านก่อนนะ"])
+
+    private static let speechId = LensSpeech(
+        language: "id-ID",
+        page: ["perbesar": .zoomIn,
+               "perbesar tabel": .zoomIntoTable,
+               "perbesar kiri atas": .zoomInto(.topLeft),
+               "diagram kedua": .diagram(.second),
+               "diagram yang di bawah": .diagram(.bottom),
+               "halaman berikutnya": .nextPage,
+               "tampilkan baris e7": .showRow("e7")],
+        task: ["selesai": .complete,
+               "lewati langkah ini": .skip,
+               "langkah sebelumnya": .back],
+        answer: ["berikutnya": .next,
+                 "tutup": .close],
+        cards: ["nanti saja": .later,
+                "bacakan pesannya": .readIt],
+        prompter: ["lebih cepat": .faster,
+                   "mulai dari awal": .restart,
+                   "hentikan teleprompter": .stop],
+        reopen: "tampilkan jawabannya lagi", menu: "buka menu",
+        neither: ["tutup toko itu jam berapa", "aku mau belok kiri di depan", "sudah selesai belum pekerjaan rumahmu",
+                  "bagaimana cara memperbesar foto di ponsel", "nanti malam kita makan di mana"])
+
+    private static let speechMs = LensSpeech(
+        language: "ms-MY",
+        page: ["zum masuk": .zoomIn,
+               "zum ke jadual": .zoomIntoTable,
+               "zum ke penjuru atas kiri": .zoomInto(.topLeft),
+               "rajah kedua": .diagram(.second),
+               "rajah di bawah": .diagram(.bottom),
+               "halaman seterusnya": .nextPage,
+               "tunjukkan baris E7": .showRow("e7")],
+        task: ["dah siap": .complete,
+               "langkau langkah ini": .skip,
+               "langkah sebelumnya": .back],
+        answer: ["seterusnya": .next,
+                 "tutup": .close],
+        cards: ["nanti": .later,
+                "baca mesej": .readIt],
+        prompter: ["laju sikit": .faster,
+                   "mula semula": .restart,
+                   "berhenti": .stop],
+        reopen: "tunjukkan semula", menu: "buka menu",
+        neither: ["lepas ni saya nak balik rumah", "tolong tutup pintu bilik", "kedai itu di sebelah kiri jalan",
+                  "halaman rumah saya perlu disapu", "harga minyak naik lagi minggu ini"])
 
     private static let speechRu = LensSpeech(
         language: "ru-RU",
@@ -311,7 +485,8 @@ final class LensPhraseTests: XCTestCase {
                   "俾我睇室外機嘅接線圖喺說明書邊一頁", "今日餐牌有咩食"])
 
     private static let speech = [
-        speechNl, speechEs, speechPt, speechFr, speechIt, speechHu, speechDe, speechPl, speechCs, speechMi,
+        speechNl, speechEs, speechPt, speechPtPT, speechFr, speechIt, speechHu, speechDe, speechPl, speechCs, speechMi,
+        speechSv, speechDa, speechNb, speechFi, speechTh, speechId, speechMs,
         speechRu, speechUk, speechAr, speechUr, speechHi, speechHe, speechKo, speechJa, speechZhCn, speechZhTw, speechYue,
     ]
 
@@ -320,7 +495,7 @@ final class LensPhraseTests: XCTestCase {
         XCTAssertEqual(Set(Self.speech.map {
             CommandPhrases.writesCantonese($0.language) ? CommandPhrases.cantoneseRow : CommandPhrases.languageCode($0.language)
         }), Set(languages))
-        XCTAssertEqual(languages.count, 20)
+        XCTAssertEqual(languages.count, 27)
     }
 
     func testTheLensInEachLanguage() {

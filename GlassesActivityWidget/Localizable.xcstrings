@@ -15,6 +15,12 @@
             "value" : ", baterie %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", batteri %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", batería %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", akku %@"
           }
         },
         "fr" : {
@@ -63,6 +75,12 @@
             "value" : ", akkumulátor: %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", baterai %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -87,6 +105,18 @@
             "value" : ", pūhiko %@"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", bateri %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", batteri %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -105,10 +135,28 @@
             "value" : ", bateria %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", bateria %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : ", батарея %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", batteri %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", แบตเตอรี่ %@"
           }
         },
         "uk" : {
@@ -151,6 +199,12 @@
             "value" : ", nabíjí se"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", oplader"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", cargando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", latautuu"
           }
         },
         "fr" : {
@@ -199,6 +259,12 @@
             "value" : ", töltődik"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", mengisi daya"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -223,6 +289,18 @@
             "value" : ", e whakahiko ana"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", mengecas"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", lader"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -241,10 +319,28 @@
             "value" : ", carregando"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", a carregar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : ", заряжается"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", laddar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", กำลังชาร์จ"
           }
         },
         "uk" : {
@@ -294,6 +390,12 @@
             "value" : "Rychlý přepínač naslouchání a připojení a baterie vašich brýlí, když je používáte."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En hurtig Lyt-knap samt brillernes forbindelse og batteri, når du bruger dem."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -310,6 +412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un interruptor rápido de Escuchar, y la conexión y la batería de tus lentes cuando los usas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nopea Kuuntele-kytkin sekä silmälasien yhteys ja akku, kun käytät niitä."
           }
         },
         "fr" : {
@@ -342,6 +450,12 @@
             "value" : "Gyors Hallgatás kapcsoló, valamint a szemüveg kapcsolata és akkumulátora, ha használja."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakelar Dengarkan cepat, serta koneksi dan baterai kacamata Anda saat Anda memakainya."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -366,6 +480,18 @@
             "value" : "He kaiwhakawhiti tere mō Whakarongo, me te hononga me te pūhiko o ō mōhiti ina whakamahia e koe."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togol Dengar yang pantas, serta sambungan dan bateri cermin mata anda apabila anda menggunakannya."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En rask bryter for lytting, og tilkoblingen og batteriet til brillene når du bruker dem."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -384,10 +510,28 @@
             "value" : "Um botão rápido de Ouvir, além da conexão e da bateria dos seus óculos quando você os usa."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um botão rápido Ouvir, e a ligação e a bateria dos seus óculos quando os usa."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Быстрый переключатель «Слушать», а также подключение и заряд ваших очков, когда вы ими пользуетесь."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett snabbreglage för Lyssna, och glasögonens anslutning och batteri när du använder dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สวิตช์ฟังแบบเร็ว พร้อมการเชื่อมต่อและแบตเตอรี่ของแว่นตาเมื่อคุณใช้แว่น"
           }
         },
         "uk" : {
@@ -430,6 +574,12 @@
             "value" : "Rychlý přepínač naslouchání."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En hurtig Lyt-knap."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -446,6 +596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un interruptor rápido de Escuchar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nopea Kuuntele-kytkin."
           }
         },
         "fr" : {
@@ -478,6 +634,12 @@
             "value" : "Gyors kapcsoló a hallgatáshoz."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakelar Dengarkan cepat."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -502,6 +664,18 @@
             "value" : "He kaiwhakawhiti whakarongo tere."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togol Dengar yang pantas."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En rask bryter for lytting."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -520,10 +694,28 @@
             "value" : "Um botão rápido de Ouvir."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um botão rápido Ouvir."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Быстрый переключатель прослушивания."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett snabbreglage för Lyssna."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สวิตช์ฟังแบบเร็ว"
           }
         },
         "uk" : {
@@ -566,6 +758,12 @@
             "value" : "Zeptat se"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spørg"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -582,6 +780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preguntar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kysy"
           }
         },
         "fr" : {
@@ -614,6 +818,12 @@
             "value" : "Kérdezz"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanya"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -638,6 +848,18 @@
             "value" : "Pātai"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanya"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spør"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -656,10 +878,28 @@
             "value" : "Perguntar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спросить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fråga"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถาม"
           }
         },
         "uk" : {
@@ -704,6 +944,12 @@
             "value" : "Zeptat se aplikace Avenkin"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spørg Avenkin"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -720,6 +966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preguntar a Avenkin"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kysy Avenkinilta"
           }
         },
         "fr" : {
@@ -752,6 +1004,12 @@
             "value" : "Kérdezze meg a Avenkin-t"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanya Avenkin"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -776,6 +1034,18 @@
             "value" : "Pātai ki a Avenkin"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanya Avenkin"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spør Avenkin"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -794,10 +1064,28 @@
             "value" : "Pergunte a Avenkin"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar ao Avenkin"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спросить Avenkin"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fråga Avenkin"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถาม Avenkin"
           }
         },
         "uk" : {
@@ -841,6 +1129,12 @@
             "value" : "Spím"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dvale"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -857,6 +1151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dormido"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepotilassa"
           }
         },
         "fr" : {
@@ -889,6 +1189,12 @@
             "value" : "Alszik"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tertidur"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -913,6 +1219,18 @@
             "value" : "E moe ana"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidur"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dvale"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -931,10 +1249,28 @@
             "value" : "Dormindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em repouso"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спит"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sover"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พักการทำงานอยู่"
           }
         },
         "uk" : {
@@ -977,6 +1313,12 @@
             "value" : "Avenkin"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -990,6 +1332,12 @@
           }
         },
         "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -1025,6 +1373,12 @@
             "value" : "Avenkin"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1403,18 @@
             "value" : "Avenkin"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1067,7 +1433,25 @@
             "value" : "Avenkin"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "th" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -1113,6 +1497,12 @@
             "value" : "Avenkin poslouchá"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin lytter"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1129,6 +1519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escucha de Avenkin"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin kuuntelee"
           }
         },
         "fr" : {
@@ -1161,6 +1557,12 @@
             "value" : "Avenkin hallgat"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1587,18 @@
             "value" : "E whakarongo ana a Avenkin"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin lytter"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,10 +1617,28 @@
             "value" : "Escuta do Avenkin"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin a ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin: прослушивание"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin lyssnar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin กำลังฟัง"
           }
         },
         "uk" : {
@@ -1249,6 +1681,12 @@
             "value" : "Připojit"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilslut"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yhdistä"
           }
         },
         "fr" : {
@@ -1297,6 +1741,12 @@
             "value" : "Csatlakozás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubungkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1321,6 +1771,18 @@
             "value" : "Hono"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sambung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koble til"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1339,10 +1801,28 @@
             "value" : "Conectar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anslut"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เชื่อมต่อ"
           }
         },
         "uk" : {
@@ -1385,6 +1865,12 @@
             "value" : "Připojeno"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilsluttet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yhdistetty"
           }
         },
         "fr" : {
@@ -1433,6 +1925,12 @@
             "value" : "Csatlakoztatva"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terhubung"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +1955,18 @@
             "value" : "Kua hono"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disambung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilkoblet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,10 +1985,28 @@
             "value" : "Conectado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligado"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansluten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เชื่อมต่อแล้ว"
           }
         },
         "uk" : {
@@ -1521,6 +2049,12 @@
             "value" : "Připojování…"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opretter forbindelse…"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1537,6 +2071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectando…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yhdistetään…"
           }
         },
         "fr" : {
@@ -1569,6 +2109,12 @@
             "value" : "Csatlakozás…"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghubungkan…"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1593,6 +2139,18 @@
             "value" : "E hono ana…"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bersambung…"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kobler til…"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1611,10 +2169,28 @@
             "value" : "Conectando…"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligar…"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключение…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansluter…"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังเชื่อมต่อ…"
           }
         },
         "uk" : {
@@ -1657,6 +2233,12 @@
             "value" : "Popsat"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beskriv"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1673,6 +2255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Describir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuvaile"
           }
         },
         "fr" : {
@@ -1705,6 +2293,12 @@
             "value" : "Leírás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deskripsikan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1729,6 +2323,18 @@
             "value" : "Whakamārama"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huraikan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beskriv"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1747,10 +2353,28 @@
             "value" : "Descrever"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descrever"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Описать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beskriv"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บรรยาย"
           }
         },
         "uk" : {
@@ -1793,6 +2417,12 @@
             "value" : "Vypnout naslouchání"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytning fra"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1809,6 +2439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivar la escucha"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poista kuuntelu käytöstä"
           }
         },
         "fr" : {
@@ -1841,6 +2477,12 @@
             "value" : "Hallgatás letiltása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nonaktifkan Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2507,18 @@
             "value" : "Whakaweto whakarongo"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyahdayakan Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deaktiver lytting"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1883,10 +2537,28 @@
             "value" : "Desativar escuta"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar escuta"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отключить прослушивание"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaktivera lyssning"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปิดใช้การฟัง"
           }
         },
         "uk" : {
@@ -1929,6 +2601,12 @@
             "value" : "Odpojeno"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbrudt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1945,6 +2623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desconectado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei yhteydessä"
           }
         },
         "fr" : {
@@ -1977,6 +2661,12 @@
             "value" : "Leválasztva"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terputus"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2001,6 +2691,18 @@
             "value" : "Kua momotu"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terputus Sambungan"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frakoblet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2019,10 +2721,28 @@
             "value" : "Desconectado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отключено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frånkopplad"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตัดการเชื่อมต่อแล้ว"
           }
         },
         "uk" : {
@@ -2065,6 +2785,12 @@
             "value" : "Ukončí relaci živých nápověd."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afslut sessionen med livetip."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2081,6 +2807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Termina la sesión de pistas en vivo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta livevihjeiden istunto."
           }
         },
         "fr" : {
@@ -2113,6 +2845,12 @@
             "value" : "Az élő tippek munkamenetének befejezése."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akhiri sesi petunjuk langsung."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2137,6 +2875,18 @@
             "value" : "Whakamutua te wātū tīwhiri mataora."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamatkan sesi petunjuk langsung."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avslutt økten med direktetips."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2155,10 +2905,28 @@
             "value" : "Encerra a sessão de dicas ao vivo."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar a sessão de dicas ao vivo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершить сеанс живых подсказок."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta sessionen med livetips."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จบเซสชันคำใบ้สด"
           }
         },
         "uk" : {
@@ -2201,6 +2969,12 @@
             "value" : "Brýle"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briller"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2217,6 +2991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silmälasit"
           }
         },
         "fr" : {
@@ -2249,6 +3029,12 @@
             "value" : "Szemüveg"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kacamata"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2273,6 +3059,18 @@
             "value" : "Ngā mōhiti"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cermin Mata"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Briller"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2291,10 +3089,28 @@
             "value" : "Óculos"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasögon"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แว่นตา"
           }
         },
         "uk" : {
@@ -2337,6 +3153,12 @@
             "value" : "Brýle připojeny"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillerne er tilsluttet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2353,6 +3175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes conectados"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silmälasit yhdistetty"
           }
         },
         "fr" : {
@@ -2385,6 +3213,12 @@
             "value" : "Szemüveg csatlakoztatva"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kacamata terhubung"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2409,6 +3243,18 @@
             "value" : "Kua hono ngā mōhiti"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cermin mata disambung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillene er tilkoblet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2427,10 +3273,28 @@
             "value" : "Óculos conectados"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos ligados"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очки подключены"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasögonen anslutna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เชื่อมต่อแว่นตาแล้ว"
           }
         },
         "uk" : {
@@ -2473,6 +3337,12 @@
             "value" : "Brýle se připojují"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillerne opretter forbindelse"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2489,6 +3359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectando los lentes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silmälaseja yhdistetään"
           }
         },
         "fr" : {
@@ -2521,6 +3397,12 @@
             "value" : "Szemüveg csatlakozik"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kacamata sedang terhubung"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2545,6 +3427,18 @@
             "value" : "E hono ana ngā mōhiti"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cermin mata sedang bersambung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillene kobles til"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2563,10 +3457,28 @@
             "value" : "Óculos conectando"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos a ligar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очки подключаются"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasögonen ansluter"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังเชื่อมต่อแว่นตา"
           }
         },
         "uk" : {
@@ -2609,6 +3521,12 @@
             "value" : "Brýle byly naposledy připojené v %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillerne sidst set tilsluttet kl. %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2625,6 +3543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los lentes se vieron conectados por última vez a las %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silmälasit nähty viimeksi yhdistettynä %@"
           }
         },
         "fr" : {
@@ -2657,6 +3581,12 @@
             "value" : "A szemüveg utoljára ekkor volt csatlakoztatva: %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kacamata terakhir terlihat terhubung pukul %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2681,6 +3611,18 @@
             "value" : "I kitea whakamutungatia ngā mōhiti e hono ana i te %@"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cermin mata kali terakhir dilihat disambung pada %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillene sist sett tilkoblet klokken %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2699,10 +3641,28 @@
             "value" : "Óculos vistos conectados pela última vez às %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos vistos ligados pela última vez às %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очки последний раз были подключены в %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasögonen sågs senast anslutna kl. %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เห็นแว่นตาเชื่อมต่อครั้งล่าสุดเมื่อ %@"
           }
         },
         "uk" : {
@@ -2745,6 +3705,12 @@
             "value" : "Brýle nejsou připojené"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillerne er ikke tilsluttet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2761,6 +3727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes no conectados"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silmälaseja ei ole yhdistetty"
           }
         },
         "fr" : {
@@ -2793,6 +3765,12 @@
             "value" : "A szemüveg nincs csatlakoztatva"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kacamata tidak terhubung"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2817,6 +3795,18 @@
             "value" : "Kāore i te hono ngā mōhiti"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cermin mata tidak disambung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillene er ikke tilkoblet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2835,10 +3825,28 @@
             "value" : "Óculos não conectados"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos não ligados"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очки не подключены"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasögonen är inte anslutna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ได้เชื่อมต่อแว่นตา"
           }
         },
         "uk" : {
@@ -2881,6 +3889,12 @@
             "value" : "Brýle jsou pozastavené"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillerne er på pause"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2897,6 +3911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lentes en pausa"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silmälasit keskeytetty"
           }
         },
         "fr" : {
@@ -2929,6 +3949,12 @@
             "value" : "Szemüveg szüneteltetve"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kacamata dijeda"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2953,6 +3979,18 @@
             "value" : "Kua tatari ngā mōhiti"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cermin mata dijeda"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillene er satt på pause"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2971,10 +4009,28 @@
             "value" : "Óculos pausados"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos em pausa"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очки на паузе"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glasögonen pausade"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แว่นตาหยุดพักอยู่"
           }
         },
         "uk" : {
@@ -3017,6 +4073,12 @@
             "value" : "Naposledy připojeno: %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidst set tilsluttet kl. %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3033,6 +4095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visto conectado por última vez %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viimeksi yhdistettynä %@"
           }
         },
         "fr" : {
@@ -3065,6 +4133,12 @@
             "value" : "Utoljára csatlakoztatva: %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terakhir terlihat terhubung %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3089,6 +4163,18 @@
             "value" : "I kitea whakamutungatia e hono ana %@"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kali terakhir dilihat disambung %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sist sett tilkoblet %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3107,10 +4193,28 @@
             "value" : "Visto conectado pela última vez %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vistos ligados pela última vez %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Последнее подключение: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senast sedda anslutna %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เห็นเชื่อมต่อครั้งล่าสุด %@"
           }
         },
         "uk" : {
@@ -3153,6 +4257,12 @@
             "value" : "Poslouchat"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3169,6 +4279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntele"
           }
         },
         "fr" : {
@@ -3201,6 +4317,12 @@
             "value" : "Hallgatás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3225,6 +4347,18 @@
             "value" : "Whakarongo"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytt"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3243,10 +4377,28 @@
             "value" : "Ouvir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слушать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฟัง"
           }
         },
         "uk" : {
@@ -3289,6 +4441,12 @@
             "value" : "Poslouchám"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytter"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3305,6 +4463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntelen"
           }
         },
         "fr" : {
@@ -3337,6 +4501,12 @@
             "value" : "Hallgat"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3361,6 +4531,18 @@
             "value" : "E whakarongo ana"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytter"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3379,10 +4561,28 @@
             "value" : "Ouvindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слушаю"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssnar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังฟัง"
           }
         },
         "uk" : {
@@ -3425,6 +4625,12 @@
             "value" : "Poslouchám..."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytter..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3441,6 +4647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuchando…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntelen..."
           }
         },
         "fr" : {
@@ -3473,6 +4685,12 @@
             "value" : "Hallgat…"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendengarkan..."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3497,6 +4715,18 @@
             "value" : "E whakarongo ana..."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendengar..."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lytter..."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3515,10 +4745,28 @@
             "value" : "Ouvindo…"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ouvir..."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Слушаю…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssnar..."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังฟัง..."
           }
         },
         "uk" : {
@@ -3562,6 +4810,12 @@
             "value" : "Živé nápovědy: poslouchám"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livetip: lytter"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3578,6 +4832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pistas en vivo: escuchando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livevihjeet: kuuntelee"
           }
         },
         "fr" : {
@@ -3610,6 +4870,12 @@
             "value" : "Élő tippek: figyel"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petunjuk langsung: mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3634,6 +4900,18 @@
             "value" : "Tīwhiri mataora: e whakarongo ana"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petunjuk langsung: mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direktetips: lytter"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3652,10 +4930,28 @@
             "value" : "Dicas ao vivo: ouvindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicas ao vivo: a ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Живые подсказки: слушаю"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livetips: lyssnar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คำใบ้สด: กำลังฟัง"
           }
         },
         "uk" : {
@@ -3698,6 +4994,12 @@
             "value" : "Žádné přidané brýle"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen briller tilføjet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3714,6 +5016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se agregaron lentes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silmälaseja ei ole lisätty"
           }
         },
         "fr" : {
@@ -3746,6 +5054,12 @@
             "value" : "Nincs hozzáadott szemüveg"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada kacamata ditambahkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3770,6 +5084,18 @@
             "value" : "Kāore he mōhiti kua tāpirihia"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiada cermin mata ditambah"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen briller lagt til"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3788,10 +5114,28 @@
             "value" : "Nenhum óculos adicionado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem óculos adicionados"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очки не добавлены"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga glasögon tillagda"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ได้เพิ่มแว่นตา"
           }
         },
         "uk" : {
@@ -3836,6 +5180,12 @@
             "value" : "Vypnuto"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3852,6 +5202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pois"
           }
         },
         "fr" : {
@@ -3884,6 +5240,12 @@
             "value" : "Ki"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mati"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3908,6 +5270,18 @@
             "value" : "Weto"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tak Aktif"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3926,10 +5300,28 @@
             "value" : "Desligado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выкл."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปิด"
           }
         },
         "uk" : {
@@ -3972,6 +5364,12 @@
             "value" : "Zapnuto"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3988,6 +5386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päällä"
           }
         },
         "fr" : {
@@ -4020,6 +5424,12 @@
             "value" : "Be"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyala"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4044,6 +5454,18 @@
             "value" : "Kā"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktif"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4062,10 +5484,28 @@
             "value" : "Ligado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вкл."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด"
           }
         },
         "uk" : {
@@ -4110,6 +5550,12 @@
             "value" : "Otevře Avenkin a hned začne poslouchat, bez aktivačního slova."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Avenkin, og begynd at lytte med det samme uden vækkeordet."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4126,6 +5572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Avenkin y empieza a escuchar de inmediato, sin la palabra de activación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Avenkin ja ala kuunnella heti ilman herätyssanaa."
           }
         },
         "fr" : {
@@ -4158,6 +5610,12 @@
             "value" : "Nyissa meg a Avenkin-t, és azonnal kezdje el hallgatni az ébresztőszó nélkül."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Avenkin dan mulai mendengarkan segera, tanpa kata aktivasi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4182,6 +5640,18 @@
             "value" : "Huakina a Avenkin, ka tīmata tonu te whakarongo, kāore he kupu whakaoho."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Avenkin dan mula mendengar serta-merta, tanpa kata pencetus."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Avenkin og begynn å lytte med en gang, uten vekkeordet."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4200,10 +5670,28 @@
             "value" : "Abra Avenkin e comece a ouvir imediatamente, sem a palavra de ativação."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Avenkin e comece a ouvir de imediato, sem a palavra de ativação."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть Avenkin и сразу начать слушать, без слова активации."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Avenkin och börja lyssna direkt, utan aktiveringsordet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด Avenkin และเริ่มฟังทันที โดยไม่ต้องใช้คำปลุก"
           }
         },
         "uk" : {
@@ -4246,6 +5734,12 @@
             "value" : "Otevře Avenkin a zapne naslouchání aktivačnímu slovu."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Avenkin, og slå lytning efter vækkeord til."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4262,6 +5756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Avenkin y activa la escucha de la palabra de activación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Avenkin ja laita herätyssanan kuuntelu päälle."
           }
         },
         "fr" : {
@@ -4294,6 +5794,12 @@
             "value" : "Nyissa meg az Avenkin alkalmazást, és kapcsolja be az ébresztő szóra való hallgatást."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Avenkin dan nyalakan mendengarkan kata aktivasi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4318,6 +5824,18 @@
             "value" : "Huakina a Avenkin, ka whakakā i te whakarongo kupu whakaoho."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Avenkin dan aktifkan pendengaran kata pencetus."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Avenkin og slå på lytting etter vekkeordet."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4336,10 +5854,28 @@
             "value" : "Abra o Avenkin e ative a escuta da palavra de ativação."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Avenkin e ative a escuta da palavra de ativação."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть Avenkin и включить прослушивание слова активации."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Avenkin och aktivera lyssning efter aktiveringsordet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด Avenkin แล้วเปิดการฟังคำปลุก"
           }
         },
         "uk" : {
@@ -4382,6 +5918,12 @@
             "value" : "Fotka"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4398,6 +5940,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuva"
           }
         },
         "fr" : {
@@ -4430,6 +5978,12 @@
             "value" : "Fotó"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4454,6 +6008,18 @@
             "value" : "Whakaahua"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilde"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4472,10 +6038,28 @@
             "value" : "Foto"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фото"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รูปภาพ"
           }
         },
         "uk" : {
@@ -4518,6 +6102,12 @@
             "value" : "Zopakovat"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentag"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4534,6 +6124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toista uudelleen"
           }
         },
         "fr" : {
@@ -4566,6 +6162,12 @@
             "value" : "Ismétlés"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulangi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4590,6 +6192,18 @@
             "value" : "Tāruarua"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulang"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjenta"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4608,10 +6222,28 @@
             "value" : "Repetir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepa"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พูดซ้ำ"
           }
         },
         "uk" : {
@@ -4654,6 +6286,12 @@
             "value" : "Zopakovat nápovědu"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentag tippet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4670,6 +6308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetir pista"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toista vihje"
           }
         },
         "fr" : {
@@ -4702,6 +6346,12 @@
             "value" : "Tipp ismétlése"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulangi Petunjuk"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4726,6 +6376,18 @@
             "value" : "Tāruarua i te tīwhiri"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulang Petunjuk"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjenta hintet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4744,10 +6406,28 @@
             "value" : "Repetir dica"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir dica"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить подсказку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepa tipset"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พูดคำใบ้ซ้ำ"
           }
         },
         "uk" : {
@@ -4790,6 +6470,12 @@
             "value" : "Přehrání"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genafspil"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4806,6 +6492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetición"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uusinta"
           }
         },
         "fr" : {
@@ -4838,6 +6530,12 @@
             "value" : "Visszajátszás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Putar ulang"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4862,6 +6560,18 @@
             "value" : "Whakaatu anō"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main Semula"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprise"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4880,10 +6590,28 @@
             "value" : "Replay"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetição"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повтор"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repris"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เล่นซ้ำ"
           }
         },
         "uk" : {
@@ -4926,6 +6654,12 @@
             "value" : "Znovu řekne nebo zobrazí poslední živou nápovědu."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sig eller vis det seneste livetip igen."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4942,6 +6676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a decir o mostrar la última pista en vivo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sano tai näytä viimeisin livevihje uudelleen."
           }
         },
         "fr" : {
@@ -4974,6 +6714,12 @@
             "value" : "Az utolsó élő tipp ismételt kimondása vagy megjelenítése."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ucapkan atau tampilkan petunjuk langsung terakhir lagi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4998,6 +6744,18 @@
             "value" : "Kīia mai, whakaaturia mai anō rānei te tīwhiri mataora whakamutunga."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebut atau tunjukkan petunjuk langsung terakhir sekali lagi."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si eller vis det siste direktetipset igjen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5016,10 +6774,28 @@
             "value" : "Fala ou mostra de novo a última dica ao vivo."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dizer ou mostrar novamente a última dica ao vivo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Снова произнести или показать последнюю подсказку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säg eller visa det senaste livetipset igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พูดหรือแสดงคำใบ้สดล่าสุดอีกครั้ง"
           }
         },
         "uk" : {
@@ -5062,6 +6838,12 @@
             "value" : "Nastavit stav poslouchání"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indstil lyttetilstand"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5078,6 +6860,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Establecer estado de escucha"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aseta kuuntelutila"
           }
         },
         "fr" : {
@@ -5110,6 +6898,12 @@
             "value" : "Hallgatási állapot beállítása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur Status Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5134,6 +6928,18 @@
             "value" : "Tautuhi i te āhua whakarongo"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tetapkan Keadaan Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angi lyttetilstand"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5152,10 +6958,28 @@
             "value" : "Definir estado de escuta"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir estado de escuta"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Задать состояние прослушивания"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ställ in lyssningsstatus"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งสถานะการฟัง"
           }
         },
         "uk" : {
@@ -5198,6 +7022,12 @@
             "value" : "Přeskočit"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spring over"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5214,6 +7044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohita"
           }
         },
         "fr" : {
@@ -5246,6 +7082,12 @@
             "value" : "Kihagyás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewati"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5270,6 +7112,18 @@
             "value" : "Peke"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langkau"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopp over"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5288,10 +7142,28 @@
             "value" : "Pular"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пропустить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppa över"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้าม"
           }
         },
         "uk" : {
@@ -5334,6 +7206,12 @@
             "value" : "Přeskočit nápovědu"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spring tippet over"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5350,6 +7228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir pista"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohita vihje"
           }
         },
         "fr" : {
@@ -5382,6 +7266,12 @@
             "value" : "Tipp kihagyása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewati Petunjuk"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5406,6 +7296,18 @@
             "value" : "Peke i te tīwhiri"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langkau Petunjuk"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopp over hintet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5424,10 +7326,28 @@
             "value" : "Pular dica"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar dica"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пропустить подсказку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppa över tipset"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามคำใบ้"
           }
         },
         "uk" : {
@@ -5470,6 +7390,12 @@
             "value" : "Mluvím..."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taler..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5486,6 +7412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hablando…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puhun..."
           }
         },
         "fr" : {
@@ -5518,6 +7450,12 @@
             "value" : "Beszél…"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berbicara..."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5542,6 +7480,18 @@
             "value" : "E kōrero ana..."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bercakap..."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snakker..."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5560,10 +7510,28 @@
             "value" : "Falando…"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A falar..."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Говорю…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratar..."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังพูด..."
           }
         },
         "uk" : {
@@ -5606,6 +7574,12 @@
             "value" : "Začít poslouchat"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begynd at lytte"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5622,6 +7596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar a escuchar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aloita kuuntelu"
           }
         },
         "fr" : {
@@ -5654,6 +7634,12 @@
             "value" : "Hallgatás indítása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5678,6 +7664,18 @@
             "value" : "Tīmata i te whakarongo"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mula Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start lytting"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5696,10 +7694,28 @@
             "value" : "Começar a ouvir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar a ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начать слушать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja lyssna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มฟัง"
           }
         },
         "uk" : {
@@ -5742,6 +7758,12 @@
             "value" : "Zastavit"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5758,6 +7780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detener"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta"
           }
         },
         "fr" : {
@@ -5790,6 +7818,12 @@
             "value" : "Leállítás"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5814,6 +7848,18 @@
             "value" : "Whakamutu"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henti"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5832,10 +7878,28 @@
             "value" : "Pare"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остановить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุด"
           }
         },
         "uk" : {
@@ -5878,6 +7942,12 @@
             "value" : "Přestat poslouchat"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop med at lytte"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5894,6 +7964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejar de escuchar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta kuuntelu"
           }
         },
         "fr" : {
@@ -5926,6 +8002,12 @@
             "value" : "Hallgatás leállítása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berhenti Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5950,6 +8032,18 @@
             "value" : "Whakamutu i te whakarongo"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berhenti Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp lytting"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5968,10 +8062,28 @@
             "value" : "Pare de ouvir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar de ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остановить прослушивание"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluta lyssna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดฟัง"
           }
         },
         "uk" : {
@@ -6014,6 +8126,12 @@
             "value" : "Zastavit živé nápovědy"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop livetip"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6030,6 +8148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detener pistas en vivo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta livevihjeet"
           }
         },
         "fr" : {
@@ -6062,6 +8186,12 @@
             "value" : "Élő tippek leállítása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan Petunjuk Langsung"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6086,6 +8216,18 @@
             "value" : "Whakamutu i ngā tīwhiri mataora"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan Petunjuk Langsung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp direktetips"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6104,10 +8246,28 @@
             "value" : "Parar dicas ao vivo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar dicas ao vivo"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остановить живые подсказки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa livetips"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดคำใบ้สด"
           }
         },
         "uk" : {
@@ -6150,6 +8310,12 @@
             "value" : "Zastaví právě čtenou živou nápovědu."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop det livetip, der læses op."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6166,6 +8332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detiene la pista en vivo que se está diciendo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta puhuttava livevihje."
           }
         },
         "fr" : {
@@ -6198,6 +8370,12 @@
             "value" : "Az éppen elhangzó élő tipp leállítása."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan petunjuk langsung yang sedang diucapkan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6222,6 +8400,18 @@
             "value" : "Whakamutu i te tīwhiri mataora e kōrerotia ana."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan petunjuk langsung yang sedang disebut."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp direktetipset som leses opp."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6240,10 +8430,28 @@
             "value" : "Para a dica ao vivo que está sendo falada."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar a dica ao vivo que está a ser dita."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остановить произносимую подсказку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa livetipset som läses upp."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดคำใบ้สดที่กำลังพูดอยู่"
           }
         },
         "uk" : {
@@ -6286,6 +8494,12 @@
             "value" : "Zastaví rozpoznávání aktivačního slova."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop registreringen af vækkeord."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6302,6 +8516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detiene la detección de la palabra de activación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta herätyssanan tunnistus."
           }
         },
         "fr" : {
@@ -6334,6 +8554,12 @@
             "value" : "Az ébresztő szó észlelésének leállítása."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan deteksi kata aktivasi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6358,6 +8584,18 @@
             "value" : "Whakamutua te kimi kupu whakaoho."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan pengesanan kata pencetus."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp lyttingen etter vekkeordet."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6376,10 +8614,28 @@
             "value" : "Pare a detecção da palavra de ativação."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar a deteção da palavra de ativação."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остановить обнаружение слова активации."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa identifieringen av aktiveringsordet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดการตรวจจับคำปลุก"
           }
         },
         "uk" : {
@@ -6422,6 +8678,12 @@
             "value" : "Mluvit"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tal"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6438,6 +8700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hablar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puhu"
           }
         },
         "fr" : {
@@ -6470,6 +8738,12 @@
             "value" : "Beszéd"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicara"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6494,6 +8768,18 @@
             "value" : "Kōrero"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cakap"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snakk"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6512,10 +8798,28 @@
             "value" : "Falar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Говорить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prata"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พูดคุย"
           }
         },
         "uk" : {
@@ -6559,6 +8863,12 @@
             "value" : "Provádím vás zakázkou"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guider dig gennem jobbet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6575,6 +8885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guiándote en el trabajo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opastaa sinua työssä"
           }
         },
         "fr" : {
@@ -6607,6 +8923,12 @@
             "value" : "Végigvezetem a munkán"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memandu Anda mengerjakan pekerjaan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6631,6 +8953,18 @@
             "value" : "E ārahi ana i a koe i te mahi mā te kōrero"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memandu anda menjalankan kerja"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veileder deg gjennom jobben"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6649,10 +8983,28 @@
             "value" : "Guiando você no trabalho"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A guiá-lo no trabalho"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Веду вас по шагам работы"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vägleder dig genom jobbet"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังแนะนำงานทีละขั้น"
           }
         },
         "uk" : {
@@ -6695,6 +9047,12 @@
             "value" : "Přemýšlím..."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tænker..."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6711,6 +9069,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pensando…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mietin..."
           }
         },
         "fr" : {
@@ -6743,6 +9107,12 @@
             "value" : "Gondolkodik…"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berpikir..."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6767,6 +9137,18 @@
             "value" : "E whakaaro ana..."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berfikir..."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenker ..."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6785,10 +9167,28 @@
             "value" : "Pensando…"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pensar..."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Думаю…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tänker..."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังคิด..."
           }
         },
         "uk" : {
@@ -6831,6 +9231,12 @@
             "value" : "Přepnout poslouchání"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytning til/fra"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6847,6 +9253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activar o desactivar la escucha"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuuntelu päälle tai pois"
           }
         },
         "fr" : {
@@ -6879,6 +9291,12 @@
             "value" : "Hallgatás be-/kikapcsolása"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alihkan Mendengarkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6903,6 +9321,18 @@
             "value" : "Takahuri i te whakarongo"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togol Mendengar"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytting av eller på"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6921,10 +9351,28 @@
             "value" : "Alternar escuta"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar escuta"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переключить прослушивание"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Växla lyssning"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สลับการฟัง"
           }
         },
         "uk" : {
@@ -6967,6 +9415,12 @@
             "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytning efter vækkeord til eller fra."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6983,6 +9437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha de la palabra de activación."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laita herätyssanan kuuntelu päälle tai pois."
           }
         },
         "fr" : {
@@ -7015,6 +9475,12 @@
             "value" : "Az ébresztő szóra való hallgatás be- vagy kikapcsolása."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyalakan atau matikan mendengarkan kata aktivasi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7039,6 +9505,18 @@
             "value" : "Whakakā, whakaweto rānei i te whakarongo mō te kupu whakaoho."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togol pendengaran kata pencetus hidup atau mati."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytting etter vekkeordet på eller av."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7057,10 +9535,28 @@
             "value" : "Ative ou desative a escuta da palavra de ativação."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar ou desativar a escuta da palavra de ativação."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включить или выключить прослушивание слова активации."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på eller av lyssningen efter aktiveringsordet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดหรือปิดการฟังคำปลุก"
           }
         },
         "uk" : {
@@ -7103,6 +9599,12 @@
             "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Avenkin zůstane na pozadí."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytning efter vækkeord til eller fra. Avenkin bliver i baggrunden."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7119,6 +9621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha de la palabra de activación. Avenkin se queda en segundo plano."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laita herätyssanan kuuntelu päälle tai pois. Avenkin pysyy taustalla."
           }
         },
         "fr" : {
@@ -7151,6 +9659,12 @@
             "value" : "Kapcsolja be vagy ki az ébresztő szóra való hallgatást. Az Avenkin a háttérben marad."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyalakan atau matikan mendengarkan kata aktivasi. Avenkin tetap di latar belakang."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7175,6 +9689,18 @@
             "value" : "Whakakāngia, whakawetohia rānei te whakarongo mō te kupu whakaoho. Ka noho a Avenkin ki te papamuri."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidupkan atau matikan pendengaran kata pencetus. Avenkin kekal di latar belakang."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytting etter vekkeordet på eller av. Avenkin blir værende i bakgrunnen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7193,10 +9719,28 @@
             "value" : "Ative ou desative a escuta da palavra de ativação. O Avenkin continua em segundo plano."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar ou desativar a escuta da palavra de ativação. O Avenkin fica em segundo plano."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включить или выключить прослушивание слова активации. Avenkin остаётся в фоновом режиме."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på eller av lyssningen efter aktiveringsordet. Avenkin stannar i bakgrunden."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดหรือปิดการฟังคำปลุก Avenkin ยังอยู่ในเบื้องหลัง"
           }
         },
         "uk" : {
@@ -7239,6 +9783,12 @@
             "value" : "Zapne nebo vypne naslouchání aktivačnímu slovu. Při zapnutí se otevře Avenkin."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytning efter vækkeord til eller fra. Når du slår det til, åbnes Avenkin."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7255,6 +9805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa o desactiva la escucha de la palabra de activación. Al activarla, se abre Avenkin."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laita herätyssanan kuuntelu päälle tai pois. Päälle laittaminen avaa Avenkinin."
           }
         },
         "fr" : {
@@ -7287,6 +9843,12 @@
             "value" : "Kapcsolja be vagy ki az ébresztő szóra való hallgatást. Bekapcsoláskor megnyílik az Avenkin."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyalakan atau matikan mendengarkan kata aktivasi. Menyalakannya akan membuka Avenkin."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7311,6 +9873,18 @@
             "value" : "Whakakāngia, whakawetohia rānei te whakarongo mō te kupu whakaoho. Ki te whakakāngia, ka huaki a Avenkin."
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidupkan atau matikan pendengaran kata pencetus. Menghidupkannya akan membuka Avenkin."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå lytting etter vekkeordet på eller av. Når du slår det på, åpnes Avenkin."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7329,10 +9903,28 @@
             "value" : "Ative ou desative a escuta da palavra de ativação. Ao ativar, o Avenkin é aberto."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar ou desativar a escuta da palavra de ativação. Ao ativar, o Avenkin abre."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включить или выключить прослушивание слова активации. При включении откроется Avenkin."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på eller av lyssningen efter aktiveringsordet. När du slår på den öppnas Avenkin."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดหรือปิดการฟังคำปลุก การเปิดจะเปิด Avenkin"
           }
         },
         "uk" : {

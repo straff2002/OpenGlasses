@@ -7,6 +7,15 @@ protocol ConditionallyOfferedTool {
     @MainActor var isOfferedNow: Bool { get }
 }
 
+/// A tool of the Accessibility tier. It is registered wherever there is a camera and offered only
+/// while Settings › Accessibility › Enable Reading Accessibility is on, so the switch works from the
+/// next turn. The registry is built once, at launch, so registering on the setting needed a relaunch.
+protocol AccessibilityTierTool: ConditionallyOfferedTool {}
+
+extension AccessibilityTierTool {
+    @MainActor var isOfferedNow: Bool { Config.accessibilityModeEnabled }
+}
+
 /// One skill of an installed recipe add-on as a `NativeTool` (Plan GF P2), merged into the registry
 /// the way skill-pack actions are (`SkillPackToolWrapper`), so both prompt builders and both tool
 /// routers reach it with no new plumbing.

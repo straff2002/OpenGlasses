@@ -56,7 +56,7 @@ enum SpokenSymbolExpander {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
         if let best = recognizer.languageHypotheses(withMaximum: 1).first, best.value >= 0.6 {
-            return best.key.rawValue
+            return RecognisedLanguage.settled(best.key.rawValue)
         }
         return fallback
     }

@@ -155,6 +155,8 @@ enum InterpreterLanguageReader {
         switch baseLanguage(code) {
         case "zh": return [.simplifiedChinese, .traditionalChinese]
         case "no", "nb": return [.norwegian]
+        // The recogniser has no Malay and reads it as Indonesian.
+        case "ms": return [.indonesian]
         default: return [NLLanguage(rawValue: baseLanguage(code))]
         }
     }

@@ -1652,6 +1652,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         // request is built here, so the refusal belongs here too. Throwing advances the chain.
         try MedicalEgressGuard.check(.elevenLabsSpeechSynthesis)
         guard Self.elevenLabsReads(text) else { throw TTSError.languageNotSpoken }
+        // Shadowed on purpose: nothing below may send the written form.
+        let text = MaoriPronunciation.spokenForm(of: text, for: .elevenLabs)
         // The chain skips a refused key already; a streamed reply's sentences in flight do not.
         try refuseLatchedKey(.elevenLabs, key: apiKey)
 
@@ -1685,7 +1687,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             text: text, language: Self.confidentLanguage(of: text), native: voice.locale, locales: voice.locales) else {
             throw TTSError.languageNotSpoken
         }
-        return try await fetchKeyedVoiceAudio(.murf, route: .murfSpeechSynthesis, text: text, apiKey: apiKey,
+        let spoken = MaoriPronunciation.spokenForm(of: text, for: .murf)
+        return try await fetchKeyedVoiceAudio(.murf, route: .murfSpeechSynthesis, text: spoken, apiKey: apiKey,
                                               limit: KeyedVoiceRequests.murfTextLimit) { piece, format in
             try KeyedVoiceRequests.murfSpeech(text: piece, apiKey: apiKey, voice: voice.id, locale: locale,
                                               format: format)
@@ -1700,7 +1703,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// `CloudVoiceRequestRejected` for a non-200, and an `InworldFailure` for a 200 with no audio.
     func fetchInworldAudio(text: String, apiKey: String) async throws -> Data {
         let voice = Config.inworldTTSVoice
-        return try await fetchKeyedVoiceAudio(.inworld, route: .inworldSpeechSynthesis, text: text, apiKey: apiKey,
+        let spoken = MaoriPronunciation.spokenForm(of: text, for: .inworld)
+        return try await fetchKeyedVoiceAudio(.inworld, route: .inworldSpeechSynthesis, text: spoken, apiKey: apiKey,
                                               limit: KeyedVoiceRequests.inworldTextLimit,
                                               audio: KeyedVoiceRequests.inworldAudio) { piece, format in
             try KeyedVoiceRequests.inworldSpeech(text: piece, apiKey: apiKey, voice: voice, format: format)
@@ -1748,7 +1752,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             code: language.rawValue, confidence: recognizer.languageHypotheses(withMaximum: 2)[language] ?? 0)
         let (letters, logographic) = TTSVoiceResolver.letterCount(of: text)
         return TTSVoiceResolver.wantsLanguageSwitch(chosenLanguage: nil, detected: detected, letters: letters,
-                                                    logographic: logographic) ? language.rawValue : nil
+                                                    logographic: logographic)
+            ? RecognisedLanguage.settled(language.rawValue) : nil
     }
 
     // MARK: - OpenAI and xAI TTS (Plan ID item 5)
@@ -1770,7 +1775,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             throw CloudVoiceRequestRejected(engine: .openAI, statusCode: 0, rejection: nil)
         }
         try refuseLatchedKey(.openAI, key: apiKey)
-        let request = try CloudVoiceRequests.openAISpeech(text: text, apiKey: apiKey,
+        let request = try CloudVoiceRequests.openAISpeech(text: MaoriPronunciation.spokenForm(of: text, for: .openAI),
+                                                          apiKey: apiKey,
                                                           voice: Config.openAITTSVoice)
         PrivacyLog.tts(.requested, engine: PrivacyToken(TTSEngine.openAI.rawValue), characters: text.count)
         let startTime = Date()
@@ -1793,7 +1799,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         // Keyed on what is sent, so a refused sign-in token is not sent again either, and the
         // token it is refreshed to is a new credential that is.
         try refuseLatchedKey(.xai, key: credential)
-        let request = try CloudVoiceRequests.xaiSpeech(text: text, credential: credential,
+        let request = try CloudVoiceRequests.xaiSpeech(text: MaoriPronunciation.spokenForm(of: text, for: .xai),
+                                                       credential: credential,
                                                        voice: Config.xaiTTSVoice)
         PrivacyLog.tts(.requested, engine: PrivacyToken(TTSEngine.xai.rawValue), characters: text.count)
         let startTime = Date()
@@ -1817,7 +1824,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             throw CloudVoiceRequestRejected(engine: .gemini, statusCode: 0, rejection: nil)
         }
         try refuseLatchedKey(.gemini, key: apiKey)
-        let request = try CloudVoiceRequests.geminiSpeech(text: text, apiKey: apiKey,
+        let request = try CloudVoiceRequests.geminiSpeech(text: MaoriPronunciation.spokenForm(of: text, for: .gemini),
+                                                          apiKey: apiKey,
                                                           model: Config.geminiTTSModel,
                                                           voice: Config.geminiTTSVoice)
         PrivacyLog.tts(.requested, engine: PrivacyToken(TTSEngine.gemini.rawValue), characters: text.count)
@@ -1924,12 +1932,11 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// alive. The continuation is resumed by `didFinish`/`didCancel` as before — or by the
     /// watchdog, which is what stops a wedged engine holding the turn for ever.
     private func speakOnceWithiOS(text: String) async -> SynthesizerHealthPolicy.Verdict {
-        let utterance = AVSpeechUtterance(string: text)
-
         // Respect the saved voice and device language order before voice quality — then switch to
         // an installed voice for the reply's own language when it is confidently another one, so
         // a Spanish answer is not read in an English voice.
         let voice = Self.replyVoice(for: text, chosen: Self.bestAvailableVoice())
+        let utterance = AVSpeechUtterance(string: Self.systemVoiceText(text, voiceLanguage: voice?.language))
         utterance.voice = voice
         // A voice identifier is treated as an identifier, not a catalog name: a wearer who has
         // installed a custom or personal voice is identifiable by it.
@@ -1976,6 +1983,12 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         return systemWatchVerdict ?? .healthy
     }
 
+    /// What an iOS voice is handed. Only an English one needs its Māori words changed: another
+    /// language's voice has other sounds.
+    nonisolated static func systemVoiceText(_ text: String, voiceLanguage: String?) -> String {
+        voiceLanguage?.hasPrefix("en") == false ? text : MaoriPronunciation.spokenForm(of: text, for: .system)
+    }
+
     /// Test seam (Plan GB P4): drive the system-voice path directly — the simulator's real
     /// synthesizer cannot be made to wedge on demand. Returns the recorded outcome.
     func speakWithSystemVoiceForTesting(_ text: String) async -> SpeechDeliveryOutcome {
@@ -2016,7 +2029,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         recognizer.processString(text)
         let detected = recognizer.dominantLanguage.map { language in
             TTSVoiceResolver.DetectedLanguage(
-                code: language.rawValue,
+                code: RecognisedLanguage.settled(language.rawValue),
                 confidence: recognizer.languageHypotheses(withMaximum: 2)[language] ?? 0)
         }
         let (letters, logographic) = TTSVoiceResolver.letterCount(of: text)

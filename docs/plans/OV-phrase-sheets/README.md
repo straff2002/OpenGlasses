@@ -5,8 +5,8 @@ command, to start and stop a feature (captions, live hints, talk-through), to st
 conversation, and to what is on the lens.
 The app's rows are written from these files, so a correction is made here.
 `en.json` is the English the app listens for, copied from the code; thirteen were written from it on
-2026-12-24, Hebrew on 2026-12-26, Czech, Hindi and Cantonese on 2026-12-27, German and Polish on 2026-12-28,
-te reo Māori on 2027-01-01. The plurals, contractions, "restart…" and "where is" in it were
+2026-12-24, Hebrew on 2026-12-26, Czech, Hindi and Cantonese on 2026-12-27, German and Polish on 2026-12-28, and Swedish, Danish,
+Norwegian, Finnish, Thai, Indonesian, Malay and te reo Māori on 2027-01-01. The plurals, contractions, "restart…" and "where is" in it were
 added on 2026-12-25, when phrases began to be matched as whole words, so that English still hears them.
 
 **No native speaker has read any of them.** Each file says so itself: `uncertain` lists the phrases
@@ -98,7 +98,7 @@ phrase inside a feature's or the lens's phrase, a lens word missing, a phrase sh
 that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
 a live mode with no name or two modes with the same one, an answer to an approval that could be read as
 another, and text not written the way a recogniser
-writes it. All twenty-one files pass. Its warnings (short phrases matched inside a sentence)
+writes it. All twenty-eight files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
@@ -122,6 +122,13 @@ are for the reader and fail nothing.
 | `ja` Japanese | 790 | 32 |
 | `zh` Chinese, both scripts, mainland and Taiwan | 1158 | 29 |
 | `yue` Cantonese, both scripts | 1477 | 32 |
+| `sv` Swedish | 996 | 26 |
+| `da` Danish | 998 | 26 |
+| `nb` Norwegian Bokmål | 782 | 16 |
+| `fi` Finnish | 907 | 18 |
+| `th` Thai | 764 | 24 |
+| `id` Indonesian | 999 | 25 |
+| `ms` Malay | 862 | 21 |
 | `mi` Te reo Māori, with macrons and without | 984 | 52 |
 
 ## What the sheets ask of the matching code

@@ -5650,8 +5650,8 @@ struct Config {
     /// acknowledged. It shows once; the one-line capture notice shows at every start.
     @UserDefaultsBacked("liveHintsFirstRunAcknowledged", default: false) static var liveHintsFirstRunAcknowledged: Bool
 
-    /// Master toggle for the Accessibility Tier (A1 Reading Accessibility). When off, the
-    /// ReadingAccessibilityTool is not registered.
+    /// Master toggle for the Accessibility Tier (A1 Reading Accessibility). When off, its
+    /// tools (`AccessibilityTierTool`) are registered and not offered.
     @UserDefaultsBacked("accessibilityModeEnabled", default: false) static var accessibilityModeEnabled: Bool
 
     static func setAccessibilityModeEnabled(_ enabled: Bool) { accessibilityModeEnabled = enabled }

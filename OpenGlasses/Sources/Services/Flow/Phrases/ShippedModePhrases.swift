@@ -7,16 +7,23 @@ enum ShippedModePhrases {
     static let byLanguage: [String: [String: [String]]] = [
         "ar": arabic,
         "cs": czech,
+        "da": danish,
         "de": german,
         "es": spanish,
+        "fi": finnish,
         "fr": french,
         "he": hebrew,
         "hi": hindi,
         "hu": hungarian,
+        "id": indonesian,
+        "mi": maori,
+        "ms": malay,
+        "nb": norwegian,
+        "sv": swedish,
+        "th": thai,
         "it": italian,
         "ja": japanese,
         "ko": korean,
-        "mi": maori,
         "nl": dutch,
         "pl": polish,
         "pt": portuguese,
@@ -61,6 +68,24 @@ enum ShippedModePhrases {
         "mode-feynman": ["režim výzkum", "výzkumný režim"],
     ]
 
+    private static let danish: [String: [String]] = [
+        "mode-museum-guide": ["museumstilstand", "museumsguide tilstand"],
+        "mode-reading-assistant": ["læsetilstand", "læseassistent tilstand"],
+        "mode-accessibility": ["tilgængelighedstilstand", "tilgængeligheds tilstand"],
+        "mode-travel-guide": ["rejsetilstand", "rejseguide tilstand"],
+        "mode-shopping-assistant": ["indkøbstilstand", "indkøbsassistent"],
+        "mode-nature-guide": ["naturtilstand", "naturguide tilstand"],
+        "mode-meeting-assistant": ["mødetilstand", "mødeassistent"],
+        "mode-language-tutor": ["sprogtilstand", "sproglærer tilstand"],
+        "mode-cooking-assistant": ["madlavningstilstand", "køkkentilstand"],
+        "mode-wine-sommelier": ["vintilstand", "sommeliertilstand"],
+        "mode-clinical-assistant": ["klinisk tilstand", "klinisk assistent"],
+        "mode-nutrition-analyzer": ["ernæringstilstand", "kosttilstand"],
+        "mode-fitness-coach": ["fitnesstilstand", "træningstilstand"],
+        "mode-golf-caddy": ["golftilstand", "golf tilstand"],
+        "mode-feynman": ["forskningstilstand", "forskertilstand"],
+    ]
+
     private static let german: [String: [String]] = [
         "mode-museum-guide": ["museumsmodus", "modus museumsführer", "starte den museumsführer"],
         "mode-reading-assistant": ["lesemodus", "leseassistent"],
@@ -97,6 +122,24 @@ enum ShippedModePhrases {
         "mode-fitness-coach": ["modo entrenamiento", "entrenador personal"],
         "mode-golf-caddy": ["modo golf", "caddie de golf"],
         "mode-feynman": ["modo investigación", "modo investigador"],
+    ]
+
+    private static let finnish: [String: [String]] = [
+        "mode-museum-guide": ["museotila", "museo-opas"],
+        "mode-reading-assistant": ["lukutila", "lukuavustaja"],
+        "mode-accessibility": ["esteettömyystila", "näkövammaisten avustaja"],
+        "mode-travel-guide": ["matkailutila", "matkaopas"],
+        "mode-shopping-assistant": ["ostostila", "ostosavustaja"],
+        "mode-nature-guide": ["luontotila", "luonto-opas"],
+        "mode-meeting-assistant": ["kokoustila", "kokousavustaja"],
+        "mode-language-tutor": ["kielitila", "kieltenopettaja"],
+        "mode-cooking-assistant": ["kokkaustila", "keittiöavustaja"],
+        "mode-wine-sommelier": ["viinitila", "sommelier tila"],
+        "mode-clinical-assistant": ["kliininen tila", "kliininen avustaja"],
+        "mode-nutrition-analyzer": ["ravintotila", "ravintoanalyysi"],
+        "mode-fitness-coach": ["kuntoilutila", "kuntovalmentaja"],
+        "mode-golf-caddy": ["golftila", "golf tila"],
+        "mode-feynman": ["tutkimustila", "feynman tila"],
     ]
 
     private static let french: [String: [String]] = [
@@ -171,6 +214,116 @@ enum ShippedModePhrases {
         "mode-feynman": ["kutatás mód", "kutató mód"],
     ]
 
+    private static let indonesian: [String: [String]] = [
+        "mode-museum-guide": ["mode museum", "pemandu museum"],
+        "mode-reading-assistant": ["mode membaca", "asisten membaca"],
+        "mode-accessibility": ["mode aksesibilitas", "asisten aksesibilitas"],
+        "mode-travel-guide": ["mode wisata", "pemandu wisata"],
+        "mode-shopping-assistant": ["mode belanja", "asisten belanja"],
+        "mode-nature-guide": ["mode alam", "pemandu alam"],
+        "mode-meeting-assistant": ["mode rapat", "asisten rapat"],
+        "mode-language-tutor": ["mode bahasa", "tutor bahasa"],
+        "mode-cooking-assistant": ["mode memasak", "asisten memasak"],
+        "mode-wine-sommelier": ["mode anggur", "mode sommelier"],
+        "mode-clinical-assistant": ["mode klinis", "asisten klinis"],
+        "mode-nutrition-analyzer": ["mode gizi", "analisis gizi"],
+        "mode-fitness-coach": ["mode kebugaran", "pelatih kebugaran"],
+        "mode-golf-caddy": ["mode golf", "mode caddie golf"],
+        "mode-feynman": ["mode riset", "mode penelitian"],
+    ]
+
+    private static let maori: [String: [String]] = [
+        "mode-museum-guide": ["aratau whare taonga", "kaiārahi whare taonga", "kaiarahi whare taonga"],
+        "mode-reading-assistant": ["aratau pānui", "aratau panui", "kaiāwhina pānui", "kaiawhina panui"],
+        "mode-accessibility": [
+            "aratau āheinga", "aratau aheinga", "kaiāwhina āheinga", "kaiawhina aheinga",
+        ],
+        "mode-travel-guide": ["aratau haerere", "kaiārahi haerere", "kaiarahi haerere"],
+        "mode-shopping-assistant": ["aratau hokohoko", "kaiāwhina hokohoko", "kaiawhina hokohoko"],
+        "mode-nature-guide": ["aratau taiao", "kaiārahi taiao", "kaiarahi taiao"],
+        "mode-meeting-assistant": ["aratau hui", "kaiāwhina hui", "kaiawhina hui"],
+        "mode-language-tutor": ["aratau ako reo", "kaiako reo"],
+        "mode-cooking-assistant": ["aratau tunu kai", "kaiāwhina tunu kai", "kaiawhina tunu kai"],
+        "mode-wine-sommelier": ["aratau wāina", "aratau waina", "mātanga wāina", "matanga waina"],
+        "mode-clinical-assistant": ["aratau haumanu", "kaiāwhina haumanu", "kaiawhina haumanu"],
+        "mode-nutrition-analyzer": ["aratau taioranga", "kaitātari taioranga", "kaitatari taioranga"],
+        "mode-fitness-coach": ["aratau whakapakari tinana", "kaiako whakapakari tinana"],
+        "mode-golf-caddy": ["aratau korowha", "kaiāwhina korowha", "kaiawhina korowha"],
+        "mode-feynman": ["aratau rangahau", "kaiāwhina rangahau", "kaiawhina rangahau"],
+    ]
+
+    private static let malay: [String: [String]] = [
+        "mode-museum-guide": ["mod muzium", "mod pemandu muzium"],
+        "mode-reading-assistant": ["mod membaca", "mod pembantu membaca"],
+        "mode-accessibility": ["mod kebolehcapaian", "pembantu kebolehcapaian"],
+        "mode-travel-guide": ["mod perjalanan", "mod pemandu pelancong"],
+        "mode-shopping-assistant": ["mod beli belah", "pembantu beli belah"],
+        "mode-nature-guide": ["mod alam semula jadi", "pemandu alam semula jadi"],
+        "mode-meeting-assistant": ["mod mesyuarat", "pembantu mesyuarat"],
+        "mode-language-tutor": ["mod bahasa", "mod tutor bahasa"],
+        "mode-cooking-assistant": ["mod memasak", "pembantu memasak"],
+        "mode-wine-sommelier": ["mod wain", "mod sommelier wain"],
+        "mode-clinical-assistant": ["mod klinikal", "pembantu klinikal"],
+        "mode-nutrition-analyzer": ["mod pemakanan", "penganalisis pemakanan"],
+        "mode-fitness-coach": ["mod kecergasan", "jurulatih kecergasan"],
+        "mode-golf-caddy": ["mod golf", "mod kadi golf"],
+        "mode-feynman": ["mod penyelidikan", "mod penyelidik"],
+    ]
+
+    private static let norwegian: [String: [String]] = [
+        "mode-museum-guide": ["museumsmodus", "museumsguide"],
+        "mode-reading-assistant": ["lesemodus", "leseassistent"],
+        "mode-accessibility": ["tilgjengelighetsmodus", "tilgjengelighetsassistent"],
+        "mode-travel-guide": ["reisemodus", "reiseguide"],
+        "mode-shopping-assistant": ["shoppingmodus", "shoppingassistent"],
+        "mode-nature-guide": ["naturmodus", "naturguide"],
+        "mode-meeting-assistant": ["møtemodus", "møteassistent"],
+        "mode-language-tutor": ["språkmodus", "språklærer"],
+        "mode-cooking-assistant": ["matlagingsmodus", "kokkeassistent"],
+        "mode-wine-sommelier": ["vinmodus", "sommeliermodus"],
+        "mode-clinical-assistant": ["klinisk modus", "klinisk assistent"],
+        "mode-nutrition-analyzer": ["ernæringsmodus", "ernæringsanalyse"],
+        "mode-fitness-coach": ["treningsmodus", "treningscoach"],
+        "mode-golf-caddy": ["golfmodus", "golfcaddie"],
+        "mode-feynman": ["forskningsmodus", "forskningsassistent"],
+    ]
+
+    private static let swedish: [String: [String]] = [
+        "mode-museum-guide": ["museiläge", "museiguide"],
+        "mode-reading-assistant": ["läsläge", "läsassistent"],
+        "mode-accessibility": ["hjälpmedelsläge", "tillgänglighetsläge"],
+        "mode-travel-guide": ["reseläge", "reseguide"],
+        "mode-shopping-assistant": ["inköpsläge", "shoppingassistent"],
+        "mode-nature-guide": ["naturläge", "naturguide"],
+        "mode-meeting-assistant": ["mötesläge", "mötesassistent"],
+        "mode-language-tutor": ["språkläge", "språklärare"],
+        "mode-cooking-assistant": ["matlagningsläge", "kockassistent"],
+        "mode-wine-sommelier": ["vinläge", "sommelierläge"],
+        "mode-clinical-assistant": ["kliniskt läge", "klinisk assistent"],
+        "mode-nutrition-analyzer": ["näringsläge", "näringsanalys"],
+        "mode-fitness-coach": ["träningsläge", "träningscoach"],
+        "mode-golf-caddy": ["golfläge", "golfläget"],
+        "mode-feynman": ["forskningsläge", "forskarläge"],
+    ]
+
+    private static let thai: [String: [String]] = [
+        "mode-museum-guide": ["โหมดพิพิธภัณฑ์", "ไกด์พิพิธภัณฑ์"],
+        "mode-reading-assistant": ["โหมดการอ่าน", "ผู้ช่วยอ่าน"],
+        "mode-accessibility": ["โหมดการช่วยการเข้าถึง", "ผู้ช่วยการเข้าถึง"],
+        "mode-travel-guide": ["โหมดท่องเที่ยว", "ไกด์นำเที่ยว"],
+        "mode-shopping-assistant": ["โหมดช้อปปิ้ง", "ผู้ช่วยช้อปปิ้ง"],
+        "mode-nature-guide": ["โหมดธรรมชาติ", "ไกด์ธรรมชาติ"],
+        "mode-meeting-assistant": ["โหมดประชุม", "ผู้ช่วยประชุม"],
+        "mode-language-tutor": ["โหมดเรียนภาษา", "ครูสอนภาษา"],
+        "mode-cooking-assistant": ["โหมดทำอาหาร", "ผู้ช่วยทำอาหาร"],
+        "mode-wine-sommelier": ["โหมดไวน์", "ซอมเมอลิเยร์"],
+        "mode-clinical-assistant": ["โหมดคลินิก", "ผู้ช่วยคลินิก"],
+        "mode-nutrition-analyzer": ["โหมดโภชนาการ", "วิเคราะห์โภชนาการ"],
+        "mode-fitness-coach": ["โหมดฟิตเนส", "โค้ชฟิตเนส"],
+        "mode-golf-caddy": ["โหมดกอล์ฟ", "แคดดี้กอล์ฟ"],
+        "mode-feynman": ["โหมดค้นคว้า", "โหมดวิจัย"],
+    ]
+
     private static let italian: [String: [String]] = [
         "mode-museum-guide": ["modalità museo", "guida al museo"],
         "mode-reading-assistant": ["modalità lettura", "assistente alla lettura"],
@@ -225,26 +378,6 @@ enum ShippedModePhrases {
         "mode-feynman": ["연구 모드", "연구원 모드"],
     ]
 
-    private static let maori: [String: [String]] = [
-        "mode-museum-guide": ["aratau whare taonga", "kaiārahi whare taonga", "kaiarahi whare taonga"],
-        "mode-reading-assistant": ["aratau pānui", "aratau panui", "kaiāwhina pānui", "kaiawhina panui"],
-        "mode-accessibility": [
-            "aratau āheinga", "aratau aheinga", "kaiāwhina āheinga", "kaiawhina aheinga",
-        ],
-        "mode-travel-guide": ["aratau haerere", "kaiārahi haerere", "kaiarahi haerere"],
-        "mode-shopping-assistant": ["aratau hokohoko", "kaiāwhina hokohoko", "kaiawhina hokohoko"],
-        "mode-nature-guide": ["aratau taiao", "kaiārahi taiao", "kaiarahi taiao"],
-        "mode-meeting-assistant": ["aratau hui", "kaiāwhina hui", "kaiawhina hui"],
-        "mode-language-tutor": ["aratau ako reo", "kaiako reo"],
-        "mode-cooking-assistant": ["aratau tunu kai", "kaiāwhina tunu kai", "kaiawhina tunu kai"],
-        "mode-wine-sommelier": ["aratau wāina", "aratau waina", "mātanga wāina", "matanga waina"],
-        "mode-clinical-assistant": ["aratau haumanu", "kaiāwhina haumanu", "kaiawhina haumanu"],
-        "mode-nutrition-analyzer": ["aratau taioranga", "kaitātari taioranga", "kaitatari taioranga"],
-        "mode-fitness-coach": ["aratau whakapakari tinana", "kaiako whakapakari tinana"],
-        "mode-golf-caddy": ["aratau korowha", "kaiāwhina korowha", "kaiawhina korowha"],
-        "mode-feynman": ["aratau rangahau", "kaiāwhina rangahau", "kaiawhina rangahau"],
-    ]
-
     private static let dutch: [String: [String]] = [
         "mode-museum-guide": ["museummodus", "museum modus"],
         "mode-reading-assistant": ["leesmodus", "leesassistent modus"],
@@ -289,7 +422,7 @@ enum ShippedModePhrases {
         "mode-shopping-assistant": ["modo compras", "assistente de compras"],
         "mode-nature-guide": ["modo natureza", "guia da natureza"],
         "mode-meeting-assistant": ["modo reunião", "assistente de reuniões"],
-        "mode-language-tutor": ["modo idiomas", "tutor de idiomas"],
+        "mode-language-tutor": ["modo idiomas", "tutor de idiomas", "modo línguas", "tutor de línguas"],
         "mode-cooking-assistant": ["modo cozinha", "assistente de cozinha"],
         "mode-wine-sommelier": ["modo vinho", "sommelier de vinhos"],
         "mode-clinical-assistant": ["modo clínico", "assistente clínico"],
