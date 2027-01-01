@@ -191,7 +191,7 @@ final class LiveTranslationService: ObservableObject {
                 guard let self, self.isActive else { return }
 
                 if let result {
-                    let text = result.bestTranscription.formattedString
+                    let text = RecognizedBrandName.corrected(result.bestTranscription.formattedString)
                     self.handlePartialTranscription(text, isFinal: result.isFinal)
                 }
 

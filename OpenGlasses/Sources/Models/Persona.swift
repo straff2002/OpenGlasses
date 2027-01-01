@@ -40,9 +40,11 @@ struct Persona: Codable, Identifiable, Equatable {
     /// added here rather than stored, so modes installed before them answer too.
     var allPhrases: [String] { phrases(heardIn: SpeechLocaleResolver.current.identifier) }
 
-    /// `allPhrases` for a recogniser of `language`.
+    /// `allPhrases` for a recogniser of `language`. One that answers to the app's name also answers
+    /// to the ways it is heard, added here for the same reason.
     func phrases(heardIn language: String) -> [String] {
-        let own = ([wakePhrase] + alternativeWakePhrases).filter { !$0.isEmpty }
+        let typed = ([wakePhrase] + alternativeWakePhrases).filter { !$0.isEmpty }
+        let own = typed + WakePhraseAlternatives.heardSpellings(for: wakePhrase).filter { !typed.contains($0) }
         guard isBuiltIn == true, !wakePhrase.isEmpty else { return own }
         let shipped = ShippedNames.modePhrases(modeId: id, language: language)
             + ShippedNames.chinesePhrases(modeId: id)

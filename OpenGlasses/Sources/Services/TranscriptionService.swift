@@ -765,7 +765,7 @@ class TranscriptionService: ObservableObject {
     /// A Deepgram partial or final: the live transcript, and a re-armed silence window.
     private func handleCloudTranscript(_ text: String) {
         guard isRecording, activeEngine == .deepgram else { return }
-        currentTranscription = text
+        currentTranscription = RecognizedBrandName.correctedForWearer(text)
         if !didReceiveSpeech {
             didReceiveSpeech = true
             noSpeechTimer?.invalidate()
@@ -873,7 +873,8 @@ class TranscriptionService: ObservableObject {
 
     /// The one delivery for the non-Apple engines: a transcript to `onTranscriptionComplete`, or
     /// the no-speech path for an empty one. The count is logged, never the words.
-    private func deliverTranscript(_ text: String, channel: PrivacyLog.SpeechChannel) {
+    private func deliverTranscript(_ heard: String, channel: PrivacyLog.SpeechChannel) {
+        let text = RecognizedBrandName.correctedForWearer(heard)
         if text.isEmpty {
             PrivacyLog.speech(channel, .noSpeechDetected)
             onSilenceTimeout?()
@@ -889,7 +890,7 @@ class TranscriptionService: ObservableObject {
         // A turn already stopped: these are the words it was waiting for.
         if var stopped = stoppedAppleTurn, stopped.generation == generation {
             if let result {
-                stopped.transcript.noteResult(result.bestTranscription.formattedString,
+                stopped.transcript.noteResult(RecognizedBrandName.correctedForWearer(result.bestTranscription.formattedString),
                                               isFinal: result.isFinal)
                 if !isRecording { currentTranscription = stopped.transcript.text }
             }
@@ -903,7 +904,7 @@ class TranscriptionService: ObservableObject {
         guard generation == appleTurnGeneration, isRecording else { return }
 
         if let result = result {
-            currentTranscription = result.bestTranscription.formattedString
+            currentTranscription = RecognizedBrandName.correctedForWearer(result.bestTranscription.formattedString)
             if !didReceiveSpeech {
                 didReceiveSpeech = true
                 noSpeechTimer?.invalidate()

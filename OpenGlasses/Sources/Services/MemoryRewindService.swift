@@ -236,7 +236,7 @@ class MemoryRewindService: ObservableObject {
                     // BS P1: rolling-buffer audio is mostly ambience — drop unmistakable
                     // silence-decode artifacts before they read back as "what was said".
                     let text = TranscriptGuard.filter(
-                        result.bestTranscription.formattedString,
+                        RecognizedBrandName.corrected(result.bestTranscription.formattedString),
                         expectedLocaleIdentifier: Config.speechRecognitionLocale) ?? ""
                     continuation.resume(returning: text)
                 }

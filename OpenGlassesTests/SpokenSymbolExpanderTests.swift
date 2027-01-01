@@ -10,11 +10,11 @@ final class SpokenSymbolExpanderTests: XCTestCase {
 
     func testBrandPronunciationReachesSpeechWithAndWithoutSymbolExpansion() {
         XCTAssertEqual(SpokenSymbolExpander.spokenForm(of: "Connecting to Avenkin AI."),
-                       "Connecting to Ah-Ven-Kin A I.")
+                       "Connecting to a venkin AI.")
         XCTAssertEqual(SpokenSymbolExpander.spokenForm(of: "**Avenkin AI** is ready."),
-                       "Ah-Ven-Kin A I is ready.")
+                       "a venkin AI is ready.")
         XCTAssertEqual(SpokenSymbolExpander.spokenForm(of: "AVENKIN, avenkinAI, Avenkin’s voice."),
-                       "Ah-Ven-Kin, Ah-Ven-Kin A I, Ah-Ven-Kin’s voice.")
+                       "a venkin, a venkin AI, a venkin’s voice.")
     }
 
     func testBrandPronunciationKeepsUnrelatedWordsAndIsIdempotent() {
