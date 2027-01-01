@@ -66,12 +66,12 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
-    case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, shifts, scheduledTasks, priceWatches, keepAsking, watching
+    case setUp, memory, goals, activity, myDayContents, preparedCards, myDayDelivery, shifts, scheduledTasks, priceWatches, keepAsking, watching
     case navigation, parking, music, homeAssistant, translation, health
     // Automation & Agents. The page itself is the category's own screen.
     case emailMessageChecks, readNotifications, notificationDigest, mustAskFirst, readyMadeShortcuts, quickQuestions
     case codingAgents, yourAgents, agentActivity, yourComputer
-    case gateways, mcpServers, customTools, suggestedSkills
+    case gateways, mcpServers, customTools, suggestedSkills, automationPath
     // Devices & Privacy
     case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
     case healthFitness, medicalCompliance, cloudAISharing, processingSummary
@@ -462,6 +462,10 @@ enum SettingsIndex {
         func member(_ id: SettingsGroupMemberID) -> [SettingsIndexGate] { [.groupMember(id)] }
         let entries: [SettingsIndexEntry] = [
             categoryScreen(.everyday, String(localized: "memory, My Day, routines, navigation, home, music, messages, translation, health", comment: "Settings search keywords, comma-separated")),
+            // Plan PW. Reached from Things to Try, and offered wherever Everyday is.
+            screen("set-up", String(localized: "Set up", comment: "Screen title: choose what you want Avenkin for, and switch on what it needs."),
+                   String(localized: "setup, wizard, profile, profiles, get started, recommended, beginner, what to turn on", comment: "Settings search keywords, comma-separated"),
+                   in: .everyday, opens: .screen(.setUp)),
             // Memory
             setting("user-memory", String(localized: "User Memory"),
                     String(localized: "remember, facts", comment: "Settings search keywords, comma-separated"),
@@ -505,6 +509,9 @@ enum SettingsIndex {
             screen("scheduled-delivery", String(localized: "Scheduled Delivery"),
                    String(localized: "My Day, alarm, schedule", comment: "Settings search keywords, comma-separated"),
                    in: .everyday, opens: .screen(.myDayDelivery), gate: member(.myDayDelivery) + [.myDayOn]),
+            setting("morning-briefing", String(localized: "Morning briefing"),
+                    String(localized: "My Day, wake up, start of the day", comment: "Settings search keywords, comma-separated"),
+                    in: .everyday, on: .screen(.myDayDelivery), gate: member(.myDayDelivery) + [.myDayOn]),
             screen("shifts", String(localized: "Shifts"),
                    String(localized: "roster, rota, work pattern, nights, days off, quiet hours", comment: "Settings search keywords, comma-separated"),
                    in: .everyday, opens: .screen(.shifts), gate: member(.shifts) + [.myDayOn]),
@@ -527,6 +534,9 @@ enum SettingsIndex {
             screen("parking", String(localized: "Parking"),
                    String(localized: "car, parked", comment: "Settings search keywords, comma-separated"),
                    in: .everyday, opens: .screen(.parking), gate: member(.parking)),
+            setting("save-when-a-drive-ends", String(localized: "Save When a Drive Ends"),
+                    String(localized: "where I parked, automatic parking, CarPlay", comment: "Settings search keywords, comma-separated"),
+                    in: .everyday, on: .screen(.parking), gate: member(.parking)),
             // Home, Music & Messages
             setting("smart-home-control", String(localized: "AI Smart Home Control"),
                     String(localized: "HomeKit, lights", comment: "Settings search keywords, comma-separated"),
@@ -650,6 +660,9 @@ enum SettingsIndex {
             screen("suggested-skills", String(localized: "Skills it suggests"),
                    String(localized: "suggested skills, suggestions", comment: "Settings search keywords, comma-separated"),
                    in: .automation, opens: .screen(.suggestedSkills), gate: agentMode),
+            screen("the-whole-path", String(localized: "The whole path"),
+                   String(localized: "guide, overview, steps, automation", comment: "Settings search keywords, comma-separated"),
+                   in: .automation, opens: .screen(.automationPath)),
         ]
     }
 

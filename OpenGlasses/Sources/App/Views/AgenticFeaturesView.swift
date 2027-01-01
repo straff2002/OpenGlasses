@@ -59,7 +59,11 @@ struct AgenticFeaturesView: View {
         }
         .navigationTitle("Automation & Agents")
         .ogFormStyle()
-        .onAppear { suggestion = guide(passed: guidePassed, switchOn: enabled).next }
+        .onAppear {
+            // Set up has the same switch, and may have moved it while this page was open behind it.
+            enabled = Config.agentModeEnabled
+            suggestion = guide(passed: guidePassed, switchOn: enabled).next
+        }
         .onChange(of: enabled) { _, on in suggestion = guide(passed: guidePassed, switchOn: on).next }
         .sheet(item: $editingDocument) { type in
             AgentDocumentEditorView(type: type, store: agentDocs)
@@ -173,12 +177,7 @@ struct AgenticFeaturesView: View {
             )
             .disabled(PolicyEnvelope.isLocked(.agentModeEnabled))
             .onChange(of: enabled) { _, on in
-                Config.setAgentModeEnabled(on)
-                if on {
-                    appState.agentScheduler.start()
-                } else {
-                    appState.agentScheduler.stop()
-                }
+                appState.setWorksOnItsOwn(on)
             }
             ManagedSettingNote(key: .agentModeEnabled)
         }

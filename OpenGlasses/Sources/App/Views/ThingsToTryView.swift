@@ -18,6 +18,21 @@ struct ThingsToTryView: View {
         ScenarioReadiness.visible(ScenarioCatalog.all, in: appState.scenarioContext)
     }
 
+    /// Plan PW: first, and it stays, unlike the cards.
+    @ViewBuilder
+    private var setUp: some View {
+        if SetUpView.isOffered {
+            OGCard {
+                NavigationLink {
+                    SetUpView().environmentObject(appState)
+                } label: {
+                    SetUpRow()
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
     /// Plan KH: outside the catalogue on purpose, see `StreamLiveLink`.
     private var showsStreamLive: Bool {
         StreamLiveLink.isVisible(broadcastConfigured: Config.isBroadcastConfigured,
@@ -29,6 +44,7 @@ struct ThingsToTryView: View {
 
     var body: some View {
         OGScrollPage {
+            setUp
             if !canRunHere {
                 OGNotice(text: "These run in the standard voice mode. Switch out of the live session to try them.",
                          systemImage: "waveform")

@@ -213,6 +213,29 @@ final class ScenarioIntroCardTests: XCTestCase {
         XCTAssertFalse(shows(store))
     }
 
+    /// Plan PW: the field is words, so a purpose this build does not know costs nothing but itself.
+    func testARecordWithoutTheSetUpFieldOrWithAnUnknownPurposeStillReads() {
+        let defaults = makeDefaults()
+        defaults.set(Data(#"{"tried":["a"],"dismissed":["b"]}"#.utf8), forKey: "scenarioProgress")
+        XCTAssertNil(ScenarioProgressStore(defaults: defaults).progress.pendingSetUp)
+        XCTAssertEqual(ScenarioProgressStore(defaults: defaults).progress.triedOrDismissed, ["a", "b"])
+
+        defaults.set(Data(#"{"tried":["a"],"dismissed":["b"],"pendingSetUp":"later"}"#.utf8), forKey: "scenarioProgress")
+        let store = ScenarioProgressStore(defaults: defaults)
+        XCTAssertEqual(store.progress.triedOrDismissed, ["a", "b"])
+        XCTAssertNil(store.takePendingSetUp())
+        XCTAssertNil(ScenarioProgressStore(defaults: defaults).progress.pendingSetUp, "and it is not tried again")
+    }
+
+    func testAListToOpenIsHandedOverOnce() {
+        let defaults = makeDefaults()
+        ScenarioProgressStore(defaults: defaults).setPendingSetUp(.work)
+        let store = ScenarioProgressStore(defaults: defaults)
+        XCTAssertEqual(store.takePendingSetUp(), .work)
+        XCTAssertNil(store.takePendingSetUp())
+        XCTAssertNil(ScenarioProgressStore(defaults: defaults).progress.pendingSetUp)
+    }
+
     func testTheNewFieldsRoundTrip() throws {
         var progress = ScenarioProgress()
         progress.introCardDismissed = true

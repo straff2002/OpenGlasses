@@ -246,6 +246,17 @@ final class SettingsIndexTests: XCTestCase {
         }
     }
 
+    /// Plan PW: someone looking for a way in finds it, and only where Everyday is open to them.
+    func testSetUpIsFoundByWhatPeopleCallIt() {
+        for words in ["Set up", "wizard", "profile", "get started", "recommended"] {
+            XCTAssertTrue(SettingsSearch.results(for: words, in: SettingsSearchConditions()).map(\.id).contains("set-up"), words)
+        }
+        XCTAssertFalse(ids(SettingsSearchConditions(simpleMode: true)).contains("set-up"))
+        XCTAssertFalse(ids(SettingsSearchConditions(context: Self.technician())).contains("set-up"))
+        XCTAssertTrue(ids(SettingsSearchConditions(context: Self.technician(Self.partlyOpen))).contains("set-up"),
+                      "a company that opened Everyday")
+    }
+
     /// Plan PL P1: the page is a category now. A pin for the old entry opens it.
     func testThePageThatBecameACategoryKeepsItsPins() {
         XCTAssertEqual(SettingsIndex.replacements["agentic-features"], "category-automation")
@@ -288,7 +299,7 @@ final class SettingsIndexTests: XCTestCase {
         let off = ids(SettingsSearchConditions())
         let on = ids(everythingOn)
         for id in ["scheduled-tasks", "suggested-skills", "let-agents-see", "run-on-device-model",
-                   "my-day-contents", "scheduled-delivery", "shifts", "my-day-on-home", "apple-watch", "field-sync",
+                   "my-day-contents", "scheduled-delivery", "morning-briefing", "shifts", "my-day-on-home", "apple-watch", "field-sync",
                    "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
                    "agent-activity", "your-computer", "ready-made-shortcuts"] {
             XCTAssertFalse(off.contains(id), id)
@@ -365,17 +376,17 @@ final class SettingsIndexTests: XCTestCase {
         "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "buttons-and-gestures",
         "controller-keeps-screen-on",
         "speech-gate", "hear-when-i-stop", "dictation-voice-processing", "less-sensitive-turn-starts",
-        "category-everyday", "user-memory", "what-avenkin-remembers", "conversation-history",
+        "category-everyday", "set-up", "user-memory", "what-avenkin-remembers", "conversation-history",
         "remember-earlier", "conversation-notes", "memory-suggestions", "goals", "activity",
         "memory-enrichment", "my-day", "my-day-on-home", "my-day-contents", "ready-to-send-cards",
-        "scheduled-delivery", "shifts", "scheduled-tasks", "price-watches", "keep-asking", "watching", "walking-navigation", "parking", "smart-home-control",
+        "scheduled-delivery", "morning-briefing", "shifts", "scheduled-tasks", "price-watches", "keep-asking", "watching", "walking-navigation", "parking", "save-when-a-drive-ends", "smart-home-control",
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
         "category-automation", "email-message-checks", "read-notifications", "notification-digest", "work-on-its-own", "agent-must-ask-first",
         "quick-questions-check-ins", "run-on-device-model", "your-computer", "coding-agents", "let-agents-see",
         "connect-your-own-agents", "ready-made-shortcuts", "your-agents", "agent-activity",
-        "gateways", "mcp-servers", "custom-tools", "suggested-skills",
+        "gateways", "mcp-servers", "custom-tools", "suggested-skills", "the-whole-path",
         "category-devices", "glasses", "wake-listen-mic", "listen-when-glasses-connect", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",
         "temple-taps", "pause-after-a-tap", "hey-meta-open-avenkin", "swipe-manual-pages", "twist-to-zoom",
@@ -557,6 +568,7 @@ final class SettingsIndexTests: XCTestCase {
         .codingAgents: "AgentHarnessSettingsView", .yourAgents: "YourAgentsView", .agentActivity: "AgentActivityView", .yourComputer: "YourComputerView",
         .readyMadeShortcuts: "ShortcutCatalogueView",
         .templeTaps: "TempleTapSettingsView",
+        .setUp: "SetUpView", .automationPath: "AutomationPathView",
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",
         .preparedCards: "PreparedCardSettingsView", .myDayDelivery: "MyDayDeliverySettingsView",
