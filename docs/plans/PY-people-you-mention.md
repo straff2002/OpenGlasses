@@ -1,6 +1,7 @@
 # Plan PY — People You Mention (a name in the conversation points at the contact, and you can add one by voice)
 
-**Status:** 📝 Drafted 2027-01-01. Nothing built. Nine decisions are open.
+**Status:** 📝 Drafted 2027-01-01. Nothing built. The owner took the recommended answer to all nine
+decisions the same day: P0 and P1 come first, and P2 to P4 wait for the App Store launch.
 **Track:** Everyday use.
 **Builds on:** `ShortcutPersonResolver` ([Plan OW](OW-a-catalogue-of-shortcuts.md)), which already decides
 who a spoken name means; `PreparingTool`, which settles a call before anyone is asked about it; and
@@ -229,23 +230,19 @@ Each is its own pull request. New words go to the string catalog in a change of 
 stays smooth); how often a link is wrong or missing in a day's use; VoiceOver; the largest text; a
 right-to-left language; sharing only some contacts; adding to iCloud, Google and a work account.
 
-## Decisions for the owner
+## Decisions (settled by the owner, 2027-01-01)
 
-1. **A first name on its own.** Link it when only one contact has it and it is clearly a name
-   (recommended), or link full names only.
-2. **What the agent is told.** The name as you said it, a pointer, and which kinds of detail exist
-   (recommended). Or the full name from the card. Or nothing, leaving it all to the tools.
-3. **Numbers in answers.** Keep them from the model unless you ask for one (recommended). Today every call
-   and text sends the number.
-4. **Tapping a name.** iOS's own contact card (recommended), or a smaller one of ours.
-5. **Keeping the choice.** For that conversation only (recommended), or remember which Sarah for next time.
-   The second means storing it.
-6. **A switch.** None of its own (recommended), or one to turn off the underlines.
-7. **Adding in Medical Compliance.** Off (recommended), or allowed with the same read-back.
-8. **Adding on a company phone.** Allowed unless the company closes it (recommended), or closed unless the
-   company opens it. Work contacts would go into the phone's own address book.
-9. **When.** P1 can go first, since it fixes people being picked wrongly today (recommended), with the
-   rest after the App Store launch.
+1. **A first name on its own** is linked when only one contact has it and it is clearly a name.
+2. **The agent is told** the name as you said it, a pointer, and which kinds of detail exist. Not the
+   full name from the card.
+3. **Numbers are kept from the model** unless you ask for one.
+4. **Tapping a name opens iOS's own contact card,** not one of ours.
+5. **Which Sarah you meant is kept for that conversation only.** Nothing is stored.
+6. **No switch of its own.** The Contacts switch turns all of it off.
+7. **Adding a contact is off in Medical Compliance.**
+8. **Adding is allowed on a company phone** unless the company closes the tool.
+9. **P0 and P1 go first,** since P1 fixes people being picked wrongly today. P2 to P4 come after the App
+   Store launch.
 
 ## Out of scope
 
