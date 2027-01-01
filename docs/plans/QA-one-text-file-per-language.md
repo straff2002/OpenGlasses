@@ -1,7 +1,8 @@
 # Plan QA — One Text File per Language
 
-**Status:** 📝 Drafted 2027-01-01. Nothing built. The build starts from `main` once the seven pull requests open that
-day are merged or closed (owner, 2027-01-01): #1770, #1768, #1767, #1766, #1765, #1763 and #1759.
+**Status:** ✅ Built 2027-01-02, once the seven pull requests open the day before were merged. The assembled catalog has the
+same SHA-256 as the last tracked one. The text still missing, 412 entries, was then added in every language, with two more
+that give a day off its own word. That settles every catalog sync the other plans still list as owed. Owed: Xcode Cloud's first run after the merge, and a native read of the new text.
 **Track:** Every build. The app itself does not change.
 **Related:** [Plan EC](EC-ui-localization.md) (the catalog and its guards), [Plan FY](FY-rename-to-avenkin.md) (the
 script that holds the catalog in Xcode's order).

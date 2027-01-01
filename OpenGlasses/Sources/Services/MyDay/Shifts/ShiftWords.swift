@@ -39,8 +39,16 @@ struct ShiftWords {
                       comment: "Shifts: the wearer's own name for a shift, then when it starts and ends, e.g. nights, 7:00 PM to 7:00 AM.")
     }
 
+    /// A day without work, on its own in a list or a picker.
+    static var dayOff: String {
+        String(localized: "Off (a day without work)", defaultValue: "Off",
+               comment: "Shifts: a day without work, on its own in a list. The English is only the word Off.")
+    }
+
     func day(_ day: ShiftDay) -> String {
-        day.times.map(shift) ?? String(localized: "off", comment: "Shifts: a day without work.")
+        // A key of its own: "off" is also a switch that is off, and other languages say the two differently.
+        day.times.map(shift) ?? String(localized: "off (a day without work)", defaultValue: "off",
+                                       comment: "Shifts: a day without work, after the day's name. The English is only the word off.")
     }
 
     /// "Monday, January 4", with the year once it could be taken for another.

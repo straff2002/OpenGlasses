@@ -376,12 +376,21 @@ def assemble(paths, discard=False):
     return 0
 
 
+def same_text(catalog, data):
+    """Xcode writes plural forms in alphabetical order, which is no change to the text."""
+    try:
+        other = json.loads(data)
+    except ValueError:
+        return False
+    return other == catalog and list(other["strings"]) == list(catalog["strings"])
+
+
 def check(paths):
-    data = writer()(catalog_of(read_files(paths.files)))
+    catalog = catalog_of(read_files(paths.files))
     if not paths.catalog.exists():
         print(f"{paths.catalog.name} has not been put together yet. Run ./Scripts/generate-xcodeproj.sh")
         return 1
-    if paths.catalog.read_bytes() != data:
+    if not same_text(catalog, paths.catalog.read_bytes()):
         print(f"{paths.catalog.name} does not match Localization/. Run {COPY_BACK}, or {DISCARD}")
         return 1
     print("The catalog matches the files.")

@@ -192,6 +192,20 @@ class StringCatalogTests(unittest.TestCase):
         self.assertEqual(self.paths.catalog.read_bytes(), edited)
         self.assertIn('"Back": "Revenir"', self.files()["fr.json"].decode("utf-8"))
 
+    def test_xcodes_own_order_of_plural_forms_is_not_a_change(self):
+        self.run_script("assemble")
+        before = self.files()
+
+        def sort(strings):
+            forms = strings["%lld items"]["localizations"]["ar"]["variations"]
+            self.assertNotEqual(list(forms["plural"]), sorted(forms["plural"]))
+            forms["plural"] = dict(sorted(forms["plural"].items()))
+        self.assertNotEqual(self.edit(sort), self.data)
+        self.run_script("check")
+        self.assertIn("Nothing to copy back", self.copy_back())
+        self.run_script("assemble")
+        self.assertEqual(self.files(), before)
+
     def test_nothing_is_marked_stale_or_removed(self):
         self.run_script("assemble")
         before = self.files()
