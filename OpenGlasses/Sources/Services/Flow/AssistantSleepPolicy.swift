@@ -80,11 +80,11 @@ enum AssistantSleepPolicy {
         }
     }
 
-    /// Han, kana and Hangul: scripts whose recognisers write words together, always or often.
+    /// Han, kana, Hangul and Thai: scripts whose recognisers write words together, always or often.
     private static func isUnspaced(_ text: String) -> Bool {
         text.unicodeScalars.allSatisfy { (0x1100...0x11FF).contains($0.value)
             || (0x3040...0x30FF).contains($0.value) || (0x3400...0x9FFF).contains($0.value)
-            || (0xAC00...0xD7AF).contains($0.value) }
+            || (0xAC00...0xD7AF).contains($0.value) || (0x0E00...0x0E7F).contains($0.value) }
     }
 
     /// Splits a token where Latin letters meet another script, so a Chinese recogniser's

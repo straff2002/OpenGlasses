@@ -93,6 +93,14 @@ final class KeywordMatcherTests: XCTestCase {
         XCTAssertEqual(fired(["价格表"], on: "价格在这张表上"), [], "not together")
     }
 
+    /// Thai is written without spaces as well. A vowel or tone mark belongs to its consonant.
+    func testAThaiKeywordFiresInsideASentence() {
+        XCTAssertEqual(fired(["ประกัน"], on: "สินค้านี้มีประกันไหมครับ"), ["ประกัน"], "in the middle")
+        XCTAssertEqual(fired(["ราคา"], on: "ราคาเท่าไหร่"), ["ราคา"], "at the start")
+        XCTAssertEqual(fired(["ประกัน"], on: "ราคาเท่าไหร่"), [])
+        XCTAssertEqual(fired(["R-410A"], on: "ใช้R-410Aครับ"), ["R-410A"], "a change of script ends a word")
+    }
+
     /// "Cart must not fire inside cartridge" in Japanese: カート is the start of カートリッジ. A
     /// katakana word runs from one change of script to the next, so that is where it must sit.
     func testAKatakanaKeywordIsAWholeKatakanaWord() {

@@ -1734,7 +1734,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             code: language.rawValue, confidence: recognizer.languageHypotheses(withMaximum: 2)[language] ?? 0)
         let (letters, logographic) = TTSVoiceResolver.letterCount(of: text)
         return TTSVoiceResolver.wantsLanguageSwitch(chosenLanguage: nil, detected: detected, letters: letters,
-                                                    logographic: logographic) ? language.rawValue : nil
+                                                    logographic: logographic)
+            ? RecognisedLanguage.settled(language.rawValue) : nil
     }
 
     // MARK: - OpenAI and xAI TTS (Plan ID item 5)
@@ -2000,7 +2001,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         recognizer.processString(text)
         let detected = recognizer.dominantLanguage.map { language in
             TTSVoiceResolver.DetectedLanguage(
-                code: language.rawValue,
+                code: RecognisedLanguage.settled(language.rawValue),
                 confidence: recognizer.languageHypotheses(withMaximum: 2)[language] ?? 0)
         }
         let (letters, logographic) = TTSVoiceResolver.letterCount(of: text)

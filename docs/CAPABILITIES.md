@@ -26,7 +26,7 @@ Try “Start translating Spanish to English,” then “Stop translating” when
 
 ### Your language
 
-The app is in English and 21 other languages and regional versions. Everyday spoken commands, such as stopping an answer, taking a photo, starting a new topic, turning captions on or off, and starting a live conversation, are understood in 20 languages. English commands work alongside them.
+The app is in English and 28 other languages and regional versions. Everyday spoken commands, such as stopping an answer, taking a photo, starting a new topic, turning captions on or off, and starting a live conversation, are understood in 27 languages. English commands work alongside them.
 
 ## See and capture
 

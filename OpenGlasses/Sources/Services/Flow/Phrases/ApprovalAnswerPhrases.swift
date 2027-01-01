@@ -6,12 +6,19 @@ enum ApprovalAnswerPhrases {
     static let byLanguage: [String: ApprovalAnswers] = [
         "ar": arabic,
         "cs": czech,
+        "da": danish,
         "de": german,
         "es": spanish,
+        "fi": finnish,
         "fr": french,
         "he": hebrew,
         "hi": hindi,
         "hu": hungarian,
+        "id": indonesian,
+        "ms": malay,
+        "nb": norwegian,
+        "sv": swedish,
+        "th": thai,
         "it": italian,
         "ja": japanese,
         "ko": korean,
@@ -65,6 +72,32 @@ enum ApprovalAnswerPhrases {
         ],
         around: ["prosím", "díky", "děkuji"])
 
+    private static let danish = ApprovalAnswers(
+        yes: [
+            "ja", "jep", "jo", "ja tak", "jo tak", "godkend", "godkendt", "godkend det", "bekræft",
+            "bekræftet", "tillad", "tillad det", "gør det", "bare gør det", "gør det bare", "kør",
+            "kør bare", "kør på", "fortsæt", "okay", "det er fint", "det er i orden", "i orden",
+            "helt fint", "det må du godt",
+        ],
+        no: [
+            "nej", "nej da", "nej nej", "nix", "nej tak", "afvis", "afvist", "nægt", "annuller", "stop",
+            "lad være", "gør det ikke", "du må ikke", "det må du ikke", "tillad ikke", "ikke tillad",
+            "godkend ikke", "ikke godkendt", "helst ikke", "glem det", "afbryd",
+        ],
+        always: [
+            "altid", "altid ja", "ja altid", "tillad altid", "altid tillad", "godkend altid",
+            "altid godkend", "tillad det altid", "godkend det altid",
+        ],
+        afterYes: [
+            "spørg ikke igen", "spørg mig ikke igen", "du skal ikke spørge igen",
+            "du behøver ikke spørge igen",
+        ],
+        wholeHome: [
+            "for hele huset", "i hele huset", "hele huset", "for hele hjemmet", "i hele hjemmet",
+            "hele hjemmet", "for hele lejligheden", "i hele lejligheden", "alt derhjemme",
+        ],
+        around: ["tak", "venligst", "mange tak", "er du sød", "er du rar"])
+
     private static let german = ApprovalAnswers(
         yes: [
             "ja", "jawohl", "jo", "klar", "einverstanden", "in ordnung", "genehmigen", "genehmigt",
@@ -109,6 +142,28 @@ enum ApprovalAnswerPhrases {
             "para todo el hogar", "todo el hogar",
         ],
         around: ["por favor", "porfa", "gracias"])
+
+    private static let finnish = ApprovalAnswers(
+        yes: [
+            "kyllä", "joo", "juu", "jep", "hyväksyn", "hyväksy", "vahvistan", "vahvista", "salli",
+            "sallin", "tee se", "anna mennä", "selvä", "jatka",
+        ],
+        no: [
+            "ei", "en", "älä", "en hyväksy", "hylkää", "peruuta", "kumoa", "lopeta", "stop", "en salli",
+            "älä salli", "älä tee sitä", "ei kiitos", "en halua",
+        ],
+        always: [
+            "aina", "salli aina", "sallin aina", "hyväksy aina", "hyväksyn aina", "aina kyllä",
+            "kyllä aina",
+        ],
+        afterYes: [
+            "älä kysy enää", "älä kysy uudestaan", "älä kysy jatkossa", "älä enää kysy",
+        ],
+        wholeHome: [
+            "koko kodissa", "koko kotiin", "koko talossa", "koko asunnossa", "koko koti", "koko talo",
+            "koko taloudessa",
+        ],
+        around: ["kiitos", "kiitti", "ole hyvä", "se", "sen", "vain"])
 
     private static let french = ApprovalAnswers(
         yes: [
@@ -185,6 +240,123 @@ enum ApprovalAnswerPhrases {
             "az egész lakásban", "az egész lakásra", "az egész ház",
         ],
         around: ["kérem", "kérlek", "köszönöm", "köszi"])
+
+    private static let indonesian = ApprovalAnswers(
+        yes: [
+            "ya", "iya", "setuju", "saya setuju", "aku setuju", "setujui", "konfirmasi", "lanjutkan",
+            "lakukan", "lakukan saja", "izinkan", "boleh", "silakan", "oke", "baik", "baiklah",
+        ],
+        no: [
+            "tidak", "enggak", "nggak", "gak", "ga", "bukan", "jangan", "tidak boleh", "nggak boleh",
+            "tidak usah", "nggak usah", "tidak jadi", "nggak jadi", "jangan dulu", "tidak setuju", "batal",
+            "batalkan", "tolak", "jangan lakukan", "jangan izinkan", "berhenti", "stop",
+        ],
+        always: [
+            "selalu", "selalu izinkan", "izinkan selalu", "selalu boleh", "selalu setujui",
+            "setujui selalu", "ya selalu", "selalu ya",
+        ],
+        afterYes: [
+            "jangan tanya lagi", "tidak usah tanya lagi", "nggak usah tanya lagi",
+            "tidak perlu tanya lagi",
+        ],
+        wholeHome: [
+            "untuk seluruh rumah", "di seluruh rumah", "seluruh rumah", "satu rumah", "untuk semua rumah",
+            "untuk semua yang di rumah", "semua di rumah",
+        ],
+        around: ["tolong", "dong", "deh", "lah", "saja", "aja", "terima kasih", "makasih"])
+
+    private static let malay = ApprovalAnswers(
+        yes: [
+            "ya", "ye", "yup", "baik", "baiklah", "boleh", "setuju", "saya setuju", "luluskan", "sahkan",
+            "benarkan", "teruskan", "buat", "buat saja", "buat je", "silakan", "teruskan saja",
+        ],
+        no: [
+            "tidak", "tak", "tak nak", "tidak mahu", "tak mahu", "jangan", "tolak", "batal", "batalkan",
+            "tak boleh", "tidak boleh", "tak setuju", "tidak setuju", "jangan buat", "tak payah",
+            "berhenti", "jangan benarkan", "tidak dibenarkan",
+        ],
+        always: [
+            "sentiasa", "sentiasa benarkan", "benarkan sentiasa", "sentiasa boleh", "sentiasa luluskan",
+            "selalu benarkan", "benarkan selalu", "sentiasa dibenarkan",
+        ],
+        afterYes: [
+            "jangan tanya lagi", "tak payah tanya lagi", "tak perlu tanya lagi", "lepas ni jangan tanya",
+        ],
+        wholeHome: [
+            "untuk seluruh rumah", "di seluruh rumah", "seluruh rumah", "untuk satu rumah", "seisi rumah",
+        ],
+        around: ["tolong", "sila", "terima kasih", "lah"])
+
+    private static let norwegian = ApprovalAnswers(
+        yes: [
+            "ja", "jada", "ja da", "javisst", "jepp", "japp", "godkjenn", "godkjent", "bekreft",
+            "bekreftet", "tillat", "gjør det", "kjør på", "sett i gang", "greit",
+        ],
+        no: [
+            "nei", "neida", "nei da", "niks", "avslå", "avvis", "ikke tillat", "ikke godkjenn",
+            "ikke bekreft", "ikke gjør det", "avbryt", "stopp",
+        ],
+        always: [
+            "alltid", "alltid ja", "alltid tillat", "tillat alltid", "tillat det alltid",
+            "alltid tillat det", "alltid godkjenn", "godkjenn alltid", "godkjenn det alltid",
+        ],
+        afterYes: [
+            "ikke spør igjen", "ikke spør meg igjen", "du trenger ikke spørre igjen",
+            "ikke spør neste gang",
+        ],
+        wholeHome: [
+            "for hele huset", "i hele huset", "hele huset", "for hele hjemmet", "i hele hjemmet",
+            "hele hjemmet", "for hele boligen", "for hele leiligheten", "alt i huset", "alt hjemme",
+        ],
+        around: ["takk", "vennligst", "vær så snill", "det", "den", "da"])
+
+    private static let swedish = ApprovalAnswers(
+        yes: [
+            "ja", "japp", "jadå", "javisst", "ja tack", "ja gärna", "absolut", "visst", "godkänn",
+            "godkänner", "godkänt", "bekräfta", "bekräftar", "tillåt", "gör det", "kör", "kör på",
+            "fortsätt", "det går bra",
+        ],
+        no: [
+            "nej", "nä", "näe", "nix", "nej tack", "neka", "nekas", "avböj", "avslå", "avbryt",
+            "gör inte det", "gör det inte", "inte", "tillåt inte", "godkänn inte", "godkänner inte",
+            "stopp", "sluta", "låt bli", "aldrig", "absolut inte", "helst inte",
+        ],
+        always: [
+            "alltid", "tillåt alltid", "alltid tillåt", "ja alltid", "alltid ja", "godkänn alltid",
+            "alltid godkänn", "det får du alltid",
+        ],
+        afterYes: [
+            "fråga inte igen", "fråga mig inte igen", "du behöver inte fråga igen",
+            "fråga inte nästa gång",
+        ],
+        wholeHome: [
+            "för hela hemmet", "i hela hemmet", "för hela huset", "i hela huset", "för hela lägenheten",
+            "hela hemmet", "hela huset",
+        ],
+        around: ["tack", "snälla", "du", "är du snäll"])
+
+    private static let thai = ApprovalAnswers(
+        yes: [
+            "ใช่", "ใช่แล้ว", "อนุมัติ", "ยืนยัน", "อนุญาต", "ตกลง", "โอเค", "ได้เลย", "ได้ครับ", "ได้ค่ะ",
+            "เอาเลย", "ทำเลย", "จัดการเลย", "ดำเนินการ", "ดำเนินการต่อ",
+        ],
+        no: [
+            "ไม่", "ไม่ใช่", "ไม่อนุมัติ", "ไม่อนุญาต", "ไม่ยืนยัน", "ไม่ตกลง", "ปฏิเสธ", "ยกเลิก", "อย่า",
+            "อย่าทำ", "ไม่ต้อง", "ไม่เอา", "ไม่ได้", "ไม่โอเค", "หยุด", "ห้าม",
+        ],
+        always: [
+            "เสมอ", "ตลอด", "อนุญาตเสมอ", "อนุญาตตลอด", "อนุญาตตลอดไป", "อนุมัติเสมอ", "อนุมัติตลอด",
+            "ใช่เสมอ", "ได้ตลอด", "ได้เสมอ",
+        ],
+        afterYes: [
+            "ไม่ต้องถามอีก", "ไม่ต้องถามอีกแล้ว", "ไม่ต้องถามแล้ว", "คราวหน้าไม่ต้องถาม",
+            "ครั้งต่อไปไม่ต้องถาม",
+        ],
+        wholeHome: [
+            "ทั้งบ้าน", "บ้านทั้งหลัง", "ทั้งบ้านเลย", "ทุกอย่างในบ้าน", "ของทุกอย่างในบ้าน",
+        ],
+        around: ["ครับ", "ค่ะ", "คะ", "ครับผม", "นะ", "เลย", "จ้ะ", "จ้า", "ขอบคุณ"],
+        isUnspaced: true)
 
     private static let italian = ApprovalAnswers(
         yes: [

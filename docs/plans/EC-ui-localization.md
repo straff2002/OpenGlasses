@@ -19,6 +19,21 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **Swedish, Danish, Norwegian, Finnish, Thai, Indonesian and Malay (2027-01-01, owner request).** `sv`,
+  `da`, `nb`, `fi`, `th`, `id` and `ms` are complete catalogs, Info.plist and the extensions included, so
+  the app offers 28 languages beside English. With them the app has a main language of every country in the
+  lists of where Meta sells the glasses. Plural variants: `one`/`other` for the first four, `other` alone
+  for the last three. They replace seven language packs of 28 to 137 strings that nothing read. Code side: the
+  Languages screen, the reply-language line, sleep and wake-up, the everyday spoken commands
+  ([the sheets](OV-phrase-sheets/README.md)), quick help seeing, the openers a wake phrase may lose,
+  the recorded-case markers, live hints, and the lens buttons. Thai has no spaces between words, so a live
+  hint's keyword and the recorded-case markers are matched a character at a time in it, as in Japanese.
+  Apple's language recogniser has no Malay and reads it as Indonesian: someone whose phone is set to Malay and
+  not Indonesian is taken to be using Malay (`RecognisedLanguage`), for the reply, the voice and live
+  translation. Machine-translated, then read a second time by machine; no native speaker has read
+  any of it, and nothing has been run on a phone. For a reader:
+  `Scripts/translation-review.py export --language sv`.
+
 - **French, German and Polish, and wording that was always English (2026-12-28).** `fr`, `de` and `pl`
   were about 180 keys each and are now filled end to end, Info.plist included, so all 21 languages the app
   offers are complete. `fr-CA` had 273 corrections on the way. About 340 strings the app always showed or

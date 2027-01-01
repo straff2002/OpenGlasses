@@ -297,6 +297,6 @@ final class LiveTranslationService: ObservableObject {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
         guard let lang = recognizer.dominantLanguage else { return "unknown" }
-        return lang.rawValue  // e.g. "en", "es", "ja", "fr"
+        return RecognisedLanguage.settled(lang.rawValue)  // e.g. "en", "es", "ja", "fr"
     }
 }

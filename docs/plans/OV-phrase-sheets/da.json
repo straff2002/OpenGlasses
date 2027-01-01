@@ -1,0 +1,549 @@
+{
+ "language": "da",
+ "serves": ["da-DK"],
+ "isUnspaced": false,
+ "questionLeadIns": [
+  "hvordan", "hvorfor", "hvorledes", "hvad sker der hvis", "hvad sker der når", "hvad hvis", "hvad betyder",
+  "hvad gør", "hvad er det bedste", "er det muligt at", "kan man", "ved du hvordan", "ved du hvorfor",
+  "hvad skal jeg sige for at", "hvad siger man for at", "hvad siger jeg for at", "hvornår skal man", "hvor kan man",
+  "må man"
+ ],
+ "wordsBefore": [
+  "ok", "okay", "hey", "hej", "ja", "jo", "så", "nå", "øh", "øhm", "altså", "godt", "fint", "nu", "lige", "venligst",
+  "please"
+ ],
+ "wordsAfter": ["tak", "venligst", "nu", "lige", "er du sød", "er du rar", "tak skal du have", "med det samme", "please"],
+ "lens": {
+  "articles": [],
+  "next": ["næste", "den næste", "videre", "frem"],
+  "nextPage": ["næste side", "den næste side", "til næste side"],
+  "nextLine": ["næste linje", "en linje frem"],
+  "nextCard": ["næste kort", "det næste kort"],
+  "done": [
+   "færdig", "klaret", "udført", "så er det gjort", "det er gjort", "det er klaret", "jeg er færdig med det",
+   "næste trin", "næste skridt", "marker som færdig", "markér som færdig"
+  ],
+  "skip": [
+   "spring over", "spring det over", "spring den over", "spring trinnet over", "spring det her trin over",
+   "spring dette trin over", "spring trin over"
+  ],
+  "back": ["tilbage", "gå tilbage", "forrige", "den forrige"],
+  "previousPage": ["forrige side", "den forrige side", "en side tilbage"],
+  "previousLine": ["forrige linje", "en linje tilbage"],
+  "previousCard": ["forrige kort", "det forrige kort", "sidste kort"],
+  "previousStep": ["forrige trin", "et trin tilbage", "forrige skridt", "et skridt tilbage"],
+  "briefing": [
+   "hvad er der nyt", "er der noget nyt", "noget nyt", "hvad nyt", "opdater mig", "sæt mig ind i det",
+   "har du noget til mig", "er der noget til mig", "hvad er der klar", "hvad ligger der klar", "vis min briefing",
+   "min briefing", "vis oversigten"
+  ],
+  "close": ["luk", "luk den", "luk det", "luk ned for den", "luk lige"],
+  "hide": ["skjul det", "skjul den", "gem det væk", "gem den væk", "fjern det", "fjern den", "væk med det", "tag det væk"],
+  "clear": ["ryd", "ryd det", "ryd skærmen", "slet det fra skærmen"],
+  "closePage": ["luk siden", "luk den side"],
+  "exit": ["afslut", "annuller", "gå ud", "forlad menuen"],
+  "showAnswerAgain": [
+   "vis det igen", "vis mig det igen", "vis igen", "vis det en gang til", "vis svaret", "vis mig svaret",
+   "vis svaret igen", "vis det sidste svar", "vis det seneste svar", "tilbage til svaret", "gå tilbage til svaret",
+   "vis samtalen", "vis mig samtalen", "få svaret tilbage", "hent svaret frem"
+  ],
+  "earlierAnswer": [
+   "tidligere svar", "forrige svar", "det forrige svar", "vis det forrige svar", "vis mig det forrige svar",
+   "svaret før", "svaret før det", "tidligere", "det tidligere svar"
+  ],
+  "latestAnswer": [
+   "nyeste", "det nyeste", "nyeste svar", "det nyeste svar", "seneste svar", "vis det nyeste svar",
+   "tilbage til det nyeste", "tilbage til det seneste svar"
+  ],
+  "sayAgain": [
+   "sig det igen", "sig det en gang til", "sig det lige igen", "kan du sige det igen", "vil du gentage det",
+   "gentag lige det"
+  ],
+  "openMenu": ["menu", "vis menuen", "vis menu", "åbn menuen", "åbn menu", "hent menuen frem"],
+  "showToday": ["vis min dag", "vis mig min dag", "vis i dag", "vis mig i dag", "vis dagen i dag"],
+  "stop": ["stop", "stands", "hold op"],
+  "stopVideo": ["stop videoen", "stop video", "sluk videoen", "luk videoen", "stop klippet"],
+  "stopTeleprompter": [
+   "stop teleprompteren", "stop teleprompter", "luk teleprompteren", "luk teleprompter", "sluk teleprompteren",
+   "afslut teleprompteren"
+  ],
+  "dismiss": ["afvis", "afvis den", "afvis det", "væk med den", "smid den væk", "det skal jeg ikke bruge"],
+  "later": ["senere", "ikke nu", "vent til senere", "mind mig om det senere", "påmind mig senere", "tag den senere"],
+  "notUseful": [
+   "ikke nyttigt", "det er ikke nyttigt", "det var ikke nyttigt", "ikke brugbart", "det kan jeg ikke bruge til noget",
+   "det hjalp ikke", "ikke relevant"
+  ],
+  "readMessage": [
+   "læs den", "læs den op", "læs den højt", "læs beskeden", "læs beskeden op", "læs beskeden højt", "læs den for mig",
+   "læs beskeden for mig"
+  ],
+  "sendOnPhone": [
+   "send det på min telefon", "send den på min telefon", "send det på telefonen", "send på telefonen",
+   "send det fra min telefon", "læg den klar på min telefon", "læg det over på min telefon"
+  ],
+  "pause": ["pause", "sæt på pause", "hold pause", "vent", "vent lidt", "vent lige", "et øjeblik", "lige et øjeblik"],
+  "resume": ["fortsæt", "genoptag", "kør videre", "bliv ved", "læs videre", "afspil"],
+  "restart": [
+   "forfra", "start forfra", "begynd forfra", "fra begyndelsen", "fra starten", "tilbage til starten",
+   "tilbage til toppen", "fra toppen"
+  ],
+  "faster": ["hurtigere", "lidt hurtigere", "gå hurtigere", "skru op for farten", "sæt farten op"],
+  "slower": ["langsommere", "lidt langsommere", "gå langsommere", "sæt farten ned", "for hurtigt", "det går for hurtigt"],
+  "zoomIn": ["zoom ind", "tættere på", "forstør", "forstør det", "gør det større"],
+  "zoomOut": ["zoom ud", "længere væk", "formindsk", "gør det mindre"],
+  "wholePage": ["hele siden", "vis hele siden", "vis mig hele siden", "fuld side"],
+  "up": ["op", "ryk op", "gå op", "rul op", "opad"],
+  "down": ["ned", "ryk ned", "gå ned", "rul ned", "nedad"],
+  "left": ["venstre", "til venstre", "ryk til venstre", "gå til venstre"],
+  "right": ["højre", "til højre", "ryk til højre", "gå til højre"],
+  "topLeft": ["øverst til venstre", "øverste venstre hjørne", "venstre øverste hjørne", "oppe til venstre", "øverste venstre"],
+  "topRight": ["øverst til højre", "øverste højre hjørne", "højre øverste hjørne", "oppe til højre", "øverste højre"],
+  "bottomLeft": [
+   "nederst til venstre", "nederste venstre hjørne", "venstre nederste hjørne", "nede til venstre", "nederste venstre"
+  ],
+  "bottomRight": ["nederst til højre", "nederste højre hjørne", "højre nederste hjørne", "nede til højre", "nederste højre"],
+  "nextDiagram": [
+   "næste diagram", "det næste diagram", "næste tegning", "den næste tegning", "næste figur", "den næste figur",
+   "et andet diagram"
+  ],
+  "showPage": ["vis siden", "vis mig siden", "siden", "side", "vis billedet", "vis mig billedet", "billedet"],
+  "readPage": ["læs det", "læs", "læs op", "læs teksten", "vis teksten", "teksten", "tekst"],
+  "closeUp": [
+   "nærbillede", "vis nærbilledet", "vis et nærbillede", "se nærmere", "se nærmere på det", "kig nærmere",
+   "helt tæt på"
+  ],
+  "rightHalf": ["højre halvdel", "den højre halvdel", "vis højre halvdel", "højre side af siden"],
+  "leftHalf": ["venstre halvdel", "den venstre halvdel", "vis venstre halvdel", "venstre side af siden"],
+  "goToBottom": [
+   "helt ned", "gå helt ned", "til bunden", "gå til bunden", "gå ned i bunden", "bunden af siden", "nederst på siden",
+   "rul ned til bunden"
+  ],
+  "rows": [
+   "rækker", "rækkerne", "vis rækkerne", "vis mig rækkerne", "vis tabellen som rækker", "læs tabellen",
+   "tabellens rækker"
+  ],
+  "showRow": ["vis række …", "vis rækken …", "vis mig række …", "vis …", "vis mig …"],
+  "zoomInto": ["zoom ind på …", "zoom ind til …", "forstør …", "tættere på …", "gå tættere på …"],
+  "diagramAt": [
+   "det … diagram", "… diagram", "den … tegning", "… tegning", "den … figur", "… figur", "det … billede", "den …",
+   "det …", "den til …", "den i …"
+  ],
+  "placeTable": ["tabel", "tabellen"],
+  "placeDiagram": ["diagram", "diagrammet", "tegning", "tegningen", "figur", "figuren", "billede", "billedet"],
+  "placeTop": ["toppen", "øverst", "øverst i midten", "den øverste del", "øverste del"],
+  "placeLeft": ["venstre", "venstre side", "venstre del", "den venstre side"],
+  "placeMiddle": ["midten", "i midten", "midt på", "midterste del"],
+  "placeRight": ["højre", "højre side", "højre del", "den højre side"],
+  "placeBottom": ["bunden", "nederst", "nederst i midten", "den nederste del", "nederste del"],
+  "positionTop": ["øverste", "øvre"],
+  "positionBottom": ["nederste", "nedre"],
+  "positionLeft": ["venstre", "til venstre"],
+  "positionRight": ["højre", "til højre"],
+  "positionFirst": ["første", "1"],
+  "positionSecond": ["anden", "andet", "2"],
+  "positionThird": ["tredje", "3"],
+  "positionLast": ["sidste"]
+ },
+ "groups": {
+  "stop": {
+   "phrases": [
+    "stop", "stop stop", "stop nu", "stop så", "stop lige", "hold mund", "hold nu mund", "hold din mund", "ti stille",
+    "vær stille", "vær nu stille", "hold op med at snakke", "hold op med at tale", "stop med at snakke",
+    "stop med at tale", "stoppe med at snakke", "stoppe med at tale", "hold op med at læse", "stop med at læse",
+    "stop oplæsningen", "glem det bare", "nej glem det", "vil du stoppe", "kan du stoppe", "vil du tie stille",
+    "kan du tie stille", "hold bøtte", "klap i"
+   ],
+   "joinedEndings": ["nu"],
+   "whole": [
+    "hold op", "hold nu op", "hold så op", "så hold dog op", "stille", "stille tak", "så stille", "stop tak", "nok",
+    "så er det nok", "det er nok", "det er nok nu", "nu er det nok", "tak det er nok", "det rækker", "annuller",
+    "annuller det", "annuller lige", "afbryd", "afbryd det", "glem det", "ah glem det", "lige meget",
+    "det er lige meget", "ikke noget", "det var ikke noget", "lad være", "lad nu være", "lad det være",
+    "lad være med det", "stands", "shh", "tys", "så tier du", "stoppe"
+   ],
+   "questionOpenings": ["kan du stoppe med", "vil du stoppe med", "kan du lige stoppe med", "kunne du stoppe med"]
+  },
+  "interrupt": {
+   "phrases": ["stop", "stop stop"],
+   "whole": ["hold op", "stille", "ti stille", "hold mund", "nok", "så er det nok", "tys", "shh"]
+  },
+  "goodbye": {
+   "phrases": [
+    "farvel", "farvel farvel", "hej hej", "hej hej med dig", "vi ses", "vi ses senere", "vi ses i morgen",
+    "vi ses snart", "på gensyn", "vi snakkes", "vi snakkes ved", "snakkes", "snakkes ved", "vi tales ved",
+    "vi høres ved", "vi taler sammen senere", "hav det godt", "hav det rigtig godt", "ha det godt",
+    "kan du ha det godt", "ha en god dag", "hav en god dag", "det var det", "det var alt", "det var det hele",
+    "det var så det", "det var alt for nu", "det var alt for i dag", "jeg tror det var det", "jeg tror det var alt",
+    "jeg er færdig", "nu er jeg færdig", "jeg er færdig for i dag", "afslut samtalen", "afslut samtale",
+    "slut samtalen", "samtalen er slut", "jeg skal gå", "jeg skal gå nu", "jeg må gå", "jeg må gå nu",
+    "jeg er nødt til at gå", "jeg skal af sted", "jeg må af sted", "jeg skal videre", "jeg må videre", "jeg skal løbe",
+    "jeg må løbe", "jeg løber nu", "jeg smutter", "jeg smutter nu", "jeg stikker af nu", "tak for i dag",
+    "tak for denne gang"
+   ],
+   "around": [
+    "tak", "mange", "tusind", "skal", "du", "have", "for", "hjælpen", "hjælp", "i", "dag", "nu", "så", "ok", "okay",
+    "godt", "fint", "det", "var", "alt", "hele", "farvel", "hej", "vi", "ses", "snakkes", "ved", "senere", "god",
+    "dejlig", "fortsat", "rigtig", "aften", "weekend", "nat", "eftermiddag", "formiddag", "morgen", "og", "lige",
+    "måde", "lige måde", "med", "dig", "en", "ha", "hav", "mand", "da", "jo", "kammerat", "ven"
+   ],
+   "thanks": ["tak", "mange tak", "tusind tak", "tak skal du have", "tak for hjælpen", "tak for det", "selv tak"],
+   "ambiguous": [
+    "det var det", "det var alt", "jeg er færdig", "jeg skal gå", "jeg må gå", "jeg skal videre", "jeg må videre",
+    "jeg skal af sted", "jeg skal løbe"
+   ],
+   "questionWords": [
+    "hvordan", "hvor", "hvornår", "hvad", "hvorfor", "hvem", "hvilken", "hvilket", "hvilke", "om", "at", "hvis", "når",
+    "er", "skal", "kan", "må", "mon"
+   ],
+   "whole": [
+    "godnat", "god nat", "sov godt", "hej så", "nå hej", "farvel så", "ses", "tak hej", "tak for nu", "god aften",
+    "hav en god aften", "god weekend", "nu går jeg", "jeg går nu", "ikke mere i dag", "ikke mere for nu", "bye bye"
+   ]
+  },
+  "photo": {
+   "phrases": [
+    "tag et billede", "tag et foto", "tag billede", "tag foto", "tag et billede mere", "tag et nyt billede",
+    "tag lige et billede", "tag lige et foto", "tag et hurtigt billede", "tag et billed", "knips et billede",
+    "knips et foto", "fotografer det", "fotografer det her", "fotografer dette", "kan du tage et billede",
+    "kan du tage et foto", "kan du lige tage et billede", "vil du tage et billede", "vil du lige tage et billede",
+    "vil du tage et foto", "kunne du tage et billede", "må jeg få et billede", "tag et liggende billede",
+    "tag et vandret billede", "tag et liggende foto", "tag et vandret foto", "knips et liggende billede"
+   ],
+   "whole": ["tage et billede", "knips", "foto", "fotografer", "billede nu", "tag billedet"],
+   "notBefore": ["ned"]
+  },
+  "photoLandscape": {
+   "phrases": [
+    "på tværs", "liggende billede", "liggende foto", "vandret billede", "vandret foto", "liggende format",
+    "i liggende format", "i vandret format", "i bredformat", "i landskabsformat", "i landskabstilstand"
+   ]
+  },
+  "photoSave": {
+   "phrases": [
+    "gem det", "gem den", "gem billedet", "gem fotoet", "gem det billede", "gem det foto", "gem", "gem det hos mig",
+    "gemme det", "gemme billedet", "behold det", "behold billedet", "arkiver det"
+   ],
+   "around": [
+    "og", "og så", "så", "bagefter", "derefter", "kun", "bare", "lige", "med mine briller", "med brillerne",
+    "med kameraet", "fra mine briller", "af det her", "af det", "af mig", "af os", "lokalt", "på telefonen",
+    "på min telefon", "på min iphone", "i fotos", "i mine billeder", "i mine fotos", "i kamerarullen", "i mit galleri",
+    "i galleriet", "til mig", "til senere", "kan du", "vil du"
+   ]
+  },
+  "newTopic": {
+   "phrases": [
+    "nyt emne", "et andet emne", "skift emne", "skifte emne", "ny samtale", "en ny samtale", "ny chat", "start forfra",
+    "begynd forfra", "starte forfra", "begynde forfra", "start en ny samtale", "ryd samtalen", "slet samtalen",
+    "nulstil samtalen", "ryd chatten", "glem den her samtale", "glem denne samtale", "glem vores samtale",
+    "glem hvad vi har snakket om", "ny snak", "frisk start"
+   ],
+   "around": [
+    "en", "et", "lad", "os", "så", "nu", "tak", "ok", "okay", "hej", "hey", "kan", "vi", "du", "jeg", "vil", "gerne",
+    "skal", "start", "starte", "begynd", "begynde", "lige", "bare", "med", "ja", "venligst", "snakke", "tale", "om",
+    "noget", "godt", "fint", "please", "have", "helt", "få", "tage", "på"
+   ]
+  },
+  "narrationStopNarrating": {
+   "phrases": [
+    "stop med at beskrive", "stop med at beskrive det", "stop beskrivelsen", "hold op med at beskrive",
+    "stop med at fortælle hvad du ser", "hold op med at fortælle hvad du ser", "lad være med at beskrive",
+    "beskriv ikke mere", "du skal ikke beskrive mere", "ikke mere beskrivelse", "stop med at kommentere",
+    "hold op med at kommentere", "stop kommentaren", "stop fortællingen", "fortæl ikke hvad du ser",
+    "sig ikke hvad du ser"
+   ]
+  },
+  "narrationStop": {
+   "phrases": [
+    "stop med at holde øje", "hold op med at holde øje", "stop med at kigge", "hold op med at kigge",
+    "stop med at se med", "hold op med at se med", "stop med at følge med", "stop overvågningen",
+    "slå overvågningen fra", "slå beskrivelsen fra", "sluk for beskrivelsen", "slå beskrivelse fra",
+    "sluk beskrivelsen"
+   ],
+   "whole": ["kig ikke mere", "lad være med at kigge", "stop overvågning", "se ikke mere med"]
+  },
+  "narrationStartNarrating": {
+   "phrases": [
+    "begynd at beskrive", "start med at beskrive", "begynd med at beskrive", "start beskrivelsen",
+    "slå beskrivelsen til", "tænd for beskrivelsen", "beskriv hvad du ser", "beskriv alt hvad du ser",
+    "beskriv løbende", "beskriv omgivelserne", "beskriv det mens jeg går", "fortæl mig hvad du ser mens jeg går",
+    "fortæl løbende hvad du ser", "bliv ved med at beskrive", "fortsæt med at beskrive",
+    "begynd at fortælle hvad du ser", "start med at fortælle hvad du ser", "begynd at kommentere",
+    "kommenter hvad du ser", "sig hvad du ser"
+   ],
+   "whole": ["beskriv løs", "beskriv bare", "bare beskriv"]
+  },
+  "narrationStart": {
+   "phrases": [
+    "begynd at holde øje", "start med at holde øje", "hold øje med omgivelserne", "hold øje med mine omgivelser",
+    "hold øje med hvad der sker", "begynd at kigge med", "kig med mig", "se med mig", "følg med i hvad jeg ser",
+    "bliv ved med at kigge", "fortsæt med at holde øje", "bliv ved med at holde øje", "slå overvågningen til",
+    "begynd at se med"
+   ],
+   "whole": ["kig med", "se med", "hold øje", "følg med", "start overvågning", "fortsæt med at kigge"]
+  },
+  "cameraQuestion": {
+   "phrases": [
+    "kig på det her", "kig på det", "kig på den her", "kig på den", "kig på dette", "kig lige på det", "se på det her",
+    "se på det", "se på den her", "se lige på det her", "tag et kig", "kig engang", "se engang", "prøv at se",
+    "prøv at kigge", "kan du se det her", "kan du se det", "kan du se den", "kan du se hvad", "kan du se om",
+    "kan du se nogen", "kan du se noget", "ser du det her", "ser du noget", "hvad ser du", "hvad kan du se",
+    "hvad du kan se", "fortæl mig hvad du ser", "hvad kigger jeg på", "hvad er det jeg kigger på", "hvad ser jeg",
+    "hvad er det jeg ser på", "hvad holder jeg", "hvad har jeg i hånden", "hvad er det jeg har i hånden",
+    "hvad står jeg med", "hvad er det her", "hvad er dette", "hvad er det der", "hvad er det for noget",
+    "hvad er det for en", "hvad er det for et", "hvad er det her for noget", "hvad er det her for en",
+    "hvad er det her for et", "hvad er disse", "hvad er de her", "hvad er de der", "beskriv det her", "beskriv dette",
+    "beskriv hvad der er", "beskriv hvad der står", "beskriv rummet", "beskriv billedet", "foran mig",
+    "lige foran mig", "omkring mig", "rundt om mig", "til venstre for mig", "til højre for mig", "læs det her",
+    "læs dette", "læs det op", "læs det for mig", "læs det højt", "læs lige det", "læs skiltet", "læs mig skiltet",
+    "læs menuen", "læs menukortet", "læs etiketten", "læs mærkaten", "læs teksten", "læs hvad der står",
+    "kan du læse det", "kan du læse hvad", "kan du læse den", "vil du læse det op", "hvad står der her",
+    "hvad står der på det her", "hvad står der på den", "hvad står der på skiltet", "hvad står der på pakken",
+    "hvad står der på dåsen", "hvad står der på flasken", "hvad står der på etiketten", "hvad står der skrevet",
+    "hvad står der på det skilt", "genkend det her", "genkend den her", "kan du genkende", "identificer det her",
+    "identificer dette", "hvilken slags", "hvad slags", "hvilket mærke", "hvilken model", "hvilken plante",
+    "hvilken blomst", "hvilket træ", "hvilken fugl", "hvilket dyr", "hvilket insekt", "hvilken hund", "hvilket maleri",
+    "hvilket kunstværk", "hvem har malet", "hvem har lavet det her", "hvem har lavet den", "hvor er jeg henne",
+    "hvor står jeg", "hvilken bygning", "hvilken gade", "hvilken vej er jeg på", "hvilken butik",
+    "hvilken vej skal jeg", "hvilken retning", "hvor langt er der", "hvordan kommer jeg", "hvor er døren",
+    "hvor er udgangen", "hvor er indgangen", "hvor er trappen", "hvilken ret", "hvilken mad", "hvor mange kalorier",
+    "hvilke ingredienser", "hvad er der i den her", "indeholder den", "hvad koster det her", "hvad koster den",
+    "hvor meget koster det her", "hvor meget koster den", "hvad er prisen", "scan det her", "skan det her",
+    "scan koden", "skan koden", "scan stregkoden", "skan stregkoden", "scan qr koden", "skan qr koden",
+    "oversæt det her", "oversæt dette", "oversæt skiltet", "oversæt menuen", "oversæt menukortet",
+    "hvilket sprog er det", "hvilket sprog står der", "hvilken farve", "hvad farve", "hvilke farver", "hvilken seddel",
+    "hvilken mønt"
+   ]
+  },
+  "cameraPointing": {
+   "phrases": [
+    "er det her", "det her er", "er de her", "de her er", "er dette", "dette er", "er det der", "hvad med den her",
+    "hvad med det her", "om det her", "den her ting", "den der ting", "lige her", "herovre", "derovre", "den derovre",
+    "den her i hånden", "i min hånd", "her foran", "der foran"
+   ]
+  },
+  "cameraShort": {
+   "phrases": [
+    "hvad er det", "hvad er den", "hvad er der", "hvad står der", "hvad siger den", "beskriv", "beskriv det", "scan",
+    "skan", "scan den", "skan den", "læs lige", "kig lige", "se lige"
+   ],
+   "whole": [
+    "det her", "dette", "den her", "og det her", "og den her", "hvad med den", "læs", "kig", "se", "kan du se",
+    "ser du", "hvor er jeg", "se her", "kig her", "og det der", "hvad så her"
+   ],
+   "longestUtterance": 3
+  },
+  "captionsStart": {
+   "phrases": [
+    "slå undertekster til", "slå underteksterne til", "undertekster til", "slå lige undertekster til",
+    "tænd for undertekster", "tænd for underteksterne", "tænd undertekster", "tænd underteksterne",
+    "start undertekster", "start underteksterne", "vis undertekster", "vis underteksterne", "slå liveundertekster til",
+    "slå live undertekster til", "start liveundertekster", "start live undertekster", "vis live undertekster",
+    "sæt undertekster på", "begynd at tekste", "begynd at lave undertekster"
+   ]
+  },
+  "captionsStop": {
+   "phrases": [
+    "slå undertekster fra", "slå underteksterne fra", "undertekster fra", "slå lige undertekster fra",
+    "sluk for undertekster", "sluk for underteksterne", "sluk undertekster", "sluk underteksterne",
+    "stop undertekster", "stop underteksterne", "skjul undertekster", "skjul underteksterne", "fjern underteksterne",
+    "slå liveundertekster fra", "slå live undertekster fra", "stop live undertekster", "ikke flere undertekster",
+    "stop med at tekste", "stop med at lave undertekster"
+   ]
+  },
+  "hintsStart": {
+   "phrases": [
+    "slå livetip til", "slå live tip til", "livetip til", "start livetip", "start live tip", "tænd for livetip",
+    "slå tip til", "start tip", "start med at give tip", "begynd at give mig tip", "giv mig tip under mødet",
+    "giv mig tip til det her møde", "giv mig tip i dette møde", "giv mig tip i samtalen", "slå tippene til",
+    "slå livetips til", "start livetips", "slå tips til"
+   ]
+  },
+  "hintsStop": {
+   "phrases": [
+    "slå livetip fra", "slå live tip fra", "livetip fra", "stop livetip", "stop live tip", "sluk for livetip",
+    "sluk livetip", "slå tip fra", "stop tip", "stop tippene", "slå tippene fra", "ikke flere tip",
+    "stop med at give tip", "stop med at give mig tip", "afslut livetip", "hold op med at give tip",
+    "slå livetips fra", "stop livetips", "slå tips fra", "stop tips", "ikke flere tips"
+   ]
+  },
+  "hintsShow": {
+   "phrases": [
+    "vis tippet", "vis mig tippet", "vis tippet igen", "vis mig tippet igen", "vis tippet en gang til",
+    "vis det sidste tip", "vis det seneste tip", "vis tip", "vis tippene", "vis mig tippene", "vis tippene igen",
+    "vis livetip", "få tippet tilbage", "hent tippene frem", "vis tips", "vis mig tipsene", "vis tipsene",
+    "vis livetips"
+   ]
+  },
+  "hintsAbout": {
+   "phrases": [
+    "giv mig tip om …", "giv mig et tip om …", "giv tip om …", "tip mig om …", "lyt efter ordet …",
+    "hold øje med ordet …", "læg mærke til ordet …", "giv mig tip når nogen siger …", "tilføj nøgleordet …",
+    "giv mig tips om …"
+   ],
+   "articles": []
+  },
+  "talkThroughStart": {
+   "phrases": [
+    "guid mig", "guid mig igennem det", "guid mig igennem det her", "guid mig igennem", "guide mig igennem det",
+    "guid mig igennem opgaven", "guid mig gennem opgaven", "guid mig igennem proceduren", "guid mig gennem proceduren",
+    "guid mig igennem jobbet", "guid mig trin for trin", "før mig igennem det", "før mig igennem trin for trin",
+    "hjælp mig igennem det trin for trin", "tag det trin for trin med mig", "tal mig igennem det",
+    "start trinvis guidning", "slå trinvis guidning til", "start guidningen"
+   ]
+  },
+  "talkThroughStop": {
+   "phrases": [
+    "stop guidningen", "stop guidning", "stop trinvis guidning", "stop den trinvise guidning",
+    "slå trinvis guidning fra", "slå guidningen fra", "sluk for guidningen", "afslut guidningen",
+    "stop med at guide mig", "hold op med at guide mig", "du skal ikke guide mig mere", "guid mig ikke længere",
+    "stop med at føre mig igennem"
+   ]
+  },
+  "talkThroughJustGo": {
+   "phrases": [
+    "bare fortsæt uden at spørge", "fortsæt uden at spørge", "bare kør videre", "bare kør videre uden at spørge",
+    "gå videre uden at spørge", "bare gå videre af dig selv", "du behøver ikke spørge hver gang",
+    "du skal ikke spørge hver gang", "spørg ikke hver gang", "lad være med at spørge hver gang"
+   ]
+  },
+  "liveStart": {
+   "phrases": [
+    "start en livesamtale", "start livesamtale", "start livesamtalen", "start en live samtale", "start live samtale",
+    "begynd en livesamtale", "begynd en live samtale", "start en livesession", "start en live session",
+    "start livesession", "start en live chat", "start livetilstand", "start live tilstand"
+   ]
+  },
+  "liveStartMode": {
+   "phrases": ["start …", "start … tilstand", "start tilstanden …", "begynd …", "slå … til"],
+   "articles": ["den", "det", "en", "et"]
+  },
+  "stepNext": {
+   "phrases": [
+    "næste", "næste trin", "næste skridt", "det næste", "den næste", "videre", "gå videre", "kom videre", "fortsæt",
+    "til næste trin", "videre til næste", "så videre"
+   ]
+  },
+  "stepRepeat": {
+   "phrases": [
+    "gentag", "gentag det", "gentag trinnet", "gentag trin", "sig det igen", "sig det en gang til", "en gang til",
+    "igen", "læs det igen", "læs trinnet igen", "læs det op igen", "hvad var det", "hvad sagde du",
+    "forfra med trinnet"
+   ]
+  },
+  "whatWasThat": {
+   "phrases": [
+    "hvad var det", "hvad var det nu", "hvad var det du sagde", "hvad sagde du", "hvad sagde du lige",
+    "hvad har du gjort", "hvad gjorde du", "hvad gjorde du lige", "hvad skete der", "hvad er der sket", "sig det",
+    "sig det bare", "sig det igen", "sig det en gang til", "gentag det"
+   ]
+  }
+ },
+ "approval": {
+  "yes": [
+   "ja", "jep", "jo", "ja tak", "jo tak", "godkend", "godkendt", "godkend det", "bekræft", "bekræftet", "tillad",
+   "tillad det", "gør det", "bare gør det", "gør det bare", "kør", "kør bare", "kør på", "fortsæt", "okay",
+   "det er fint", "det er i orden", "i orden", "helt fint", "det må du godt"
+  ],
+  "no": [
+   "nej", "nej da", "nej nej", "nix", "nej tak", "afvis", "afvist", "nægt", "annuller", "stop", "lad være",
+   "gør det ikke", "du må ikke", "det må du ikke", "tillad ikke", "ikke tillad", "godkend ikke", "ikke godkendt",
+   "helst ikke", "glem det", "afbryd"
+  ],
+  "always": [
+   "altid", "altid ja", "ja altid", "tillad altid", "altid tillad", "godkend altid", "altid godkend",
+   "tillad det altid", "godkend det altid"
+  ],
+  "afterYes": ["spørg ikke igen", "spørg mig ikke igen", "du skal ikke spørge igen", "du behøver ikke spørge igen"],
+  "wholeHome": [
+   "for hele huset", "i hele huset", "hele huset", "for hele hjemmet", "i hele hjemmet", "hele hjemmet",
+   "for hele lejligheden", "i hele lejligheden", "alt derhjemme"
+  ],
+  "around": ["tak", "venligst", "mange tak", "er du sød", "er du rar"]
+ },
+ "liveModes": {
+  "standard": ["standard"],
+  "museum": ["museumsguide", "museumsguiden"],
+  "accessibility": ["assistent for blinde", "assistenten for blinde", "blindeassistent"],
+  "reading": ["læseassistent", "læseassistenten"],
+  "translator": ["liveoversætter", "live oversætter", "liveoversætteren"],
+  "interpreter": ["tolk", "tolken"],
+  "tutor": ["sproglærer", "sproglæreren"],
+  "golf": ["golfcaddie", "golf caddie", "golfcaddien"],
+  "observation": ["observation"],
+  "audioDescription": ["synstolkning", "lydbeskrivelse"],
+  "findSomething": ["find noget", "find ting"],
+  "silent": ["stille", "lydløs"]
+ },
+ "modes": {
+  "mode-museum-guide": ["museumstilstand", "museumsguide tilstand"],
+  "mode-reading-assistant": ["læsetilstand", "læseassistent tilstand"],
+  "mode-accessibility": ["tilgængelighedstilstand", "tilgængeligheds tilstand"],
+  "mode-travel-guide": ["rejsetilstand", "rejseguide tilstand"],
+  "mode-shopping-assistant": ["indkøbstilstand", "indkøbsassistent"],
+  "mode-nature-guide": ["naturtilstand", "naturguide tilstand"],
+  "mode-meeting-assistant": ["mødetilstand", "mødeassistent"],
+  "mode-language-tutor": ["sprogtilstand", "sproglærer tilstand"],
+  "mode-cooking-assistant": ["madlavningstilstand", "køkkentilstand"],
+  "mode-wine-sommelier": ["vintilstand", "sommeliertilstand"],
+  "mode-clinical-assistant": ["klinisk tilstand", "klinisk assistent"],
+  "mode-nutrition-analyzer": ["ernæringstilstand", "kosttilstand"],
+  "mode-fitness-coach": ["fitnesstilstand", "træningstilstand"],
+  "mode-golf-caddy": ["golftilstand", "golf tilstand"],
+  "mode-feynman": ["forskningstilstand", "forskertilstand"]
+ },
+ "notes": [
+  {"group": "all", "note": "Written by a machine on 2027-01-01. No native Danish speaker has read it."},
+  {"group": "all", "phrase": "du", "note": "Informal du throughout, as Danes speak to a device. 'Vil du' and 'kan du' forms are the ordinary polite imperative."},
+  {"group": "all", "phrase": "ha det, billed", "note": "Spoken short forms ('ha det' for 'hav det', 'billed' for 'billede') are listed where a recogniser may write them. Regional speech (Jutland, Bornholm) is left to the standard spelling a recogniser writes."},
+  {"group": "all", "phrase": "livetip / live tip", "note": "Danish compounds (livetip, livesamtale, liveundertekster) are also listed split in two, since recognisers differ."},
+  {"group": "stop", "phrase": "hold op", "note": "Only as everything said: 'hold op' is also an exclamation of surprise ('hold op hvor er det flot')."},
+  {"group": "stop", "phrase": "hold kæft, skru ned", "note": "LEFT OUT bare: 'shut up' equivalents ruder than 'hold mund' and 'klap i'. 'Skru ned' asks for a lower volume and is left out."},
+  {"group": "stop", "phrase": "glem det", "note": "Only as everything said; 'glem det her' and the like are longer requests."},
+  {"group": "goodbye", "phrase": "hej", "note": "LEFT OUT bare: 'hej' is a greeting first. 'Hej hej' and 'hej så' are partings; 'hej så' only as everything said."},
+  {"group": "goodbye", "phrase": "godnat", "note": "Only as everything said, as it may stand beside 'gå i dvale'."},
+  {"group": "goodbye", "phrase": "færdig", "note": "LEFT OUT: 'færdig' is said after each step of a recipe or procedure."},
+  {"group": "goodbye", "phrase": "læg på", "note": "LEFT OUT: it means hang up the phone call."},
+  {"group": "photo", "phrase": "notBefore ned", "note": "'Tag et billede ned' is taking a picture off the wall."},
+  {"group": "photo", "phrase": "skærmbillede", "note": "LEFT OUT: 'tag et skærmbillede' is a screenshot and does not contain a photo phrase."},
+  {"group": "photoLandscape", "phrase": "landskab", "note": "LEFT OUT bare: 'tag et billede af landskabet' is a photo of the scenery."},
+  {"group": "newTopic", "phrase": "glem det", "note": "Bare 'glem det' is under stop ('never mind')."},
+  {"group": "narrationStart", "phrase": "hold øje", "note": "Only as everything said: 'hold øje med priserne' is another request."},
+  {"group": "cameraQuestion", "phrase": "hvad er det", "note": "Bare only in cameraShort, because in a longer sentence it asks for a definition ('hvad er det at være dansk')."},
+  {"group": "cameraQuestion", "phrase": "kig på, se på", "note": "LEFT OUT: 'kig på vejret' and 'se på kalenderen' ask for something to be looked up, so 'kig på' and 'se på' are listed only before a pointing word."},
+  {"group": "cameraQuestion", "phrase": "hvem er det", "note": "LEFT OUT: asks who a person is, and English has no such entry."},
+  {"group": "cameraShort", "phrase": "se, kig, læs", "note": "Only as everything said: 'se', 'kig' and 'læs' open too many short requests."},
+  {"group": "captionsStart", "phrase": "billedtekster", "note": "The app says 'undertekster'; Apple's 'billedtekster' is not what people say for speech on screen."},
+  {"group": "liveStartMode", "phrase": "slå … til", "note": "'Slå … til' is listed for 'slå synstolkning til'; it is a command only when the gap holds a live mode's name."},
+  {"group": "lens.stop", "phrase": "stop", "note": "Also the English stop, heard beside Danish."},
+  {"group": "approval.yes", "phrase": "jo", "note": "'Jo' answers a negative question and is a yes; 'nå' is not listed."},
+  {"group": "liveStart", "note": "`liveStart`, `liveStartMode` and `liveModes` use the app's names for the live modes as far as the glossary gives them, with the definite forms a speaker may use."}
+ ],
+ "uncertain": [
+  {"group": "stop", "phrase": "klap i", "why": "Rude, as 'shut up' is. A reader may prefer to drop it."},
+  {"group": "stop", "phrase": "hold bøtte", "why": "Slang for 'be quiet'; few may say it to a device."},
+  {"group": "stop", "phrase": "lige meget", "why": "Natural 'never mind', but also an answer to 'which one?'."},
+  {"group": "stop", "phrase": "det rækker", "why": "Enough for now; may also answer an offer of more."},
+  {"group": "stop", "phrase": "stop", "why": "A sentence that opens or ends with it ('hvor er det næste bus stop') counts as stop."},
+  {"group": "goodbye", "phrase": "hej hej", "why": "The commonest Danish goodbye, but occasionally a cheerful greeting."},
+  {"group": "goodbye", "phrase": "det var det", "why": "Also a plain remark ('ja det var det'); guarded by question words only."},
+  {"group": "goodbye", "phrase": "snakkes", "why": "A recogniser may write 'snakes'."},
+  {"group": "goodbye", "phrase": "jeg skal videre", "why": "Could be said about a task: 'jeg skal videre' to the next step."},
+  {"group": "photo", "phrase": "knips", "why": "Colloquial and short; only as everything said."},
+  {"group": "photoSave", "phrase": "arkiver det", "why": "Formal; few would say it."},
+  {"group": "newTopic", "phrase": "frisk start", "why": "Borrowed feel; may not be said."},
+  {"group": "narrationStartNarrating", "phrase": "sig hvad du ser", "why": "May be meant as one description rather than a running one."},
+  {"group": "narrationStart", "phrase": "kig med mig", "why": "Also said by someone who wants one look."},
+  {"group": "cameraQuestion", "phrase": "foran mig", "why": "Also figurative ('jeg har en lang dag foran mig')."},
+  {"group": "cameraPointing", "phrase": "det her er", "why": "Also opens ordinary talk ('det her er svært')."},
+  {"group": "captionsStart", "phrase": "begynd at tekste", "why": "'Tekste' can also mean sending a text."},
+  {"group": "hintsStart", "phrase": "livetip", "why": "The app's own word; people may say 'tips', which a recogniser also writes."},
+  {"group": "hintsShow", "phrase": "vis tip", "why": "'Tip' in singular and plural is the same; 'tips' is also Danish and not listed."},
+  {"group": "talkThroughStart", "phrase": "tal mig igennem det", "why": "Copied from the English idiom; 'guid mig' is what the screen says."},
+  {"group": "liveModes.audioDescription", "phrase": "synstolkning", "why": "The Danish word for audio description; the app may name the mode otherwise."},
+  {"group": "liveModes.silent", "phrase": "lydløs", "why": "The app's Danish name for the mode was not in the glossary."},
+  {"group": "lens.done", "phrase": "klaret", "why": "Also 'klaret' in ordinary talk; counts only alone."},
+  {"group": "lens.positionSecond", "phrase": "anden", "why": "Also means 'other' and 'duck'."},
+  {"group": "lens.restart", "phrase": "forfra", "why": "Also 'from the front'."},
+  {"group": "approval.yes", "phrase": "kør", "why": "Casual go-ahead; also 'drive'."}
+ ]
+}

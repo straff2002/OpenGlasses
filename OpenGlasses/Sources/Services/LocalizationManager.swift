@@ -37,7 +37,8 @@ final class LocalizationManager: ObservableObject {
     /// Bundled language codes — these ship with the app in Localizable.xcstrings.
     static let bundledLanguages: Set<String> = [
         "en", "fr", "fr-CA", "es", "es-MX", "de", "it", "hu", "ko", "ja", "ar", "pt-BR", "nl",
-        "pl", "ru", "zh-Hans", "zh-Hant", "uk", "ur", "he", "cs", "hi"
+        "pl", "ru", "zh-Hans", "zh-Hant", "uk", "ur", "he", "cs", "hi", "sv", "da", "nb", "fi", "th",
+        "id", "ms"
     ]
 
     /// Base URL for downloading translation JSON files from GitHub.
@@ -52,18 +53,11 @@ final class LocalizationManager: ObservableObject {
     /// All available downloadable languages with display metadata.
     private static let availableLanguages: [(code: String, name: String, nativeName: String, stringCount: Int)] = [
         ("ca", "Catalan", "Català", 28),
-        ("da", "Danish", "Dansk", 34),
         ("el", "Greek", "Ελληνικά", 34),
-        ("fi", "Finnish", "Suomi", 35),
         ("hr", "Croatian", "Hrvatski", 28),
-        ("id", "Indonesian", "Bahasa Indonesia", 28),
-        ("ms", "Malay", "Bahasa Melayu", 28),
-        ("nb", "Norwegian", "Norsk bokmål", 34),
         ("pt-PT", "Portuguese (Portugal)", "Português (Portugal)", 34),
         ("ro", "Romanian", "Română", 29),
         ("sk", "Slovak", "Slovenčina", 28),
-        ("sv", "Swedish", "Svenska", 39),
-        ("th", "Thai", "ไทย", 137),
         ("tr", "Turkish", "Türkçe", 34),
         ("vi", "Vietnamese", "Tiếng Việt", 28),
     ]
@@ -92,6 +86,13 @@ final class LocalizationManager: ObservableObject {
         ("he", "Hebrew", "עברית"),
         ("cs", "Czech", "Čeština"),
         ("hi", "Hindi", "हिन्दी"),
+        ("sv", "Swedish", "Svenska"),
+        ("da", "Danish", "Dansk"),
+        ("nb", "Norwegian", "Norsk bokmål"),
+        ("fi", "Finnish", "Suomi"),
+        ("th", "Thai", "ไทย"),
+        ("id", "Indonesian", "Bahasa Indonesia"),
+        ("ms", "Malay", "Bahasa Melayu"),
     ]
 
     // MARK: - Storage

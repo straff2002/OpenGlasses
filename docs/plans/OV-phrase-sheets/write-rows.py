@@ -16,8 +16,8 @@ SHEETS = pathlib.Path(__file__).resolve().parent
 OUT = SHEETS.parents[2] / "OpenGlasses/Sources/Services/Flow/Phrases"
 
 NAMES = {
-    "ar": "Arabic", "cs": "Czech", "de": "German", "es": "Spanish", "fr": "French", "he": "Hebrew", "hi": "Hindi",
-    "hu": "Hungarian",
+    "ar": "Arabic", "cs": "Czech", "da": "Danish", "de": "German", "es": "Spanish", "fi": "Finnish", "fr": "French", "he": "Hebrew", "hi": "Hindi",
+    "hu": "Hungarian", "id": "Indonesian", "ms": "Malay", "nb": "Norwegian", "sv": "Swedish", "th": "Thai",
     "it": "Italian", "ja": "Japanese", "ko": "Korean", "nl": "Dutch", "pl": "Polish", "pt": "Portuguese",
     "ru": "Russian", "uk": "Ukrainian", "ur": "Urdu", "yue": "Cantonese", "zh": "Chinese",
 }

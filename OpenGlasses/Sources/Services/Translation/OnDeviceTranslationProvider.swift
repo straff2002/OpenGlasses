@@ -108,6 +108,6 @@ final class OnDeviceTranslationProvider: TranslationCaptionProvider {
     static func detectLanguage(_ text: String) -> String? {
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
-        return recognizer.dominantLanguage?.rawValue
+        return recognizer.dominantLanguage.map { RecognisedLanguage.settled($0.rawValue) }
     }
 }
