@@ -132,6 +132,12 @@
             "value" : "%@ (Beta)"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (Beta)"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -316,6 +322,12 @@
             "value" : "%@ no iPhone"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no iPhone"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +495,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há %lld min"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Há %lld min"
@@ -660,6 +678,12 @@
             "value" : "%lld min de bicicleta"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min de bicicleta"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -827,6 +851,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min de carro"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld min de carro"
@@ -1004,6 +1034,12 @@
             "value" : "%lld min a pé"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min a pé"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1176,6 +1212,12 @@
             "value" : "Mais %lld no seu iPhone"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais %lld no seu iPhone"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1343,6 +1385,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais %lld hoje no seu iPhone."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais %lld hoje no seu iPhone."
@@ -1524,6 +1572,12 @@
             "value" : "Dia inteiro"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo o dia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1691,6 +1745,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "às %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "às %@"
@@ -1870,6 +1930,12 @@
             "value" : "Pergunte a Avenkin"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar ao Avenkin"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2043,6 +2109,12 @@
             "value" : "Dormindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em repouso"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2210,6 +2282,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -2387,6 +2465,12 @@
             "value" : "O Avenkin não consegue ler seu calendário. Permita o acesso no seu iPhone."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin não consegue ler o seu calendário. Permita o acesso no iPhone."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2559,6 +2643,12 @@
             "value" : "O Avenkin não pode usar o microfone. Permita no relógio, em Ajustes, Privacidade e Segurança, Microfone."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin não pode usar o microfone. Permita-o no relógio, em Definições, Privacidade e segurança, Microfone."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2726,6 +2816,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin: %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin: %@"
@@ -2903,6 +2999,12 @@
             "value" : "Bateria %lld por cento"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bateria %lld por cento"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3070,6 +3172,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendário"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendário"
@@ -3247,6 +3355,12 @@
             "value" : "O calendário está desativado em Meu dia no seu iPhone."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O calendário está desativado em O meu dia, no seu iPhone."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3419,6 +3533,12 @@
             "value" : "Conectar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3586,6 +3706,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ditar"
@@ -3763,6 +3889,12 @@
             "value" : "Rota iniciada no seu iPhone."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percurso iniciado no seu iPhone."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3932,6 +4064,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispensar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dispensar"
@@ -4109,6 +4247,12 @@
             "value" : "Encerrar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4279,6 +4423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerrar privada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar privada"
           }
         },
         "ru" : {
@@ -4454,6 +4604,12 @@
             "value" : "Encerrar a conversa privada"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar a conversa privada"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4621,6 +4777,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evento"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Evento"
@@ -4798,6 +4960,12 @@
             "value" : "Nomes e locais dos eventos ficam ocultos enquanto Conformidade Médica está ativada."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os nomes e os locais dos eventos ficam ocultos enquanto a Conformidade médica está ativada."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4970,6 +5138,12 @@
             "value" : "Óculos conectados"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos ligados"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5137,6 +5311,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ir"
@@ -5320,6 +5500,12 @@
             "value" : "Máx. %1$@  Mín. %2$@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máx. %1$@  Mín. %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5487,6 +5673,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "em linha reta"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "em linha reta"
@@ -5664,6 +5856,12 @@
             "value" : "iPhone conectado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ligado"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5831,6 +6029,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone fora de alcance"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone fora de alcance"
@@ -6008,6 +6212,12 @@
             "value" : "Manter na tela principal"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter no ecrã principal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6175,6 +6385,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais tarde"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais tarde"
@@ -6352,6 +6568,12 @@
             "value" : "Atribuição legal"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atribuição legal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6519,6 +6741,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lista"
@@ -6696,6 +6924,12 @@
             "value" : "Ouvir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6866,6 +7100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvindo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ouvir"
           }
         },
         "ru" : {
@@ -7040,6 +7280,12 @@
             "value" : "Os mapas ficam desativados enquanto Somente local (médico) está ativado."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os mapas ficam desativados enquanto a opção “Apenas local (médico)” está ativada."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7207,6 +7453,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mais"
@@ -7386,6 +7638,12 @@
             "value" : "Próximo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguinte"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7553,6 +7811,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inacessível"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inacessível"
@@ -7728,6 +7992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada mais no seu calendário hoje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há mais nada no seu calendário hoje."
           }
         },
         "ru" : {
@@ -7909,6 +8179,12 @@
             "value" : "Nada foi gravado."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi gravado."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8076,6 +8352,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agora"
@@ -8253,6 +8535,12 @@
             "value" : "Now Playing"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reproduzir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8423,6 +8711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now Playing, calendário, clima"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reproduzir, calendário, meteorologia"
           }
         },
         "ru" : {
@@ -8597,6 +8891,12 @@
             "value" : "Mostrando agora"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mostrar agora"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8764,6 +9064,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora: %1$@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agora: %1$@"
@@ -8941,6 +9247,12 @@
             "value" : "Abra o Avenkin no seu iPhone para ver isto."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Avenkin no seu iPhone para ver isto."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9108,6 +9420,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Avenkin no seu iPhone para atualizar o dia de hoje."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o Avenkin no seu iPhone para atualizar o dia de hoje."
@@ -9285,6 +9603,12 @@
             "value" : "Abra o Avenkin no seu iPhone e tente novamente."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Avenkin no seu iPhone e depois volte a tentar."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9456,6 +9780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa"
           }
         },
         "ru" : {
@@ -9630,6 +9960,12 @@
             "value" : "Pausado por uma ligação, pela Siri ou por outro app."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa devido a uma chamada, à Siri ou a outra app."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9802,6 +10138,12 @@
             "value" : "Pausado. Toque em Continuar para prosseguir."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa. Toque em Retomar para prosseguir."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9969,6 +10311,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personas"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personas"
@@ -10146,6 +10494,12 @@
             "value" : "Foto"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10314,6 +10668,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privada"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privada"
@@ -10492,6 +10852,12 @@
             "value" : "Conversa privada. Nada dela é guardado."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversa privada. Nada dela é guardado."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10659,6 +11025,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ações rápidas"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ações rápidas"
@@ -10836,6 +11208,12 @@
             "value" : "Leia a mensagem no seu iPhone."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia a mensagem no seu iPhone."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11003,6 +11381,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pronto"
@@ -11177,6 +11561,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recente"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recente"
@@ -11361,6 +11751,12 @@
             "value" : "Gravar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11528,6 +11924,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravar vídeo"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gravar vídeo"
@@ -11705,6 +12107,12 @@
             "value" : "Gravação"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravação"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11872,6 +12280,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar a gravação. Tente novamente."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível iniciar a gravação. Tente novamente."
@@ -12049,6 +12463,12 @@
             "value" : "A gravação parou porque não foi possível salvá-la. O que foi gravado até então está guardado."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gravação parou porque não foi possível guardá-la. O que foi gravado até então fica guardado."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12219,6 +12639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A gravação parou porque seu relógio está quase cheio. O que foi gravado está guardado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gravação parou porque o relógio está quase cheio. O que foi gravado fica guardado."
           }
         },
         "ru" : {
@@ -12393,6 +12819,12 @@
             "value" : "Gravando vídeo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gravar vídeo"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12563,6 +12995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gravações aguardando seu iPhone: %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravações à espera do seu iPhone: %lld"
           }
         },
         "ru" : {
@@ -12737,6 +13175,12 @@
             "value" : "Grava com o microfone do seu relógio. Seu iPhone não precisa estar por perto."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grava com o microfone do relógio. Não é preciso ter o iPhone por perto."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12909,6 +13353,12 @@
             "value" : "Remover da tela principal"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover do ecrã principal"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13076,6 +13526,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resposta"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resposta"
@@ -13253,6 +13709,12 @@
             "value" : "Continuar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13423,6 +13885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Executa no seu iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É executado no seu iPhone."
           }
         },
         "ru" : {
@@ -13597,6 +14065,12 @@
             "value" : "Salva uma foto dos seus óculos."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda uma fotografia dos seus óculos."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13764,6 +14238,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repouso"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repouso"
@@ -13942,6 +14422,12 @@
             "value" : "Iniciar uma conversa privada"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar uma conversa privada"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14112,6 +14598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia as rotas a pé no seu iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia um percurso a pé no seu iPhone."
           }
         },
         "ru" : {
@@ -14286,6 +14778,12 @@
             "value" : "Pare"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14453,6 +14951,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar de ouvir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parar de ouvir"
@@ -14632,6 +15136,12 @@
             "value" : "Pare de gravar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar gravação"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14799,6 +15309,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar a transcrição"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parar a transcrição"
@@ -14976,6 +15492,12 @@
             "value" : "Parar vídeo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar vídeo"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15146,6 +15668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tirar uma foto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar uma fotografia"
           }
         },
         "ru" : {
@@ -15320,6 +15848,12 @@
             "value" : "Tira uma foto com seus óculos e depois pergunta sobre ela."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tira uma fotografia com os óculos e depois faz uma pergunta sobre ela."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15490,6 +16024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toque no alfinete para manter um item também na tela principal."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no símbolo de fixar para manter um item também no ecrã principal."
           }
         },
         "ru" : {
@@ -15664,6 +16204,12 @@
             "value" : "Isso não funcionou."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso não resultou."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15834,6 +16380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O microfone ainda está em uso. Tente novamente em instantes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O microfone ainda está a ser utilizado. Tente novamente dentro de momentos."
           }
         },
         "ru" : {
@@ -16008,6 +16560,12 @@
             "value" : "Não há espaço suficiente no seu relógio para gravar."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há espaço suficiente no relógio para gravar."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16175,6 +16733,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoje"
@@ -16352,6 +16916,12 @@
             "value" : "Hoje no seu relógio está desativado. Ative no Avenkin no seu iPhone, em Apple Watch."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje no seu relógio está desativado. Ative-o no Avenkin no iPhone, em Apple Watch."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16519,6 +17089,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrever"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcrever"
@@ -16696,6 +17272,12 @@
             "value" : "Desbloqueie seu iPhone para atualizar o dia de hoje."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie o iPhone para atualizar o dia de hoje."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16863,6 +17445,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizado %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atualizado %@"
@@ -17040,6 +17628,12 @@
             "value" : "Vídeo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeo"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17210,6 +17804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando seu iPhone: %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À espera do seu iPhone: %lld"
           }
         },
         "ru" : {
@@ -17384,6 +17984,12 @@
             "value" : "Clima"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meteorologia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17554,6 +18160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As fontes dos dados meteorológicos estão listadas ali e em Meu dia, no Avenkin no seu iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As fontes dos dados meteorológicos são indicadas aí e em O meu dia, no Avenkin no seu iPhone."
           }
         },
         "ru" : {
@@ -17728,6 +18340,12 @@
             "value" : "O clima está desativado em Meu dia no seu iPhone."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A meteorologia está desativada em O meu dia, no seu iPhone."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17898,6 +18516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O clima fica desativado enquanto Somente local (médico) está ativado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A meteorologia está desativada enquanto “Apenas local (médico)” estiver ativado."
           }
         },
         "ru" : {
@@ -18072,6 +18696,12 @@
             "value" : "O clima não está disponível no momento."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A meteorologia não está disponível de momento."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18242,6 +18872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O clima precisa da sua localização no seu iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para a meteorologia, é necessária a sua localização no iPhone."
           }
         },
         "ru" : {
@@ -18416,6 +19052,12 @@
             "value" : "Onde você está"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde está"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18588,6 +19230,12 @@
             "value" : "Não foi possível ler seu calendário."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler o seu calendário."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18758,6 +19406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sua última gravação foi interrompida. O que foi gravado até então está guardado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última gravação foi interrompida. O que foi gravado até então fica guardado."
           }
         },
         "ru" : {

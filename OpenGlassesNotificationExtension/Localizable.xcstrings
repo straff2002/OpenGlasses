@@ -136,6 +136,12 @@
             "value" : "%1$@ pergunta: %2$@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pergunta: %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -304,6 +310,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi concluído: %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi concluído: %@"
@@ -480,6 +492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando sua aprovação: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A aguardar a sua aprovação: %@"
           }
         },
         "ru" : {

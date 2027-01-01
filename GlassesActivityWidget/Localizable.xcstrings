@@ -129,6 +129,12 @@
             "value" : ", bateria %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", bateria %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -299,6 +305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", carregando"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", a carregar"
           }
         },
         "ru" : {
@@ -480,6 +492,12 @@
             "value" : "Um botão rápido de Ouvir, além da conexão e da bateria dos seus óculos quando você os usa."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um botão rápido Ouvir, e a ligação e a bateria dos seus óculos quando os usa."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -652,6 +670,12 @@
             "value" : "Um botão rápido de Ouvir."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um botão rápido Ouvir."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +843,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perguntar"
@@ -998,6 +1028,12 @@
             "value" : "Pergunte a Avenkin"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar ao Avenkin"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1171,6 +1207,12 @@
             "value" : "Dormindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em repouso"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1338,6 +1380,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin"
@@ -1515,6 +1563,12 @@
             "value" : "Escuta do Avenkin"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin a ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +1739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar"
           }
         },
         "ru" : {
@@ -1859,6 +1919,12 @@
             "value" : "Conectado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligado"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2031,6 +2097,12 @@
             "value" : "Conectando…"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligar…"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2198,6 +2270,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descrever"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descrever"
@@ -2375,6 +2453,12 @@
             "value" : "Desativar escuta"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar escuta"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2545,6 +2629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desconectado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado"
           }
         },
         "ru" : {
@@ -2719,6 +2809,12 @@
             "value" : "Encerra a sessão de dicas ao vivo."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar a sessão de dicas ao vivo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2886,6 +2982,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Óculos"
@@ -3063,6 +3165,12 @@
             "value" : "Óculos conectados"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos ligados"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3233,6 +3341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Óculos conectando"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos a ligar"
           }
         },
         "ru" : {
@@ -3407,6 +3521,12 @@
             "value" : "Óculos vistos conectados pela última vez às %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos vistos ligados pela última vez às %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3577,6 +3697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Óculos não conectados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos não ligados"
           }
         },
         "ru" : {
@@ -3751,6 +3877,12 @@
             "value" : "Óculos pausados"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óculos em pausa"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3923,6 +4055,12 @@
             "value" : "Visto conectado pela última vez %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vistos ligados pela última vez %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4090,6 +4228,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvir"
@@ -4267,6 +4411,12 @@
             "value" : "Ouvindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4437,6 +4587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvindo…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ouvir..."
           }
         },
         "ru" : {
@@ -4612,6 +4768,12 @@
             "value" : "Dicas ao vivo: ouvindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dicas ao vivo: a ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4782,6 +4944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum óculos adicionado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem óculos adicionados"
           }
         },
         "ru" : {
@@ -4958,6 +5126,12 @@
             "value" : "Desligado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5128,6 +5302,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado"
           }
         },
         "ru" : {
@@ -5304,6 +5484,12 @@
             "value" : "Abra Avenkin e comece a ouvir imediatamente, sem a palavra de ativação."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Avenkin e comece a ouvir de imediato, sem a palavra de ativação."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5471,6 +5657,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o Avenkin e ative a escuta da palavra de ativação."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o Avenkin e ative a escuta da palavra de ativação."
@@ -5648,6 +5840,12 @@
             "value" : "Foto"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5815,6 +6013,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetir"
@@ -5992,6 +6196,12 @@
             "value" : "Repetir dica"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir dica"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6162,6 +6372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replay"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetição"
           }
         },
         "ru" : {
@@ -6336,6 +6552,12 @@
             "value" : "Fala ou mostra de novo a última dica ao vivo."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dizer ou mostrar novamente a última dica ao vivo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6503,6 +6725,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir estado de escuta"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Definir estado de escuta"
@@ -6680,6 +6908,12 @@
             "value" : "Pular"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6850,6 +7084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pular dica"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar dica"
           }
         },
         "ru" : {
@@ -7024,6 +7264,12 @@
             "value" : "Falando…"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A falar..."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7191,6 +7437,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar a ouvir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Começar a ouvir"
@@ -7368,6 +7620,12 @@
             "value" : "Pare"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7540,6 +7798,12 @@
             "value" : "Pare de ouvir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar de ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7707,6 +7971,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar dicas ao vivo"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parar dicas ao vivo"
@@ -7884,6 +8154,12 @@
             "value" : "Para a dica ao vivo que está sendo falada."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar a dica ao vivo que está a ser dita."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8056,6 +8332,12 @@
             "value" : "Pare a detecção da palavra de ativação."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar a deteção da palavra de ativação."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8223,6 +8505,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falar"
@@ -8401,6 +8689,12 @@
             "value" : "Guiando você no trabalho"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A guiá-lo no trabalho"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8573,6 +8867,12 @@
             "value" : "Pensando…"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pensar..."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8740,6 +9040,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar escuta"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alternar escuta"
@@ -8917,6 +9223,12 @@
             "value" : "Ative ou desative a escuta da palavra de ativação."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar ou desativar a escuta da palavra de ativação."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9089,6 +9401,12 @@
             "value" : "Ative ou desative a escuta da palavra de ativação. O Avenkin continua em segundo plano."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar ou desativar a escuta da palavra de ativação. O Avenkin fica em segundo plano."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9259,6 +9577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ative ou desative a escuta da palavra de ativação. Ao ativar, o Avenkin é aberto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar ou desativar a escuta da palavra de ativação. Ao ativar, o Avenkin abre."
           }
         },
         "ru" : {

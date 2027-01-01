@@ -137,6 +137,12 @@
             "value" : "O Avenkin toca os alarmes que você define por voz, mesmo quando o celular está no modo silencioso."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin toca os alarmes que definir por voz, mesmo quando o telemóvel está em silêncio."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin reproduz músicas da sua biblioteca ou do catálogo do Apple Music, adiciona músicas à sua biblioteca quando você pede e controla a reprodução por voz, com as mãos livres."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin reproduz música da sua biblioteca ou do catálogo do Apple Music, adiciona música à sua biblioteca quando pede e controla a reprodução por voz, em mãos-livres."
           }
         },
         "ru" : {
@@ -497,6 +509,12 @@
             "value" : "O Avenkin usa o Bluetooth para se conectar aos seus óculos inteligentes (Ray-Ban Meta ou EVEN Realities G2) e ao seu anel inteligente."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa o Bluetooth para se ligar aos seus óculos inteligentes (Ray-Ban Meta ou EVEN Realities G2) e ao seu anel inteligente."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin usa o Bluetooth para se conectar aos seus óculos inteligentes (Ray-Ban Meta ou EVEN Realities G2) e ao seu anel inteligente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa o Bluetooth para se ligar aos seus óculos inteligentes (Ray-Ban Meta ou EVEN Realities G2) e ao seu anel inteligente."
           }
         },
         "ru" : {
@@ -857,6 +881,12 @@
             "value" : "O Avenkin acessa seu calendário para informar você sobre os próximos eventos e criar novos com as mãos livres."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin acede ao seu calendário para o informar dos próximos eventos e criar novos em mãos-livres."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin acessa seu calendário para informar você sobre os próximos eventos e criar novos com as mãos livres."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin acede ao seu calendário para o informar dos próximos eventos e criar novos em mãos-livres."
           }
         },
         "ru" : {
@@ -1217,6 +1253,12 @@
             "value" : "O Avenkin usa a câmera para ler códigos de configuração e capturar fotos e vídeos para a IA analisar."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa a câmara para ler códigos de configuração e para captar fotografias e vídeo para a IA analisar."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1395,6 +1437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin consulta seus contatos para que você possa fazer ligações, enviar mensagens e endereçar e-mails pelo nome, com as mãos livres."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin procura nos seus contactos para poder fazer chamadas, enviar mensagens e endereçar e-mails pelo nome, em mãos-livres."
           }
         },
         "ru" : {
@@ -1577,6 +1625,12 @@
             "value" : "O Avenkin usa o Face ID para desbloquear o app quando o modo médico ou o bloqueio dos Ajustes está ativado, para que só você possa abri-lo."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa o Face ID para desbloquear a aplicação quando o Modo médico ou o bloqueio das Definições está ativado, para que mais ninguém além de si a possa abrir."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1755,6 +1809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin lê sua frequência cardíaca, frequência cardíaca em repouso, sono, passos e treinos no Apple Health para responder a perguntas como “como eu dormi?” e informar você sobre sua atividade física. Esses números só são enviados ao provedor de IA escolhido se você ativar “Compartilhe dados de saúde com IA” em Configurações; caso contrário, o próprio Avenkin os informa em voz alta e eles ficam no seu celular."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin lê a sua frequência cardíaca, frequência cardíaca em repouso, sono, passos e treinos na app Saúde da Apple para responder a perguntas como “como dormi?” e para lhe falar da sua atividade física. Estes números só são enviados ao fornecedor de IA que escolheu se ativar “Partilhar dados de saúde com a IA” em Definições; caso contrário, é o próprio Avenkin que lhos diz e ficam no seu telemóvel."
           }
         },
         "ru" : {
@@ -1937,6 +1997,12 @@
             "value" : "O Avenkin salva no Apple Health os dados de treino das sessões com o preparador físico e a frequência cardíaca, o oxigênio no sangue, o sono e os passos medidos pelo seu anel inteligente."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin guarda na app Saúde da Apple os dados dos treinos das sessões de fitness e a frequência cardíaca, o oxigénio no sangue, o sono e os passos medidos pelo seu anel inteligente."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2115,6 +2181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin controla os dispositivos da sua casa inteligente por voz, com as mãos livres."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin controla os dispositivos da sua casa inteligente por voz, em mãos-livres."
           }
         },
         "ru" : {
@@ -2297,6 +2369,12 @@
             "value" : "O Avenkin usa sua rede local para se conectar ao seu próprio gateway de agentes, aos seus servidores de IA e às suas ferramentas MCP, para encontrar servidores de IA auto-hospedados (Ollama, LM Studio, vLLM, LocalAI) sem que você precise digitar um endereço, para transmitir vídeo para um servidor na sua própria rede e para enviar uma imagem que você escolher para o seu próprio computador. Ele também se conecta ao Avenkin Office da sua empresa, se este telefone tiver ingressado em um."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa a sua rede local para se ligar ao seu próprio gateway de agentes, servidores de IA e ferramentas MCP, para encontrar servidores de IA alojados por si (Ollama, LM Studio, vLLM, LocalAI) sem ter de escrever um endereço, para transmitir vídeo para um servidor na sua própria rede e para enviar uma imagem que escolher para o seu próprio computador. Também se liga ao Avenkin Office da sua empresa, se este telemóvel tiver aderido a um."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2475,6 +2553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin usa sua localização em segundo plano para avisar quando você chega ou sai de um lugar para o qual definiu um lembrete por localização."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa a sua localização em segundo plano para o avisar quando chega a um local, ou sai dele, para o qual definiu um lembrete de localização."
           }
         },
         "ru" : {
@@ -2657,6 +2741,12 @@
             "value" : "O Avenkin usa sua localização para fornecer respostas relevantes de acordo com o lugar onde você está."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa a sua localização para dar respostas relevantes para o local onde se encontra."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2835,6 +2925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin precisa de acesso ao microfone para ouvir as palavras de ativação e transcrever seus comandos de voz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin precisa de acesso ao microfone para ouvir as palavras de ativação e transcrever os seus comandos de voz."
           }
         },
         "ru" : {
@@ -3017,6 +3113,12 @@
             "value" : "O Avenkin lê sua contagem de passos e a distância percorrida a pé para informar sua atividade diária."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin lê a contagem de passos e a distância percorrida a pé para informar a sua atividade diária."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3195,6 +3297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin salva na sua biblioteca de fotos as fotos e os vídeos que você captura."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin guarda na sua fototeca as fotografias e os vídeos que captar."
           }
         },
         "ru" : {
@@ -3377,6 +3485,12 @@
             "value" : "O Avenkin acessa sua biblioteca de fotos para organizar as fotos que você captura em um álbum dedicado."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin acede à sua fototeca para organizar num álbum próprio as fotografias que captar."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3555,6 +3669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin cria e gerencia lembretes para que você possa defini-los com as mãos livres."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin cria e gere lembretes para que os possa definir em mãos-livres."
           }
         },
         "ru" : {
@@ -3737,6 +3857,12 @@
             "value" : "O Avenkin cria e gerencia lembretes para que você possa defini-los com as mãos livres."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin cria e gere lembretes para que os possa definir em mãos-livres."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3915,6 +4041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Avenkin usa o reconhecimento de fala para detectar a palavra de ativação e transcrever suas perguntas faladas para o assistente de IA."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa o reconhecimento de fala para detetar a palavra de ativação e transcrever as perguntas que faz em voz alta ao assistente de IA."
           }
         },
         "ru" : {

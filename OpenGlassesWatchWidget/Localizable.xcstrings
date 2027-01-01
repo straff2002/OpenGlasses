@@ -129,6 +129,12 @@
             "value" : "Avenkin"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -296,6 +302,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure a complicação Ouvir."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configure a complicação Ouvir."
@@ -473,6 +485,12 @@
             "value" : "Configure a complicação Nota com foto."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure a complicação Nota com fotografia."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -640,6 +658,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure a complicação Transcrever."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configure a complicação Transcrever."
@@ -817,6 +841,12 @@
             "value" : "Ouvir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -984,6 +1014,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuração de Ouvir"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuração de Ouvir"
@@ -1161,6 +1197,12 @@
             "value" : "Ouvindo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1328,6 +1370,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem resposta da IA"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem resposta da IA"
@@ -1505,6 +1553,12 @@
             "value" : "Foto"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1675,6 +1729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota com foto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota com fotografia"
           }
         },
         "ru" : {
@@ -1849,6 +1909,12 @@
             "value" : "Configuração de Nota com foto"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuração de Nota com fotografia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2016,6 +2082,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravação"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gravação"
@@ -2193,6 +2265,12 @@
             "value" : "Silencioso · adicionado à transcrição"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silencioso · adicionado à transcrição"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2363,6 +2441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Capture uma foto em silêncio e adicione-a à transcrição da reunião."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capturar uma fotografia em silêncio e adicioná-la à transcrição da reunião."
           }
         },
         "ru" : {
@@ -2537,6 +2621,12 @@
             "value" : "Inicie ou pare a transcrição sem resposta da IA."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar ou parar a transcrição sem resposta da IA."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2704,6 +2794,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque para parar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toque para parar"
@@ -2881,6 +2977,12 @@
             "value" : "Alternar Ouvir"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar Ouvir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3048,6 +3150,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterne a escuta nos seus óculos."
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alterne a escuta nos seus óculos."
@@ -3225,6 +3333,12 @@
             "value" : "Alternar Transcrever"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternar Transcrever"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3397,6 +3511,12 @@
             "value" : "Transcrever"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcrever"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3564,6 +3684,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuração de Transcrever"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuração de Transcrever"
