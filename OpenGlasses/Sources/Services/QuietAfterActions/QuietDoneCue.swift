@@ -88,13 +88,13 @@ struct QuietReplayWindow: Equatable {
 
     /// The reply to speak when `utterance` asks for it inside the window, else nil.
     func replay(for utterance: String, at time: Date,
-                language: String = SpeechLocaleResolver.current.identifier) -> String? {
+                language: String = SpeechLocaleResolver.commandLanguage) -> String? {
         guard let reply, let endedAt, time.timeIntervalSince(endedAt) <= Self.seconds,
               time >= endedAt, Self.asksForReplay(utterance, language: language) else { return nil }
         return reply
     }
 
-    static func asksForReplay(_ utterance: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func asksForReplay(_ utterance: String, language: String = SpeechLocaleResolver.commandLanguage,
                               table: CommandPhrases = .shipped) -> Bool {
         table.heard(.whatWasThat, language: language).contains { $0.isOnly(utterance) }
     }

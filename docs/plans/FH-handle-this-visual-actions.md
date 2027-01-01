@@ -194,6 +194,8 @@ limitation rather than offering a save that cannot succeed.
 ## P2 — Contacts and calendar: first complete release slice
 
 - [ ] Create the shared contact writer in coordination with DU, retaining `lookup_contact` for lookup.
+  [Plan PY](PY-people-you-mention.md) P3 builds that writer (add, duplicate check, undo); use it if it is
+  there first, and otherwise build it here to PY's rules.
   Search for potential duplicates only with permission; do not merge automatically. Return the native
   ID and a fingerprint of the created fields for conditional undo.
 - [ ] Adapt calendar creation to consume validated reviewed fields and return a typed result. Resolve

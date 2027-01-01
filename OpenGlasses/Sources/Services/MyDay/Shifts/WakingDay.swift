@@ -119,8 +119,7 @@ struct WakingDays {
     private func shift(on date: ShiftDate) -> DateInterval? {
         guard let times = plan.day(on: date)?.times else { return nil }
         let start = date.at(minute: times.startMinute, in: zone)
-        let end = date.adding(times.endsNextDay ? 1 : 0).at(minute: times.endMinute, in: zone)
-        return DateInterval(start: start, end: max(start, end))
+        return DateInterval(start: start, end: max(start, times.end(on: date, in: zone)))
     }
 
     private func isNight(_ date: ShiftDate) -> Bool {
@@ -159,6 +158,26 @@ struct WakingDays {
         if near.contains(where: { awake(on: $0).map { Self.holds($0, moment) } ?? false }) { return false }
         if near.contains(where: { sleep(after: $0).map { Self.holds($0, moment) } ?? false }) { return true }
         return usual
+    }
+
+    /// The quiet hours of `count` whole days from `first`, for a reader that can't ask `isQuiet(at:)`:
+    /// the notification extension. Nothing changes between two of the marks.
+    func quietSpells(from first: ShiftDate, days count: Int) -> [DateInterval] {
+        let start = first.at(minute: 0, in: zone), end = first.adding(count).at(minute: 0, in: zone)
+        var marks: Set<Date> = [start, end]
+        for date in (-2...count + 1).map(first.adding) {
+            marks.formUnion([at(settings.quietStartMinutes, on: date), at(settings.quietEndMinutes, on: date)])
+            for spell in [awake(on: date), sleep(after: date)].compactMap({ $0 }) { marks.formUnion([spell.start, spell.end]) }
+        }
+        let sorted = marks.filter { $0 >= start && $0 <= end }.sorted()
+        return zip(sorted, sorted.dropFirst()).reduce(into: []) { spells, pair in
+            guard isQuiet(at: pair.0) else { return }
+            if let last = spells.last, last.end == pair.0 {
+                spells[spells.count - 1] = DateInterval(start: last.start, end: pair.1)
+            } else {
+                spells.append(DateInterval(start: pair.0, end: pair.1))
+            }
+        }
     }
 
     /// When the day's notification should count `slot` as due: its time, or for the briefing the end
@@ -229,5 +248,14 @@ extension MyDayDeliverySettings {
     /// The waking days of a wearer with a shift pattern; nil without one.
     func wakingDays(calendar: Calendar) -> WakingDays? {
         shifts.map { WakingDays(plan: $0, settings: self, calendar: calendar) }
+    }
+
+    /// Two weeks of quiet hours from today, and when that runs out. Nil without a pattern, or with
+    /// quiet hours off: the usual start and end then say it all.
+    func quietSpells(now: Date, calendar: Calendar) -> QuietSpells? {
+        guard quietHoursEnabled, let days = wakingDays(calendar: calendar) else { return nil }
+        let today = days.date(of: now)
+        return QuietSpells(spells: days.quietSpells(from: today, days: QuietSpells.days),
+                           until: today.adding(QuietSpells.days).at(minute: 0, in: calendar.timeZone))
     }
 }

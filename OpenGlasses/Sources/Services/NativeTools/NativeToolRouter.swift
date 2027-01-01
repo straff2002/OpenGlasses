@@ -265,6 +265,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         guard !name.hasPrefix(AddOnToolWrapper.namePrefix) else { return .unrouted }
         // Nor is a ready-made Shortcut that is withheld right now.
         guard !registry.isShortcutEntry(named: name) else { return .unrouted }
+        // Nor is this one, whose last notification ran out between being offered and being called.
+        guard name != SpokenNotificationTool.toolName else { return .unrouted }
         // Nor is an accessibility tool while Reading Accessibility is off.
         guard !registry.isWithheldAccessibilityTool(named: name) else { return .unrouted }
 
@@ -640,6 +642,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // message a send was withheld with in Medical Compliance would leave by another door.
         guard !registry.isShortcutEntry(named: name) else {
             return .failedBeforeExecution(reason: "That Shortcut isn't available right now.")
+        }
+        guard name != SpokenNotificationTool.toolName else {
+            return .failedBeforeExecution(reason: SpokenNotificationTool.nothingRecent)
         }
         // An accessibility tool called after its switch went off, from earlier in the conversation or
         // by a live session that declared it, is refused here rather than sent on to the gateway.

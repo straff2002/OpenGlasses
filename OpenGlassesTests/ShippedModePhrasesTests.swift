@@ -67,7 +67,7 @@ final class ShippedModePhrasesTests: XCTestCase {
         XCTAssertEqual(museum.listedAlternatives(languageCode: "pt", script: .simplified),
                        ["modo museu", "guia do museu", "hey museum guide", "museum mode"])
         // A language with no phrases of its own.
-        XCTAssertEqual(museum.listedAlternatives(languageCode: "sv", script: .simplified),
+        XCTAssertEqual(museum.listedAlternatives(languageCode: "tr", script: .simplified),
                        ["hey museum guide", "museum mode"])
     }
 }

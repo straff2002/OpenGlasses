@@ -105,9 +105,9 @@ enum RowIdentityRoster {
         #"JobRecordingSection.swift|RecordingConsent.points()|\.self"#:
             .init(.constant, #"six fixed, different consent sentences (RecordingConsent.swift:33)"#),
         #"LanguageSettingsView.swift|LocalizationManager.bundledLanguageInfo|\.code"#:
-            .init(.constant, #"static literal list of 19 distinct bundled language codes (LocalizationManager.swift:74)"#),
+            .init(.constant, #"static literal list of 31 distinct bundled language codes (LocalizationManager.swift:65)"#),
         #"LiveHintsSheet.swift|HintLanguageOptions.codes|\.self"#:
-            .init(.picker, #"Hint language Picker; static literal list of 25 distinct codes (LiveHintsSessionChoices.swift:137)"#),
+            .init(.picker, #"Hint language Picker; static literal list of 27 distinct codes (LiveHintsSessionChoices.swift:137)"#),
         #"LiveHintsSheet.swift|choices.keywords|\.self"#:
             .init(.deduplicated, #"addKeyword skips a keyword whose normalised form is already listed (LiveHintsSessionChoices.swift:118)"#),
         #"LiveHintsSheet.swift|service.heardSpeakers|\.self"#:
@@ -194,6 +194,8 @@ enum RowIdentityRoster {
             .init(.distinct, #"SettingsHubRowScreen children with devices and display removed (DisplaySettingsPlacement.swift:62)"#),
         #"SettingsView.swift|providers|\.provider"#:
             .init(.deduplicated, #"providers deduped on llmProvider via a seen Set (SettingsView.swift:465)"#),
+        #"ShiftsSettingsView.swift|ShiftsScreenModel.leads(including: plan.briefingLeadMinutes)|\.self"#:
+            .init(.picker, #"Briefing before a shift Picker options; a sorted Set of minutes (ShiftsScreenModel.swift:104)"#),
         #"SiriExposureView.swift|availableToolNames|\.self"#:
             .init(.picker, #"Tool Picker; names of registry tools, stored in a dictionary keyed by name (NativeToolRegistry.swift:424)"#),
         #"SiriExposureView.swift|customToolNames|\.self"#:

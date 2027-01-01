@@ -306,6 +306,7 @@ final class CloudServiceCatalogTests: XCTestCase {
         XCTAssertNil(CloudServiceCatalog.voiceRoute(for: .system))
         XCTAssertNil(CloudServiceCatalog.voiceRoute(for: .kokoro))
         let dictation: [(CloudDictationProvider, URL)] = [(.openAI, OpenAIDictationRequest.url),
+                                                          (.elevenLabs, ElevenLabsDictationRequest.url),
                                                           (.deepgram, URL(string: DeepgramDictationRequest.endpoint)!)]
         for (provider, request) in dictation {
             let route = CloudServiceCatalog.dictationRoute(for: provider)

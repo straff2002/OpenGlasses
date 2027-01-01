@@ -81,7 +81,7 @@ enum TalkThroughVoiceCommand: Equatable, Sendable {
     /// "Just go": proposals become spoken advances for the rest of the job.
     case justGo
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> TalkThroughVoiceCommand? {
         func isSaid(_ group: CommandPhrases.Group) -> Bool {
             table.heard(group, language: language).contains { $0.isOnly(text) }

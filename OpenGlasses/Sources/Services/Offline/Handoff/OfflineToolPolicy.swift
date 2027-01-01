@@ -53,6 +53,7 @@ enum OfflineToolPolicy {
         "geofence": .local,
         "car_reminder": .local,
         "keep_asking": .local,
+        "shifts": .local,
         "tour": .local,
         "get_datetime": .local,
         "health_check": .local,
@@ -101,6 +102,7 @@ enum OfflineToolPolicy {
         "set_timer": .local,
         "show_source": .local,            // opens a cited page already on the phone
         "social_context": .local,
+        "spoken_notification": .local,     // held in memory on the phone
         "step_count": .local,
         "study": .local,
         "table_lookup": .local,           // reads a table extracted on the phone from its own manuals

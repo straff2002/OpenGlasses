@@ -1,6 +1,5 @@
 import AVFoundation
 import Foundation
-import NaturalLanguage
 
 /// Plan BY P3 — the offline/HIPAA translation tier: SenseVoice ASR (multilingual, on-device) →
 /// Apple Translation. Zero cloud egress, so it needs no per-buffer HIPAA gate — that gate exists
@@ -8,7 +7,7 @@ import NaturalLanguage
 ///
 /// Pipeline per utterance: shared-engine buffers → `UtteranceSegmenter` (pure, unit-tested) →
 /// `OnDeviceASREngine.transcribe` (expected locale "auto" — foreign scripts are the point) →
-/// `NLLanguageRecognizer` for the source language → `TranslationDirectionPolicy` picks the leg →
+/// `MaoriText.dominantLanguageCode` for the source language → `TranslationDirectionPolicy` picks the leg →
 /// `AppleTranslationEngine`. Finals only — there are no interims to show while an offline
 /// recognizer waits for the utterance to end, and an honest gap beats a fake one. Translation
 /// failures fall back to emitting the untranslated transcript, never a dropped caption.
@@ -106,8 +105,6 @@ final class OnDeviceTranslationProvider: TranslationCaptionProvider {
     }
 
     static func detectLanguage(_ text: String) -> String? {
-        let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        return recognizer.dominantLanguage?.rawValue
+        MaoriText.dominantLanguageCode(of: text)
     }
 }

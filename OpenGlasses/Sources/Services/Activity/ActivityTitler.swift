@@ -209,6 +209,10 @@ enum ActivityTitler {
             "stop_today": "Tried to stop asking for the day",
             "remove": "Tried to stop asking about something for good",
         ], reads: ["list", "show"]),
+        "shifts": .init("Tried to change your shifts", actions: [
+            "set": "Tried to set your shifts", "swap": "Tried to swap two days in your shifts",
+            "change": "Tried to change a day in your shifts", "clear": "Tried to remove your shifts",
+        ], reads: ["next", "next_off", "next_shift", "on_date"]),
         "watch": .init("Tried to change what I'm watching for", actions: [
             "add": "Tried to start watching for something", "pause": "Tried to pause something I was watching for",
             "resume": "Tried to go back to watching for something", "remove": "Tried to stop watching for something",

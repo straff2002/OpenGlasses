@@ -85,7 +85,9 @@ final class MedicalComplianceTests: XCTestCase {
                                      // price_watch: the same search, repeated for as long as a watch runs.
                                      "price_watch",
                                      // send_picture: a photo of a patient would leave for an outside agent.
-                                     "send_picture"]
+                                     "send_picture",
+                                     // spoken_notification: a message's words can name a patient.
+                                     "spoken_notification"]
         XCTAssertEqual(Config.hipaaDisabledTools, expected)
     }
 

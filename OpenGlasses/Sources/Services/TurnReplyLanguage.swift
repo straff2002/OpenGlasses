@@ -29,18 +29,23 @@ enum TurnReplyLanguage {
 
     /// The line for `turn`, or nil when the prompt should stay as it is.
     static func line(for turn: String, clause: ReplyLanguagePolicy.Clause,
-                     appChineseScript: Config.ChineseScript = Config.preferredChineseScript) -> String? {
-        guard let language = detect(turn, appChineseScript: appChineseScript),
+                     appChineseScript: Config.ChineseScript = Config.preferredChineseScript,
+                     preferredLanguages: [String] = Locale.preferredLanguages) -> String? {
+        guard let language = detect(turn, appChineseScript: appChineseScript, preferredLanguages: preferredLanguages),
               let line = sentence(for: language) else { return nil }
         if case .limited(let speaks, _) = clause, !speaks.contains(code(of: language)) { return nil }
         return line
     }
 
     /// The language of `turn`, when it is clear and not English.
-    static func detect(_ turn: String, appChineseScript: Config.ChineseScript) -> Language? {
+    static func detect(_ turn: String, appChineseScript: Config.ChineseScript,
+                       preferredLanguages: [String] = Locale.preferredLanguages) -> Language? {
         let logographs = turn.unicodeScalars.filter(isLogograph).count
         let letters = turn.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
         guard logographs >= minimumLogographs || letters >= minimumLetters else { return nil }
+
+        // Asked first: the recogniser doesn't know Māori and would name another language.
+        if MaoriText.isMaori(turn) { return .code(MaoriText.languageCode) }
 
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(turn)
@@ -58,7 +63,7 @@ enum TurnReplyLanguage {
         }
         guard let top = hypotheses.max(by: { $0.value < $1.value }), top.value >= minimumConfidence,
               top.key != .english else { return nil }
-        return .code(top.key.rawValue)
+        return .code(RecognisedLanguage.settled(top.key.rawValue, preferred: preferredLanguages))
     }
 
     /// The sentence a language gets, written in it. Nil for one without a sentence.
@@ -79,7 +84,7 @@ enum TurnReplyLanguage {
         }
     }
 
-    /// The app's other interface languages, and German and Polish, which voices speak too.
+    /// The app's other interface languages.
     static let sentences: [String: String] = [
         "ja": "日本語で答えてください。",
         "ko": "한국어로 답하세요.",
@@ -98,6 +103,14 @@ enum TurnReplyLanguage {
         "he": "יש לענות בעברית.",
         "cs": "Odpovídej česky.",
         "hi": "हिन्दी में जवाब दें।",
+        "sv": "Svara på svenska.",
+        "da": "Svar på dansk.",
+        "nb": "Svar på norsk.",
+        "fi": "Vastaa suomeksi.",
+        "th": "ตอบเป็นภาษาไทย",
+        "id": "Jawab dalam bahasa Indonesia.",
+        "ms": "Jawab dalam bahasa Melayu.",
+        "mi": "Whakautua mai i roto i te reo Māori.",
     ]
 
     private static func isLogograph(_ scalar: Unicode.Scalar) -> Bool {

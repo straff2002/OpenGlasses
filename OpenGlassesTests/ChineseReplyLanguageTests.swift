@@ -93,6 +93,19 @@ final class ChineseReplyLanguageTests: XCTestCase {
         XCTAssertNil(TurnReplyLanguage.line(for: "מה מזג האוויר היום?", clause: withoutHebrew, appChineseScript: taiwan))
     }
 
+    /// The recogniser reads Malay as Indonesian, so the wearer's languages decide.
+    func testMalayIsAnsweredInMalayAndIndonesianInIndonesian() {
+        func line(_ languages: [String]) -> String? {
+            TurnReplyLanguage.line(for: "bagaimana cuaca esok di sini", clause: .followUser,
+                                   appChineseScript: .simplified, preferredLanguages: languages)
+        }
+        XCTAssertEqual(line(["ms-MY", "en-MY"]), TurnReplyLanguage.sentences["ms"])
+        XCTAssertEqual(line(["id-ID"]), TurnReplyLanguage.sentences["id"])
+        XCTAssertEqual(line(["en-NZ"]), TurnReplyLanguage.sentences["id"])
+        XCTAssertEqual(RecognisedLanguage.settled("id", preferred: ["ms-MY", "id-ID"]), "id", "both are used")
+        XCTAssertEqual(RecognisedLanguage.settled("sv", preferred: ["ms-MY"]), "sv")
+    }
+
     func testEnglishAndUnclearTurnsLeaveThePromptAlone() {
         for turn in ["What is the weather today?", "hello", "the drier looked wet", "where's the fuse", "ok", "好", "", "   "] {
             XCTAssertNil(TurnReplyLanguage.line(for: turn, clause: .followUser, appChineseScript: .traditionalTaiwan), turn)
@@ -108,9 +121,11 @@ final class ChineseReplyLanguageTests: XCTestCase {
 
     func testEveryLineIsWrittenInItsOwnLanguage() {
         XCTAssertEqual(Set(TurnReplyLanguage.sentences.keys),
-                       ["ja", "ko", "es", "fr", "de", "it", "pt", "nl", "ru", "uk", "pl", "hu", "ar", "ur", "he", "cs", "hi"])
+                       ["ja", "ko", "es", "fr", "de", "it", "pt", "nl", "ru", "uk", "pl", "hu", "ar", "ur", "he", "cs", "hi",
+                        "sv", "da", "nb", "fi", "th", "id", "ms", "mi"])
         for (code, sentence) in TurnReplyLanguage.sentences {
-            let detected = TurnReplyLanguage.detect(sentence + " " + sentence, appChineseScript: .simplified)
+            let detected = TurnReplyLanguage.detect(sentence + " " + sentence, appChineseScript: .simplified,
+                                                    preferredLanguages: [code])
             XCTAssertEqual(detected.map(TurnReplyLanguage.code(of:)), code, sentence)
         }
     }

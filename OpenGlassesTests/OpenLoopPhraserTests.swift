@@ -164,7 +164,8 @@ final class OpenLoopPhraserTests: XCTestCase {
         XCTAssertEqual(OpenLoopPhraser.spokenCount(3, language: "es-MX"), "3")
         XCTAssertEqual(OpenLoopPhraser.spokenCount(1, language: "it"), "1")
         // Never an English word inside another language's sentence.
-        for language in ["ar", "cs", "de", "fr", "fr-CA", "he", "hi", "hu", "ja", "ko", "nl", "pl", "pt-BR", "ru", "uk", "ur", "zh-Hans", "zh-Hant"] {
+        for language in ["ar", "cs", "da", "de", "fi", "fr", "fr-CA", "he", "hi", "hu", "id", "ja", "ko", "mi", "ms", "nb", "nl",
+                         "pl", "pt-BR", "pt-PT", "ru", "sv", "th", "uk", "ur", "zh-Hans", "zh-Hant"] {
             let count = OpenLoopPhraser.spokenCount(2, language: language)
             XCTAssertNotEqual(count, "Two", language)
             XCTAssertFalse(count.isEmpty, language)

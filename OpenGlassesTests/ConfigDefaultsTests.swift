@@ -7,7 +7,7 @@ import XCTest
 final class ConfigDefaultsTests: XCTestCase {
 
     private let keys = [
-        "silentMode", "glassesOnlyAudio", "audioOnlyMode", "memoryNudgesEnabled",
+        "silentMode", "glassesOnlyAudio", "answerAboutNotifications", "audioOnlyMode", "memoryNudgesEnabled",
         "siriAskOpensApp", "mcpServerEnabled", "accessibilityModeEnabled",
         // Cohort 2
         "usePhoneMicForTranslation", "glassesDisplayEnabled", "intentClassifierEnabled",
@@ -34,6 +34,7 @@ final class ConfigDefaultsTests: XCTestCase {
     func testDefaultsAreFalse() {
         XCTAssertFalse(Config.silentMode)
         XCTAssertFalse(Config.glassesOnlyAudio)
+        XCTAssertFalse(Config.answerAboutNotifications)
         XCTAssertFalse(Config.audioOnlyMode)
         XCTAssertFalse(Config.memoryNudgesEnabled)
         XCTAssertFalse(Config.siriAskOpensApp)

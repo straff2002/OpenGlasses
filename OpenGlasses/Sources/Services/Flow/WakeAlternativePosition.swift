@@ -32,11 +32,13 @@ enum WakeAlternativePosition {
 
     /// Whether `phrase`, an alternative for `primary`, may match only at the start of an
     /// utterance: it is an alternative (differs from its primary) and every token is an ordinary
-    /// word by `isOrdinaryWord`.
+    /// word by `isOrdinaryWord`. Spellings of the app's own name are not bound: "van kin" is two
+    /// dictionary words, but not two that people say together. "even kin" is, and stays bound.
     static func isStartBound(phrase: String, primary: String,
                              isOrdinaryWord: (String) -> Bool) -> Bool {
         let tokens = PhraseMatcher.tokenize(phrase)
-        guard !tokens.isEmpty, tokens != PhraseMatcher.tokenize(primary) else { return false }
+        guard !tokens.isEmpty, tokens != PhraseMatcher.tokenize(primary),
+              !WakePhraseAlternatives.matchesAnywhere(phrase) else { return false }
         return tokens.allSatisfy(isOrdinaryWord)
     }
 
@@ -100,6 +102,13 @@ enum WakeAlternativePosition {
         case "cs": return common.union(["ahoj", "hej", "čau"])
         case "hi": return common.union(["हे", "हाय", "हेलो", "नमस्ते", "सुनो", "अरे", "ओके"])
         case "he": return common.union(["היי", "הי", "שלום"])
+        case "sv": return common.union(["hejsan", "hallå", "tja", "tjena", "tjenare", "hörru", "godmorgon"])
+        case "da": return common.union(["hallo", "halløj", "davs", "dav", "goddag", "godmorgen", "godaften"])
+        case "nb", "no": return common.union(["heisann", "hallo", "halla", "heia"])
+        case "fi": return common.union(["moi", "terve", "no", "kuule", "heippa"])
+        case "th": return common.union(["สวัสดี", "หวัดดี", "เฮ้", "ฮัลโหล", "โอเค", "นี่"])
+        case "id": return common.union(["halo", "hai", "hei"])
+        case "ms": return common.union(["helo", "hai", "wei", "eh", "oi"])
         default: return common
         }
     }

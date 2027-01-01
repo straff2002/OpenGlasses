@@ -136,7 +136,7 @@ struct LiveHintsSessionChoices: Equatable, Sendable {
 enum HintLanguageOptions {
     static let codes = [
         "en", "es", "fr", "de", "it", "pt", "nl", "pl", "sv", "da", "nb", "fi", "tr", "ru",
-        "uk", "ar", "he", "hi", "ja", "ko", "zh-Hans", "zh-Hant", "th", "vi", "id", "cs",
+        "uk", "ar", "he", "hi", "ja", "ko", "zh-Hans", "zh-Hant", "th", "vi", "id", "ms", "cs", "mi",
     ]
 
     /// `code` named in `locale`'s language, or the code itself when the system has no name.

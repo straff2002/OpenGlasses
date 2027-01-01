@@ -1,14 +1,16 @@
 import Foundation
 
-/// The two cloud recognisers dictation can be sent to (Plan JM P2).
+/// The cloud recognisers dictation can be sent to (Plan JM P2).
 enum CloudDictationProvider: String, CaseIterable, Equatable, Sendable {
     case deepgram
     case openAI
+    case elevenLabs
 
     var engine: ASREngine {
         switch self {
         case .deepgram: return .deepgram
         case .openAI: return .openAI
+        case .elevenLabs: return .elevenLabs
         }
     }
 
@@ -16,6 +18,7 @@ enum CloudDictationProvider: String, CaseIterable, Equatable, Sendable {
         switch self {
         case .deepgram: return .deepgram
         case .openAI: return .openAI
+        case .elevenLabs: return .elevenLabs
         }
     }
 
@@ -24,6 +27,7 @@ enum CloudDictationProvider: String, CaseIterable, Equatable, Sendable {
         switch self {
         case .deepgram: return .deepgramDictation
         case .openAI: return .openAIDictation
+        case .elevenLabs: return .elevenLabsDictation
         }
     }
 
@@ -31,6 +35,7 @@ enum CloudDictationProvider: String, CaseIterable, Equatable, Sendable {
         switch self {
         case .deepgram: return "Deepgram"
         case .openAI: return "OpenAI"
+        case .elevenLabs: return "ElevenLabs"
         }
     }
 
@@ -38,6 +43,7 @@ enum CloudDictationProvider: String, CaseIterable, Equatable, Sendable {
         switch engine {
         case .deepgram: self = .deepgram
         case .openAI: self = .openAI
+        case .elevenLabs: self = .elevenLabs
         case .onDevice, .appleSpeech: return nil
         }
     }
@@ -90,6 +96,7 @@ struct CloudDictationGate {
             switch provider {
             case .deepgram: return !Config.deepgramAPIKey.isEmpty
             case .openAI: return !Config.dictationOpenAIKey.isEmpty
+            case .elevenLabs: return !Config.elevenLabsAPIKey.isEmpty
             }
         },
         hipaa: { Config.hipaaMode },

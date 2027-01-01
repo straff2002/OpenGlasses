@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LanguageSettingsView: View {
     @StateObject private var manager = LocalizationManager.shared
+    @State private var maoriNoticeShown = false
 
     var body: some View {
         List {
@@ -16,6 +17,11 @@ struct LanguageSettingsView: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
+                        if lang.code == MaoriText.languageCode {
+                            Button { maoriNoticeShown = true } label: { Image(systemName: "info.circle") }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel(MaoriNotice.title)
+                        }
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(OGTheme.okLabel)
                     }
@@ -124,6 +130,7 @@ struct LanguageSettingsView: View {
             }
         }
         .navigationTitle("Languages")
+        .maoriNotice(isPresented: $maoriNoticeShown)
         .ogFormStyle()
         .onAppear { manager.loadLanguageList() }
     }

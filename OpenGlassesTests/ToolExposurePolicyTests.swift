@@ -396,8 +396,22 @@ final class ToolExposurePolicyTests: XCTestCase {
         XCTAssertFalse(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false).contains("keep_asking"))
         XCTAssertTrue(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, vaultOnly: true,
                                              keepsAsking: true).contains("keep_asking"))
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false).contains("shifts"))
+        XCTAssertTrue(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, vaultOnly: true,
+                                             worksShifts: true).contains("shifts"), "nor does \"when am I next off?\"")
         // Until then the way in is the reminder tool, which is always declared and says where to go.
         XCTAssertTrue(AppleRemindersTool().description.contains("keep_asking"))
+    }
+
+    /// Nor does "what did she say?", so once a notification has been said its tool is declared.
+    func testANotificationJustSaidHasItsToolDeclared() {
+        let name = SpokenNotificationTool.toolName
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false).contains(name))
+        XCTAssertTrue(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, notificationHeard: true)
+            .contains(name))
+        XCTAssertFalse(ToolExposureCore.names(fieldJobActive: true, accessibilityMode: false, vaultOnly: true,
+                                              notificationHeard: true).contains(name),
+                       "a job held to its own manuals still seals it")
     }
 
     func testTheOnDemandBlockIsSmallerThanTheSchemasItReplaces() {

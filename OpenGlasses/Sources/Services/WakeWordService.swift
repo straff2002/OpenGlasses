@@ -287,7 +287,9 @@ class WakeWordService: NSObject, ObservableObject {
     /// not these, so a wearer who set a custom phrase in Settings got no misrecognition cover at
     /// all — which is precisely where it is needed, since a phrase nobody shipped is a phrase
     /// nobody tuned the recogniser against.
-    private var alternativePhrases: [String] { Config.alternativeWakePhrases }
+    private var alternativePhrases: [String] {
+        Config.alternativeWakePhrases + WakePhraseAlternatives.heardSpellings(for: wakePhrase)
+    }
 
     override init() {
         super.init()
@@ -2260,7 +2262,7 @@ class WakeWordService: NSObject, ObservableObject {
                                      scriptCode: String?) -> [WakePhraseMatcher.Candidate] {
         guard WakePhraseScript.transform(forScriptCode: scriptCode) != nil else { return candidates }
         var seen = Set(candidates.map(\.phrase))
-        let spelled = candidates.flatMap { candidate in
+        let spelled = candidates.filter { !WakePhraseAlternatives.isHeardSpelling($0.phrase) }.flatMap { candidate in
             WakePhraseScript.transliterations(of: candidate.phrase, scriptCode: scriptCode)
                 .filter { seen.insert($0).inserted }
                 .map { WakePhraseMatcher.Candidate(phrase: $0, primary: candidate.primary,

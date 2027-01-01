@@ -35,7 +35,7 @@ enum PrivateSpanCheck {
 
     /// Where a private output came from, as the wearer would name it.
     enum Source: String, CaseIterable, Equatable {
-        case healthNotes, healthData, notes, memory, documents, contacts, calendar, reminders, jobDetails
+        case healthNotes, healthData, notes, memory, documents, contacts, calendar, reminders, jobDetails, notifications
 
         var spoken: String {
             switch self {
@@ -48,6 +48,7 @@ enum PrivateSpanCheck {
             case .calendar: return String(localized: "your calendar")
             case .reminders: return String(localized: "your reminders")
             case .jobDetails: return String(localized: "the job's customer details")
+            case .notifications: return String(localized: "your notifications")
             }
         }
     }
@@ -61,8 +62,8 @@ enum PrivateSpanCheck {
         "document_knowledge", "remember_scene", "session_search",
     ]
 
-    /// The native tools whose results are the wearer's private data. There is no tool that reads
-    /// messages back, so messages are not on this list.
+    /// The native tools whose results are the wearer's private data. The only tool
+    /// that reads messages back is the one for a notification just read aloud.
     static let privateOutputTools: [String: Source] = [
         "health_vault": .healthNotes,
         "health_summary": .healthData,
@@ -80,11 +81,15 @@ enum PrivateSpanCheck {
         "document_knowledge": .documents,
         "lookup_contact": .contacts,
         "calendar": .calendar,
+        // When the wearer is at work, and so away from home.
+        "shifts": .calendar,
         "reminder": .reminders,
         "keep_asking": .reminders,
         // What the wearer waits for, and the calendar entry or reminder it was found in.
         "watch": .reminders,
         "field_session": .jobDetails,
+        // Both halves of the rule at once: an outsider's words, and private to the wearer.
+        "spoken_notification": .notifications,
     ]
 
     /// An untrusted tool from outside the wearer ran and returned content this turn.

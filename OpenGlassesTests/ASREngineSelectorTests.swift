@@ -75,15 +75,15 @@ final class ASREngineSelectorTests: XCTestCase {
     // MARK: - Cloud dictation (Plan JM P2)
 
     private func cloudAvailability(online: Bool, deepgram: Bool = true, openAI: Bool = true,
-                                   onDevice: Bool = true) -> Availability {
+                                   elevenLabs: Bool = true, onDevice: Bool = true) -> Availability {
         Availability(appleSpeechReady: true, onDeviceReady: onDevice, online: online,
-                     deepgramReady: deepgram, openAIReady: openAI)
+                     deepgramReady: deepgram, openAIReady: openAI, elevenLabsReady: elevenLabs)
     }
 
     /// The table: chosen cloud engine × ready × online × HIPAA. The cloud engine leads only when
     /// all three hold; otherwise the chain is exactly the `.auto` chain for the same availability.
     func testChosenCloudEngineLeadsOnlyWhenReadyOnlineAndNotHIPAA() {
-        for preference in [ASREnginePreference.deepgram, .openAI] {
+        for preference in [ASREnginePreference.deepgram, .openAI, .elevenLabs] {
             let engine = preference.cloudEngine!
             for ready in [true, false] {
                 for online in [true, false] {
@@ -91,7 +91,8 @@ final class ASREngineSelectorTests: XCTestCase {
                         let availability = Availability(
                             appleSpeechReady: true, onDeviceReady: true, online: online,
                             deepgramReady: engine == .deepgram ? ready : false,
-                            openAIReady: engine == .openAI ? ready : false)
+                            openAIReady: engine == .openAI ? ready : false,
+                            elevenLabsReady: engine == .elevenLabs ? ready : false)
                         let result = ASREngineSelector.chain(preference: preference,
                                                              availability: availability, hipaa: hipaa)
                         let autoChain = ASREngineSelector.chain(preference: .auto,
@@ -144,18 +145,20 @@ final class ASREngineSelectorTests: XCTestCase {
         // Deepgram ready but OpenAI chosen and not ready: Deepgram is never substituted.
         let availability = cloudAvailability(online: true, deepgram: true, openAI: false)
         XCTAssertEqual(chain(.openAI, availability), [.appleSpeech, .onDevice])
+        XCTAssertEqual(chain(.elevenLabs, cloudAvailability(online: true, elevenLabs: false)), [.appleSpeech, .onDevice])
     }
 
     func testEngineShapes() {
         XCTAssertEqual(ASREngine.appleSpeech.captureShape, .appleStreaming)
         XCTAssertEqual(ASREngine.onDevice.captureShape, .wholeUtterance)
         XCTAssertEqual(ASREngine.openAI.captureShape, .wholeUtterance)
+        XCTAssertEqual(ASREngine.elevenLabs.captureShape, .wholeUtterance)
         XCTAssertEqual(ASREngine.deepgram.captureShape, .cloudStreaming)
-        XCTAssertEqual(ASREngine.allCases.filter(\.isCloud), [.deepgram, .openAI])
+        XCTAssertEqual(ASREngine.allCases.filter(\.isCloud), [.deepgram, .openAI, .elevenLabs])
     }
 
     func testCloudPreferenceCopyIsHonest() {
-        for preference in [ASREnginePreference.deepgram, .openAI] {
+        for preference in [ASREnginePreference.deepgram, .openAI, .elevenLabs] {
             XCTAssertTrue(preference.detail.contains("charged to your own"), "\(preference)")
             XCTAssertTrue(preference.detail.contains("HIPAA"), "\(preference)")
             XCTAssertFalse(preference.detail.contains("$"), "no price in the copy")

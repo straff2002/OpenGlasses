@@ -37,7 +37,7 @@ enum VaultOnlyPolicy {
     /// The phone's own tools. None of them answers a technical question: the time, a timer, where
     /// the next job is, the wearer's own notes and memories, a call to a person.
     nonisolated static let keptPhoneTools: Set<String> = [
-        "convert_units", "calculate", "size_check", "reminder", "keep_asking", "set_timer", "set_alarm", "calendar",
+        "convert_units", "calculate", "size_check", "reminder", "keep_asking", "set_timer", "set_alarm", "calendar", "shifts",
         "save_note", "list_notes", "session_search", "summarize_conversation", "new_topic", "yield_to_human",
         "remember_scene", "memory_search", "my_memory", "activity",
         "get_datetime", "get_weather", "where_am_i", "navigate", "get_directions", "find_nearby",
@@ -64,6 +64,8 @@ enum VaultOnlyPolicy {
         "brain", "daily_briefing", "play_podcast", "translate", "health_check",
         // Not the job's, and the answers of a live conversation are not held to its vault.
         "live_conversation",
+        // Somebody else's words from outside the vault.
+        "spoken_notification",
     ]
 
     /// Whether a job is sealed: one is open, and its vault said so when it started or says so now.

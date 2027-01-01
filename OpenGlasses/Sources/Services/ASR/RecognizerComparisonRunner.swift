@@ -184,6 +184,15 @@ final class RecognizerComparisonRunner: ObservableObject {
                                                          sampleRate: utterance.sampleRate,
                                                          vocabulary: vocabulary)
                  }),
+            Slot(engine: .elevenLabs,
+                 availability: { gate().isConfigured(provider: .elevenLabs) ? .ready : .notConfigured },
+                 transcribe: { utterance, vocabulary in
+                     let service = ElevenLabsDictationService()
+                     service.isAllowed = { gate().isConfigured(provider: .elevenLabs) }
+                     return try await service.transcribe(samples: utterance.samples,
+                                                         sampleRate: utterance.sampleRate,
+                                                         vocabulary: vocabulary)
+                 }),
         ]
         return RecognizerComparisonRunner(slots: slots)
     }

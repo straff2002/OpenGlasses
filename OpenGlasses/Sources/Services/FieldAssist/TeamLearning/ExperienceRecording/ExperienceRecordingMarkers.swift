@@ -19,8 +19,8 @@ import Foundation
 /// only as the whole stretch or its last sentence. Matching reads what the recogniser wrote, not
 /// how it wrote it: case, punctuation (`،` `，` `、` `。` `؟` `۔` included), apostrophe variants,
 /// width, extra spaces, `ё`/`е`, Arabic vowel marks and letter forms, and "1" for the word for
-/// one. Han, kana and Hangul are read a character at a time, so a recogniser that writes Japanese,
-/// Chinese or Korean without spaces (or with them in odd places) still matches.
+/// one. Han, kana, Thai and Hangul are read a character at a time, so a recogniser that writes Japanese,
+/// Chinese, Thai or Korean without spaces (or with them in odd places) still matches.
 ///
 /// A stretch is one final result from the recogniser: what was said between pauses. The text
 /// before a marker belongs to the case it ends; the text after a next-case marker opens the next.
@@ -82,6 +82,20 @@ enum ExperienceRecordingMarkers {
                                            finish: "é só isso"), one: ["um"]),
         "ru": Translation(phrases: Phrases(nextCase: "это один, следующий случай", bareNextCase: "следующий случай",
                                            finish: "это всё"), one: ["один"]),
+        "sv": Translation(phrases: Phrases(nextCase: "det var ett, nästa fall", bareNextCase: "nästa fall",
+                                           finish: "det var allt"), one: ["ett"]),
+        "da": Translation(phrases: Phrases(nextCase: "det var en, næste sag", bareNextCase: "næste sag",
+                                           finish: "det var det hele"), one: ["en", "én"]),
+        "nb": Translation(phrases: Phrases(nextCase: "det var én, neste sak", bareNextCase: "neste sak",
+                                           finish: "det var alt"), one: ["én", "en"]),
+        "fi": Translation(phrases: Phrases(nextCase: "se oli yksi, seuraava tapaus", bareNextCase: "seuraava tapaus",
+                                           finish: "siinä kaikki"), one: ["yksi", "yks"]),
+        "th": Translation(phrases: Phrases(nextCase: "ได้หนึ่งเคส เคสต่อไป", bareNextCase: "เคสต่อไป",
+                                           finish: "หมดแค่นี้"), one: ["หนึ่ง"]),
+        "id": Translation(phrases: Phrases(nextCase: "itu satu, kasus berikutnya", bareNextCase: "kasus berikutnya",
+                                           finish: "itu saja"), one: ["satu", "1"]),
+        "ms": Translation(phrases: Phrases(nextCase: "itu satu, kes seterusnya", bareNextCase: "kes seterusnya",
+                                           finish: "itu sahaja"), one: ["satu"]),
         "ur": Translation(phrases: Phrases(nextCase: "یہ ایک ہو گیا، اگلا کیس", bareNextCase: "اگلا کیس",
                                            finish: "بس اتنا ہی"), one: ["ایک"]),
         "zh-Hans": Translation(phrases: Phrases(nextCase: "这是一个，下一个案例", bareNextCase: "下一个案例",
@@ -305,14 +319,15 @@ enum ExperienceRecordingMarkers {
         }
     }
 
-    /// Han, kana and Hangul, read a character at a time: a recogniser writes the first two without
-    /// spaces, and spaces Korean as it likes.
+    /// Han, kana, Thai and Hangul, read a character at a time: a recogniser writes the first three
+    /// without spaces, and spaces Korean as it likes.
     private static func isUnspaced(_ character: Character) -> Bool {
         guard let scalar = character.unicodeScalars.first else { return false }
         switch scalar.value {
         case 0x3040...0x30FF, 0x31F0...0x31FF, 0xFF66...0xFF9F: return true   // kana
         case 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF, 0x20000...0x2FFFF: return true   // Han
         case 0x1100...0x11FF, 0x3130...0x318F, 0xAC00...0xD7AF: return true   // Hangul
+        case 0x0E01...0x0E3A, 0x0E40...0x0E4E: return true   // Thai
         case 0x3005, 0x3007: return true   // 々 〇
         default: return false
         }

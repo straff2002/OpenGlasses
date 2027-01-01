@@ -46,6 +46,7 @@ enum SettingsGroupMemberID: String, CaseIterable, Sendable {
     case activity
     case myDayContents
     case myDayDelivery
+    case shifts
     case scheduledTasks
     case priceWatches
     case keepAsking
@@ -136,6 +137,8 @@ enum SettingsGroupCatalog {
                 .init(id: .myDay, title: String(localized: "My Day"), kind: .follows, onFirstTime: true),
                 .init(id: .myDayContents, title: String(localized: "What's in My Day"), kind: .link),
                 .init(id: .myDayDelivery, title: String(localized: "Scheduled Delivery"), kind: .link),
+                // Plan PS: the pattern is set by voice; this shows two weeks of it.
+                .init(id: .shifts, title: String(localized: "Shifts"), kind: .link),
                 .init(id: .scheduledTasks, title: String(localized: "Scheduled Tasks"), kind: .link,
                       settingKey: .agentModeEnabled, reachesInto: .automation),
                 // Plan IZ P2: checked twice a day, and a drop is a My Day row.

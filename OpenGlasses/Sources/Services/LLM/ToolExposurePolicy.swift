@@ -273,14 +273,21 @@ enum ToolExposureCore {
     /// - Parameter agentReady: Agent Mode is on and an agent or a paired computer can take a task.
     /// - Parameter keepsAsking: something is set to be asked about until it's done (Plan LG), whose
     ///   answers ("I took them", "no more today", in any language) name no tool.
+    /// - Parameter worksShifts: a shift pattern is set (Plan PS). "When am I next off?" names no tool,
+    ///   and without it a model counts the days itself.
+    /// - Parameter notificationHeard: a notification was read aloud in the last few minutes and may be
+    ///   asked about (Plan OW). "What did she say?" names no tool either.
     static func names(fieldJobActive: Bool, accessibilityMode: Bool, vaultOnly: Bool = false,
-                      tourActive: Bool = false, agentReady: Bool = false, keepsAsking: Bool = false) -> Set<String> {
+                      tourActive: Bool = false, agentReady: Bool = false, keepsAsking: Bool = false,
+                      worksShifts: Bool = false, notificationHeard: Bool = false) -> Set<String> {
         var names = everyday
         if fieldJobActive { names.formUnion(FieldToolProfile.names) }
         if accessibilityMode { names.formUnion(accessibility) }
         if tourActive { names.formUnion(travel) }
         if agentReady { names.insert("code_agent") }
         if keepsAsking { names.insert("keep_asking") }
+        if worksShifts { names.insert("shifts") }
+        if notificationHeard { names.insert(SpokenNotificationTool.toolName) }
         return vaultOnly ? names.filter { !VaultOnlyPolicy.isSealed(tool: $0) } : names
     }
 }

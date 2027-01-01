@@ -120,7 +120,7 @@ final class HUDRouter: ObservableObject {
 
     /// Plan LC §6: the words that stop a clip while it plays (the clip has no buttons, and the
     /// band's Back would end the whole display session).
-    static func isStopClipCommand(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func isStopClipCommand(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                                   table: CommandPhrases = .shipped) -> Bool {
         table.heard(.clipStop, language: language).contains { $0.isOnly(text) }
     }
@@ -669,7 +669,7 @@ enum PreparedCardVoiceCommand: Equatable {
     case readIt
     case sendOnPhone
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> PreparedCardVoiceCommand? {
         table.only(commands, in: text, language: language)
     }

@@ -20,6 +20,9 @@ enum LiveVoiceEndPolicy {
     /// about two to an English word, and a little over for "thank you, that's all for today".
     static let maxBackstopCharacters = 14
 
+    /// The same limit in letters for Thai, which has no spaces either but spells its words out.
+    static let maxBackstopThaiLetters = 30
+
     /// How long the goodbye may take to finish before the session ends regardless.
     static let speakingBound: TimeInterval = 8
 
@@ -65,8 +68,11 @@ enum LiveVoiceEndPolicy {
 
     private static func isShort(_ transcript: String) -> Bool {
         let words = PhraseMatcher.tokenize(transcript)
-        let unspaced = words.joined().unicodeScalars.filter { isWrittenWithoutSpaces($0) }.count
+        let scalars = words.joined().unicodeScalars
+        let unspaced = scalars.filter { isWrittenWithoutSpaces($0) }.count
+        let thai = scalars.filter { (0x0E00...0x0E7F).contains($0.value) }.count
         return words.count <= maxBackstopWords && unspaced <= maxBackstopCharacters
+            && thai <= maxBackstopThaiLetters
     }
 
     /// Japanese kana and the characters Chinese and Japanese share.

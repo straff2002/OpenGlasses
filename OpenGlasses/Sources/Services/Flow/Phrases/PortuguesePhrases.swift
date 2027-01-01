@@ -12,9 +12,12 @@ enum PortuguesePhrases {
             "qual a melhor maneira de", "qual é a melhor forma de", "qual a melhor forma de",
         ],
         wordsBefore: [
-            "ok", "okay", "tá", "tá bom", "bom", "então", "ei", "oi", "é", "sim", "agora", "por favor",
+            "ok", "okay", "tá", "tá bom", "está bem", "olá", "se faz favor", "bom", "então", "ei", "oi",
+            "é", "sim", "agora", "por favor",
         ],
-        wordsAfter: ["por favor", "por gentileza", "agora", "aí", "obrigado", "obrigada"],
+        wordsAfter: [
+            "por favor", "se faz favor", "por gentileza", "agora", "aí", "obrigado", "obrigada",
+        ],
         groups: [
             .stop: stop,
             .interrupt: interrupt,
@@ -58,6 +61,7 @@ enum PortuguesePhrases {
         ],
         .skip: [
             "pular", "pula", "pula isso", "pula essa etapa", "pule esta etapa", "pular etapa", "saltar",
+            "salta este passo", "salte este passo", "salta este cartão", "salte este cartão",
         ],
         .back: ["voltar", "volta", "volte", "anterior"],
         .previousPage: ["página anterior", "a página anterior"],
@@ -78,6 +82,7 @@ enum PortuguesePhrases {
             "mostra de novo", "mostra a resposta", "mostre a resposta", "me mostra a resposta",
             "mostra a última resposta", "mostre a última resposta", "volta para a resposta",
             "volte para a resposta", "mostra a conversa", "mostre a conversa", "traz a resposta de volta",
+            "mostra isso outra vez", "mostre isso outra vez",
         ],
         .earlierAnswer: [
             "resposta anterior", "a resposta anterior", "mostra a resposta anterior",
@@ -89,23 +94,25 @@ enum PortuguesePhrases {
         ],
         .sayAgain: [
             "repete isso", "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo",
-            "fala isso de novo",
+            "fala isso de novo", "diz outra vez", "diga outra vez",
         ],
         .openMenu: [
             "menu", "mostra o menu", "mostrar menu", "abre o menu", "abrir menu", "abra o menu",
         ],
         .showToday: [
             "mostra meu dia", "mostre meu dia", "me mostra meu dia", "mostra o dia de hoje",
-            "mostre o dia de hoje",
+            "mostre o dia de hoje", "mostra o meu dia", "mostre o meu dia",
         ],
         .stop: ["para", "pare", "parar", "stop"],
         .stopVideo: ["para o vídeo", "pare o vídeo", "parar o vídeo"],
         .stopTeleprompter: [
             "para o teleprompter", "pare o teleprompter", "fecha o teleprompter", "parar o teleprompter",
+            "fecha o teleponto", "feche o teleponto", "parar o teleponto",
         ],
         .dismiss: ["dispensar", "dispensa", "dispense", "descartar", "descarta isso"],
         .later: [
             "mais tarde", "depois", "agora não", "me lembra mais tarde", "me lembre depois",
+            "lembra-me mais tarde", "lembre-me mais tarde",
         ],
         .notUseful: ["não é útil", "não ajuda", "isso não é útil", "isso não ajuda"],
         .readMessage: [
@@ -115,6 +122,7 @@ enum PortuguesePhrases {
         .sendOnPhone: [
             "envia pelo meu celular", "envie pelo meu celular", "manda pelo meu celular",
             "envia pelo celular", "coloca no meu celular", "envia pelo meu telemóvel",
+            "envie pelo meu telemóvel", "manda pelo meu telemóvel",
         ],
         .pause: ["pausa", "pausar", "pause", "espera", "espere", "espera aí"],
         .resume: ["continua", "continue", "continuar", "retomar", "segue"],
@@ -122,8 +130,10 @@ enum PortuguesePhrases {
             "do início", "do começo", "volta ao início", "volta ao começo", "começa de novo",
             "comece de novo", "recomeçar",
         ],
-        .faster: ["mais rápido", "vai mais rápido", "acelera", "acelere"],
-        .slower: ["mais devagar", "vai mais devagar", "mais lento", "rápido demais"],
+        .faster: ["mais rápido", "vai mais rápido", "acelera", "acelere", "mais depressa"],
+        .slower: [
+            "mais devagar", "vai mais devagar", "mais lento", "rápido demais", "demasiado depressa",
+        ],
         .zoomIn: ["aproximar", "aproxima", "aproxime", "amplia", "ampliar", "mais perto"],
         .zoomOut: ["afastar", "afasta", "afaste", "mais longe", "reduzir"],
         .wholePage: [
@@ -143,10 +153,11 @@ enum PortuguesePhrases {
         ],
         .bottomLeft: [
             "embaixo à esquerda", "canto inferior esquerdo", "o canto inferior esquerdo",
-            "inferior esquerdo",
+            "inferior esquerdo", "em baixo à esquerda",
         ],
         .bottomRight: [
             "embaixo à direita", "canto inferior direito", "o canto inferior direito", "inferior direito",
+            "em baixo à direita",
         ],
         .nextDiagram: [
             "próximo diagrama", "o próximo diagrama", "próxima figura", "a próxima figura",
@@ -261,13 +272,15 @@ enum PortuguesePhrases {
         phrases: [
             "salva", "salve", "salva ela", "salva a foto", "salve a foto", "salvar", "salvá la", "guarda",
             "guarde", "guarda a", "guarde a", "guarda a foto", "guarde a foto", "guardar", "guardá la",
+            "guarda a fotografia", "guarde a fotografia",
         ],
         around: [
             "e", "e depois", "depois", "só", "somente", "apenas", "com meus óculos", "com os meus óculos",
             "com os óculos", "usando meus óculos", "usando os meus óculos", "usando os óculos", "disso",
             "localmente", "no meu celular", "no celular", "no meu telefone", "no telefone",
             "no meu telemóvel", "no telemóvel", "nas minhas fotos", "nas fotos", "na minha galeria",
-            "na galeria", "no rolo da câmera", "pra mim", "para mim",
+            "na galeria", "no rolo da câmera", "pra mim", "para mim", "no rolo da câmara",
+            "nas minhas fotografias", "nas fotografias",
         ])
 
     private static let newTopic = PhraseSet(
@@ -406,7 +419,7 @@ enum PortuguesePhrases {
             "inicia as dicas ao vivo", "inicie as dicas ao vivo", "iniciar dicas ao vivo",
             "começa as dicas ao vivo", "comece as dicas ao vivo", "me dá dicas nesta reunião",
             "me dê dicas nesta reunião", "me dá dicas nessa reunião", "me dá dicas durante a reunião",
-            "me dá dicas nesta conversa",
+            "me dá dicas nesta conversa", "dá-me dicas nesta reunião", "dê-me dicas nesta reunião",
         ])
 
     private static let hintsStop = PhraseSet(
@@ -443,7 +456,8 @@ enum PortuguesePhrases {
             "guia-me passo a passo", "me guia nisso", "me guie nisso", "me guia no serviço",
             "me guie no serviço", "me guia no procedimento", "me guie no procedimento",
             "me acompanha passo a passo", "me acompanhe passo a passo", "liga o guia por voz",
-            "ative o guia por voz", "iniciar guia por voz",
+            "ative o guia por voz", "iniciar guia por voz", "guie-me passo a passo",
+            "acompanha-me passo a passo", "acompanhe-me passo a passo",
         ])
 
     private static let talkThroughStop = PhraseSet(

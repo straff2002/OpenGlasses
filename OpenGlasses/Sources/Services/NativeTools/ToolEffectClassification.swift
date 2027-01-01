@@ -52,6 +52,7 @@ extension ContactsTool { var executionSemantics: ToolExecutionSemantics { .read(
 extension ListNotesTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ListSavedLocationsTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension SessionSearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
+extension SpokenNotificationTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension MemorySearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ConversationSummaryTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension HealthSafetyTool { var executionSemantics: ToolExecutionSemantics { .read() } }
@@ -119,6 +120,8 @@ extension CarReminderTool { var executionSemantics: ToolExecutionSemantics { .lo
 extension KeepAskingTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
 /// Files a watcher on the phone. The first one can put iOS's questions in front of the wearer (Plan JO).
 extension WatchTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
+/// Setting a pattern reads it back and waits for a yes (`ShiftsTool.answerWithin`).
+extension ShiftsTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(ShiftsTool.answerWithin + 10)) } }
 extension TourTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 /// Changing an event with guests, or deleting one, waits for the wearer to answer, hence the longer time.
 extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }

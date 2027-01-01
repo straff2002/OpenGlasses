@@ -4,6 +4,8 @@ import XCTest
 final class AppHelpTests: XCTestCase {
     func testEverydayHelpQuestionsResolveToTheIntendedTopic() {
         let questions = [
+            "How do I set up Avenkin?": "set-up",
+            "How do I know which settings to turn on?": "set-up",
             "How do I start a job?": "job-start",
             "How do I finish this job?": "job-finish",
             "How do I send the job report?": "job-report",
@@ -38,7 +40,7 @@ final class AppHelpTests: XCTestCase {
         for utterance in [
             "Start job 1005", "Finish this job", "Send the job report", "Change vault",
             "Show me the page", "Yes", "Job number 1005", "How do I wire this unit?",
-            "How do I start the motor?", "Can you send the job report?",
+            "How do I start the motor?", "How do I set it up?", "Can you send the job report?",
             "How do I change the voice on my Amazon Echo?",
         ] {
             XCTAssertNil(AppHelp.request(utterance), utterance)
@@ -55,6 +57,7 @@ final class AppHelpTests: XCTestCase {
         XCTAssertEqual(AppHelp.search("vault").first?.id, "vault")
         XCTAssertEqual(AppHelp.search("wake word").first?.id, "wake-phrase")
         XCTAssertEqual(AppHelp.search("report queued").first?.id, "report-status")
+        XCTAssertEqual(AppHelp.lookup("help me set up"), .topic("set-up"))
         XCTAssertEqual(AppHelp.lookup("changing the voice"), .topic("voice"))
         XCTAssertEqual(AppHelp.lookup("speaking voice"), .topic("voice"))
         XCTAssertEqual(Set(AppHelp.topics.map(\.id)).count, AppHelp.topics.count)

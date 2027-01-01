@@ -8,6 +8,7 @@ final class ApprovalAnswersTests: XCTestCase {
     /// What a speaker of each language would say, by recogniser.
     private let said: [(language: String, yes: String, no: String, always: String, home: String)] = [
         ("ar-SA", "نعم من فضلك", "لا، شكرًا", "نعم، دائمًا", "دائمًا للبيت كله"),
+        ("mi-NZ", "Āe, tēnā koa.", "Kāo, ngā mihi.", "Āe, i ngā wā katoa.", "I ngā wā katoa mō te whare katoa."),
         ("cs-CZ", "Ano, prosím.", "Ne, díky.", "Ano, vždy.", "Vždy pro celý dům."),
         ("de-DE", "Ja, bitte.", "Nein, danke.", "Ja, immer.", "Immer für das ganze Haus."),
         ("es-ES", "Sí, por favor.", "No, gracias.", "Sí, siempre.", "Siempre en toda la casa."),
@@ -26,6 +27,13 @@ final class ApprovalAnswersTests: XCTestCase {
         ("ru-RU", "Да, пожалуйста.", "Нет, спасибо.", "Да, всегда.", "Всегда для всего дома."),
         ("uk-UA", "Так, будь ласка.", "Ні, дякую.", "Так, завжди.", "Завжди для всього дому."),
         ("ur-PK", "جی ہاں", "جی نہیں", "ہاں، ہمیشہ", "ہمیشہ پورے گھر کے لیے"),
+        ("sv-SE", "ja tack", "nej tack", "ja alltid", "alltid för hela huset"),
+        ("da-DK", "ja", "nej tak", "tillad altid", "altid for hele huset"),
+        ("nb-NO", "ja takk", "nei takk", "ja alltid", "alltid tillat for hele huset"),
+        ("fi-FI", "joo tee se", "ei kiitos", "kyllä älä kysy enää", "salli aina koko kodissa"),
+        ("th-TH", "ใช่ครับ", "ไม่อนุญาตค่ะ", "อนุญาตตลอด", "อนุญาตตลอดทั้งบ้าน"),
+        ("id-ID", "ya", "tidak boleh", "ya selalu izinkan", "selalu izinkan untuk seluruh rumah"),
+        ("ms-MY", "ya", "tidak", "ya sentiasa benarkan", "sentiasa benarkan untuk seluruh rumah"),
         ("zh-CN", "好的，谢谢。", "不用了，谢谢。", "是，总是。", "总是允许整个家"),
         ("zh-TW", "好的，謝謝。", "不用了，謝謝。", "是，總是。", "總是允許整個家"),
         ("zh-HK", "好呀，唔該。", "唔使喇，唔該。", "係，永遠。", "永遠允許成間屋"),
@@ -62,11 +70,19 @@ final class ApprovalAnswersTests: XCTestCase {
             ("es-ES", "sí pero mañana"), ("es-ES", "si llueve cierra la ventana"), ("es-ES", "no siempre"),
             ("fr-FR", "oui mais pas maintenant"), ("fr-FR", "pas toujours"), ("de-DE", "ja nein"),
             ("de-DE", "immer wieder dasselbe"), ("it-IT", "non sempre"), ("pt-BR", "nem sempre"),
+            ("mi-NZ", "kāore i ngā wā katoa"), ("mi-NZ", "ngā mihi"),
             ("nl-NL", "ja maar niet nu"), ("pl-PL", "nie zawsze"), ("cs-CZ", "ne vždy"),
             ("ru-RU", "да нет"), ("ru-RU", "не всегда"), ("uk-UA", "так само"), ("hu-HU", "nem mindig"),
             ("ja-JP", "はいといいえ"), ("ja-JP", "いつもではない"), ("ko-KR", "항상 그런 건 아니야"),
             ("zh-CN", "是不是"), ("zh-CN", "好不好"), ("zh-CN", "可以吗"), ("zh-CN", "不总是"), ("zh-HK", "得唔得"),
             ("ar-SA", "ليس دائما"), ("he-IL", "לא תמיד"), ("hi-IN", "हमेशा नहीं"), ("ur-PK", "ہمیشہ نہیں"),
+            ("sv-SE", "ja men inte nu"), ("sv-SE", "inte alltid"),
+            ("da-DK", "ja men ikke nu"), ("da-DK", "ikke altid"),
+            ("nb-NO", "ja men ikke nå"), ("nb-NO", "ikke alltid"),
+            ("fi-FI", "kyllä mutta ei nyt"), ("fi-FI", "ei aina"),
+            ("th-TH", "ได้แต่ยังไม่ใช่ตอนนี้"), ("th-TH", "ไม่ใช่ทุกครั้งหรอก"),
+            ("id-ID", "ya tapi jangan sekarang"), ("id-ID", "tidak selalu"),
+            ("ms-MY", "ya tetapi bukan sekarang"), ("ms-MY", "tidak selalu"),
             ("es-ES", ""), ("es-ES", "gracias"), ("es-ES", "toda la casa"), ("ja-JP", "家全体"),
         ] {
             XCTAssertNil(RemoteActionVoiceConsent.interpret(text, language: language), "\(language): \(text)")
@@ -89,10 +105,18 @@ final class ApprovalAnswersTests: XCTestCase {
             }
         }
         for (language, text) in [
+            ("mi-NZ", "kāti te pātai"),
             ("cs-CZ", "přestaň se ptát"), ("de-DE", "hör auf zu fragen"), ("es-ES", "deja de preguntar"),
             ("fr-FR", "arrête de demander"), ("he-IL", "תפסיק לשאול"), ("hi-IN", "पूछना बंद करो"),
             ("it-IT", "smetti di chiedere"), ("ko-KR", "그만 물어봐"), ("nl-NL", "stop met vragen"),
             ("pl-PL", "przestań pytać"), ("pt-BR", "para de perguntar"), ("ru-RU", "хватит спрашивать"),
+            ("sv-SE", "sluta fråga"),
+            ("da-DK", "stop med at spørge"),
+            ("nb-NO", "slutt å spørre"),
+            ("fi-FI", "lopeta kysyminen"),
+            ("th-TH", "เลิกถามได้แล้ว"),
+            ("id-ID", "berhenti bertanya"),
+            ("ms-MY", "berhenti tanya"),
             ("uk-UA", "досить питати"), ("ur-PK", "پوچھنا بند کرو"), ("fr-FR", "stop asking me"),
         ] {
             XCTAssertNotEqual(RemoteActionVoiceConsent.interpret(text, language: language), true, "\(language): \(text)")

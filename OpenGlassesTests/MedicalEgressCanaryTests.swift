@@ -63,6 +63,7 @@ final class MedicalEgressCanaryTests: XCTestCase {
         CloudProcessingConsent.shared = CloudConsentFixture.approving([
             ("https://api.deepgram.com", .speechRecognition),
             ("https://api.openai.com", .speechRecognition),
+            ("https://api.elevenlabs.io", .speechRecognition),
             ("https://api.elevenlabs.io", .speechOutput),
             ("https://api.openai.com", .speechOutput),
             ("https://api.x.ai", .speechOutput),
@@ -148,6 +149,30 @@ final class MedicalEgressCanaryTests: XCTestCase {
         setMode(.off)
         _ = try? await service.transcribe(samples: samples, sampleRate: 16_000, vocabulary: [])
         XCTAssertEqual(EgressCanaryURLProtocol.seen, [OpenAIDictationRequest.url],
+                       "with the guard off the same drive must reach the transport")
+    }
+
+    /// The ElevenLabs dictation upload is held back the same way.
+    func testElevenLabsDictationUploadNeverReachesTheTransportInLocalOnly() async {
+        let service = ElevenLabsDictationService()
+        service.isAllowed = { true }
+        service.apiKey = { "canary-key" }
+        let samples = [Float](repeating: 0.01, count: 1_600)
+
+        setMode(.localOnly)
+        do {
+            _ = try await service.transcribe(samples: samples, sampleRate: 16_000, vocabulary: [])
+            XCTFail("the dictation upload was allowed in local-only mode")
+        } catch let refusal as MedicalEgressRefusal {
+            XCTAssertEqual(refusal.route, .elevenLabsDictation)
+        } catch {
+            XCTFail("expected a MedicalEgressRefusal, got \(error)")
+        }
+        XCTAssertEqual(EgressCanaryURLProtocol.seen, [], "question audio reached the transport")
+
+        setMode(.off)
+        _ = try? await service.transcribe(samples: samples, sampleRate: 16_000, vocabulary: [])
+        XCTAssertEqual(EgressCanaryURLProtocol.seen, [ElevenLabsDictationRequest.url],
                        "with the guard off the same drive must reach the transport")
     }
 

@@ -12,7 +12,7 @@ enum HUDVoiceCommand: Equatable {
     case back       // "back" / "previous"
     case briefing   // "what's new" / "catch me up" / "what's ready" (Plan BZ digest glance; Plan KT cards)
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> HUDVoiceCommand? {
         table.only(commands, in: text, language: language)
     }
@@ -32,7 +32,7 @@ enum HUDAnswerVoiceCommand: Equatable {
     case back   // "back" / "previous"
     case close  // "close" / "clear" / "hide that" / "put it away"
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> HUDAnswerVoiceCommand? {
         table.only(commands, in: text, language: language)
     }
@@ -52,7 +52,7 @@ enum HUDAnswerVoiceCommand: Equatable {
 /// Spoken words only: text typed on the phone never reaches the lens's voice commands, so a typed
 /// "show that again" is a message to the assistant like any other.
 enum HUDReopenCommand {
-    static func matches(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func matches(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                         table: CommandPhrases = .shipped) -> Bool {
         table.heard(.showAnswerAgain, language: language).contains { $0.isOnly(text) }
     }
@@ -71,7 +71,7 @@ enum HUDReadingCommand: Equatable {
     case latest
     case sayAgain
 
-    static func parse(_ text: String, language: String = SpeechLocaleResolver.current.identifier,
+    static func parse(_ text: String, language: String = SpeechLocaleResolver.commandLanguage,
                       table: CommandPhrases = .shipped) -> HUDReadingCommand? {
         table.only(commands, in: text, language: language)
     }

@@ -1147,7 +1147,9 @@ class LLMService: ObservableObject {
                                vaultOnly: VaultOnlyPolicy.jobIsSealed,
                                tourActive: ProjectContextService.shared.tourActive,
                                agentReady: agentReady,
-                               keepsAsking: !KeepAskingService.shared.store.reminders.isEmpty)
+                               keepsAsking: !KeepAskingService.shared.store.reminders.isEmpty,
+                               worksShifts: ShiftStore.shared.hasPattern,
+                               notificationHeard: !SpokenNotifications.shared.recent.isEmpty)
     }
 
     /// Agent Mode is on and an agent or a paired computer can take a task.
@@ -6772,6 +6774,17 @@ class LLMService: ObservableObject {
         conversationHistory.append(["role": "user", "content": user])
         conversationHistory.append(["role": "assistant", "content": assistant])
         trimHistory()
+    }
+
+    /// Record something the app said aloud unasked, for the turn that may answer it
+    /// (`SpokenResults`). A summary of several was written in this conversation and may be there still.
+    func recordSpokenResult(_ result: SpokenResults.Result) {
+        let isThere = conversationHistory.contains {
+            $0["role"] as? String == "assistant" && $0["content"] as? String == result.message
+        }
+        guard !isThere else { return }
+        let exchange = result.exchange
+        recordExternalExchange(user: exchange.user, assistant: exchange.assistant)
     }
 
     /// Parse the local model's `<tool_call>` markup.

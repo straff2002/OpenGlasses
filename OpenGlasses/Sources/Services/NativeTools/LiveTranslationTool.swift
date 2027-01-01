@@ -118,7 +118,7 @@ struct LiveTranslationTool: NativeTool {
             "nl": "Dutch", "sv": "Swedish", "da": "Danish",
             "no": "Norwegian", "fi": "Finnish", "pl": "Polish", "cs": "Czech",
             "tr": "Turkish", "th": "Thai", "vi": "Vietnamese",
-            "id": "Indonesian", "ms": "Malay", "tl": "Filipino",
+            "id": "Indonesian", "ms": "Malay", "tl": "Filipino", "mi": "Māori",
         ]
         return names[code] ?? code
     }

@@ -25,8 +25,8 @@
   "qual é a melhor forma de",
   "qual a melhor forma de"
  ],
- "wordsBefore": ["ok", "okay", "tá", "tá bom", "bom", "então", "ei", "oi", "é", "sim", "agora", "por favor"],
- "wordsAfter": ["por favor", "por gentileza", "agora", "aí", "obrigado", "obrigada"],
+ "wordsBefore": ["ok", "okay", "tá", "tá bom", "está bem", "olá", "se faz favor", "bom", "então", "ei", "oi", "é", "sim", "agora", "por favor"],
+ "wordsAfter": ["por favor", "se faz favor", "por gentileza", "agora", "aí", "obrigado", "obrigada"],
  "lens": {
   "articles": ["o", "a", "os", "as"],
   "next": ["próximo", "próxima", "o próximo", "a próxima", "seguinte", "avançar"],
@@ -37,7 +37,10 @@
    "pronto", "feito", "terminado", "concluído", "terminei", "próximo passo", "próxima etapa",
    "marcar como feito"
   ],
-  "skip": ["pular", "pula", "pula isso", "pula essa etapa", "pule esta etapa", "pular etapa", "saltar"],
+  "skip": [
+    "pular", "pula", "pula isso", "pula essa etapa", "pule esta etapa", "pular etapa", "saltar",
+    "salta este passo", "salte este passo", "salta este cartão", "salte este cartão"
+   ],
   "back": ["voltar", "volta", "volte", "anterior"],
   "previousPage": ["página anterior", "a página anterior"],
   "previousLine": ["linha anterior"],
@@ -56,7 +59,8 @@
    "mostra isso de novo", "mostre isso de novo", "me mostra isso de novo", "me mostra de novo",
    "mostra de novo", "mostra a resposta", "mostre a resposta", "me mostra a resposta",
    "mostra a última resposta", "mostre a última resposta", "volta para a resposta", "volte para a resposta",
-   "mostra a conversa", "mostre a conversa", "traz a resposta de volta"
+   "mostra a conversa", "mostre a conversa", "traz a resposta de volta",
+   "mostra isso outra vez", "mostre isso outra vez"
   ],
   "earlierAnswer": [
    "resposta anterior", "a resposta anterior", "mostra a resposta anterior", "mostre a resposta anterior",
@@ -68,20 +72,31 @@
   ],
   "sayAgain": [
    "repete isso", "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo",
-   "fala isso de novo"
+   "fala isso de novo",
+   "diz outra vez", "diga outra vez"
   ],
   "openMenu": ["menu", "mostra o menu", "mostrar menu", "abre o menu", "abrir menu", "abra o menu"],
-  "showToday": ["mostra meu dia", "mostre meu dia", "me mostra meu dia", "mostra o dia de hoje", "mostre o dia de hoje"],
+  "showToday": [
+    "mostra meu dia", "mostre meu dia", "me mostra meu dia", "mostra o dia de hoje", "mostre o dia de hoje",
+    "mostra o meu dia", "mostre o meu dia"
+   ],
   "stop": ["para", "pare", "parar", "stop"],
   "stopVideo": ["para o vídeo", "pare o vídeo", "parar o vídeo"],
-  "stopTeleprompter": ["para o teleprompter", "pare o teleprompter", "fecha o teleprompter", "parar o teleprompter"],
+  "stopTeleprompter": [
+    "para o teleprompter", "pare o teleprompter", "fecha o teleprompter", "parar o teleprompter",
+    "fecha o teleponto", "feche o teleponto", "parar o teleponto"
+   ],
   "dismiss": ["dispensar", "dispensa", "dispense", "descartar", "descarta isso"],
-  "later": ["mais tarde", "depois", "agora não", "me lembra mais tarde", "me lembre depois"],
+  "later": [
+    "mais tarde", "depois", "agora não", "me lembra mais tarde", "me lembre depois",
+    "lembra-me mais tarde", "lembre-me mais tarde"
+   ],
   "notUseful": ["não é útil", "não ajuda", "isso não é útil", "isso não ajuda"],
   "readMessage": ["lê para mim", "leia para mim", "lê a mensagem", "leia a mensagem", "lê em voz alta", "leia em voz alta"],
   "sendOnPhone": [
    "envia pelo meu celular", "envie pelo meu celular", "manda pelo meu celular", "envia pelo celular",
-   "coloca no meu celular", "envia pelo meu telemóvel"
+   "coloca no meu celular", "envia pelo meu telemóvel",
+   "envie pelo meu telemóvel", "manda pelo meu telemóvel"
   ],
   "pause": ["pausa", "pausar", "pause", "espera", "espere", "espera aí"],
   "resume": ["continua", "continue", "continuar", "retomar", "segue"],
@@ -89,8 +104,8 @@
    "do início", "do começo", "volta ao início", "volta ao começo", "começa de novo", "comece de novo",
    "recomeçar"
   ],
-  "faster": ["mais rápido", "vai mais rápido", "acelera", "acelere"],
-  "slower": ["mais devagar", "vai mais devagar", "mais lento", "rápido demais"],
+  "faster": ["mais rápido", "vai mais rápido", "acelera", "acelere", "mais depressa"],
+  "slower": ["mais devagar", "vai mais devagar", "mais lento", "rápido demais", "demasiado depressa"],
   "zoomIn": ["aproximar", "aproxima", "aproxime", "amplia", "ampliar", "mais perto"],
   "zoomOut": ["afastar", "afasta", "afaste", "mais longe", "reduzir"],
   "wholePage": ["página inteira", "a página inteira", "toda a página", "mostra a página inteira", "página toda"],
@@ -100,8 +115,14 @@
   "right": ["direita", "para a direita", "à direita"],
   "topLeft": ["em cima à esquerda", "canto superior esquerdo", "o canto superior esquerdo", "superior esquerdo"],
   "topRight": ["em cima à direita", "canto superior direito", "o canto superior direito", "superior direito"],
-  "bottomLeft": ["embaixo à esquerda", "canto inferior esquerdo", "o canto inferior esquerdo", "inferior esquerdo"],
-  "bottomRight": ["embaixo à direita", "canto inferior direito", "o canto inferior direito", "inferior direito"],
+  "bottomLeft": [
+    "embaixo à esquerda", "canto inferior esquerdo", "o canto inferior esquerdo", "inferior esquerdo",
+    "em baixo à esquerda"
+   ],
+  "bottomRight": [
+    "embaixo à direita", "canto inferior direito", "o canto inferior direito", "inferior direito",
+    "em baixo à direita"
+   ],
   "nextDiagram": [
    "próximo diagrama", "o próximo diagrama", "próxima figura", "a próxima figura", "próximo desenho",
    "outro diagrama", "o outro diagrama"
@@ -366,14 +387,16 @@
   "photoSave": {
    "phrases": [
     "salva", "salve", "salva ela", "salva a foto", "salve a foto", "salvar", "salvá la", "guarda",
-    "guarde", "guarda a", "guarde a", "guarda a foto", "guarde a foto", "guardar", "guardá la"
+    "guarde", "guarda a", "guarde a", "guarda a foto", "guarde a foto", "guardar", "guardá la",
+    "guarda a fotografia", "guarde a fotografia"
    ],
    "around": [
     "e", "e depois", "depois", "só", "somente", "apenas", "com meus óculos", "com os meus óculos",
     "com os óculos", "usando meus óculos", "usando os meus óculos", "usando os óculos", "disso",
     "localmente", "no meu celular", "no celular", "no meu telefone", "no telefone", "no meu telemóvel",
     "no telemóvel", "nas minhas fotos", "nas fotos", "na minha galeria", "na galeria",
-    "no rolo da câmera", "pra mim", "para mim"
+    "no rolo da câmera", "pra mim", "para mim",
+    "no rolo da câmara", "nas minhas fotografias", "nas fotografias"
    ]
   },
   "newTopic": {
@@ -757,7 +780,8 @@
     "ative as dicas ao vivo", "ativar dicas ao vivo", "inicia as dicas ao vivo", "inicie as dicas ao vivo",
     "iniciar dicas ao vivo", "começa as dicas ao vivo", "comece as dicas ao vivo",
     "me dá dicas nesta reunião", "me dê dicas nesta reunião", "me dá dicas nessa reunião",
-    "me dá dicas durante a reunião", "me dá dicas nesta conversa"
+    "me dá dicas durante a reunião", "me dá dicas nesta conversa",
+    "dá-me dicas nesta reunião", "dê-me dicas nesta reunião"
    ]
   },
   "hintsStop": {
@@ -792,7 +816,8 @@
     "me guia", "me guie", "me guia passo a passo", "me guie passo a passo", "guia-me passo a passo",
     "me guia nisso", "me guie nisso", "me guia no serviço", "me guie no serviço", "me guia no procedimento",
     "me guie no procedimento", "me acompanha passo a passo", "me acompanhe passo a passo",
-    "liga o guia por voz", "ative o guia por voz", "iniciar guia por voz"
+    "liga o guia por voz", "ative o guia por voz", "iniciar guia por voz",
+    "guie-me passo a passo", "acompanha-me passo a passo", "acompanhe-me passo a passo"
    ]
   },
   "talkThroughStop": {
@@ -878,7 +903,7 @@
   "reading": ["assistente de leitura"],
   "translator": ["tradutor ao vivo"],
   "interpreter": ["intérprete"],
-  "tutor": ["tutor de idiomas"],
+  "tutor": ["tutor de idiomas", "tutor de línguas"],
   "golf": ["caddie de golfe", "caddy de golfe"],
   "observation": ["observação"],
   "audioDescription": ["audiodescrição"],
@@ -893,7 +918,7 @@
   "mode-shopping-assistant": ["modo compras", "assistente de compras"],
   "mode-nature-guide": ["modo natureza", "guia da natureza"],
   "mode-meeting-assistant": ["modo reunião", "assistente de reuniões"],
-  "mode-language-tutor": ["modo idiomas", "tutor de idiomas"],
+  "mode-language-tutor": ["modo idiomas", "tutor de idiomas", "modo línguas", "tutor de línguas"],
   "mode-cooking-assistant": ["modo cozinha", "assistente de cozinha"],
   "mode-wine-sommelier": ["modo vinho", "sommelier de vinhos"],
   "mode-clinical-assistant": ["modo clínico", "assistente clínico"],
@@ -903,6 +928,7 @@
   "mode-feynman": ["modo pesquisa", "modo pesquisador"]
  },
  "notes": [
+  {"group": "all", "note": "2027-01-01: phrases as they are said in Portugal (\"guarda a fotografia\", \"salta este passo\", \"mostra o meu dia\") added when the app's text became European Portuguese as well. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},
