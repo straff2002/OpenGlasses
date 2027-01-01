@@ -1,6 +1,6 @@
 # Plan PW — Setup by What You Want It For (pick a purpose, see the few switches that matter, come back any time)
 
-**Status:** 🚧 P1 and P2 built 2027-01-01: the five lists, Set up in Things to Try, in settings search and
+**Status:** 🚧 P1 and P2 merged 2027-01-01 (#1763): the five lists, Set up in Things to Try, in settings search and
 in Help, and the first run that leads into a list. Not yet run on a phone. P0 (showing the lists to three
 people), P3 (the phone pass) and the new words' translations are left. The owner settled all seven
 decisions the same day.
