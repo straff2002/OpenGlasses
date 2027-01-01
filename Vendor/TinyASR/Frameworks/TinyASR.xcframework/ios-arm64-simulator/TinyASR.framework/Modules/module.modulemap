@@ -1,0 +1,4 @@
+framework module TinyASR {
+    umbrella header "TinyASR.h"
+    export *
+}

@@ -40,6 +40,10 @@ struct AttributionsView: View {
             role: String(localized: "On-device speech recognition tier."),
             license: "Apache 2.0"),
         Attribution(
+            name: "TinyASR",
+            role: String(localized: "On-device transcription of recordings, downloaded for the languages you choose. Each download includes Silero VAD (MIT)."),
+            license: "Apache 2.0"),
+        Attribution(
             name: "Silero VAD",
             role: String(localized: "On-device voice activity detection that notices when you stop talking. Bundled with the app as a Core ML conversion, published under MIT. Copyright (c) 2020-present Silero Team."),
             license: "MIT"),
@@ -58,6 +62,10 @@ struct AttributionsView: View {
             name: "NeuTTS",
             role: String(localized: "Engine behind the NeuTTS voices, built without usage reporting. Includes ggml, ICU and others; their notices are inside the app."),
             license: "NeuTTS Open License 1.1"),
+        Attribution(
+            name: String(localized: "TinyASR engine"),
+            role: String(localized: "Runs the TinyASR models on your iPhone."),
+            license: "Apache 2.0"),
         Attribution(
             name: "ONNX Runtime",
             role: String(localized: "Inference engine backing sherpa-onnx (Microsoft)."),

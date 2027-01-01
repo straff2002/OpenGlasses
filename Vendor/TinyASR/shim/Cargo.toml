@@ -1,0 +1,25 @@
+# The C interface the app uses (Plan PX). The engine itself is the pinned source that
+# Scripts/build-tinyasr-framework.sh puts in `../engine` of its work folder.
+[package]
+name = "avenkin-tinyasr"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[lints.rust]
+non_snake_case = "allow" # the library's name, which is the framework's
+
+[lib]
+name = "TinyASR"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tinyasr = { path = "../engine" }
+
+# Unwinding, not upstream's abort: an internal error has to end one transcription, not the app.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = "symbols"
