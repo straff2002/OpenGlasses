@@ -45,6 +45,7 @@ final class ComputerPushTests: XCTestCase {
     private var kept = ComputerPushShelf(), isLocked = false
     private var isOn = true, isAllowed = true, asked = 0, registered = 0, unregistered = 0
     private var time = Date(timeIntervalSince1970: 1_800_000_000)
+    private var spells: QuietSpells?
     private lazy var store = PairedComputerStore(backing: .init(read: { nil }, write: { _ in }, delete: {}))
     private lazy var push = makePush()
 
@@ -57,7 +58,8 @@ final class ComputerPushTests: XCTestCase {
                      }, write: { [unowned self] in kept = $0 }),
                      system: .init(isAllowed: { [unowned self] in isAllowed }, ask: { [unowned self] in asked += 1; return isAllowed },
                                    register: { [unowned self] in registered += 1 }, unregister: { [unowned self] in unregistered += 1 }),
-                     sandbox: true, isOn: { [unowned self] in isOn }, quiet: { (22 * 60, 7 * 60) }, now: { [unowned self] in time })
+                     sandbox: true, isOn: { [unowned self] in isOn }, quiet: { (22 * 60, 7 * 60) },
+                     quietSpells: { [unowned self] in spells }, now: { [unowned self] in time })
     }
 
     private let mac = PairedComputer(id: UUID(), name: "Studio Mac", hosts: ["192.168.1.20:8791"], fingerprint: "f", key: "k")
@@ -275,6 +277,40 @@ final class ComputerPushTests: XCTestCase {
         XCTAssertEqual([21 * 60 + 59, 22 * 60, 0, 6 * 60 + 59, 7 * 60].map(shelf.isQuiet), [false, true, true, true, false])
         (shelf.quietStart, shelf.quietEnd) = (13 * 60, 14 * 60)
         XCTAssertEqual([12 * 60, 13 * 60, 14 * 60].map(shelf.isQuiet), [false, true, false])
+    }
+
+    /// Someone asleep after a night shift is not woken at noon, and is heard at 23:00 on shift. Past the days
+    /// worked out ahead, the usual hours are all there is to go by.
+    func testQuietSpellsAreUsedInPlaceOfTheUsualHoursForAsLongAsTheyReach() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func at(_ hours: Double) -> Date { Date(timeIntervalSince1970: 1_800_057_600 + hours * 3_600) }
+        var shelf = ComputerPushShelf()
+        (shelf.quietStart, shelf.quietEnd) = (22 * 60, 7 * 60)
+        XCTAssertEqual([12, 23].map { shelf.isQuiet(at: at($0), calendar: calendar) }, [false, true])
+        shelf.quietSpells = QuietSpells(spells: [DateInterval(start: at(8), end: at(16))], until: at(24))
+        XCTAssertEqual([7.9, 8, 12, 16, 23].map { shelf.isQuiet(at: at($0), calendar: calendar) },
+                       [false, true, true, false, false])
+        XCTAssertEqual([24, 31].map { shelf.isQuiet(at: at($0), calendar: calendar) }, [true, false])
+    }
+
+    func testTheShelfIsGivenTheSpellsAndLosesThemWithThePattern() async throws {
+        spells = QuietSpells(spells: [DateInterval(start: time, duration: 60)], until: time + 600)
+        try store.add(mac)
+        await push.sync()
+        await arrive()
+        XCTAssertEqual(kept.quietSpells, spells)
+        spells = nil
+        await push.sync()
+        XCTAssertNil(kept.quietSpells)
+        XCTAssertEqual(kept.quietStart, 22 * 60)
+    }
+
+    /// A shelf kept by an earlier version has none.
+    func testAShelfWithoutSpellsIsStillRead() throws {
+        let data = try JSONEncoder().encode(ComputerPushShelf())
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("quietSpells"))
+        XCTAssertNil(try JSONDecoder().decode(ComputerPushShelf.self, from: data).quietSpells)
     }
 
     // MARK: - What has to agree in more than one place

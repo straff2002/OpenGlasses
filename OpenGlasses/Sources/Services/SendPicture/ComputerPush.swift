@@ -128,6 +128,7 @@ final class ComputerPush: ObservableObject {
     private let sandbox: Bool
     private let isOn: () -> Bool
     private let quiet: () -> (start: Int, end: Int)?
+    private let quietSpells: () -> QuietSpells?
     private let now: () -> Date
 
     private var token: String?
@@ -140,7 +141,8 @@ final class ComputerPush: ObservableObject {
 
     init(store: PairedComputerStore, computers: any ComputerClient, service: any ComputerPushClient = HTTPComputerPushClient(),
          shelf: Shelf = .device, system: System = .device, sandbox: Bool = ComputerPush.usesAppleSandbox(),
-         isOn: @escaping () -> Bool, quiet: @escaping () -> (start: Int, end: Int)?, now: @escaping () -> Date = Date.init) {
+         isOn: @escaping () -> Bool, quiet: @escaping () -> (start: Int, end: Int)?,
+         quietSpells: @escaping () -> QuietSpells? = { nil }, now: @escaping () -> Date = Date.init) {
         self.store = store
         self.computers = computers
         self.service = service
@@ -149,6 +151,7 @@ final class ComputerPush: ObservableObject {
         self.sandbox = sandbox
         self.isOn = isOn
         self.quiet = quiet
+        self.quietSpells = quietSpells
         self.now = now
         Self.current = self
     }
@@ -189,6 +192,7 @@ final class ComputerPush: ObservableObject {
         }
         kept.quietStart = wanted.isEmpty ? nil : quiet()?.start
         kept.quietEnd = wanted.isEmpty ? nil : quiet()?.end
+        kept.quietSpells = wanted.isEmpty ? nil : quietSpells()
         try save(kept)
         for leaving in kept.leaving {
             guard (try? await service.remove(id: leaving.id, owner: leaving.owner)) != nil else { continue }

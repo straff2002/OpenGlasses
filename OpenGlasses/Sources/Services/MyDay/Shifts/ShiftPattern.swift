@@ -47,6 +47,11 @@ struct ShiftDate: Hashable, Comparable, Sendable {
                                             to: at(minute: 0, in: .gmt)).day ?? 0
     }
 
+    /// As `Calendar` numbers them: 1 is Sunday, 7 is Saturday.
+    var weekday: Int {
+        Self.gregorian(.gmt).component(.weekday, from: at(minute: 12 * 60, in: .gmt))
+    }
+
     /// The moment the clock in `zone` reads `minute` of this date. A time the clocks jump over is
     /// the moment they land on.
     func at(minute: Int, in zone: TimeZone) -> Date {
@@ -96,6 +101,11 @@ struct ShiftTimes: Codable, Equatable, Sendable {
 
     static let earliestDayStart = 3 * 60
 
+    /// When the one that starts on `date` ends.
+    func end(on date: ShiftDate, in zone: TimeZone) -> Date {
+        date.adding(endsNextDay ? 1 : 0).at(minute: endMinute, in: zone)
+    }
+
     var isValid: Bool {
         let day = 0..<(24 * 60)
         return day.contains(startMinute) && day.contains(endMinute)
@@ -131,6 +141,18 @@ struct ShiftPattern: Codable, Equatable, Sendable {
         guard offset >= 0, !days.isEmpty else { return nil }
         return days[offset % days.count]
     }
+
+    /// The shifts in it, each once, in the order they come.
+    var shifts: [ShiftTimes] {
+        days.compactMap(\.times).reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
+
+    /// Its days with the same ones next to each other counted together.
+    var runs: [(day: ShiftDay, count: Int)] {
+        days.reduce(into: []) { runs, day in
+            if let last = runs.last, last.day == day { runs[runs.count - 1].count += 1 } else { runs.append((day, 1)) }
+        }
+    }
 }
 
 /// The wearer's shifts: the pattern, and the dates that differ from it (a swap, leave, an extra shift).
@@ -164,11 +186,25 @@ struct ShiftPlan: Codable, Equatable, Sendable {
         changes.last { $0.date == date }?.day ?? pattern.day(on: date)
     }
 
-    /// Change one date. The pattern carries on around it as before.
+    func isChanged(_ date: ShiftDate) -> Bool { changes.contains { $0.date == date } }
+
+    /// Change one date. The pattern carries on around it as before. Changed to what the pattern has
+    /// there anyway, it is no change.
     mutating func change(_ date: ShiftDate, to day: ShiftDay) {
-        changes.removeAll { $0.date == date }
+        restore(date)
+        guard pattern.day(on: date) != day else { return }
         changes.append(Change(date: date, day: day))
         changes.sort { $0.date < $1.date }
+    }
+
+    /// Back to what the pattern has on that date.
+    mutating func restore(_ date: ShiftDate) {
+        changes.removeAll { $0.date == date }
+    }
+
+    /// The first date from `date` on that `isWanted`, looking a little over a year ahead.
+    func first(from date: ShiftDate, where isWanted: (ShiftDay) -> Bool) -> ShiftDate? {
+        (0..<430).lazy.map(date.adding).first { self.day(on: $0).map(isWanted) ?? false }
     }
 
     /// Without the changes that are long past.

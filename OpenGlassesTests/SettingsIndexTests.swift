@@ -288,7 +288,7 @@ final class SettingsIndexTests: XCTestCase {
         let off = ids(SettingsSearchConditions())
         let on = ids(everythingOn)
         for id in ["scheduled-tasks", "suggested-skills", "let-agents-see", "run-on-device-model",
-                   "my-day-contents", "scheduled-delivery", "my-day-on-home", "apple-watch", "field-sync",
+                   "my-day-contents", "scheduled-delivery", "shifts", "my-day-on-home", "apple-watch", "field-sync",
                    "experts", "workiz", "category-assisting", "connect-your-own-agents", "your-agents",
                    "agent-activity", "your-computer", "ready-made-shortcuts"] {
             XCTAssertFalse(off.contains(id), id)
@@ -368,7 +368,7 @@ final class SettingsIndexTests: XCTestCase {
         "category-everyday", "user-memory", "what-avenkin-remembers", "conversation-history",
         "remember-earlier", "conversation-notes", "memory-suggestions", "goals", "activity",
         "memory-enrichment", "my-day", "my-day-on-home", "my-day-contents", "ready-to-send-cards",
-        "scheduled-delivery", "scheduled-tasks", "price-watches", "keep-asking", "watching", "walking-navigation", "parking", "smart-home-control",
+        "scheduled-delivery", "shifts", "scheduled-tasks", "price-watches", "keep-asking", "watching", "walking-navigation", "parking", "smart-home-control",
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
         "try-other-wordings", "reword-spoken-questions",
@@ -560,6 +560,7 @@ final class SettingsIndexTests: XCTestCase {
         .buttonsAndGestures: "ButtonsAndGesturesView", .sounds: "SoundsSettingsView", .memory: "MemoryView",
         .goals: "GoalsView", .activity: "ActivityView", .myDayContents: "MyDayContentsSettingsView",
         .preparedCards: "PreparedCardSettingsView", .myDayDelivery: "MyDayDeliverySettingsView",
+        .shifts: "ShiftsSettingsView",
         .scheduledTasks: "ScheduledTasksView", .priceWatches: "PriceWatchesSettingsView",
         .keepAsking: "KeepAskingSettingsView", .watching: "WatchingSettingsView",
         .navigation: "NavigationSettingsView",

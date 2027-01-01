@@ -278,6 +278,14 @@ struct EverydaySettingsScreen: View {
                     Label("Scheduled Delivery", systemImage: "alarm")
                 }
             }
+        case .shifts:
+            if myDayEnabled {
+                NavigationLink {
+                    ShiftsSettingsView()
+                } label: {
+                    Label("Shifts", systemImage: "calendar.badge.clock")
+                }
+            }
         case .scheduledTasks:
             // The switch in Automation & Agents turns these on. Until then the row goes there (Plan PL P1);
             // it is drawn only where that category is (`reachesInto`).

@@ -281,6 +281,8 @@ struct SettingsIndexDestinationScreen: View {
             return AnyView(PreparedCardSettingsView(service: appState.myDayService))
         case .myDayDelivery:
             return AnyView(MyDayDeliverySettingsView())
+        case .shifts:
+            return AnyView(ShiftsSettingsView())
         case .scheduledTasks:
             return AnyView(ScheduledTasksView()
                 .environmentObject(appState))
