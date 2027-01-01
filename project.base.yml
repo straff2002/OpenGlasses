@@ -116,6 +116,10 @@ packages:
   # pins in Vendor/NeuTTS/REVISION, without usage reporting.
   NeuTTS:
     path: Vendor/NeuTTS
+  # Vendored TinyASR engine for transcribing saved recordings (Plan PX). Local package; the binary is
+  # committed and built by Scripts/build-tinyasr-framework.sh from the pin in Vendor/TinyASR/REVISION.
+  TinyASR:
+    path: Vendor/TinyASR
   # Vendored MediaPipe Tasks Vision (Plan CK fingerspelling landmark pipeline). Local
   # package; binaries under Vendor/MediaPipeTasks/Frameworks are FETCHED, not committed —
   # run Scripts/fetch-mediapipe-frameworks.sh once after cloning (CI does it post-clone).
@@ -318,6 +322,8 @@ targets:
         product: SherpaOnnxWrapper
       - package: NeuTTS
         product: NeuTTS
+      - package: TinyASR
+        product: TinyASR
       - package: MediaPipeTasks
         product: MediaPipeTasksShim
       - package: LlamaCpp

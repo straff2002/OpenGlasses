@@ -664,7 +664,7 @@ extension NetworkRoute {
         case .localModelRepositoryMetadata: return ["LocalModelRepositoryClient"]
         case .localModelDownload: return ["LocalModelBackgroundTransfer"]
         case .ttsVoiceModelDownload: return ["HuggingFaceModelInstaller"]
-        case .asrModelDownload: return ["ASRModelBundle"]
+        case .asrModelDownload: return ["ASRModelBundle", "HuggingFaceModelInstaller"]
         case .fingerspellingModelDownload: return ["FingerspellingModelBundle"]
         case .searchModelDownload: return ["HuggingFaceModelInstaller"]
         case .fhirExport: return ["MedicalExportService"]
