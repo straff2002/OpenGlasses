@@ -57,6 +57,7 @@ struct NotificationReadoutApps {
         guard let index = apps.firstIndex(where: { $0.id == app.id }) else { return }
         apps[index].isOn = isOn
         save(apps)
+        if !isOn { SpokenNotifications.shared.forget(app: app.name) }
     }
 
     /// Nothing is recorded without a name, or for an app that is switched off.
@@ -80,9 +81,14 @@ struct NotificationReadoutApps {
 
     func forget(_ app: NotificationReadoutApp) {
         save(stored.filter { $0.id != app.id })
+        SpokenNotifications.shared.forget(app: app.name)
     }
 
-    func deleteAll() { defaults.removeObject(forKey: Self.key) }
+    /// The words still held in memory go too.
+    func deleteAll() {
+        defaults.removeObject(forKey: Self.key)
+        SpokenNotifications.shared.deleteAll()
+    }
 
     /// On one line and cut to length; nil when there is no name.
     nonisolated static func cleaned(_ name: String?) -> String? {

@@ -52,6 +52,7 @@ extension ContactsTool { var executionSemantics: ToolExecutionSemantics { .read(
 extension ListNotesTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ListSavedLocationsTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension SessionSearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
+extension SpokenNotificationTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension MemorySearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ConversationSummaryTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension HealthSafetyTool { var executionSemantics: ToolExecutionSemantics { .read() } }

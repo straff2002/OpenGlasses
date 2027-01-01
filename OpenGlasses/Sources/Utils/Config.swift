@@ -3871,6 +3871,7 @@ struct Config {
         "team_learning",        // A clinical site's "learning" is a patient note wearing a different hat
         "build_addon",          // Researching, reading pages and test-calling a new service are all egress
         "memory_rewind",        // A rolling buffer of the room's audio can hold a patient's words
+        "spoken_notification",  // So can a message's notification
     ]
 
     // MARK: - Medical Export
@@ -5421,6 +5422,10 @@ struct Config {
     @UserDefaultsBacked("glassesOnlyAudio", default: false) static var glassesOnlyAudio: Bool
 
     static func setGlassesOnlyAudio(_ enabled: Bool) { glassesOnlyAudio = enabled }
+
+    /// Whether the wearer can ask about a notification Avenkin has just read aloud, which sends its
+    /// words to their model when they do (`SpokenNotifications`). Off until they choose it.
+    @UserDefaultsBacked("answerAboutNotifications", default: false) static var answerAboutNotifications: Bool
 
 // MARK: - Auto-Sleep
 

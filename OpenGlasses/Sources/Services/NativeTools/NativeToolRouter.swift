@@ -265,6 +265,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         guard !name.hasPrefix(AddOnToolWrapper.namePrefix) else { return .unrouted }
         // Nor is a ready-made Shortcut that is withheld right now.
         guard !registry.isShortcutEntry(named: name) else { return .unrouted }
+        // Nor is this one, whose last notification ran out between being offered and being called.
+        guard name != SpokenNotificationTool.toolName else { return .unrouted }
 
         if let mcp = mcpClient, let tool = mcp.offeredTool(matching: name),
            let server = mcp.server(id: tool.serverId), server.enabled {
@@ -638,6 +640,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // message a send was withheld with in Medical Compliance would leave by another door.
         guard !registry.isShortcutEntry(named: name) else {
             return .failedBeforeExecution(reason: "That Shortcut isn't available right now.")
+        }
+        guard name != SpokenNotificationTool.toolName else {
+            return .failedBeforeExecution(reason: SpokenNotificationTool.nothingRecent)
         }
 
         // 2. Check MCP servers for the tool (matched on its fully-qualified, namespace-isolated

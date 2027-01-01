@@ -64,6 +64,8 @@ enum VaultOnlyPolicy {
         "brain", "daily_briefing", "play_podcast", "translate", "health_check",
         // Not the job's, and the answers of a live conversation are not held to its vault.
         "live_conversation",
+        // Somebody else's words from outside the vault.
+        "spoken_notification",
     ]
 
     /// Whether a job is sealed: one is open, and its vault said so when it started or says so now.

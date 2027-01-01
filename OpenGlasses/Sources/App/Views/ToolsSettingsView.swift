@@ -79,6 +79,7 @@ struct ToolsSettingsView: View {
             "car_reminder": String(localized: "Car Reminders"),
             "keep_asking": String(localized: "Keep Asking"),
             "watch": String(localized: "Watching"),
+            "spoken_notification": String(localized: "Notifications Read Aloud"),
             "tour": String(localized: "Tour"),
             "send_via": String(localized: "Multi-Channel Message"),
             "meeting_summary": String(localized: "Meeting Summary"),
