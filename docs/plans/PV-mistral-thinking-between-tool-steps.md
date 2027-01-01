@@ -1,6 +1,7 @@
 # Plan PV — Mistral Keeps Its Train of Thought (its thinking goes back with each tool result)
 
-**Status:** 📝 Drafted 2027-01-01. Nothing built. Four decisions open.
+**Status:** 📝 Drafted 2027-01-01. Nothing built. The owner took the recommended answer to all four
+decisions the same day, so P0 comes first and needs a Mistral key.
 **Track:** Model quality. Small: one PR once a live key has answered P0.
 **Needs first:** [PR 1753](https://github.com/straff2002/OpenGlasses/pull/1753), which reads Mistral's
 reasoning replies, adds Mistral 5 and makes Mistral 5 Flash the default for new Mistral models.
@@ -91,7 +92,7 @@ would miss as it stands, or a long turn could go over a limit unseen; `HistorySi
 | Phase | What | Needs |
 |---|---|---|
 | **P0** Look at a real reply | Ask Flash a question that needs two tools, streamed and not. Record the shape only: which parts, which fields, whether a tool call comes with a list. Then send the thinking back by hand and see whether it is accepted. | A Mistral key |
-| **P1** Build it | The accumulator, the key, the outgoing shape, the strip, the retry and the tests below. One PR. | P0's answers, or decision 1 |
+| **P1** Build it | The accumulator, the key, the outgoing shape, the strip, the retry and the tests below. One PR. | P0's answers |
 | **P2** Is it better? | The same 20 two-tool and three-tool questions with and without the thinking, on Flash. Count right answers, repeated or needless tool calls, tokens and time. Keep it on only if it helps. | P1, a key |
 
 ## Tests (P1, all without a key)
@@ -107,15 +108,15 @@ would miss as it stands, or a long turn could go over a limit unseen; `HistorySi
   text, an unknown part, a signature.
 - Falling back to Claude, Gemini or OpenAI after Mistral fails mid-turn.
 
-## Decisions for the owner
+## Decisions (settled by the owner, 2027-01-01)
 
-1. **Build P1 before a live key has answered P0?** Recommended: no. The reply shape for a tool call is
-   not documented, so tests written now would only check our guess.
-2. **Which models?** Recommended: any Mistral model whose reply contained thinking, rather than a list
-   of names. That covers Mistral 5, Large 4, and Medium or Small when the wearer has set an effort.
-3. **On by default when P1 ships?** Recommended: yes, with the retry as the safety net, and switched
-   off again if P2 shows no gain.
-4. **A setting for it?** Recommended: no. The wearer has nothing useful to decide.
+1. **P1 waits for P0.** The reply shape for a tool call is not documented, so tests written before a
+   live key has answered would only check our guess.
+2. **Any Mistral model whose reply contained thinking**, rather than a list of names. That covers
+   Mistral 5, Large 4, and Medium or Small when the wearer has set an effort.
+3. **On by default when P1 ships**, with the retry as the safety net, and switched off again if P2
+   shows no gain.
+4. **No setting for it.** The wearer has nothing useful to decide.
 
 ## Risks
 
