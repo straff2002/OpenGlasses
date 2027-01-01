@@ -164,6 +164,7 @@ final class NativeToolRegistry {
         register(CarReminderTool())
         register(KeepAskingTool())
         register(WatchTool())
+        register(ShiftsTool())
         register(MultiChannelMessageTool())
         if let captions = ambientCaptionService {
             register(MeetingSummaryTool(captionService: captions))

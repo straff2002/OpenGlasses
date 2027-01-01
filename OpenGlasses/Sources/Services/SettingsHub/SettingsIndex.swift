@@ -66,7 +66,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Voice & Triggers
     case buttonsAndGestures, sounds
     // Everyday
-    case setUp, memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks, priceWatches, keepAsking, watching
+    case setUp, memory, goals, activity, myDayContents, preparedCards, myDayDelivery, shifts, scheduledTasks, priceWatches, keepAsking, watching
     case navigation, parking, music, homeAssistant, translation, health
     // Automation & Agents. The page itself is the category's own screen.
     case emailMessageChecks, readNotifications, notificationDigest, mustAskFirst, readyMadeShortcuts, quickQuestions
@@ -512,6 +512,9 @@ enum SettingsIndex {
             setting("morning-briefing", String(localized: "Morning briefing"),
                     String(localized: "My Day, wake up, start of the day", comment: "Settings search keywords, comma-separated"),
                     in: .everyday, on: .screen(.myDayDelivery), gate: member(.myDayDelivery) + [.myDayOn]),
+            screen("shifts", String(localized: "Shifts"),
+                   String(localized: "roster, rota, work pattern, nights, days off, quiet hours", comment: "Settings search keywords, comma-separated"),
+                   in: .everyday, opens: .screen(.shifts), gate: member(.shifts) + [.myDayOn]),
             screen("scheduled-tasks", String(localized: "Scheduled Tasks"),
                    String(localized: "recurring, automation", comment: "Settings search keywords, comma-separated"),
                    in: .everyday, opens: .screen(.scheduledTasks), gate: member(.scheduledTasks) + [.agentMode]),

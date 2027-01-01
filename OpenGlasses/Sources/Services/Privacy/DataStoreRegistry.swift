@@ -1720,12 +1720,14 @@ enum SensitiveStore: String, CaseIterable {
             // For each paired computer: its address at the push service and that address's two keys, this
             // phone's Apple token, and the name, addresses, fingerprint and key the notification extension
             // needs to fetch the words. Emptied when notifications are turned off or the computer is removed.
+            // With a shift pattern, two weeks of quiet hours too (Plan PS): replaced when the pattern
+            // changes, and gone when it is removed.
             return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
                           protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
                           retention: .none, deleteAll: .api("ComputerPushShelf.deleteAll()"),
                           deleteSubject: .notSubjectLinked, owner: "ComputerPushShelf",
                           ownerPaths: ["OpenGlasses/Sources/Shared/ComputerNotice.swift"],
-                          location: "Keychain computerNotifications.v1, in the App Group: push address, keys and Apple token")
+                          location: "Keychain computerNotifications.v1, in the App Group: push address, keys, Apple token and quiet hours")
 
         case .agentActivityLog:
             // Every call from every agent of the wearer's (Plan OB P2): the agent's name, the tool, how it was

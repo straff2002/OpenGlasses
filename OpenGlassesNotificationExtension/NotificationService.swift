@@ -17,8 +17,7 @@ final class NotificationService: UNNotificationServiceExtension {
               let id = request.content.userInfo["computer"] as? String,
               let address = shelf.addresses.first(where: { $0.id == id }),
               let content = request.content.mutableCopy() as? UNMutableNotificationContent else { return show(request.content) }
-        let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
-        if shelf.isQuiet(minute: (now.hour ?? 0) * 60 + (now.minute ?? 0)) {
+        if shelf.isQuiet(at: Date(), calendar: .current) {
             content.sound = nil
             content.interruptionLevel = .passive
         }
