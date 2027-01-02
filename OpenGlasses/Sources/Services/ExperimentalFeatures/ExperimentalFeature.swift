@@ -30,7 +30,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     case templeTaps, templePauseAfterTap
     case heyMeta, lensPageSwipes, lensTwistZoom, lensArmPan, captureButtonTalk, fullSizePhotos
     // Voice & Triggers
-    case wakeSpeechGate, acousticEndOfTurn, dictationVoiceProcessing, geminiLessSensitiveStart
+    case wakeSpeechGate, acousticEndOfTurn, dictationVoiceProcessing, talkOverLoudspeaker, geminiLessSensitiveStart
     // My Manuals
     case manualQueryVariants, manualQueryRewrite
     // Look & Feel
@@ -47,7 +47,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .templeTaps, .templePauseAfterTap, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan,
              .captureButtonTalk, .fullSizePhotos:
             return .glasses
-        case .wakeSpeechGate, .acousticEndOfTurn, .dictationVoiceProcessing, .geminiLessSensitiveStart:
+        case .wakeSpeechGate, .acousticEndOfTurn, .dictationVoiceProcessing, .talkOverLoudspeaker,
+             .geminiLessSensitiveStart:
             return .voice
         case .manualQueryVariants, .manualQueryRewrite:
             return .myManuals
@@ -95,6 +96,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .wakeSpeechGate: return .flag(key: "wakeSpeechGateEnabled")
         case .acousticEndOfTurn: return .flag(key: "acousticEndOfTurnEnabled")
         case .dictationVoiceProcessing: return .flag(key: "dictationVoiceProcessingEnabled")
+        case .talkOverLoudspeaker: return .flag(key: "talkOverLoudspeakerEnabled")
         case .geminiLessSensitiveStart: return .choice(key: "geminiLiveStartSensitivity", on: "low", off: "high")
         case .manualQueryVariants: return .flag(key: "manualQueryVariantsEnabled")
         case .manualQueryRewrite: return .flag(key: "manualQueryRewriteEnabled")
@@ -117,7 +119,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
              .unaskedOnOpenAIRealtime, .unaskedOnGeminiLive, .ownAgents:
             return true
         case .templeTaps, .templePauseAfterTap, .wakeSpeechGate, .acousticEndOfTurn, .dictationVoiceProcessing,
-             .geminiLessSensitiveStart, .localNetworkScan, .heyMeta, .lensPageSwipes, .lensTwistZoom,
+             .talkOverLoudspeaker, .geminiLessSensitiveStart, .localNetworkScan, .heyMeta, .lensPageSwipes, .lensTwistZoom,
              .lensArmPan, .captureButtonTalk, .fullSizePhotos:
             return false
         }
@@ -137,6 +139,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .wakeSpeechGate: return String(localized: "Speech gate")
         case .acousticEndOfTurn: return String(localized: "Hear when I stop")
         case .dictationVoiceProcessing: return String(localized: "Voice processing on the phone mic (dictation)")
+        case .talkOverLoudspeaker: return String(localized: "Talk over the iPhone speaker")
         case .geminiLessSensitiveStart: return String(localized: "Less sensitive turn starts")
         case .manualQueryVariants: return String(localized: "Try other wordings")
         case .manualQueryRewrite: return String(localized: "Reword spoken questions")
@@ -160,6 +163,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Listens on the phone for the moment you stop talking, so a question is sent sooner instead of after a fixed pause. A long pause mid-sentence can end your question early. Applies from the next question.")
         case .dictationVoiceProcessing:
             return String(localized: "Asks the iPhone's own mic for noise suppression while you dictate. Only on the iPhone mic, and only when dictation runs its own audio engine. It changes the input format and may add delay. Applies from the next turn.")
+        case .talkOverLoudspeaker:
+            return String(localized: "Lets you cut in by speaking while a reply plays through the iPhone's own speaker. iOS takes the reply out of what the microphone hears. Only with the iPhone's mic chosen for conversations, and only on iPhones that can do it. Applies from the next conversation.")
         case .geminiLessSensitiveStart:
             return String(localized: "How readily Gemini Live decides you have started talking. Less sensitive may start fewer turns on background noise, and may miss a quiet start. Applies from the next session.")
         case .manualQueryVariants:
@@ -197,6 +202,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .wakeSpeechGate: return "speech-gate"
         case .acousticEndOfTurn: return "hear-when-i-stop"
         case .dictationVoiceProcessing: return "dictation-voice-processing"
+        case .talkOverLoudspeaker: return "talk-over-iphone-speaker"
         case .geminiLessSensitiveStart: return "less-sensitive-turn-starts"
         case .manualQueryVariants: return "try-other-wordings"
         case .manualQueryRewrite: return "reword-spoken-questions"

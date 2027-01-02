@@ -240,6 +240,8 @@ class WakeWordService: NSObject, ObservableObject {
     /// the convenient one. The barge-in branch below only runs while `listenForStop` is set, i.e.
     /// while a reply is being read out, and an unwired app has no way to tell an echo from speech.
     var assistantSpeechContext: (@MainActor () -> BargeInPolicy.AssistantSpeech)?
+    /// Whether a conversation on the phone's mic asks iOS to cancel the loudspeaker's echo.
+    var talkOverLoudspeaker: @MainActor () -> Bool = { Config.talkOverLoudspeakerEnabled }
     /// Whether the wearer has told the assistant to go to sleep (Plan ON). Read as each transcript
     /// arrives; unset means awake.
     var assistantAsleep: (@MainActor () -> Bool)?
@@ -604,7 +606,9 @@ class WakeWordService: NSObject, ObservableObject {
     private func reconfigureForConversation(on route: MicRoute) async {
         let options = MicRoutePolicy.conversationCategoryOptions(for: route)
         do {
-            try await sessionCoordinator().reconfigure(category: .playAndRecord, mode: .default, options: options)
+            try await sessionCoordinator().reconfigure(
+                category: .playAndRecord, mode: .default, options: options,
+                echoCancelledInput: EchoCancelledInputPolicy.wanted(switchOn: talkOverLoudspeaker(), route: route))
             return
         } catch {
             PrivacyLog.audio(.wakeWord, .sessionConfigureFailed, route: PrivacyToken(route.rawValue),

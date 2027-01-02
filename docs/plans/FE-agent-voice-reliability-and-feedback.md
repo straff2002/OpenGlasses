@@ -1,6 +1,6 @@
 # Plan FE — Agent and Voice Reliability and Feedback
 
-**Status: ✅ Shipped — P0–P6 all built 2026-09-16 (P0 and P1 the day before); device and UI passes owed, named in the evidence table.**
+**Status: ✅ Shipped — P0–P6 all built 2026-09-16 (P0 and P1 the day before); device and UI passes owed, named in the evidence table.** Added 2027-01-02, off by default: talking over the phone's loudspeaker (under P3); phone test owed.
 
 Deliver truthful agent results, questions and replies, listener recovery, configurable speech
 timing, delivery acknowledgements and speech-reactive visuals.
@@ -339,6 +339,30 @@ purpose. Full `OpenGlassesTests` 5908 green; Debug and Release simulator builds 
 me off" becomes a count rather than a feeling), and the barge-in noise floor, which is currently the
 smallest filter that works rather than a measured one. Neither can be made in a simulator: there is
 no microphone route and no real recognizer.
+
+### Talking over the phone's loudspeaker (2027-01-02, off by default)
+
+A reply on the phone's own loudspeaker can be cut off only by "stop" or the wake phrase, because the
+phone's mic hears the reply too well to tell it from the wearer. iOS 18.2 added a session option that
+takes the built-in speaker out of the built-in mic, on some iPhones from 2024 on, for
+`.playAndRecord` in mode `.default`, which is the shape a conversation already has.
+
+- **The switch** is "Talk over the iPhone speaker", in Voice & Triggers › Experimental, off for everyone
+  until they turn it on (`ExperimentalFeature.talkOverLoudspeaker`). Off, the session is not touched.
+- **Asked for** only for a conversation with the phone's mic chosen (`EchoCancelledInputPolicy.wanted`),
+  between the category and the activation. The next change of session puts it back. A refusal never
+  costs the conversation.
+- **Believed** only while iOS reports it on and the route is the built-in mic with the built-in speaker
+  and nothing else (`covers`). Then `BargeInPolicy` treats the reply as it does on a hands-free link:
+  the reply's own words still do not interrupt it.
+- **Seen**: one line per reply on that speaker in the Developer screen's debug events: on, not offered by
+  this iPhone, or asked for and not turned on.
+
+**Owed, on an iPhone that has it, with the iPhone's mic chosen and no headphones or glasses connected:**
+does iOS turn it on; does speaking cut a reply off at normal and full volume; does a reply ever cut
+itself off; is the reply as loud as before; does dictation after it hear as well. The switch stays off by
+default until those are answered. It is not for the glasses: with the phone's mic and the glasses'
+speakers there is nothing for iOS to cancel against.
 
 ## P4 / PR5 — Acknowledge result delivery accurately
 
