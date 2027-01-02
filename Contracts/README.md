@@ -11,7 +11,8 @@ administrator may change in the portal, the profile generation, the conditional 
 Configuration keys; reference code in the licence core and the phone's half), [office AI key](office-ai-key.md) (the company AI key sealed to an Avenkin Office as well, and the office administrator replacing or removing it for the phones and the office; reference code in the licence core and fixtures), [crew experience](crew-experience.md)
 (a company's own fixes kept in a spreadsheet: the template, the CSV dialect, every row refusal by name, the
 row-to-entry mapping, the sealed set and its `experience` catalog field, and `crew-models.md`; reference code in
-the licence core and fixtures, and the phone's half), [activation lookup](activation-lookup.md) (where
+the licence core and fixtures, and the phone's half), [company sign-in](company-sign-in.md) (a company's Microsoft directory matched to its licence, and the seat
+requests that carry a sign-in; reference code in the licence core and fixtures), [activation lookup](activation-lookup.md) (where
 the phone finds an activation key's sealed file on the licence host, and what each answer means), [captured manual](captured-manual.md) (IF P0: immutable source
 manifest, shared Swift/Go checks, signed report extension and proposed reviewed-vault provenance;
 no capture or sender), [job file](job-file.md) (format 2: an office-assigned identifier

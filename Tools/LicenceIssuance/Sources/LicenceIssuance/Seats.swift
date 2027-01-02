@@ -37,11 +37,20 @@ public enum SeatWire {
     /// How long a nonce may be used for, and the most a request's JSON may weigh.
     public static let nonceLifetime: TimeInterval = 300
     public static let maximumRequestBytes = 4_096
+    /// Plan QB: a claim or a renewal carrying a Microsoft sign-in may weigh this.
+    public static let maximumSignedInRequestBytes = 16 * 1024
+    /// Plan QB: a lease for a seat taken by sign-in runs this long, with the same grace, so someone who
+    /// leaves the company stops within 21 days rather than 44.
+    public static let signedInLeaseDays = 7
 
     /// The endpoints, under the origin of the licence's signed `profile` address.
     public enum Action: String, Codable, CaseIterable, Sendable {
         case claim, renew, release
         public var path: String { "/seats/" + rawValue }
+        /// The most this action's request JSON may weigh.
+        public var maximumRequestBytes: Int {
+            self == .release ? SeatWire.maximumRequestBytes : SeatWire.maximumSignedInRequestBytes
+        }
     }
     public static let noncePath = "/seats/nonce"
 
@@ -95,7 +104,7 @@ public enum SeatWire {
     /// For a claim the key is the one the request carries; for a renewal or release it is the key
     /// on the seat the lease names. The nonce's freshness is the service's to check.
     public static func openEnvelope(_ envelope: SeatEnvelope, action: Action, publicKeyX963: Data) throws -> Data {
-        guard let request = Data(base64Encoded: envelope.request), request.count <= maximumRequestBytes,
+        guard let request = Data(base64Encoded: envelope.request), request.count <= action.maximumRequestBytes,
               let signature = Data(base64Encoded: envelope.signature),
               !envelope.nonce.isEmpty, envelope.nonce.utf8.count <= 128 else { throw SeatWireError.malformed }
         guard let key = try? P256.Signing.PublicKey(x963Representation: publicKeyX963),
@@ -106,6 +115,22 @@ public enum SeatWire {
             throw SeatWireError.badSignature
         }
         return request
+    }
+
+    /// Plan QB: open a company join. It carries the key that signed it, as a claim does.
+    public static func openJoin(_ envelope: SeatEnvelope) throws -> CompanyJoinRequest {
+        guard let request = Data(base64Encoded: envelope.request), request.count <= CompanyJoinWire.maximumRequestBytes,
+              let signature = Data(base64Encoded: envelope.signature),
+              !envelope.nonce.isEmpty, envelope.nonce.utf8.count <= 128,
+              let join = try? CompanyJoinWire.decoder().decode(CompanyJoinRequest.self, from: request),
+              let raw = Data(base64Encoded: join.devicePublicKey),
+              let sealing = Data(base64Encoded: join.sealingKey), sealing.count == 32 else { throw SeatWireError.malformed }
+        guard let key = try? P256.Signing.PublicKey(x963Representation: raw),
+              let ecdsa = try? P256.Signing.ECDSASignature(derRepresentation: signature),
+              key.isValidSignature(ecdsa, for: CompanyJoinWire.signedBytes(nonce: envelope.nonce, request: request)) else {
+            throw SeatWireError.badSignature
+        }
+        return join
     }
 
     /// Plan NG: open a team-learning seat action's envelope (`SeatLearningWire`), signed by the key on
@@ -159,6 +184,9 @@ public struct SeatLeasePayload: Codable, Equatable, Sendable {
 
 /// The claim: exactly the four fields Plan JS P2 discloses. Adding one is a privacy change — the
 /// manifest, the in-app copy and `SeatRequestShapeTests` move with it.
+///
+/// Plan QB adds two that only a claim made by signing in carries; without a sign-in both are omitted
+/// and the bytes are what they were.
 public struct SeatClaimRequest: Codable, Equatable, Sendable {
     /// The app's build number (`CFBundleVersion`), so the vendor can see which builds hold seats.
     public let build: String
@@ -168,8 +196,14 @@ public struct SeatClaimRequest: Codable, Equatable, Sendable {
     public let enrolmentId: String
     /// The organisation profile the phone is enrolled in.
     public let profileId: String
-    public init(build: String, devicePublicKey: String, enrolmentId: String, profileId: String) {
+    /// Plan QB: the Microsoft access token for the seat service.
+    public let signIn: String?
+    /// Plan QB: true when the person chose to give up the seat they hold on another phone.
+    public let replaceMine: Bool?
+    public init(build: String, devicePublicKey: String, enrolmentId: String, profileId: String, signIn: String? = nil,
+                replaceMine: Bool? = nil) {
         self.build = build; self.devicePublicKey = devicePublicKey; self.enrolmentId = enrolmentId; self.profileId = profileId
+        self.signIn = signIn; self.replaceMine = replaceMine
     }
 }
 
@@ -190,8 +224,12 @@ public struct SeatRenewRequest: Codable, Equatable, Sendable {
     public let lease: String
     public let vaults: [SeatInstalledVault]?
     public let profileGeneration: Int?
-    public init(build: String, lease: String, vaults: [SeatInstalledVault]? = nil, profileGeneration: Int? = nil) {
+    /// Plan QB: a fresh Microsoft access token, for a seat taken by sign-in. Omitted otherwise.
+    public let signIn: String?
+    public init(build: String, lease: String, vaults: [SeatInstalledVault]? = nil, profileGeneration: Int? = nil,
+                signIn: String? = nil) {
         self.build = build; self.lease = lease; self.vaults = vaults; self.profileGeneration = profileGeneration
+        self.signIn = signIn
     }
 }
 
@@ -233,15 +271,23 @@ public enum SeatRefusalCode: String, Codable, Equatable, Sendable {
     /// The nonce was unknown, used or stale: ask for another and try again.
     case badNonce
     case badRequest
+    /// Plan QB: this company's seats need a work-account sign-in, and none came. Sent only for a company
+    /// that turned sign-in on; a build from before it reads the answer as no answer.
+    case signInRequired
+    /// Plan QB: a sign-in came and was not accepted.
+    case signInRefused
 }
 
 /// Every answer, whatever the HTTP status: a lease, or a refusal and (for `full`) the seat count.
+/// Plan QB: `yours` comes with `full` when the person signing in holds seats on other phones: how many,
+/// so the phone can offer to move one here.
 public struct SeatReply: Codable, Equatable, Sendable {
     public let lease: String?
     public let refusal: SeatRefusalCode?
     public let seats: Int?
-    public init(lease: String? = nil, refusal: SeatRefusalCode? = nil, seats: Int? = nil) {
-        self.lease = lease; self.refusal = refusal; self.seats = seats
+    public let yours: Int?
+    public init(lease: String? = nil, refusal: SeatRefusalCode? = nil, seats: Int? = nil, yours: Int? = nil) {
+        self.lease = lease; self.refusal = refusal; self.seats = seats; self.yours = yours
     }
 }
 
@@ -267,14 +313,16 @@ public struct SeatRecord: Codable, Equatable, Sendable {
     /// Plan ND P4: the settings profile generation the phone reported on its latest renewal. Nil
     /// until it reports one.
     public var profileGeneration: Int?
+    /// Plan QB: who took the seat by signing in. Nil on a seat held by key.
+    public var person: SeatPerson?
     public init(profileId: String, deviceKeyHash: String, devicePublicKey: String, enrolmentId: String,
                 claimedAt: Date, leaseNotAfter: Date, lastSeenAt: Date, build: String,
                 freedAt: Date? = nil, freedBy: String? = nil, vaults: [SeatInstalledVault]? = nil,
-                profileGeneration: Int? = nil) {
+                profileGeneration: Int? = nil, person: SeatPerson? = nil) {
         self.profileId = profileId; self.deviceKeyHash = deviceKeyHash; self.devicePublicKey = devicePublicKey
         self.enrolmentId = enrolmentId; self.claimedAt = claimedAt; self.leaseNotAfter = leaseNotAfter
         self.lastSeenAt = lastSeenAt; self.build = build; self.freedAt = freedAt; self.freedBy = freedBy
-        self.vaults = vaults; self.profileGeneration = profileGeneration
+        self.vaults = vaults; self.profileGeneration = profileGeneration; self.person = person
     }
 }
 
@@ -304,7 +352,63 @@ public enum SeatPolicy {
     public enum Outcome: Equatable, Sendable {
         /// Sign a lease from these fields and store `seat` (new, or the same seat extended).
         case grant(seat: SeatRecord, lease: SeatLeasePayload)
-        case refuse(SeatRefusalCode, seats: Int? = nil)
+        case refuse(SeatRefusalCode, seats: Int? = nil, yours: Int? = nil)
+    }
+
+    /// Plan QB: a claim from a company that may have connected a directory. Returns the outcome and the
+    /// seats to free with it (the same person's other phones, when they chose that and it made room).
+    public static func claim(_ request: SeatClaimRequest, signIn: SeatSignIn, directory: CompanyDirectory?, deviceKeyHash: String,
+                             licence: SeatLicence?, seats: [SeatRecord], now: Date) -> (outcome: Outcome, frees: [String]) {
+        let mine = seats.first { $0.profileId == request.profileId && $0.deviceKeyHash == deviceKeyHash && isHeld($0, now: now) }
+        let person: SeatPerson?
+        // The person this phone last held a seat for, freed or not: a phone whose seat was freed asks for
+        // another by itself, and must not get it back without the sign-in it was taken with.
+        let last = seats.last { $0.profileId == request.profileId && $0.deviceKeyHash == deviceKeyHash }
+        switch SeatSignInPolicy.check(signIn, directory: directory, holdsSeat: mine != nil, current: last?.person) {
+        case .signInRequired: return (.refuse(.signInRequired), [])
+        case .signInRefused: return (.refuse(.signInRefused), [])
+        case .proceed(let checked): person = checked
+        }
+        let first = claim(request, deviceKeyHash: deviceKeyHash, licence: licence, seats: seats, now: now)
+        guard case .refuse(.full, let count, _) = first, let person else { return (signed(first, by: person, now: now), []) }
+        let others = seats.filter {
+            $0.profileId == request.profileId && $0.deviceKeyHash != deviceKeyHash && isHeld($0, now: now)
+                && ($0.person?.isSamePerson(as: person) ?? false)
+        }.sorted { $0.lastSeenAt < $1.lastSeenAt }
+        guard request.replaceMine == true, let oldest = others.first else {
+            return (.refuse(.full, seats: count, yours: others.isEmpty ? nil : others.count), [])
+        }
+        let remaining = seats.filter { !($0.profileId == oldest.profileId && $0.deviceKeyHash == oldest.deviceKeyHash) }
+        let second = claim(request, deviceKeyHash: deviceKeyHash, licence: licence, seats: remaining, now: now)
+        guard case .grant = second else { return (second, []) }
+        return (signed(second, by: person, now: now), [oldest.deviceKeyHash])
+    }
+
+    /// Plan QB: a renewal, the same way. A seat taken by sign-in renews only with one.
+    public static func renew(_ lease: SeatLeasePayload, signIn: SeatSignIn, directory: CompanyDirectory?, build: String,
+                             profileId: String, licence: SeatLicence?, seats: [SeatRecord], now: Date,
+                             vaults: [SeatInstalledVault]? = nil, profileGeneration: Int? = nil) -> Outcome {
+        let plain = renew(lease, build: build, profileId: profileId, licence: licence, seats: seats, now: now, vaults: vaults,
+                          profileGeneration: profileGeneration)
+        // A freed seat or a lapsed licence is said as it always was, before any question of who.
+        guard case .grant = plain,
+              let seat = seats.last(where: { $0.profileId == profileId && $0.deviceKeyHash == lease.deviceKeyHash }) else { return plain }
+        switch SeatSignInPolicy.check(signIn, directory: directory, holdsSeat: isHeld(seat, now: now), current: seat.person) {
+        case .signInRequired: return .refuse(.signInRequired)
+        case .signInRefused: return .refuse(.signInRefused)
+        case .proceed(let person): return signed(plain, by: person, now: now)
+        }
+    }
+
+    /// A grant with its person on the seat and, when there is one, the shorter lease.
+    private static func signed(_ outcome: Outcome, by person: SeatPerson?, now: Date) -> Outcome {
+        guard case .grant(var seat, let lease) = outcome else { return outcome }
+        seat.person = person
+        guard person != nil else { return .grant(seat: seat, lease: lease) }
+        let notAfter = now.addingTimeInterval(TimeInterval(SeatWire.signedInLeaseDays) * SeatWire.day)
+        seat.leaseNotAfter = notAfter
+        return .grant(seat: seat, lease: SeatLeasePayload(deviceKeyHash: lease.deviceKeyHash, enrolmentId: lease.enrolmentId,
+                                                          issued: lease.issued, licenseIDHash: lease.licenseIDHash, notAfter: notAfter))
     }
 
     /// A claim. The same phone (key) claiming again keeps its seat; a phone whose seat was freed,
