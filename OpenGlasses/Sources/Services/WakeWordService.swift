@@ -243,6 +243,19 @@ class WakeWordService: NSObject, ObservableObject {
     /// the convenient one. The barge-in branch below only runs while `listenForStop` is set, i.e.
     /// while a reply is being read out, and an unwired app has no way to tell an echo from speech.
     var assistantSpeechContext: (@MainActor () -> BargeInPolicy.AssistantSpeech)?
+    /// The reply as it stands, for reading "okay" and "hold on" over it (`ReplyInterjection`). Nil,
+    /// and while unset: nothing that can wait is being said, and every word is the wearer's turn.
+    var replyMoment: (@MainActor () -> ReplyInterjection.Moment?)?
+    /// What the wearer's few words ask of the reply.
+    var onReplyInterjection: (@MainActor (ReplyRequest) -> Void)?
+    enum ReplyRequest: Equatable {
+        /// Pause it. They are still being heard.
+        case pause
+        /// It stays paused, and the recogniser has closed: listen again.
+        case keepWaiting
+        /// Carry on, and listen again.
+        case goOn
+    }
     /// Whether a conversation on the phone's mic asks iOS to cancel the loudspeaker's echo.
     var talkOverLoudspeaker: @MainActor () -> Bool = { Config.talkOverLoudspeakerEnabled }
     /// Whether the wearer has told the assistant to go to sleep (Plan ON). Read as each transcript
@@ -2203,10 +2216,12 @@ class WakeWordService: NSObject, ObservableObject {
         // inside it, and the wearer can switch general speech-triggered interruption off without
         // losing the explicit stop phrase or the wake phrase.
         if listenForStop && !stopFired {
+            let meaning = interjection(in: transcript)
             switch BargeInPolicy.decide(transcript: transcript,
                                         isStopPhrase: containsStopPhrase(transcript),
                                         matchedWakePhrase: matchedWakePhrase(transcript, segments: segments),
                                         generalBargeInEnabled: generalBargeInEnabled(),
+                                        isInterjection: meaning.isRequest,
                                         assistantSpeech: assistantSpeech()) {
             case .stop:
                 PrivacyLog.wakeWord(.stopCommand)
@@ -2226,6 +2241,17 @@ class WakeWordService: NSObject, ObservableObject {
                     self.onWakeWordDetected?(matched)
                 }
                 return
+
+            case .interrupt(let text) where meaning.pausesReply:
+                // "Hold on", or anything that may be "go on" to a reply that is waiting. The voice
+                // stops for it, and the rest of the sentence says which (`hearInterruption`).
+                stopFired = true
+                pauseReply(over: text)
+                return
+
+            case .interrupt where meaning.leavesReplyGoing:
+                // "Yeah, okay", or the start of something that isn't a turn yet. The voice goes on.
+                break
 
             case .interrupt(let text):
                 PrivacyLog.wakeWord(.bargeIn, trigger: .voiceActivity,
@@ -2252,6 +2278,29 @@ class WakeWordService: NSObject, ObservableObject {
         }
 
         if result.isFinal { restartRecognition() }
+    }
+
+    /// What was heard over the reply, and whether the reply is waiting already.
+    private struct HeardOverReply {
+        var reading: ReplyInterjection
+        var isHeld: Bool
+
+        /// One of the few words that ask something of the reply, so a single one is enough.
+        var isRequest: Bool { reading == .wait || isHeld && (reading == .nod || reading == .goOn) }
+        /// The reply stops talking for it, and is not given up.
+        var pausesReply: Bool { isRequest || isHeld && reading == .unfinished }
+        var leavesReplyGoing: Bool { !isHeld && reading != .wait && reading != .turn }
+    }
+
+    private func interjection(in transcript: String) -> HeardOverReply {
+        guard let moment = replyMoment?(),
+              let words = BargeInPolicy.withoutLeadingEcho(transcript, assistantSpeech: assistantSpeech())
+        else { return HeardOverReply(reading: .turn, isHeld: false) }
+        return HeardOverReply(reading: reading(words, moment: moment), isHeld: moment.isHeld)
+    }
+
+    private func reading(_ words: String, moment: ReplyInterjection.Moment) -> ReplyInterjection {
+        ReplyInterjection.reading(words, language: recognizerLocaleIdentifier, moment: moment)
     }
 
     /// Whole-token stop matching, shared with `VoiceCommandParser` (see `PhraseMatcher`).
@@ -2387,6 +2436,26 @@ class WakeWordService: NSObject, ObservableObject {
     /// A finished interruption nobody has asked for yet.
     private var finishedInterruption: String?
     private var interruptionWaiter: CheckedContinuation<String?, Never>?
+    /// The words being heard have paused the reply rather than ended it. They may turn out to be a
+    /// turn after all: "hold on, which one was that?"
+    private var interruptionPausesReply = false
+    /// What was being said when those words paused it. The recogniser may have written some of it
+    /// down in front of them.
+    private var speechPausedOver: BargeInPolicy.AssistantSpeech = .silent
+
+    /// Pause the reply for `text`, the first words of something still being said.
+    func pauseReply(over text: String) {
+        speechPausedOver = assistantSpeech()
+        beginInterruption(text)
+        interruptionPausesReply = true
+        onReplyInterjection?(.pause)
+    }
+
+    private func pausedReading(of text: String) -> ReplyInterjection {
+        // Paused, the reply asks nothing: "okay" is "I'm ready", whatever it was about to ask.
+        reading(BargeInPolicy.withoutLeadingEcho(text, assistantSpeech: speechPausedOver) ?? text,
+                moment: .init(isHeld: true))
+    }
     /// The silence that ends one. The wearer's own pause, as for any other turn.
     var interruptionWindow: @MainActor () -> TimeInterval = { Config.speechPauseWindow }
     /// How long the recogniser gets to settle the last word once the wearer has stopped.
@@ -2414,6 +2483,15 @@ class WakeWordService: NSObject, ObservableObject {
         }
         if let transcript { heard.hear(transcript) }
         interruption = heard
+        if interruptionPausesReply, transcript != nil {
+            if containsStopPhrase(heard.text) {
+                PrivacyLog.wakeWord(.stopCommand)
+                cancelInterruption()
+                onStopCommand?()
+                return
+            }
+            if !isOver, pausedReading(of: heard.text) == .turn { giveUpPausedReply(for: heard.text) }
+        }
         if isOver {
             endInterruption(heard.text)
         } else if recognitionRequest != nil || recognitionTask == nil {
@@ -2474,7 +2552,24 @@ class WakeWordService: NSObject, ObservableObject {
         endInterruption(nil)
     }
 
+    /// The words that paused the reply are the wearer's turn. It is given up, and they go on being
+    /// heard as for any other interruption.
+    private func giveUpPausedReply(for text: String) {
+        interruptionPausesReply = false
+        PrivacyLog.wakeWord(.bargeIn, trigger: .voiceActivity,
+                            count: text.split(whereSeparator: { $0.isWhitespace }).count)
+        onBargeIn?(text)
+    }
+
     private func endInterruption(_ text: String?) {
+        if interruptionPausesReply, let text {
+            switch pausedReading(of: text) {
+            case .wait: return settlePausedReply(.keepWaiting)
+            case .nod, .goOn: return settlePausedReply(.goOn)
+            case .unfinished, .turn: giveUpPausedReply(for: text)
+            }
+        }
+        interruptionPausesReply = false
         interruption = nil
         interruptionTimer?.cancel()
         interruptionTimer = nil
@@ -2487,9 +2582,22 @@ class WakeWordService: NSObject, ObservableObject {
         }
     }
 
+    /// The words were not a turn: nobody is given them, and the reply does as they ask.
+    private func settlePausedReply(_ request: ReplyRequest) {
+        interruptionPausesReply = false
+        endInterruption(nil)
+        finishedInterruption = nil
+        onReplyInterjection?(request)
+    }
+
     private func armInterruptionTimer() {
         interruptionTimer?.cancel()
-        guard let endsAt = interruption?.endsAt else { return }
+        guard var endsAt = interruption?.endsAt else { return }
+        // "Go on" needs no thinking time after it, and the wearer is waiting to hear the rest.
+        if interruptionPausesReply, let text = interruption?.text,
+           [.nod, .goOn].contains(pausedReading(of: text)) {
+            endsAt = min(endsAt, Date().addingTimeInterval(ReplyInterjection.goOnSettle))
+        }
         interruptionTimer = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(max(endsAt.timeIntervalSinceNow, 0) * 1_000_000_000))
             guard !Task.isCancelled else { return }

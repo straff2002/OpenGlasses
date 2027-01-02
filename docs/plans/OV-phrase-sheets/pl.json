@@ -571,6 +571,18 @@
     "co się wydarzyło", "powiedz to", "powiedz to jeszcze raz", "powiedz jeszcze raz", "powtórz", "powtórz to",
     "powtórzyć", "możesz to powtórzyć"
    ]
+  },
+  "replyNod": {
+   "phrases": ["tak", "no tak", "mhm", "hmm", "aha", "ok", "okej", "dobra", "dobrze", "jasne", "rozumiem", "zrozumiałem", "zrozumiałam", "racja", "dokładnie", "oczywiście", "super", "świetnie", "fajnie", "ciekawe", "pewnie", "zgadza się", "w porządku"],
+   "around": ["o", "oh", "ach", "no", "a", "to"]
+  },
+  "replyWait": {
+   "phrases": ["czekaj", "poczekaj", "zaczekaj", "niech pan poczeka", "niech pani poczeka", "czekaj chwilę", "poczekaj chwilę", "poczekaj chwilkę", "chwila", "chwilę", "chwilkę", "chwileczkę", "chwileczka", "moment", "momencik", "sekunda", "sekundę", "sekundkę", "jedną sekundę", "minutę", "minutkę", "jedną minutę", "daj mi chwilę", "daj mi sekundę", "daj mi minutę", "pauza"],
+   "around": ["nie", "o", "no", "przepraszam", "sorry", "proszę", "jeszcze"]
+  },
+  "replyGoOn": {
+   "phrases": ["dalej", "mów dalej", "proszę mówić dalej", "kontynuuj", "proszę kontynuować", "możesz kontynuować", "możesz mówić dalej", "czytaj dalej", "wznów", "słucham", "słucham cię", "już jestem", "wróciłem", "wróciłam"],
+   "around": ["proszę", "przepraszam", "teraz", "już", "no"]
   }
  },
  "approval": {
@@ -623,6 +635,7 @@
   "mode-feynman": ["tryb badawczy", "tryb badacza"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "Written by a machine on 2026-12-28, from the English sheet, with the Czech one for its shape. No native speaker has read it."},

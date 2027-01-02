@@ -50,6 +50,9 @@ enum PolishPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -677,4 +680,30 @@ enum PolishPhrases {
             "co się stało", "co się wydarzyło", "powiedz to", "powiedz to jeszcze raz",
             "powiedz jeszcze raz", "powtórz", "powtórz to", "powtórzyć", "możesz to powtórzyć",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "tak", "no tak", "mhm", "hmm", "aha", "ok", "okej", "dobra", "dobrze", "jasne", "rozumiem",
+            "zrozumiałem", "zrozumiałam", "racja", "dokładnie", "oczywiście", "super", "świetnie",
+            "fajnie", "ciekawe", "pewnie", "zgadza się", "w porządku",
+        ],
+        around: ["o", "oh", "ach", "no", "a", "to"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "czekaj", "poczekaj", "zaczekaj", "niech pan poczeka", "niech pani poczeka", "czekaj chwilę",
+            "poczekaj chwilę", "poczekaj chwilkę", "chwila", "chwilę", "chwilkę", "chwileczkę",
+            "chwileczka", "moment", "momencik", "sekunda", "sekundę", "sekundkę", "jedną sekundę",
+            "minutę", "minutkę", "jedną minutę", "daj mi chwilę", "daj mi sekundę", "daj mi minutę",
+            "pauza",
+        ],
+        around: ["nie", "o", "no", "przepraszam", "sorry", "proszę", "jeszcze"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "dalej", "mów dalej", "proszę mówić dalej", "kontynuuj", "proszę kontynuować",
+            "możesz kontynuować", "możesz mówić dalej", "czytaj dalej", "wznów", "słucham", "słucham cię",
+            "już jestem", "wróciłem", "wróciłam",
+        ],
+        around: ["proszę", "przepraszam", "teraz", "już", "no"])
 }

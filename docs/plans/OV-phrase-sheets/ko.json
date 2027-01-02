@@ -343,6 +343,18 @@
     "무슨 일이야", "무슨 일이 있었어", "말해 줘", "말해줘", "다시 말해", "다시 말해 줘", "다시 말해줘", "다시 말해 주세요", "다시 말해주세요",
     "한 번 더 말해 줘", "한 번 더 말해줘", "한번 더 말해 줘", "한번 더 말해줘"
    ]
+  },
+  "replyNod": {
+   "phrases": ["네", "예", "응", "어", "음", "그래", "그래요", "그렇구나", "그렇군요", "그렇군", "아하", "알겠어", "알겠어요", "알겠습니다", "알았어", "알았어요", "오케이", "좋아", "좋아요", "맞아", "맞아요", "이해했어", "이해했어요", "그렇지", "그렇죠", "물론", "물론이지"],
+   "around": ["아", "오", "와", "네네"]
+  },
+  "replyWait": {
+   "phrases": ["잠깐", "잠깐만", "잠깐만요", "잠시", "잠시만", "잠시만요", "기다려", "기다려 봐", "기다려 줘", "기다려 주세요", "잠깐 기다려", "잠깐만 기다려", "잠깐만 기다려 줘", "잠시만 기다려", "잠시만 기다려 줘", "잠시만 기다려 주세요", "일 분만", "1분만", "일 초만"],
+   "around": ["아니", "아", "미안", "죄송해요", "죄송합니다", "제발", "아직"]
+  },
+  "replyGoOn": {
+   "phrases": ["계속", "계속해", "계속해 줘", "계속해요", "계속해 주세요", "계속하세요", "계속 말해", "계속 말해 줘", "계속 얘기해", "계속 얘기해 줘", "이어서 말해", "이어서 말해 줘", "이어서 해", "듣고 있어", "듣고 있어요", "돌아왔어"],
+   "around": ["아", "미안", "죄송해요", "이제", "다시"]
   }
  },
  "approval": {
@@ -395,6 +407,7 @@
   "mode-feynman": ["연구 모드", "연구원 모드"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},

@@ -466,6 +466,18 @@
     "vad var det", "vad var det där", "vad sa du", "vad sade du", "vad gjorde du", "vad gjorde du nyss",
     "vad hände", "säg det", "säg det igen", "upprepa det", "vad sa du nyss", "ta det igen"
    ]
+  },
+  "replyNod": {
+   "phrases": ["ja", "jaha", "japp", "mhm", "hmm", "mm", "okej", "ok", "okey", "visst", "javisst", "bra", "jag förstår", "förstår", "förstått", "uppfattat", "precis", "just det", "exakt", "klart", "såklart", "självklart", "toppen", "kul", "intressant", "det stämmer"],
+   "around": ["oh", "åh", "ah", "nå", "så", "eh"]
+  },
+  "replyWait": {
+   "phrases": ["vänta", "vänta lite", "vänta en stund", "vänta ett ögonblick", "vänta en sekund", "vänta en minut", "vänta nu", "ett ögonblick", "ett tag", "en sekund", "en minut", "ett litet ögonblick", "håll an", "ge mig en sekund", "ge mig en minut", "pausa", "paus"],
+   "around": ["nej", "oj", "åh", "förlåt", "ursäkta", "snälla", "lite", "eh"]
+  },
+  "replyGoOn": {
+   "phrases": ["fortsätt", "fortsätt du", "du kan fortsätta", "fortsätt prata", "fortsätt läsa", "gå vidare", "vidare", "kör på", "jag lyssnar", "jag är tillbaka", "återuppta"],
+   "around": ["tack", "snälla", "förlåt", "ursäkta", "nu", "bara", "då"]
   }
  },
  "approval": {
@@ -521,6 +533,7 @@
   "mode-feynman": ["forskningsläge", "forskarläge"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "all", "note": "Written by a machine on 2027-01-01. No native speaker has read it."},
   {"group": "all", "note": "Standard Swedish (Sweden) with everyday spoken forms. \"Sen\" and \"sedan\", \"ner\" and \"ned\", \"okej\", \"ok\" and \"okey\" are listed where they matter. Finland-Swedish forms (e.g. \"hej så länge\" is common there, \"fota\" less so) were not written separately. \"Dom\", \"mej\", \"dej\" are left out: a sv-SE recogniser writes \"de\", \"mig\", \"dig\"."},
   {"group": "all", "note": "Imperatives are the \"du\" form. Recognisers may write a compound as two words (\"live tips\", \"museum guide\"); only the correct compound is listed."},

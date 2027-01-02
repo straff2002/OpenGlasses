@@ -42,6 +42,7 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         ("Where “play”, “pause” and “skip” go", "asked of the assistant, in any words"),
         ("Avenkin says the question and listens", "\"skip it\" answers an agent's question, heard in English only"),
         ("The glasses take upright photos", "a photo command with its shape inside it; the test below reads it"),
+        ("Say \"yes\"", "answers an approval, which has its own reader; the test below reads it"),
         ("Your display's busy. Say", "asked of the assistant, in any words"),
         ("While another app is using the in-lens display", "asked of the assistant, in any words"),
     ]

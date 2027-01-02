@@ -47,6 +47,9 @@ enum CzechPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -517,4 +520,29 @@ enum CzechPhrases {
             "co jsi udělal", "co jsi udělala", "co jste udělal", "co se stalo", "řekni to", "řekněte to",
             "řekni to znovu", "řekni to ještě jednou", "zopakuj to", "zopakuj", "zopakujte to",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ano", "jo", "jojo", "mhm", "hmm", "aha", "ok", "okej", "oukej", "dobře", "dobrá", "jasně",
+            "jasný", "chápu", "rozumím", "aha chápu", "přesně", "přesně tak", "správně", "jistě",
+            "samozřejmě", "super", "skvělé", "zajímavé", "v pořádku", "pravda",
+        ],
+        around: ["ó", "ach", "no", "tak", "a"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "počkej", "počkejte", "počkej chvíli", "počkejte chvíli", "počkej chvilku", "počkejte chvilku",
+            "moment", "momentík", "okamžik", "chvíli", "chvilku", "chvilinku", "chvilka", "vteřinu",
+            "vteřinku", "sekundu", "minutu", "minutku", "dej mi chvilku", "dejte mi chvilku",
+            "dej mi minutu", "pauza",
+        ],
+        around: ["ne", "ó", "jé", "promiň", "promiňte", "prosím", "ještě", "no"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "pokračuj", "pokračujte", "můžeš pokračovat", "můžete pokračovat", "mluv dál", "mluvte dál",
+            "povídej dál", "čti dál", "jeď dál", "dál", "dále", "poslouchám", "jsem zpátky",
+            "už jsem tady",
+        ],
+        around: ["prosím", "promiň", "promiňte", "teď", "už", "klidně"])
 }

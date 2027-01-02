@@ -43,6 +43,9 @@ enum ChinesePhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -355,4 +358,26 @@ enum ChinesePhrases {
             "你刚才做了什么", "你剛才做了什麼", "你做了什么", "你做了什麼", "发生了什么", "發生了什麼", "说出来", "說出來", "再说一遍", "再说一次", "重说一遍",
             "刚才说什么再说一遍", "再說一遍", "再說一次", "重說一遍", "剛才說什麼再說一遍",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "嗯", "嗯嗯", "对", "對", "对对", "對對", "是", "是的", "好", "好的", "好吧", "行", "可以", "明白", "明白了", "知道了",
+            "我知道了", "懂了", "我懂了", "了解", "没错", "沒錯", "当然", "當然", "原来如此", "原來如此", "这样啊", "這樣啊", "不错", "不錯",
+            "太好了", "ok",
+        ],
+        around: ["哦", "噢", "啊", "呀", "哇", "那"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "等等", "等一等", "等一下", "等会儿", "等會兒", "等一会儿", "等一會兒", "稍等", "稍等一下", "请稍等", "請稍等", "等我一下", "等我一会儿",
+            "等我一會兒", "先等等", "先等一下", "一分钟", "一分鐘", "给我一分钟", "給我一分鐘", "暂停", "暫停",
+        ],
+        around: ["不", "不对", "不對", "啊", "哎", "抱歉", "对不起", "對不起", "请", "請"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "继续", "繼續", "继续说", "繼續說", "继续讲", "繼續講", "接着说", "接著說", "接着讲", "接著講", "请继续", "請繼續", "你继续", "你繼續",
+            "你说吧", "你說吧", "说下去", "說下去", "讲下去", "講下去", "往下说", "往下說", "我回来了", "我回來了", "我在听", "我在聽",
+        ],
+        around: ["吧", "请", "請", "抱歉", "现在", "現在", "啊"])
 }

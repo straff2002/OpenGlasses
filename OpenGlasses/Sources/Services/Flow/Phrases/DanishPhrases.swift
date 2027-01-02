@@ -48,6 +48,9 @@ enum DanishPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -567,4 +570,29 @@ enum DanishPhrases {
             "hvad skete der", "hvad er der sket", "sig det", "sig det bare", "sig det igen",
             "sig det en gang til", "gentag det",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ja", "jo", "jep", "mhm", "hmm", "mm", "okay", "ok", "godt", "fint", "jeg forstår", "forstået",
+            "jeg er med", "det er klart", "klart", "selvfølgelig", "præcis", "netop", "nemlig", "rigtigt",
+            "super", "fedt", "spændende", "interessant", "det giver mening",
+        ],
+        around: ["åh", "ah", "nå", "så", "øh"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "vent", "vent lidt", "vent lige", "vent lige lidt", "vent et øjeblik", "vent et sekund",
+            "vent et minut", "lige et øjeblik", "et øjeblik", "øjeblik", "lige et sekund", "et sekund",
+            "lige et minut", "et minut", "giv mig et øjeblik", "giv mig et sekund", "giv mig et minut",
+            "pause",
+        ],
+        around: ["nej", "åh", "øh", "undskyld", "venligst", "lige", "hov"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "fortsæt", "fortsæt bare", "bare fortsæt", "du kan fortsætte", "du kan godt fortsætte",
+            "snak videre", "tal videre", "læs videre", "videre", "kør videre", "gå videre", "jeg lytter",
+            "jeg er tilbage", "genoptag",
+        ],
+        around: ["tak", "venligst", "undskyld", "nu", "bare", "så"])
 }

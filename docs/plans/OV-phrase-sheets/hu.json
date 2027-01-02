@@ -569,6 +569,18 @@
     "mondd el", "mondja el", "mondd ki", "mondd újra", "mondd még egyszer", "mondd el újra",
     "mondd el még egyszer", "ismételd meg"
    ]
+  },
+  "replyNod": {
+   "phrases": ["igen", "ja", "aha", "ühüm", "hmm", "mhm", "ok", "oké", "jó", "rendben", "értem", "világos", "persze", "pontosan", "így van", "szuper", "remek", "nagyszerű", "érdekes", "jól van", "megértettem", "igaz", "természetesen"],
+   "around": ["ó", "á", "hát", "na", "nagyon"]
+  },
+  "replyWait": {
+   "phrases": ["várj", "várjon", "várj csak", "várjál", "várj egy kicsit", "várjon egy kicsit", "várj egy pillanatot", "várjon egy pillanatot", "egy pillanat", "egy pillanatot", "pillanat", "egy másodperc", "egy másodpercet", "egy perc", "egy percet", "egy kis türelmet", "adj egy percet", "szünet"],
+   "around": ["nem", "ó", "bocs", "bocsánat", "elnézést", "kérlek", "légy szíves", "csak", "na"]
+  },
+  "replyGoOn": {
+   "phrases": ["folytasd", "folytassa", "folytathatod", "folytathatja", "mondd tovább", "mondja tovább", "beszélj tovább", "menj tovább", "tovább", "hallgatlak", "figyelek", "itt vagyok", "visszajöttem"],
+   "around": ["kérlek", "légy szíves", "bocs", "bocsánat", "most", "csak", "nyugodtan"]
   }
  },
  "approval": {
@@ -625,6 +637,7 @@
   "mode-feynman": ["kutatás mód", "kutató mód"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},

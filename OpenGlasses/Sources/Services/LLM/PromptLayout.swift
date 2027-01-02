@@ -12,8 +12,9 @@ import Foundation
 /// prompt, ahead of the history, so every turn's prefix diverged a few hundred tokens in. Here the
 /// head carries only what does not change between turns — persona, vision guidance, tool guidance,
 /// the safety policy — and the tail carries the rest and is sent **after** the history where the
-/// request shape allows (OpenAI: a trailing system message; Anthropic: a second, uncached system
-/// block). Other providers get `combined`, head first, which still lets a prefix cache reach
+/// request shape allows (OpenAI: a trailing system message; Anthropic: a system message after the
+/// question, `AnthropicConversationLayout`, or a second, uncached system block on a model that takes
+/// none). Other providers get `combined`, head first, which still lets a prefix cache reach
 /// further than before.
 ///
 /// Pure: the builder hands over the assembled prompt and the byte offset where the head ends.

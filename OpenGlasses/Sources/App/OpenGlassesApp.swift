@@ -3424,6 +3424,12 @@ class AppState: ObservableObject, AppStateProtocol {
     private var currentLLMTask: Task<Void, Never>?
     private var spokenTurnGate = SpokenTurnGate()
     private var bargeInReplacementTask: Task<Void, Never>?
+    /// The turn whose reply is not in the model's history yet, and its question.
+    private var replyInWriting: (id: UUID, question: String)?
+    /// How much of that reply was heard, when it was stopped before it was all written.
+    private var replyCutWhileWritten: ReplyHeard?
+    /// Gives up a reply left waiting after "hold on".
+    private var replyHoldLimit: Task<Void, Never>?
     /// The bounded re-arm waiting on a recoverable end-of-turn skip (see `scheduleWakeRearm`).
     /// At most one: a later turn's schedule replaces it.
     private var wakeRearmRetry: Task<Void, Never>?
@@ -6262,7 +6268,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // is loudest in the microphone (build 420 cut every answer off on it), and the phone's mic
         // under Bluetooth speakers has no echo cancellation either (build 581).
         wakeWordService.assistantSpeechContext = { [weak self] in
-            guard let self, self.speechService.isSpeaking else { return .silent }
+            guard let self, self.speechService.isSpeaking, !self.speechService.isHeld else { return .silent }
             let route = AVAudioSession.sharedInstance().currentRoute
             // Believed only with the switch on and iOS saying so at this moment.
             let echoCancelled = Config.talkOverLoudspeakerEnabled
@@ -6273,6 +6279,9 @@ class AppState: ObservableObject, AppStateProtocol {
                                 outputs: route.outputs.map(\.portType),
                                 echoCancelledInput: echoCancelled))
         }
+
+        wakeWordService.replyMoment = { [weak self] in self?.replyMoment }
+        wakeWordService.onReplyInterjection = { [weak self] in self?.answerReplyInterjection($0) }
 
         // Voice-activity barge-in: user starts speaking during TTS → stop and process new query
         wakeWordService.onBargeIn = { [weak self] bargeInText in
@@ -6654,8 +6663,71 @@ class AppState: ObservableObject, AppStateProtocol {
         }
     }
 
+    // MARK: - A few words over a reply
+
+    /// The reply being said, for reading "okay", "hold on" and "go on" over it. Nil while those
+    /// words belong to something else: an approval, a card read aloud, the teleprompter, or a
+    /// procedure, where "go on" is the next step.
+    private var replyMoment: ReplyInterjection.Moment? {
+        guard speechService.isSayingReply, let heard = speechService.heardOfReply(),
+              toolConfirmationCoordinator.pending == nil, preparedCardSpeech.reading == nil,
+              !teleprompterService.isActive, !hudRouter.isPresentingTask, playbookStore.activeSession == nil,
+              ProcedureRunModeEnvironment.activeDecision(isOnline: reachability.isOnline) == nil
+        else { return nil }
+        return .init(isHeld: speechService.isHeld, isAsking: heard.isAsking)
+    }
+
+    private func answerReplyInterjection(_ request: WakeWordService.ReplyRequest) {
+        replyHoldLimit?.cancel()
+        replyHoldLimit = nil
+        switch request {
+        case .pause:
+            speechService.holdSpeech()
+            addDebugEvent("Reply paused")
+        case .keepWaiting:
+            // It may have been given up in the meantime.
+            guard speechService.isHeld else { return }
+            startStopListener()
+            replyHoldLimit = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(ReplyInterjection.longestWait * 1_000_000_000))
+                guard !Task.isCancelled, let self, self.speechService.isHeld else { return }
+                self.addDebugEvent("Paused reply given up")
+                self.noteReplyCut()
+                self.speechService.stopSpeaking()
+            }
+        case .goOn:
+            guard speechService.isHeld else { return }
+            speechService.goOnSpeaking()
+            addDebugEvent("Reply resumed")
+            startStopListener()
+        }
+    }
+
+    /// The reply being said is about to be cut off: tell the model how much of it was heard. Call it
+    /// before the voice is stopped. One still being written is noted when it is accepted.
+    private func noteReplyCut() {
+        guard let cut = speechService.heardOfReply() else { return }
+        if replyInWriting == nil { llmService.noteCutReply(cut) } else { replyCutWhileWritten = cut }
+    }
+
+    private func beginWritingReply(to question: String) -> UUID {
+        let id = UUID()
+        replyInWriting = (id, question)
+        replyCutWhileWritten = nil
+        return id
+    }
+
+    /// The reply is in the history, or never will be.
+    private func endWritingReply(_ id: UUID, accepted: Bool) {
+        guard replyInWriting?.id == id else { return }
+        replyInWriting = nil
+        if accepted, let replyCutWhileWritten { llmService.noteCutReply(replyCutWhileWritten) }
+        replyCutWhileWritten = nil
+    }
+
     func stopSpeakingAndResume() {
         PrivacyLog.app(.playbackStopped)
+        noteReplyCut()
         speechService.stopSpeaking()
         turnAnnouncement.cancel()
         isProcessing = false
@@ -6687,6 +6759,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // model is still generating is a turn that never delivered, and the cancellation path tags
         // that one `abandoned` instead.
         if speechService.isSpeaking { TurnRecorder.noteInterrupted() }
+        // A reply still being written is cancelled below, and its question goes with it.
+        let cut = speechService.heardOfReply(), cutQuestion = replyInWriting?.question
+        let conversation = conversationReset.currentGeneration
+        if cutQuestion == nil { noteReplyCut() }
         // Plan FE P4: name the cause. A result the wearer talked over is one they chose to cut
         // short; the same teardown from a disconnect is one they never got. Both used to be
         // `stopSpeaking()`, and the replay offer depends on telling them apart.
@@ -6716,6 +6792,9 @@ class AppState: ObservableObject, AppStateProtocol {
                   self.spokenTurnGate.endReplacement(replacementID) else { return }
             self.bargeInReplacementTask = nil
             self.currentLLMTask = nil
+            if let cut, let cutQuestion, self.conversationReset.isCurrent(conversation) {
+                self.llmService.addCutReply(cut, question: cutQuestion)
+            }
             // Nil: something else took the microphone, and has the next turn.
             guard let whole else { return }
             guard self.inConversation, self.listeningEnabled, !self.isProcessing else { return }
@@ -6853,6 +6932,7 @@ class AppState: ObservableObject, AppStateProtocol {
             return
         }
         PrivacyLog.app(.playbackStopped)
+        noteReplyCut()
         speechService.stopSpeaking()
         turnAnnouncement.cancel()
         speechService.stopThinkingSound()
@@ -11112,6 +11192,7 @@ class AppState: ObservableObject, AppStateProtocol {
         let manualReply = ManualReplyScope.Box()
         let mapsTurn = googleMapsTurn(isSaved: turnPersists)
         let ledgerGenerationAtStart = llmService.turnToolLedger.generation
+        let writingReply = beginWritingReply(to: query)
 
         // Run the turn inside a tracked, cancellable task (Plan BG P2). Barge-in / stop / cancel
         // cancel it, so a normal text turn no longer speaks its now-stale response after the user
@@ -11291,6 +11372,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     llmService.noteHeldActions(heldActions)
                     let mapsUse = mapsTurn?.use
                     if mapsUse != nil { llmService.noteGoogleMapsUse() }
+                    endWritingReply(writingReply, accepted: true)
 
                     // Plan LA §2: the judge runs once, on the final reply, before any of it is said.
                     // A brain that keeps no ledger (the Hermes agent runs its own tools) left the
@@ -11383,6 +11465,7 @@ class AppState: ObservableObject, AppStateProtocol {
                         perMinute: llmService.perMinuteNotice(behind: error)), source: .errorLine)
                 },
                 finish: { [self] in
+                    endWritingReply(writingReply, accepted: false)
                     if let replyStream { endReplyStream(replyStream) }
                     endDirectReplyCheck()
                     hudAnswerCard.endTurn()
@@ -11603,6 +11686,7 @@ class AppState: ObservableObject, AppStateProtocol {
         if speakResponse { hudAnswerCard.beginTurn(question: turnUtterance) }
         let manualReply = ManualReplyScope.Box()   // Plan MV P1: as on the voice path
         let mapsTurn = googleMapsTurn(isSaved: turnPersists)
+        let writingReply = beginWritingReply(to: query)
 
         // Typed turns run the same skeleton as voice turns, tracked in `currentLLMTask` so
         // barge-in / cancel stops a typed turn too (Plan BG P2: every turn is cancellable).
@@ -11678,6 +11762,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     llmService.noteHeldActions(heldActions)
                     let mapsUse = mapsTurn?.use
                     if mapsUse != nil { llmService.noteGoogleMapsUse() }
+                    endWritingReply(writingReply, accepted: true)
                     if !turnPersists {
                         notePrivateTurn(role: "assistant", content: response)
                     } else {
@@ -11758,6 +11843,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     }
                 },
                 finish: { [self] in
+                    endWritingReply(writingReply, accepted: false)
                     if let replyStream { endReplyStream(replyStream) }
                     endDirectReplyCheck()
                     if speakResponse { hudAnswerCard.endTurn() }

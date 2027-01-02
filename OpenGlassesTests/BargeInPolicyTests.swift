@@ -10,12 +10,38 @@ final class BargeInPolicyTests: XCTestCase {
                         isStopPhrase: Bool = false,
                         matchedWakePhrase: String? = nil,
                         generalBargeInEnabled: Bool = true,
+                        isInterjection: Bool = false,
                         assistantSpeech: BargeInPolicy.AssistantSpeech = .silent) -> BargeInPolicy.Decision {
         BargeInPolicy.decide(transcript: transcript,
                              isStopPhrase: isStopPhrase,
                              matchedWakePhrase: matchedWakePhrase,
                              generalBargeInEnabled: generalBargeInEnabled,
+                             isInterjection: isInterjection,
                              assistantSpeech: assistantSpeech)
+    }
+
+    // MARK: - "Hold on"
+
+    func testOneWordIsEnoughForWhatIsAskedOfTheReply() {
+        let speaking = BargeInPolicy.AssistantSpeech.speaking(text: "The bus is at four.")
+        XCTAssertEqual(decide("wait", assistantSpeech: speaking), .ignore)
+        XCTAssertEqual(decide("wait", isInterjection: true, assistantSpeech: speaking), .interrupt(text: "wait"))
+    }
+
+    func testItKeepsToTheSwitchAndTheLoudspeakerRule() {
+        XCTAssertEqual(decide("hold on", generalBargeInEnabled: false, isInterjection: true), .ignore)
+        XCTAssertEqual(decide("hold on", isInterjection: true,
+                              assistantSpeech: .speaking(text: "The bus is at four.", openSpeaker: true)), .ignore)
+    }
+
+    func testTheReplysOwnWordsInFrontAreTakenOff() {
+        let speaking = BargeInPolicy.AssistantSpeech.speaking(text: "The second option is the blue one.")
+        XCTAssertEqual(BargeInPolicy.withoutLeadingEcho("the second option is hold on", assistantSpeech: speaking), "hold on")
+        XCTAssertEqual(BargeInPolicy.withoutLeadingEcho("hold on", assistantSpeech: speaking), "hold on")
+        XCTAssertNil(BargeInPolicy.withoutLeadingEcho("the second option", assistantSpeech: speaking))
+        XCTAssertNil(BargeInPolicy.withoutLeadingEcho("hold on", assistantSpeech: .speaking(text: nil)))
+        XCTAssertEqual(BargeInPolicy.withoutLeadingEcho("the second", assistantSpeech: .silent), "the second")
+        XCTAssertNil(BargeInPolicy.withoutLeadingEcho("今日は晴れ", assistantSpeech: .speaking(text: "今日は晴れです。")))
     }
 
     // MARK: - The two signals the switch cannot disable

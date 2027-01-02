@@ -488,6 +488,18 @@
    ],
    "wordsBefore": ["please"]
   },
+  "replyNod": {
+   "phrases": ["uh huh", "mm hmm", "mhm", "mm", "hmm", "yeah", "yep", "yup", "yes", "right", "ok", "okay", "alright", "all right", "sure", "i see", "got it", "gotcha", "makes sense", "that makes sense", "of course", "exactly", "true", "cool", "great", "nice", "good", "wow", "interesting", "fair enough", "i understand", "understood"],
+   "around": ["oh", "ah", "um", "uh", "well", "so"]
+  },
+  "replyWait": {
+   "phrases": ["wait", "wait wait", "hold on", "hang on", "one moment", "one second", "one sec", "one minute", "just a moment", "just a second", "just a sec", "just a minute", "give me a moment", "give me a second", "give me a sec", "give me a minute", "wait a moment", "wait a second", "wait a sec", "wait a minute", "hold on a moment", "hold on a second", "hold on a sec", "hold on a minute", "hang on a moment", "hang on a second", "hang on a sec", "hang on a minute", "pause"],
+   "around": ["please", "no", "oh", "um", "uh", "sorry", "hey", "just"]
+  },
+  "replyGoOn": {
+   "phrases": ["go on", "go ahead", "carry on", "continue", "keep going", "keep talking", "you can continue", "you can go on", "you were saying", "as you were", "go on then", "i'm back", "i'm listening", "resume"],
+   "around": ["please", "sorry", "now", "you", "then"]
+  },
   "taskDone": {
    "phrases": [
     "done", "next", "complete", "completed", "finish", "finished", "next step", "mark done", "mark complete",
@@ -937,6 +949,7 @@
   "silent": ["silent"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."}],
  "uncertain": []

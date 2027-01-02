@@ -46,6 +46,9 @@ enum NorwegianPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["den", "det", "de", "en", "et", "ei"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -475,4 +478,27 @@ enum NorwegianPhrases {
             "hva var det", "hva var det der", "hva gjorde du", "hva gjorde du nå", "hva sa du", "si det",
             "si det igjen", "hva skjedde", "gjenta det",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ja", "jo", "jada", "jepp", "mhm", "hmm", "mm", "ok", "okei", "oki", "greit", "fint", "bra",
+            "jeg forstår", "forstått", "skjønner", "jeg skjønner", "selvfølgelig", "klart", "akkurat",
+            "nettopp", "nemlig", "riktig", "supert", "kult", "interessant", "det stemmer",
+        ],
+        around: ["åh", "ah", "nå", "så", "eh"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "vent", "vent litt", "vent et øyeblikk", "vent et sekund", "vent et minutt", "vent nå",
+            "et øyeblikk", "øyeblikk", "bare et øyeblikk", "et sekund", "bare et sekund", "et minutt",
+            "bare et minutt", "gi meg et øyeblikk", "gi meg et sekund", "gi meg et minutt", "pause",
+        ],
+        around: ["nei", "oi", "åh", "unnskyld", "beklager", "vær så snill", "litt", "eh"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "fortsett", "bare fortsett", "du kan fortsette", "snakk videre", "les videre", "videre",
+            "gå videre", "kjør på", "jeg lytter", "jeg hører", "jeg er tilbake", "gjenoppta",
+        ],
+        around: ["takk", "vær så snill", "unnskyld", "beklager", "nå", "bare", "da"])
 }

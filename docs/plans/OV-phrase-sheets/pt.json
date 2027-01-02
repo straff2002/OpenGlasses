@@ -870,6 +870,18 @@
     "o que fizeste", "o que você acabou de fazer", "o que aconteceu", "fala", "diz", "diga", "repete isso",
     "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo", "fala isso de novo"
    ]
+  },
+  "replyNod": {
+   "phrases": ["sim", "aham", "uhum", "mhm", "hmm", "mm", "ok", "okay", "tá", "tá bom", "está bem", "tudo bem", "certo", "claro", "entendi", "percebi", "percebo", "entendo", "beleza", "exato", "exatamente", "isso", "perfeito", "ótimo", "legal", "fixe", "interessante", "com certeza", "pois", "pois é"],
+   "around": ["ah", "oh", "eh", "é", "bom", "então"]
+  },
+  "replyWait": {
+   "phrases": ["espera", "espere", "espera aí", "espere aí", "peraí", "espera um pouco", "espere um pouco", "espera um momento", "espere um momento", "um momento", "um momentinho", "só um momento", "só um momentinho", "um segundo", "só um segundo", "um minuto", "só um minuto", "um minutinho", "só um minutinho", "um instante", "aguarda", "aguarde", "aguenta aí", "pausa"],
+   "around": ["não", "desculpa", "desculpe", "eh", "ah", "oh", "por favor"]
+  },
+  "replyGoOn": {
+   "phrases": ["continua", "continue", "pode continuar", "podes continuar", "segue", "siga", "prossiga", "prossegue", "vai em frente", "vá em frente", "pode falar", "pode seguir", "continua a falar", "continue falando", "voltei", "já voltei", "estou ouvindo", "estou a ouvir"],
+   "around": ["por favor", "desculpa", "desculpe", "agora"]
   }
  },
  "approval": {
@@ -928,6 +940,7 @@
   "mode-feynman": ["modo pesquisa", "modo pesquisador"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "all", "note": "2027-01-01: phrases as they are said in Portugal (\"guarda a fotografia\", \"salta este passo\", \"mostra o meu dia\") added when the app's text became European Portuguese as well. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},

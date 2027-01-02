@@ -133,6 +133,9 @@ enum SpeechContinuationPolicy {
     /// wearer who has walked away is not left with a hot mic.
     static let questionWindow: TimeInterval = 6.0
 
+    /// The mark a question ends with: Latin, Chinese and Japanese, Arabic and Urdu.
+    static let questionMarks: Set<Character> = ["?", "？", "؟"]
+
     /// Whether `text` reads as a question the user is expected to answer.
     ///
     /// Deliberately dumb. TTS sanitisation strips some punctuation, so a terminal `?` cannot be the
@@ -141,7 +144,7 @@ enum SpeechContinuationPolicy {
     static func isQuestionShaped(_ text: String) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
-        if trimmed.hasSuffix("?") { return true }
+        if let last = trimmed.last, questionMarks.contains(last) { return true }
 
         // Punctuation-stripped forms: fall back to the interrogative opener of the final clause.
         let finalClause = trimmed

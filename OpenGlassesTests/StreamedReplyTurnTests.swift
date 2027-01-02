@@ -256,6 +256,11 @@ final class StreamedReplyTurnTests: XCTestCase {
         private let source = AVSpeechSynthesizer()
         var spoken: [String] = []
         var hangsOnUtterance = Int.max
+        var pauses = 0
+        var resumes = 0
+
+        func pauseSpeaking(at boundary: AVSpeechBoundary) -> Bool { pauses += 1; return true }
+        func continueSpeaking() -> Bool { resumes += 1; return true }
 
         func speak(_ utterance: AVSpeechUtterance) {
             spoken.append(utterance.speechString)
@@ -324,5 +329,58 @@ final class StreamedReplyTurnTests: XCTestCase {
         XCTAssertNil(service.activeStreamedReply)
         XCTAssertFalse(service.isSpeaking)
         XCTAssertEqual(synth.spoken.count, 2, "the third sentence never reached the engine")
+    }
+
+    // MARK: - Waiting for the wearer
+
+    private func speaking(_ sentences: [String], hangingOn utterance: Int)
+        async -> (service: TextToSpeechService, synth: ScriptedSynthesizer, finished: Task<StreamedReplyRecord, Never>) {
+        let synth = ScriptedSynthesizer()
+        synth.hangsOnUtterance = utterance
+        let service = TextToSpeechService(synthesizerFactory: { synth })
+        service.suppressionCheck = { nil }
+        let reply = service.beginStreamedReply(source: .reply)
+        sentences.forEach { reply.enqueue($0) }
+        let finished = Task { await reply.finish() }
+        for _ in 0..<250 where synth.spoken.count < utterance { try? await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(synth.spoken.count, utterance)
+        return (service, synth, finished)
+    }
+
+    func testAHeldReplyKeepsTheFloorAndGoesOnFromWhereItWas() async {
+        let savedPreference = UserDefaults.standard.string(forKey: "ttsEnginePreference")
+        defer { UserDefaults.standard.set(savedPreference, forKey: "ttsEnginePreference") }
+        Config.setTTSEnginePreference(.system)
+        let (service, synth, finished) = await speaking(["The first is red.", "The second is blue."], hangingOn: 2)
+
+        service.holdSpeech()
+        service.holdSpeech()
+        XCTAssertTrue(service.isHeld)
+        XCTAssertTrue(service.isSpeaking, "the turn is not over")
+        XCTAssertEqual(synth.pauses, 1)
+
+        service.goOnSpeaking()
+        XCTAssertFalse(service.isHeld)
+        XCTAssertEqual(synth.resumes, 1)
+        XCTAssertEqual(synth.spoken.count, 2, "nothing is said twice")
+
+        service.holdSpeech()
+        service.stopSpeaking(interruption: .bargeIn)
+        XCTAssertFalse(service.isHeld, "a reply given up is not waiting")
+        _ = await finished.value
+        XCTAssertNil(service.heardOfReply())
+    }
+
+    func testHowMuchOfAReplyWasHeard() async {
+        let savedPreference = UserDefaults.standard.string(forKey: "ttsEnginePreference")
+        defer { UserDefaults.standard.set(savedPreference, forKey: "ttsEnginePreference") }
+        Config.setTTSEnginePreference(.system)
+        let (service, _, finished) = await speaking(["The first is red.", "The second is blue.", "The third is green."],
+                                                    hangingOn: 2)
+        let heard = service.heardOfReply()
+        XCTAssertEqual(heard?.heard, "The first is red.")
+        XCTAssertEqual(heard?.rest, "The second is blue. The third is green.")
+        service.stopSpeaking(interruption: .bargeIn)
+        _ = await finished.value
     }
 }

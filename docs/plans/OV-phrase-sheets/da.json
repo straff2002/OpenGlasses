@@ -436,6 +436,18 @@
     "hvad har du gjort", "hvad gjorde du", "hvad gjorde du lige", "hvad skete der", "hvad er der sket", "sig det",
     "sig det bare", "sig det igen", "sig det en gang til", "gentag det"
    ]
+  },
+  "replyNod": {
+   "phrases": ["ja", "jo", "jep", "mhm", "hmm", "mm", "okay", "ok", "godt", "fint", "jeg forstår", "forstået", "jeg er med", "det er klart", "klart", "selvfølgelig", "præcis", "netop", "nemlig", "rigtigt", "super", "fedt", "spændende", "interessant", "det giver mening"],
+   "around": ["åh", "ah", "nå", "så", "øh"]
+  },
+  "replyWait": {
+   "phrases": ["vent", "vent lidt", "vent lige", "vent lige lidt", "vent et øjeblik", "vent et sekund", "vent et minut", "lige et øjeblik", "et øjeblik", "øjeblik", "lige et sekund", "et sekund", "lige et minut", "et minut", "giv mig et øjeblik", "giv mig et sekund", "giv mig et minut", "pause"],
+   "around": ["nej", "åh", "øh", "undskyld", "venligst", "lige", "hov"]
+  },
+  "replyGoOn": {
+   "phrases": ["fortsæt", "fortsæt bare", "bare fortsæt", "du kan fortsætte", "du kan godt fortsætte", "snak videre", "tal videre", "læs videre", "videre", "kør videre", "gå videre", "jeg lytter", "jeg er tilbage", "genoptag"],
+   "around": ["tak", "venligst", "undskyld", "nu", "bare", "så"]
   }
  },
  "approval": {
@@ -492,6 +504,7 @@
   "mode-feynman": ["forskningstilstand", "forskertilstand"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "all", "note": "Written by a machine on 2027-01-01. No native Danish speaker has read it."},
   {"group": "all", "phrase": "du", "note": "Informal du throughout, as Danes speak to a device. 'Vil du' and 'kan du' forms are the ordinary polite imperative."},
   {"group": "all", "phrase": "ha det, billed", "note": "Spoken short forms ('ha det' for 'hav det', 'billed' for 'billede') are listed where a recogniser may write them. Regional speech (Jutland, Bornholm) is left to the standard spelling a recogniser writes."},

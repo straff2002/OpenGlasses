@@ -45,6 +45,9 @@ enum HungarianPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["a", "az"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -418,4 +421,31 @@ enum HungarianPhrases {
             "mi történt", "mondd el", "mondja el", "mondd ki", "mondd újra", "mondd még egyszer",
             "mondd el újra", "mondd el még egyszer", "ismételd meg",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "igen", "ja", "aha", "ühüm", "hmm", "mhm", "ok", "oké", "jó", "rendben", "értem", "világos",
+            "persze", "pontosan", "így van", "szuper", "remek", "nagyszerű", "érdekes", "jól van",
+            "megértettem", "igaz", "természetesen",
+        ],
+        around: ["ó", "á", "hát", "na", "nagyon"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "várj", "várjon", "várj csak", "várjál", "várj egy kicsit", "várjon egy kicsit",
+            "várj egy pillanatot", "várjon egy pillanatot", "egy pillanat", "egy pillanatot", "pillanat",
+            "egy másodperc", "egy másodpercet", "egy perc", "egy percet", "egy kis türelmet",
+            "adj egy percet", "szünet",
+        ],
+        around: [
+            "nem", "ó", "bocs", "bocsánat", "elnézést", "kérlek", "légy szíves", "csak", "na",
+        ])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "folytasd", "folytassa", "folytathatod", "folytathatja", "mondd tovább", "mondja tovább",
+            "beszélj tovább", "menj tovább", "tovább", "hallgatlak", "figyelek", "itt vagyok",
+            "visszajöttem",
+        ],
+        around: ["kérlek", "légy szíves", "bocs", "bocsánat", "most", "csak", "nyugodtan"])
 }

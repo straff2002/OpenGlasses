@@ -106,6 +106,12 @@ struct CommandPhrases: Equatable, Sendable {
         /// Asks for the reply a quiet turn did not say, in the half minute after it
         /// (`QuietReplayWindow`).
         static let whatWasThat = Group(name: "what-was-that", tier: .feature)
+
+        /// Said over a reply, as everything that was said (`ReplyInterjection`): a nod, which leaves it
+        /// going, "hold on", which pauses it, and "go on", which picks it up again.
+        static let replyNod = Group(name: "reply-nod", tier: .everyday)
+        static let replyWait = Group(name: "reply-wait", tier: .everyday)
+        static let replyGoOn = Group(name: "reply-go-on", tier: .everyday)
     }
 
     /// One language's phrases for one group, and the rules that tell the command from a sentence.
@@ -504,6 +510,27 @@ struct CommandPhrases: Equatable, Sendable {
                 phrases: ["what was that", "what did you do", "what did you just do", "say it", "say that",
                           "say that again", "what happened", "what did you say", "repeat that"],
                 wordsBefore: ["please"]),
+            .replyNod: PhraseSet(
+                phrases: ["uh huh", "mm hmm", "mhm", "mm", "hmm", "yeah", "yep", "yup", "yes", "right",
+                          "ok", "okay", "alright", "all right", "sure", "i see", "got it", "gotcha",
+                          "makes sense", "that makes sense", "of course", "exactly", "true", "cool",
+                          "great", "nice", "good", "wow", "interesting", "fair enough", "i understand",
+                          "understood"],
+                around: ["oh", "ah", "um", "uh", "well", "so"]),
+            .replyWait: PhraseSet(
+                phrases: ["wait", "wait wait", "hold on", "hang on", "one moment", "one second", "one sec",
+                          "one minute", "just a moment", "just a second", "just a sec", "just a minute",
+                          "give me a moment", "give me a second", "give me a sec", "give me a minute",
+                          "wait a moment", "wait a second", "wait a sec", "wait a minute",
+                          "hold on a moment", "hold on a second", "hold on a sec", "hold on a minute",
+                          "hang on a moment", "hang on a second", "hang on a sec", "hang on a minute",
+                          "pause"],
+                around: ["please", "no", "oh", "um", "uh", "sorry", "hey", "just"]),
+            .replyGoOn: PhraseSet(
+                phrases: ["go on", "go ahead", "carry on", "continue", "keep going", "keep talking",
+                          "you can continue", "you can go on", "you were saying", "as you were",
+                          "go on then", "i'm back", "i'm listening", "resume"],
+                around: ["please", "sorry", "now", "you", "then"]),
         ]).adding(englishLensGroups)
 
     /// Fewer than the row's: talk-through never allowed "yeah", "yep" or "please" there.

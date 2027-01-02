@@ -713,6 +713,14 @@ the headless tests prove recovery, not cause.
   `.sortedKeys`; `prompt_cache_key` is derived from the model and the stable-prefix digest. Anthropic's
   cache breakpoint moves to the untimestamped prefix. A pure `PromptPrefixDigest` test proves two
   consecutive turns share the prefix byte-for-byte.
+  **Added 2027-01-02:** Claude's conversation is cached as well as its instructions. The volatile tail sat in
+  the system text, ahead of the messages, so they were sent at full price every turn. On the models that take
+  a system message among the messages (Claude 5 and later and Opus 4.8, not Sonnet 5) it now follows the
+  question, and the cache runs up to the question and, in a tool turn, up to the newest result
+  (`AnthropicConversationLayout`). Writing to the cache costs a quarter more than sending the same text, so a
+  conversation that no longer starts as it did last time, because the budget below dropped its oldest exchange
+  or its tools changed, is not marked that turn. Other models keep the shape they had. Owed: the cached tokens
+  a real conversation reports.
 - **Budgeted API history.** Reuse FM's `RequestContextBudget` for API providers with a cost allowance
   (12–16k history tokens, a setting). History starts fresh per job (verify what the job boundary does
   today, `GuidedJobFlow.swift:468,507`), and the `image_url` estimate is fixed in `HistoryHygiene`.
