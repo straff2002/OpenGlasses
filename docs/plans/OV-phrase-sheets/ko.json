@@ -217,7 +217,12 @@
     "무슨 음식", "무슨 요리", "몇 칼로리", "칼로리가 얼마", "뭐가 들어 있", "뭐가 들어있", "성분이 뭐",
     "이거 얼마", "이건 얼마", "저거 얼마", "가격이 얼마",
     "이거 스캔", "바코드", "큐알 코드", "큐알코드", "qr 코드", "qr코드",
-    "이거 번역", "이것 좀 번역", "저거 번역", "간판 번역", "메뉴 번역", "메뉴판 번역", "어느 나라 말", "무슨 언어", "무슨 색"
+    "이거 번역", "이것 좀 번역", "저거 번역", "간판 번역", "메뉴 번역", "메뉴판 번역", "어느 나라 말", "무슨 언어", "무슨 색",
+    "내가 보고 있는 거", "내가 보고 있는 것", "내가 보고 있는 게", "내가 보고 있는 걸", "제가 보고 있는 거", "제가 보고 있는 것", "제가 보고 있는 게", "제가 보고 있는 걸",
+    "내가 보고있는 거", "내가 보고있는 게", "내가 보고있는 걸", "지금 보고 있는 거", "지금 보고 있는 것", "지금 보고 있는 게", "지금 보고 있는 걸", "내가 보는 거",
+    "내가 보는 게", "내가 보는 걸", "지금 보는 거", "지금 보는 게", "지금 보는 걸", "내가 보이는 거", "내가 보이는 게", "지금 보이는 거",
+    "지금 보이는 것", "지금 보이는 게", "지금 보이는 걸", "눈앞에 보이는", "앞에 보이는", "내가 뭘 보고 있", "제가 뭘 보고 있", "카메라로 찍은 후",
+    "카메라로 찍어서", "카메라로 찍고"
    ],
    "lastWordMayGoOn": true
   },
@@ -442,6 +447,8 @@
   {"group": "lens.done", "phrase": "됐어", "why": "Can also mean \"never mind\"."},
   {"group": "lens.showToday", "phrase": "내 하루 보여 줘", "why": "Written from the English; may be unnatural."},
   {"group": "liveModes.observation", "phrase": "관찰", "why": "\"관찰 시작\" already starts the watching without a live conversation and is read first, so this mode answers only to \"관찰 모드…\" and \"관찰을…\"."},
-  {"group": "approval.no", "phrase": "됐어", "why": "\"Never mind\", and also \"done\". It denies."}
+  {"group": "approval.no", "phrase": "됐어", "why": "\"Never mind\", and also \"done\". It denies."},
+  {"group": "cameraQuestion", "phrase": "내가 보고 있는 거, 내가 보는 거", "why": "Also opens talk about a programme being watched: 내가 보고 있는 거 드라마야."},
+  {"group": "cameraQuestion", "phrase": "카메라로 찍고, 카메라로 찍어서", "why": "Also said about taking pictures in general: 카메라로 찍어서 보냈어 (I took one and sent it)."}
  ]
 }

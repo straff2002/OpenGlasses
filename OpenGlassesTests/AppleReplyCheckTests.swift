@@ -194,6 +194,34 @@ final class AppleReplyCheckTests: XCTestCase {
         }
     }
 
+    /// The same right answer to the same question with another ending, which only English words
+    /// would have marked as a question. None of these may become an English line.
+    func testARepeatedAnswerInAnotherLanguageIsSaid() {
+        let cases: [(first: String, turn: String, reply: String)] = [
+            ("너는 어떤 AI야", "너는 어떤 AI니", "안녕하세요. 저는 AI 어시스턴트입니다."),
+            ("너는 누구야", "너의 AI 모델명은 뭐니", "저는 여러분을 도와드리는 AI 어시스턴트입니다."),
+            ("あなたは誰", "あなたの名前は何ですか", "私はあなたを手伝う アシスタント です。 何か お手伝い しましょうか。"),
+            ("Quién eres", "Cómo te llamas", "Soy tu asistente y puedo ayudarte con muchas cosas."),
+            ("Wer bist du", "Wie heißt du", "Ich bin dein Assistent und helfe dir gerne weiter."),
+            ("من أنت", "ما اسمك", "أنا مساعدك الذكي ويمكنني مساعدتك في أشياء كثيرة."),
+        ]
+        for (first, turn, reply) in cases {
+            for (job, fieldAssist) in [(nil, false), (nil, true), (job(), true)] {
+                XCTAssertEqual(check(reply, turn: turn, history: [("user", first), ("assistant", reply)], job: job,
+                                     fieldAssist: fieldAssist),
+                               .init(text: reply, verdict: .kept), reply)
+            }
+        }
+    }
+
+    /// What the rule is for holds in every language: a save said before, said again to a new number.
+    func testAnOldSaveIsNotSaidAgainForANewNumberInAnotherLanguage() {
+        let saved = "작업 번호 1005가 이 작업에 기록되었습니다."
+        XCTAssertEqual(check(saved, turn: "장치 번호 2207", history: [("user", "작업 번호 1005"), ("assistant", saved)],
+                             job: job()).verdict, .repeated)
+        XCTAssertEqual(check("장치 번호 2207 기록", turn: "장치 번호 2207 기록").verdict, .repeated, "a request said back")
+    }
+
     func testRepeatsAreNotShownToTheModelToCopy() {
         let history: [(role: String, content: String)] = [
             ("user", "Start a new job"), ("assistant", "I started a new job."),

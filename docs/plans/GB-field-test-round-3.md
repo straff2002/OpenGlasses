@@ -681,7 +681,10 @@ identical records for identical sessions; a signed legacy record's digest still 
   and log `tts started`. The ledger gains a never-started outcome. A held utterance is replayed after
   the failed turn completes, not stale-dropped. Test with a fake synthesizer that never calls back:
   the turn completes and the held utterance runs. FE P4 first-terminal-wins holds, and the rebuild
-  never takes the audio-session lease (AS).
+  never takes the audio-session lease (AS). **Fixed 2027-01-02:** the expected duration counted every
+  character at the English rate, so a long Korean, Chinese, Japanese or Thai answer was called stalled
+  while it was still being said, restarted, and cut off again. `spokenLength(of:)` now counts each
+  script at the speed the system voices were measured to speak it. Not yet heard on a phone.
 - `record_clip` claims the stream (`CameraService.claimStream(for: .jobClip)`, `CameraService.swift:428`)
   and waits for fresh visual evidence within FD's cold-start window (about 20 s), then releases on
   stop, cap or job close. An async `ensureStream` seam goes in `RecordClipTool.Seams` and

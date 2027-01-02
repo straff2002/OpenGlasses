@@ -381,7 +381,9 @@
     "whakamāoritia tēnei", "whakamaoritia tenei", "whakapākehātia tēnei", "whakapakehatia tenei",
     "whakamāoritia te tohu", "whakamaoritia te tohu", "whakapākehātia te tohu", "whakapakehatia te tohu",
     "whakawhitia tēnei ki te reo", "whakawhitia tenei ki te reo", "whakawhitia te reo o tēnei",
-    "he aha te reo o tēnei", "he tae aha", "he aha te tae"
+    "he aha te reo o tēnei", "he tae aha", "he aha te tae",
+    "he aha tāku e titiro atu nei", "he aha taku e titiro atu nei", "he aha tāku e titiro ana", "he aha taku e titiro ana", "he aha tāku e kite ana", "he aha taku e kite ana", "e titiro ana au ki te aha", "e titiro ana ahau ki te aha",
+    "kei te titiro au ki te aha", "kei te titiro ahau ki te aha"
    ]
   },
   "cameraPointing": {
@@ -672,6 +674,8 @@
   {"group": "approval.no", "phrase": "waiho", "why": "Leave it; taken as no, the safe reading."},
   {"group": "approval.always", "phrase": "me whakaae i ngā wā katoa", "why": "You should always agree; a mild form of \"always allow\"."},
   {"group": "liveModes.observation", "phrase": "mātaitanga", "why": "Dictionary word for observation; may not match the app's final name for the mode."},
-  {"group": "liveModes.golf", "phrase": "kaiāwhina korowha", "why": "korowha and hahaupōro are both golf; \"caddy\" has no settled word."}
+  {"group": "liveModes.golf", "phrase": "kaiāwhina korowha", "why": "korowha and hahaupōro are both golf; \"caddy\" has no settled word."},
+  {"group": "cameraQuestion", "phrase": "he aha tāku e titiro atu nei", "why": "The app's own translation of 'What am I looking at?', and no fluent speaker has read it."},
+  {"group": "cameraQuestion", "phrase": "e titiro ana au ki te aha", "why": "Word order follows the English; a fluent speaker should say whether people ask it this way."}
  ]
 }

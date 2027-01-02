@@ -1951,7 +1951,9 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
 
         let id = ObjectIdentifier(utterance)
         systemWatch = SystemUtteranceWatch(utterance: id, speakAt: Date(), didStartAt: nil,
-                                           lastBoundaryAt: nil, characters: text.count, rate: utterance.rate)
+                                           lastBoundaryAt: nil,
+                                           characters: SynthesizerHealthPolicy.spokenLength(of: text),
+                                           rate: utterance.rate)
         systemWatchVerdict = nil
         let timing = synthesizerHealthTiming
         let watchdog = Task { @MainActor [weak self] in

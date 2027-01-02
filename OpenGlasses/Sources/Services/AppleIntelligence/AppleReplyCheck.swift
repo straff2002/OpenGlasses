@@ -216,6 +216,11 @@ enum AppleReplyCheck {
     /// repeats: a greeting returned, something the wearer asked to hear again, the same request
     /// ("E207" after "Error e207") answered the same way, a question's answer, and a plain statement of what this model can't
     /// do (which it is told to give to any manual question).
+    ///
+    /// Those exceptions are read in English words, so a repeat in another language is a repeat only
+    /// where it could pass for a save: a job is open and the turn gave a number. Anywhere else the
+    /// wearer gets their answer, not an English line in its place: asked which AI it is, then asked
+    /// again with another ending, it gave the same right answer in Korean and neither was said.
     private static func repeats(_ input: Input) -> Bool {
         let reply = key(input.reply)
         let words = reply.split(separator: " ")
@@ -225,6 +230,7 @@ enum AppleReplyCheck {
         guard !input.calls.contains(where: { $0.run == .completed && !$0.effects.values.contains(.notSaved) }),
               !isQuestion(input.turn), !matches(limitation, straightened(input.reply)),
               words.count >= 4 || reply.contains(where: \.isNumber) else { return false }
+        if input.job == nil || !input.turn.contains(where: \.isNumber), isInAnotherLanguage(input.reply) { return false }
 
         let turn = key(input.turn)
         var asked: String?
@@ -238,6 +244,11 @@ enum AppleReplyCheck {
             }
         }
         return false
+    }
+
+    /// Whether `text` is clearly not English.
+    private static func isInAnotherLanguage(_ text: String) -> Bool {
+        TurnReplyLanguage.detect(text, appChineseScript: .simplified) != nil
     }
 
     /// Whether one request is the other, or the other with words left off.

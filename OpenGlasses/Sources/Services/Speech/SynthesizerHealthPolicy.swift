@@ -15,7 +15,7 @@ import Foundation
 ///
 /// An utterance that has not started within `startTimeout` **never started**. One that started
 /// but has gone quiet — no word boundary for `boundarySilence` — *and* has run past its expected
-/// length (characters ÷ speaking rate, plus slack) has **stalled**. Either way the caller rebuilds
+/// length (`spokenLength` ÷ speaking rate, plus slack) has **stalled**. Either way the caller rebuilds
 /// the synthesizer, records the failure, releases the waiting turn and tries the utterance once
 /// more. Pure: times in, verdict out.
 enum SynthesizerHealthPolicy {
@@ -40,7 +40,32 @@ enum SynthesizerHealthPolicy {
     /// Characters per second at the system default rate (≈ 150 words a minute of English).
     static let charactersPerSecondAtDefaultRate: Double = 14
 
-    /// How long an utterance of `characters` should take at `rate` (an `AVSpeechUtterance` rate).
+    /// How long `text` is to say, counted in letters of an alphabet. A Hangul syllable, a kana, a Han
+    /// character, a Thai letter or a digit takes several letters' time. Counted as one each, a
+    /// Korean answer was given ten seconds, cut off while it was still being said, started again and
+    /// cut off again, and the wearer never heard the end of it (2027-01-02).
+    ///
+    /// The weights put each script at or under the slowest speed the system voices were measured at
+    /// on a Mac that day, in characters a second: Han 4.3, kana 5.7, Hangul 5.4, Thai 6.8, Arabic
+    /// 8.5, Devanagari 9.5, Hebrew 10.6. Too long only finds a stalled voice later; too short cuts
+    /// off a working one.
+    static func spokenLength(of text: String) -> Int {
+        Int(text.unicodeScalars.reduce(0.0) { $0 + weight(of: $1) }.rounded(.up))
+    }
+
+    private static func weight(of scalar: Unicode.Scalar) -> Double {
+        switch scalar.value {
+        case 0x30...0x39, 0x660...0x669, 0x6F0...0x6F9, 0x966...0x96F: return 3.5   // digits
+        case 0x3005, 0x3007, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF, 0x20000...0x3FFFF: return 3.5   // Han
+        case 0x3040...0x30FF, 0xFF66...0xFF9F: return 3   // kana
+        case 0x1100...0x11FF, 0x3130...0x318F, 0xAC00...0xD7AF: return 3   // Hangul
+        case 0x0E00...0x0E7F: return 2.5   // Thai
+        case 0x590...0x6FF, 0x750...0x77F, 0x900...0x97F, 0xFB1D...0xFDFF, 0xFE70...0xFEFC: return 1.75   // Hebrew, Arabic, Devanagari
+        default: return 1
+        }
+    }
+
+    /// How long an utterance of `characters` (`spokenLength`) should take at `rate` (an `AVSpeechUtterance` rate).
     static func expectedDuration(characters: Int, rate: Float) -> TimeInterval {
         let scale = Double(rate) / Double(AVSpeechUtteranceDefaultSpeechRate)
         let perSecond = max(1, charactersPerSecondAtDefaultRate * max(0.1, scale))

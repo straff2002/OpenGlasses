@@ -673,7 +673,9 @@
     "لونه ايه",
     "أمامي",
     "ده إيه",
-    "دي إيه"
+    "دي إيه",
+    "الذي أنظر إليه", "الذي انظر اليه", "ما أنظر إليه", "ما انظر اليه", "الذي أراه", "الذي اراه", "صف ما أراه", "صف ما اراه",
+    "صف لي ما أراه", "صف لي ما اراه"
    ]
   },
   "cameraPointing": {
@@ -1234,6 +1236,7 @@
   {"group": "lens.stopTeleprompter", "phrase": "أوقف الملقن", "why": "May not be the word people use for a teleprompter."},
   {"group": "stepRepeat", "phrase": "أعد", "why": "without vowels it is also \"I count\" or \"prepare\"."},
   {"group": "liveModes.accessibility", "phrase": "مساعد أعمى", "why": "The app's own name, which reads as an assistant who is blind; \"مساعد المكفوفين\" is beside it."},
-  {"group": "approval.yes", "phrase": "أيوه", "why": "Egyptian and Levantine yes. \"اه\" is left out: it is also \"ah\"."}
+  {"group": "approval.yes", "phrase": "أيوه", "why": "Egyptian and Levantine yes. \"اه\" is left out: it is also \"ah\"."},
+  {"group": "cameraQuestion", "phrase": "الذي أراه, صف ما أراه", "why": "أرى is also 'think', so الذي أراه can be 'what I think'."}
  ]
 }

@@ -150,7 +150,9 @@ Only this path changed. It reads the downloaded models' rules as they are (`Loca
   - A refused save that was asked for is always said first. A call nobody asked for is not mentioned.
   - A reply that only repeats the request or an earlier reply isn't given as the answer. A question
     that gets one is held for the cloud, as a downloaded model's miss is. Something to save never is:
-    it would be saved later, perhaps on another job. Exchanges like these, and ones this check
+    it would be saved later, perhaps on another job. Since 2027-01-02 a repeat in another language is
+    replaced only with a job open and a number in the request: what marks a repeat as a real answer is
+    read in English words, so Korean answers were being replaced by an English line. Exchanges like these, and ones this check
     answered, are no longer shown to the model as examples.
 - **Errors** (`AppleModelFailure`): Apple's own errors are found even inside another error. iOS 27
   replaces `GenerationError`, so its new types are read as well. Without that, recovering from a full

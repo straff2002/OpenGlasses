@@ -74,6 +74,62 @@ final class ConversationFlowEngineTests: XCTestCase {
         XCTAssertFalse(gate.consumeRepeatedInterruption("é hoje", now: now.addingTimeInterval(3)))
     }
 
+    // MARK: - Talking over a reply
+
+    func testAnInterruptionIsTheWholeSentenceNotItsFirstTwoWords() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        for (first, rest, whole) in [
+            ("show me", ["show me the", "show me the wiring diagram"], "show me the wiring diagram"),
+            ("그거 말고", ["그거 말고 지금", "그거 말고 지금 보고 있는 거 설명해줘"], "그거 말고 지금 보고 있는 거 설명해줘"),
+            ("いや違うそれじゃない", ["いや違うそれじゃなくて明日の天気"], "いや違うそれじゃなくて明日の天気"),
+        ] {
+            var heard = InterruptedSpeech(first, window: 2, now: start)
+            XCTAssertEqual(heard.endsAt, start.addingTimeInterval(2), "nothing more said: two words are the question")
+            for (index, words) in rest.enumerated() {
+                heard.hear(words, now: start.addingTimeInterval(Double(index + 1)))
+            }
+            XCTAssertEqual(heard.text, whole)
+            XCTAssertEqual(heard.endsAt, start.addingTimeInterval(Double(rest.count) + 2), "the pause runs from the last word")
+        }
+    }
+
+    func testTheSameWordsAgainAreNotMoreSpeechAndNothingHeardIsTakenBack() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var heard = InterruptedSpeech(" wait no ", window: 2, now: start)
+        heard.hear("wait no", now: start.addingTimeInterval(1))
+        heard.hear("  ", now: start.addingTimeInterval(1))
+        XCTAssertEqual(heard.text, "wait no")
+        XCTAssertEqual(heard.lastHeardAt, start)
+    }
+
+    func testAnInterruptionEndsInARoomThatNeverGoesQuiet() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var heard = InterruptedSpeech("and then", window: 2, now: start)
+        for second in 1...60 { heard.hear("and then \(second)", now: start.addingTimeInterval(Double(second))) }
+        XCTAssertEqual(heard.endsAt, start.addingTimeInterval(InterruptedSpeech.longest))
+    }
+
+    func testWordsHeardBeforeTheRecogniserWasReplacedAreKept() {
+        var heard = InterruptedSpeech("show me", window: 2)
+        heard.recogniserRestarted()
+        XCTAssertEqual(heard.text, "show me")
+        heard.hear("the wiring")
+        heard.hear("the wiring diagram")
+        XCTAssertEqual(heard.text, "show me the wiring diagram")
+    }
+
+    /// The fragment that stops the reply is never what is sent.
+    func testTheAppSendsTheWholeInterruption() throws {
+        let source = try String(contentsOf: SourceTree.appSourcesRoot.appendingPathComponent("App/OpenGlassesApp.swift"),
+                                encoding: .utf8)
+        let start = try XCTUnwrap(source.range(of: "func handleBargeIn(")?.lowerBound)
+        let end = try XCTUnwrap(source.range(of: "\n    }\n", range: start..<source.endIndex)?.lowerBound)
+        let body = source[start..<end]
+        XCTAssertTrue(body.contains("wakeWordService.wholeInterruption()"))
+        XCTAssertTrue(body.contains("interruption: whole"))
+        XCTAssertFalse(body.contains("handleTranscription(bargeInText"))
+    }
+
     /// Records which handlers ran, in order, so we can assert short-circuiting.
     private func recordingHandler(_ label: String, consumes: Bool, into log: Box<[String]>) -> VoiceCommandHandler {
         VoiceCommandHandler(label: label) { _ in

@@ -16,7 +16,8 @@ The phrases, matching rules and mode phrases added on 2026-12-26, when the sheet
 summed up in the first note of each file. The captions, live hints and talk-through phrases, the
 words around them and the lens's words were added on 2026-12-27. The live conversation phrases and the
 names of the live modes (Plan OU) were added on 2026-12-28. "…and save it" (`photoSave`) was added on
-2027-01-01.
+2027-01-01. "What am I looking at?" was added to the camera questions of Korean, Japanese, Arabic, Malay
+and te reo Māori on 2027-01-02; until then none of the five heard the app's own translation of it.
 
 ## From a sheet to the app
 
@@ -114,12 +115,12 @@ are for the reader and fail nothing.
 | `cs` Czech | 916 | 41 |
 | `ru` Russian | 804 | 27 |
 | `uk` Ukrainian | 822 | 30 |
-| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 868 | 45 |
+| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 902 | 47 |
 | `ur` Urdu | 752 | 44 |
 | `hi` Hindi, familiar and polite forms, in Devanagari | 975 | 48 |
 | `he` Hebrew, masculine and feminine forms | 924 | 48 |
-| `ko` Korean | 988 | 25 |
-| `ja` Japanese | 790 | 32 |
+| `ko` Korean | 1055 | 28 |
+| `ja` Japanese | 823 | 35 |
 | `zh` Chinese, both scripts, mainland and Taiwan | 1158 | 29 |
 | `yue` Cantonese, both scripts | 1477 | 32 |
 | `sv` Swedish | 996 | 26 |
@@ -128,8 +129,8 @@ are for the reader and fail nothing.
 | `fi` Finnish | 907 | 18 |
 | `th` Thai | 764 | 24 |
 | `id` Indonesian | 999 | 25 |
-| `ms` Malay | 862 | 21 |
-| `mi` Te reo Māori, with macrons and without | 984 | 52 |
+| `ms` Malay | 873 | 22 |
+| `mi` Te reo Māori, with macrons and without | 994 | 54 |
 
 ## What the sheets ask of the matching code
 

@@ -597,6 +597,77 @@ final class WakeWordListenerRecoveryTests: XCTestCase {
         XCTAssertEqual(harness.graph.recognition, .running)
     }
 
+    // MARK: - Talking over a reply
+
+    /// The reply ending is what an interruption causes, and it used to close the recogniser on the
+    /// rest of the sentence.
+    func testAnInterruptionIsHeardToItsEndAfterTheReplyStops() async throws {
+        try await startHealthyListener()
+        service.interruptionWindow = { 0.3 }
+        service.beginInterruption("show me")
+        service.pauseRecognitionPublic()
+        XCTAssertTrue(service.isListening, "the recogniser is still hearing the sentence")
+        service.hearInterruption("show me the wiring diagram")
+
+        let whole = await service.wholeInterruption()
+
+        XCTAssertEqual(whole, "show me the wiring diagram")
+        XCTAssertFalse(service.isListening, "then it stands down for the turn")
+        XCTAssertFalse(service.isHearingInterruption)
+        let again = await service.wholeInterruption()
+        XCTAssertNil(again, "one turn, once")
+    }
+
+    func testTheRecognisersLastResultEndsAnInterruptionAtOnce() async throws {
+        try await startHealthyListener()
+        service.interruptionWindow = { 60 }
+        service.beginInterruption("wait no")
+        service.hearInterruption("wait no the other one", isOver: true)
+        let whole = await service.wholeInterruption()
+        XCTAssertEqual(whole, "wait no the other one", "finished before anyone asked, and still given")
+
+        // A recogniser that fails gives what it had.
+        service.beginInterruption("wait no")
+        service.hearInterruption(nil, isOver: true)
+        let failed = await service.wholeInterruption()
+        XCTAssertEqual(failed, "wait no")
+
+        // Pressing stop says the same: that was all of it.
+        service.beginInterruption("wait no")
+        service.finishInterruption()
+        let pressed = await service.wholeInterruption()
+        XCTAssertEqual(pressed, "wait no")
+    }
+
+    /// Dictation taking the microphone, listening switched off and a cancelled turn each leave
+    /// nothing to send, and never a waiter that is not answered.
+    func testAnInterruptionSomethingElseOvertookIsNotATurn() async throws {
+        service.interruptionWindow = { 60 }
+        let overtakes: [(String, @MainActor (WakeWordService) -> Void)] = [
+            ("dictation", { $0.pauseRecognitionForSharedEngine() }),
+            ("switched off", { $0.stopListening() }),
+            ("cancelled", { $0.cancelInterruption() }),
+        ]
+        for (name, overtake) in overtakes {
+            service.beginInterruption("show me")
+            let service = service!
+            let waiting = Task { @MainActor in await service.wholeInterruption() }
+            await Task.yield()
+            overtake(service)
+            let whole = await waiting.value
+            XCTAssertNil(whole, name)
+            XCTAssertFalse(service.isHearingInterruption, name)
+        }
+        service.beginInterruption("show me")
+        let service = service!
+        let waiting = Task { @MainActor in await service.wholeInterruption() }
+        await Task.yield()
+        waiting.cancel()
+        let whole = await waiting.value
+        XCTAssertNil(whole)
+        XCTAssertFalse(service.isHearingInterruption)
+    }
+
     // MARK: - Flag-writer audit
 
     /// Every path that takes the recognizer down leaves the flag down with it. A flag claiming a

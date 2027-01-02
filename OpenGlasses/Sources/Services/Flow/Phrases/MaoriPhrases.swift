@@ -446,6 +446,10 @@ enum MaoriPhrases {
             "whakamāoritia te tohu", "whakamaoritia te tohu", "whakapākehātia te tohu",
             "whakapakehatia te tohu", "whakawhitia tēnei ki te reo", "whakawhitia tenei ki te reo",
             "whakawhitia te reo o tēnei", "he aha te reo o tēnei", "he tae aha", "he aha te tae",
+            "he aha tāku e titiro atu nei", "he aha taku e titiro atu nei", "he aha tāku e titiro ana",
+            "he aha taku e titiro ana", "he aha tāku e kite ana", "he aha taku e kite ana",
+            "e titiro ana au ki te aha", "e titiro ana ahau ki te aha", "kei te titiro au ki te aha",
+            "kei te titiro ahau ki te aha",
         ])
 
     private static let cameraPointing = PhraseSet(
