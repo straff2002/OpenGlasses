@@ -10,7 +10,7 @@ Avenkin is an AI assistant on an iPhone, used by voice, on screen, from an Apple
 
 **The answers come from an AI model, and the phone decides which.** Either the wearer picks a provider and enters their own key, or your organisation's profile names the provider and model (never the key). The app can use about a dozen cloud providers, among them Anthropic, OpenAI, Google Gemini and Mistral AI, or a server you run yourself. A provider receives the request, the recent conversation, a camera image when the wearer asks about what they are looking at, and the results of any tools the assistant used to answer.
 
-**Some of it can stay on the phone.** On-device AI models, speech recognition and voices keep those steps on the phone, and with an on-device model the conversation does not leave it. In Medical Compliance mode, "Local LLM Only" refuses a request rather than send it to the cloud.
+**Some of it can stay on the phone.** On-device AI models, speech recognition and voices keep those steps on the phone, and with an on-device model the conversation does not leave it. In Medical Compliance mode, "Local LLM Only" refuses a request rather than send it to the cloud, recognises speech only on the phone, and turns off what comes from Apple Maps.
 
 Other services are used only once someone sets them up: a natural voice (such as ElevenLabs, Murf or Inworld), telling speakers apart (Deepgram), web search, live streaming, and remote expert calls through a signalling server your organisation runs. The [privacy notice](https://avenkin.com/privacy.html) lists every one, with what it receives and when.
 

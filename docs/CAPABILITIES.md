@@ -277,7 +277,7 @@ For your own reference material, follow the [Field Assist vault guide](field-ass
 
 The Medical Compliance feature is an add-on to the Standard subscription. It provides protected recordings and transcripts, biometric access controls, audit records, retention settings, and FHIR, HL7, and PDF export options.
 
-Its **Local LLM Only** setting enforces local model selection when Medical Compliance Mode is active. If no usable local model is available, the request is refused instead of sent to a cloud model. Configure export destinations and retention to match the intended workflow; these are application controls, not a claim of regulatory certification.
+Its **Local LLM Only** setting enforces local model selection when Medical Compliance Mode is active. If no usable local model is available, the request is refused instead of sent to a cloud model. Speech is recognised only on the phone, so a language the phone can't recognise itself can't be spoken to Avenkin, and place search, travel times, directions, address look-ups and maps are off. Configure export destinations and retention to match the intended workflow; these are application controls, not a claim of regulatory certification.
 
 ## Choose your AI
 
