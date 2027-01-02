@@ -103,7 +103,7 @@ final class PromptPrefixStabilityTests: XCTestCase {
         let source = try String(contentsOf: url, encoding: .utf8)
         XCTAssertTrue(source.contains(#"body["prompt_cache_key"] = PromptPrefixDigest.cacheKey("#))
         XCTAssertTrue(source.contains("PromptLayout.chatMessages(stable: system.stable, history: historySlice"))
-        XCTAssertTrue(source.contains("PromptLayout.anthropicSystem(stable: system.stable, volatile: system.volatile)"))
+        XCTAssertTrue(source.contains("AnthropicConversationLayout(stable: system.stable, volatile: system.volatile"))
         XCTAssertGreaterThanOrEqual(source.components(separatedBy: "withJSONObject: body, options: [.sortedKeys]").count - 1, 3)
     }
 

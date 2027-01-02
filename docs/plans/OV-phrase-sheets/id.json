@@ -1632,6 +1632,18 @@
     "katakan lagi",
     "bilang lagi"
    ]
+  },
+  "replyNod": {
+   "phrases": ["ya", "iya", "yap", "mhm", "hmm", "mm", "oke", "ok", "okay", "baik", "baiklah", "paham", "saya paham", "aku paham", "mengerti", "saya mengerti", "aku mengerti", "benar", "betul", "tentu", "tentu saja", "bagus", "keren", "menarik", "sip", "siap", "begitu", "masuk akal"],
+   "around": ["oh", "ah", "nah", "ya"]
+  },
+  "replyWait": {
+   "phrases": ["tunggu", "tunggu dulu", "tunggu sebentar", "tunggu bentar", "sebentar", "bentar", "sebentar ya", "sebentar lagi", "satu menit", "satu detik", "semenit", "sedetik", "beri saya waktu sebentar", "kasih saya waktu sebentar", "jeda"],
+   "around": ["tidak", "nggak", "eh", "oh", "maaf", "tolong", "ya", "dulu"]
+  },
+  "replyGoOn": {
+   "phrases": ["lanjut", "lanjutkan", "lanjut saja", "lanjutkan saja", "teruskan", "terus", "terus saja", "silakan lanjut", "silakan lanjutkan", "silakan teruskan", "kamu bisa lanjut", "saya dengar", "saya mendengarkan", "aku dengar", "saya sudah kembali", "aku sudah kembali"],
+   "around": ["tolong", "maaf", "ya", "sekarang", "silakan"]
   }
  },
  "approval": {
@@ -1818,6 +1830,7 @@
   ]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {
    "group": "all",
    "note": "Written by a machine on 2027-01-01. No native speaker has read it."

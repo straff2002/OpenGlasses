@@ -3631,6 +3631,9 @@ class LLMService: ObservableObject {
         return nil
     }
 
+    /// How the last Claude request's conversation started (`AnthropicConversationLayout`).
+    private var anthropicConversationStart: ThinkingReplayGuard.Sent?
+
     // Internal (not private) so the BM P9 fixture tests can drive the full streamed tool loop
     // through a stubbed `streamingSession`.
     func sendAnthropic(_ text: String, systemPrompt: String, volatileTail: String? = nil, config: ModelConfig, includeTools: Bool, imageData: Data?, smallContext: Bool = false, onToken: ((String) -> Void)? = nil, onStreamReset: (() -> Void)? = nil) async throws -> String {
@@ -3722,8 +3725,9 @@ class LLMService: ObservableObject {
                     // Prompt caching (Plan BF): the system prompt + tool schemas are large and byte-stable
                     // within a session, so mark them ephemeral-cacheable. Anthropic then reads them from
                     // cache on every follow-up turn instead of re-billing full input tokens each time.
-                    // Plan GB P5: the breakpoint sits on the *untimestamped* head; the volatile tail
-                    // (date and time, memory, passages) follows as its own uncached block. The tools
+                    // Plan GB P5: the breakpoint sits on the *untimestamped* head; what changes (date and
+                    // time, memory, passages) goes after the question, so the conversation is cached too
+                    // (`AnthropicConversationLayout`). The tools
                     // come first: the omission note offers `brain` only when it is declared.
                     var tools: [[String: Any]] = []
                     // Plan KZ: the provider's own web search, when this request carries it.
@@ -3766,7 +3770,8 @@ class LLMService: ObservableObject {
                     let recallOffered = includeTools && !withholding.active && APIHistoryBudget.declaresRecall(tools)
                     var system = self.requestSystemParts(stable: promptForRound, volatileTail: tailForRound,
                                                          recallOffered: recallOffered)
-                    var systemBlocks = PromptLayout.anthropicSystem(stable: system.stable, volatile: system.volatile)
+                    var layout = AnthropicConversationLayout(stable: system.stable, volatile: system.volatile,
+                                                             history: historyForRequest, model: config.model)
 
                     // Plan IE P2: this turn's thinking blocks ride only over the prefix they were
                     // produced over. The hygiene and the budget above can rewrite an earlier message
@@ -3774,18 +3779,21 @@ class LLMService: ObservableObject {
                     // note), so compare with what the last request sent; on any difference drop the
                     // blocks — from the history too, so every later request sends the same thing.
                     if let lastSent = state.lastSent, HistoryHygiene.containsThinking(historyForRequest),
-                       !ThinkingReplayGuard.prefixUnchanged(since: lastSent, system: systemBlocks,
-                                                            tools: tools, messages: historyForRequest) {
+                       !ThinkingReplayGuard.prefixUnchanged(since: lastSent, system: layout.system,
+                                                            tools: tools, messages: layout.messages) {
                         self.conversationHistory = HistoryHygiene.stripThinkingBlocks(self.conversationHistory)
                         historyForRequest = self.requestHistory(for: config, smallContext: smallContext)
                         system = self.requestSystemParts(stable: promptForRound, volatileTail: tailForRound,
                                                          recallOffered: recallOffered)
-                        systemBlocks = PromptLayout.anthropicSystem(stable: system.stable, volatile: system.volatile)
+                        layout = AnthropicConversationLayout(stable: system.stable, volatile: system.volatile,
+                                                             history: historyForRequest, model: config.model)
                         PrivacyLog.model(.thinkingDropped, provider: PrivacyToken("anthropic"),
                                          model: PrivacyToken(modelName: config.model))
                     }
-                    state.lastSent = ThinkingReplayGuard.record(system: systemBlocks, tools: tools,
-                                                                messages: historyForRequest)
+                    state.lastSent = ThinkingReplayGuard.record(system: layout.system, tools: tools,
+                                                                messages: layout.messages)
+                    let messages = layout.marked(since: self.anthropicConversationStart, tools: tools)
+                    self.anthropicConversationStart = layout.start(tools: tools)
 
                     // Plan IE P1/P3: the body comes from the one builder that knows what this model
                     // accepts — the effort it is sent, and output room for the thinking it does.
@@ -3793,8 +3801,8 @@ class LLMService: ObservableObject {
                         ? (imageData != nil ? Self.smallContextVisionMaxTokens : Config.maxTokens)
                         : (includeTools ? Self.toolTurnMaxTokens : Config.maxTokens)
                     var body = AnthropicRequest.body(
-                        model: config.model, maxTokens: baseOutputCap, system: .blocks(systemBlocks),
-                        messages: historyForRequest, tools: includeTools ? tools : nil,
+                        model: config.model, maxTokens: baseOutputCap, system: .blocks(layout.system),
+                        messages: messages, tools: includeTools ? tools : nil,
                         reasoning: reasoning, stream: onToken != nil)
                     if withholding.active, includeTools, !tools.isEmpty {
                         body["tool_choice"] = ["type": "none"]
@@ -8103,6 +8111,16 @@ class LLMService: ObservableObject {
     func noteGoogleMapsUse() {
         conversationHistory = HeldActionNote.appendingToLastAssistant(conversationHistory,
                                                                       note: GoogleMapsAnswer.replayNote)
+    }
+
+    /// Tell the model, with the reply it just gave, how much of it the wearer heard (`CutReplyNote`).
+    func noteCutReply(_ cut: ReplyHeard) {
+        conversationHistory = CutReplyNote.noting(cut, in: conversationHistory)
+    }
+
+    /// Keep a reply that was cut off while it was being written: the question and the part heard.
+    func addCutReply(_ cut: ReplyHeard, question: String) {
+        conversationHistory = CutReplyNote.adding(cut, question: question, to: conversationHistory)
     }
 
     func injectSystemMessage(_ message: String) {

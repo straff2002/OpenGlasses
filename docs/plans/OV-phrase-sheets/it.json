@@ -650,6 +650,18 @@
     "cos'è successo", "che è successo", "dillo", "dimmelo", "ripetilo", "dillo di nuovo", "dillo ancora",
     "dimmelo di nuovo", "ripeti quello che hai detto"
    ]
+  },
+  "replyNod": {
+   "phrases": ["sì", "si", "mhm", "hmm", "mm", "ok", "okay", "va bene", "bene", "certo", "capito", "ho capito", "capisco", "d'accordo", "esatto", "esattamente", "giusto", "perfetto", "ottimo", "bello", "interessante", "chiaro", "vero", "già"],
+   "around": ["ah", "oh", "eh", "beh", "allora"]
+  },
+  "replyWait": {
+   "phrases": ["aspetta", "aspetti", "aspetta un attimo", "aspetti un attimo", "aspetta un momento", "aspetti un momento", "aspetta un secondo", "aspetti un secondo", "aspetta un minuto", "aspetti un minuto", "un attimo", "un attimino", "un momento", "un secondo", "un minuto", "un minutino", "dammi un attimo", "dammi un secondo", "dammi un minuto", "mi dia un attimo", "pausa"],
+   "around": ["no", "scusa", "scusi", "eh", "oh", "ah", "per favore", "solo"]
+  },
+  "replyGoOn": {
+   "phrases": ["continua", "continui", "vai avanti", "vada avanti", "prosegui", "prosegua", "puoi continuare", "può continuare", "vai pure", "riprendi", "riprenda", "ti ascolto", "la ascolto", "sono tornato", "sono tornata"],
+   "around": ["per favore", "scusa", "scusi", "ora", "adesso", "pure"]
   }
  },
  "approval": {
@@ -702,6 +714,7 @@
   "mode-feynman": ["modalità ricerca", "modalità ricercatore"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {"group": "all", "note": "2026-12-26, when these phrases went into the app: `whole` lists the words that count only as everything that was said, `longestUtterance`, `questionOpenings` and `notBefore` are matching rules, `newTopic.around` is the words allowed beside a new topic, and `modes` is what starts a shipped mode. The same machine wrote them. Where a note below says a phrase is left out and it is now listed, whole-word matching or `whole` is what made it safe."},

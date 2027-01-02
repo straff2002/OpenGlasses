@@ -110,6 +110,18 @@ enum PhraseMatcher {
         return reached.contains(tokens.count)
     }
 
+    /// Whether `tokens` are some of `words` and then the start of another, with more to come: "hold
+    /// on a" before "second".
+    static func mayBecome(_ tokens: [String], of words: [String], unspaced: Bool = false) -> Bool {
+        tokens.indices.contains { start in
+            let rest = tokens[start...]
+            return consists(Array(tokens[..<start]), of: words, unspaced: unspaced) && words.contains {
+                let needle = units($0, unspaced: unspaced)
+                return needle.count > rest.count && needle.starts(with: rest)
+            }
+        }
+    }
+
     /// Whether `tokens` are one or more of `phrases` and nothing else but `names`: "para", "para
     /// para" and "Juno, para", for a word that is a command only when it is all that was said.
     static func isWhole(_ tokens: [String], of phrases: [String], names: [String] = [],

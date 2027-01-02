@@ -91,7 +91,8 @@ final class AnthropicThinkingReplayTests: XCTestCase {
     private func messages(inRequest index: Int, file: StaticString = #filePath, line: UInt = #line) throws -> [[String: Any]] {
         let requests = RecordingQueueProtocol.requests
         XCTAssertGreaterThan(requests.count, index, "request \(index) was sent", file: file, line: line)
-        return try XCTUnwrap(requests[index].json?["messages"] as? [[String: Any]], file: file, line: line)
+        return CacheMarks.removed(from: try XCTUnwrap(requests[index].json?["messages"] as? [[String: Any]],
+                                                      file: file, line: line))
     }
 
     private func blocks(of message: [String: Any]) -> [[String: Any]] {
@@ -152,11 +153,13 @@ final class AnthropicThinkingReplayTests: XCTestCase {
         XCTAssertEqual(RecordingQueueProtocol.requests.count, 2)
 
         let second = try messages(inRequest: 1)
-        XCTAssertEqual(second.map { $0["role"] as? String }, ["user", "assistant", "user"])
-        XCTAssertTrue(equal(blocks(of: second[1]), streamedBlocks),
-                      "sent back: \(blocks(of: second[1]))")
-        XCTAssertEqual(blocks(of: second[1]).first?["signature"] as? String, "signature-fixture-one")
-        XCTAssertEqual(blocks(of: second[2]).first?["tool_use_id"] as? String, "tu_1")
+        // The turn's context keeps its place after the question, ahead of the thinking done over it.
+        XCTAssertEqual(second.map { $0["role"] as? String }, ["user", "system", "assistant", "user"])
+        XCTAssertEqual(second[1]["content"] as? String, "tail")
+        XCTAssertTrue(equal(blocks(of: second[2]), streamedBlocks),
+                      "sent back: \(blocks(of: second[2]))")
+        XCTAssertEqual(blocks(of: second[2]).first?["signature"] as? String, "signature-fixture-one")
+        XCTAssertEqual(blocks(of: second[3]).first?["tool_use_id"] as? String, "tu_1")
 
         // Everything the first request sent is sent again unchanged ahead of the new messages.
         let first = try messages(inRequest: 0)

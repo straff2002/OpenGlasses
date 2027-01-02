@@ -45,6 +45,9 @@ enum FinnishPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -507,4 +510,27 @@ enum FinnishPhrases {
             "mitä sä teit", "mitä tapahtui", "sano se", "sano uudestaan", "sano se uudestaan", "toista se",
             "toista",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "joo", "juu", "kyllä", "niin", "aivan", "mhm", "hmm", "mm", "ok", "okei", "hyvä", "selvä",
+            "ymmärrän", "ymmärsin", "tajusin", "juuri niin", "totta", "tottakai", "totta kai",
+            "aivan niin", "hienoa", "mahtavaa", "kiva", "mielenkiintoista", "aha", "ahaa", "just",
+        ],
+        around: ["oi", "ai", "no"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "odota", "odottakaa", "odota hetki", "odota vähän", "odota hetkinen", "odotas", "hetki",
+            "hetkinen", "pieni hetki", "yksi hetki", "sekunti", "yksi sekunti", "minuutti",
+            "yksi minuutti", "anna hetki", "anna minulle hetki", "anna minulle minuutti", "tauko",
+        ],
+        around: ["ei", "oi", "ai", "anteeksi", "sori", "no", "nyt"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "jatka", "jatka vain", "jatkakaa", "voit jatkaa", "jatka puhumista", "jatka lukemista",
+            "kerro lisää", "anna mennä", "kuuntelen", "minä kuuntelen", "olen takaisin", "tulin takaisin",
+        ],
+        around: ["kiitos", "anteeksi", "sori", "nyt", "ole hyvä", "vain"])
 }

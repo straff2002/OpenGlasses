@@ -39,6 +39,9 @@ enum KoreanPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -389,4 +392,25 @@ enum KoreanPhrases {
             "뭘 했어", "무슨 일이야", "무슨 일이 있었어", "말해 줘", "말해줘", "다시 말해", "다시 말해 줘", "다시 말해줘", "다시 말해 주세요",
             "다시 말해주세요", "한 번 더 말해 줘", "한 번 더 말해줘", "한번 더 말해 줘", "한번 더 말해줘",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "네", "예", "응", "어", "음", "그래", "그래요", "그렇구나", "그렇군요", "그렇군", "아하", "알겠어", "알겠어요", "알겠습니다",
+            "알았어", "알았어요", "오케이", "좋아", "좋아요", "맞아", "맞아요", "이해했어", "이해했어요", "그렇지", "그렇죠", "물론", "물론이지",
+        ],
+        around: ["아", "오", "와", "네네"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "잠깐", "잠깐만", "잠깐만요", "잠시", "잠시만", "잠시만요", "기다려", "기다려 봐", "기다려 줘", "기다려 주세요", "잠깐 기다려",
+            "잠깐만 기다려", "잠깐만 기다려 줘", "잠시만 기다려", "잠시만 기다려 줘", "잠시만 기다려 주세요", "일 분만", "1분만", "일 초만",
+        ],
+        around: ["아니", "아", "미안", "죄송해요", "죄송합니다", "제발", "아직"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "계속", "계속해", "계속해 줘", "계속해요", "계속해 주세요", "계속하세요", "계속 말해", "계속 말해 줘", "계속 얘기해", "계속 얘기해 줘",
+            "이어서 말해", "이어서 말해 줘", "이어서 해", "듣고 있어", "듣고 있어요", "돌아왔어",
+        ],
+        around: ["아", "미안", "죄송해요", "이제", "다시"])
 }

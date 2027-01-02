@@ -668,6 +668,75 @@ final class WakeWordListenerRecoveryTests: XCTestCase {
         XCTAssertFalse(service.isHearingInterruption)
     }
 
+    // MARK: - "Hold on" and "go on"
+
+    /// What the service asks of the reply and who is given the words.
+    private func heardOverReply() -> (asked: () -> [WakeWordService.ReplyRequest], turns: () -> [String]) {
+        final class Log { var asked: [WakeWordService.ReplyRequest] = []; var turns: [String] = [] }
+        let log = Log()
+        service.replyMoment = { .init() }
+        service.onReplyInterjection = { log.asked.append($0) }
+        service.onBargeIn = { log.turns.append($0) }
+        service.interruptionWindow = { 60 }
+        return ({ log.asked }, { log.turns })
+    }
+
+    func testHoldOnPausesTheReplyAndIsNotATurn() async throws {
+        try await startHealthyListener()
+        let log = heardOverReply()
+        service.pauseReply(over: "hold on")
+        XCTAssertEqual(log.asked(), [.pause])
+        service.hearInterruption("hold on a second", isOver: true)
+        XCTAssertEqual(log.asked(), [.pause, .keepWaiting])
+        XCTAssertEqual(log.turns(), [])
+        let whole = await service.wholeInterruption()
+        XCTAssertNil(whole, "nobody is given those words as a question")
+    }
+
+    func testGoOnPicksItUpAgain() async throws {
+        try await startHealthyListener()
+        let log = heardOverReply()
+        service.pauseReply(over: "go")
+        service.hearInterruption("go on", isOver: true)
+        XCTAssertEqual(log.asked(), [.pause, .goOn])
+        XCTAssertEqual(log.turns(), [])
+    }
+
+    /// "Go on" needs no thinking time after it: the wearer's own pause is a minute here.
+    func testGoOnDoesNotWaitOutTheWearersPause() async throws {
+        try await startHealthyListener()
+        let log = heardOverReply()
+        service.pauseReply(over: "okay")
+        service.hearInterruption("okay go on")
+        let settled = await poll(until: { log.asked().contains(.goOn) })
+        XCTAssertTrue(settled)
+    }
+
+    func testMoreWordsMakeItATurn() async throws {
+        try await startHealthyListener()
+        let log = heardOverReply()
+        service.pauseReply(over: "hold on")
+        service.hearInterruption("hold on which one")
+        XCTAssertEqual(log.turns(), ["hold on which one"], "the reply is given up as soon as that is plain")
+        service.hearInterruption("hold on which one was that", isOver: true)
+        let whole = await service.wholeInterruption()
+        XCTAssertEqual(whole, "hold on which one was that")
+        XCTAssertEqual(log.turns().count, 1)
+        XCTAssertEqual(log.asked(), [.pause])
+    }
+
+    func testStopStillStopsAWaitingReply() async throws {
+        try await startHealthyListener()
+        let log = heardOverReply()
+        var stopped = 0
+        service.onStopCommand = { stopped += 1 }
+        service.pauseReply(over: "hold on")
+        service.hearInterruption("hold on stop")
+        XCTAssertEqual(stopped, 1)
+        XCTAssertEqual(log.turns(), [])
+        XCTAssertFalse(service.isHearingInterruption)
+    }
+
     // MARK: - Flag-writer audit
 
     /// Every path that takes the recognizer down leaves the flag down with it. A flag claiming a

@@ -523,6 +523,18 @@
     "kōrerotia mai", "korerotia mai", "tāruatia", "taruatia", "tāruatia tēnā", "taruatia tena",
     "kīa mai anō", "kia mai ano", "kī mai anō", "ki mai ano", "kōrerotia mai anō", "korerotia mai ano"
    ]
+  },
+  "replyNod": {
+   "phrases": ["āe", "ae", "ā", "ka pai", "pai", "tika", "he tika", "mārama", "marama", "kua mārama", "kua marama", "kei te mārama", "kei te marama", "kei te pai", "ka pai tēnā", "ka pai tena", "āe mārika", "ae marika", "ok", "okay", "mhm", "hmm", "mīharo", "miharo"],
+   "around": ["ō", "o", "ah", "nē", "ne", "rā", "ra"]
+  },
+  "replyWait": {
+   "phrases": ["taihoa", "taihoa koa", "taihoa ake", "tatari", "tatari mai", "tatari koa", "tāria", "taria", "taihoa ake nei", "he wā poto", "he wa poto", "kotahi meneti", "kotahi hēkona", "kotahi hekona", "okioki"],
+   "around": ["kāo", "kao", "aroha mai", "koa", "tēnā koa", "tena koa", "ō"]
+  },
+  "replyGoOn": {
+   "phrases": ["haere tonu", "kōrero tonu", "korero tonu", "me haere tonu", "haere tonu mai", "kōrero tonu mai", "korero tonu mai", "pānui tonu", "panui tonu", "kei te whakarongo au", "kei te whakarongo ahau", "kua hoki mai au", "kua hoki mai ahau"],
+   "around": ["koa", "tēnā koa", "tena koa", "aroha mai", "ināianei", "inaianei"]
   }
  },
  "approval": {
@@ -594,6 +606,7 @@
   "mode-feynman": ["aratau rangahau", "kaiāwhina rangahau", "kaiawhina rangahau"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "all", "note": "Written by a machine on 2027-01-01. No native speaker has read it. The words are the app's own te reo Māori glossary, and every phrase the app's screens quote is here in the same words."},
   {"group": "all", "note": "Macrons: the app lowercases but does not fold ā to a, so to the matcher \"kāti\" and \"kati\" are two words. Most phrases with a macron are listed a second time with none at all. A recogniser that drops only some of the macrons in a phrase is not heard. Folding macrons in the matcher for this language would do more than the second list, and would halve it; \"kati\" (closed) and \"matau\" beside \"mātau\" are the words to watch."},
   {"group": "all", "note": "Regional forms: katau beside matau for right; kāhore, kāre, karekau and horekau beside kāore; au and ahau; passives in -tia and -hia where both are heard (pānuitia, pānuihia). Otherwise no one dialect's words."},

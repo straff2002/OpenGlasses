@@ -43,6 +43,9 @@ enum HebrewPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -434,4 +437,28 @@ enum HebrewPhrases {
             "תגיד את זה", "תגידי את זה", "תגיד את זה שוב", "תגידי את זה שוב", "תגיד שוב", "תגידי שוב",
             "תחזור על זה", "תחזרי על זה",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "כן", "אהה", "אה", "המ", "אוקיי", "אוקי", "בסדר", "טוב", "סבבה", "הבנתי", "מובן", "ברור",
+            "נכון", "בדיוק", "בטח", "כמובן", "מעולה", "יופי", "נהדר", "אחלה", "מעניין", "אני מבין",
+            "אני מבינה",
+        ],
+        around: ["או", "נו", "אז"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "רגע", "רק רגע", "רגע אחד", "חכה", "חכי", "חכה רגע", "חכי רגע", "חכה שנייה", "חכי שנייה",
+            "שנייה", "שניה", "שנייה אחת", "רק שנייה", "דקה", "דקה אחת", "רק דקה", "המתן", "המתיני",
+            "תן לי רגע", "תני לי רגע", "תן לי דקה", "תני לי דקה",
+        ],
+        around: ["לא", "סליחה", "אה", "בבקשה", "רק", "עוד"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "תמשיך", "תמשיכי", "המשך", "המשיכי", "אפשר להמשיך", "אתה יכול להמשיך", "את יכולה להמשיך",
+            "תמשיך לדבר", "תמשיכי לדבר", "אני מקשיב", "אני מקשיבה", "אני שומע", "אני שומעת", "חזרתי",
+            "הלאה",
+        ],
+        around: ["בבקשה", "סליחה", "עכשיו"])
 }

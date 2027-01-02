@@ -42,6 +42,9 @@ enum JapanesePhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -329,4 +332,26 @@ enum JapanesePhrases {
             "今のは何", "今のは何だった", "今の何", "今のなに", "今のは何でしたか", "何て言った", "何て言ったの", "なんて言った", "何をしたの", "何をした",
             "今何をしたの", "何があったの", "何が起きたの", "それを言って", "もう一度言って", "もう一回言って", "それをもう一度言って", "今のをもう一度",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "はい", "うん", "ええ", "うんうん", "ふーん", "へえ", "なるほど", "そうなんだ", "そうなんですね", "そうですね", "そうだね", "そうか",
+            "わかった", "分かった", "わかりました", "分かりました", "オッケー", "ok", "了解", "了解です", "確かに", "いいね", "いいですね", "すごい",
+            "もちろん", "そうそう",
+        ],
+        around: ["あ", "ああ", "お", "おお", "ね", "よ"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "待って", "待ってて", "待ってください", "待って下さい", "ちょっと待って", "ちょっと待ってて", "ちょっと待ってください", "ちょっと待って下さい",
+            "少し待って", "少し待ってください", "少々お待ちください", "一瞬待って", "一分待って", "1分待って", "ちょっと", "一時停止",
+        ],
+        around: ["いや", "あ", "ああ", "ごめん", "すみません", "ね", "えっと"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "続けて", "続けてください", "続けて下さい", "続きをお願い", "続きをお願いします", "続き", "続きを話して", "続きを読んで", "話を続けて", "どうぞ",
+            "聞いてるよ", "聞いています", "戻ったよ", "戻りました",
+        ],
+        around: ["あ", "ごめん", "すみません", "どうぞ", "ね", "じゃあ"])
 }

@@ -47,6 +47,9 @@ enum FrenchPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["le", "la", "les", "l'"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -486,5 +489,36 @@ enum FrenchPhrases {
             "qu'est-ce que vous avez dit", "tu as dit quoi", "qu'est-ce que tu as fait",
             "qu'est-ce que vous avez fait", "tu as fait quoi", "qu'est-ce qui s'est passé", "dis-le",
             "dites-le", "redis-le", "redis ça", "redites-le", "dis-le encore", "répète ça", "répétez ça",
+        ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "oui", "ouais", "mhm", "hmm", "mm", "ok", "okay", "d'accord", "bien", "très bien", "je vois",
+            "compris", "j'ai compris", "je comprends", "bien sûr", "exactement", "exact", "c'est ça",
+            "parfait", "super", "génial", "intéressant", "ça marche", "entendu", "en effet",
+        ],
+        around: ["ah", "oh", "euh", "bon", "ben"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "attends", "attendez", "attends un peu", "attendez un peu", "attends une seconde",
+            "attendez une seconde", "attends une minute", "attendez une minute", "attends un instant",
+            "attendez un instant", "attends un moment", "attendez un moment", "un instant", "un moment",
+            "une seconde", "une minute", "deux secondes", "deux minutes", "donne-moi une seconde",
+            "donne-moi une minute", "donnez-moi une seconde", "donnez-moi une minute", "pause",
+        ],
+        around: [
+            "non", "pardon", "désolé", "désolée", "euh", "oh", "ah", "s'il te plaît", "s'il vous plaît",
+            "juste", "hé",
+        ])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "continue", "continuez", "vas-y", "allez-y", "poursuis", "poursuivez", "tu peux continuer",
+            "vous pouvez continuer", "reprends", "reprenez", "je t'écoute", "je vous écoute",
+            "je suis de retour", "je suis là", "la suite",
+        ],
+        around: [
+            "s'il te plaît", "s'il vous plaît", "pardon", "maintenant", "désolé", "désolée",
         ])
 }

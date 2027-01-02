@@ -50,6 +50,9 @@ enum MaoriPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["te", "ngā", "nga"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -599,4 +602,28 @@ enum MaoriPhrases {
             "taruatia tena", "kīa mai anō", "kia mai ano", "kī mai anō", "ki mai ano", "kōrerotia mai anō",
             "korerotia mai ano",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "āe", "ae", "ā", "ka pai", "pai", "tika", "he tika", "mārama", "marama", "kua mārama",
+            "kua marama", "kei te mārama", "kei te marama", "kei te pai", "ka pai tēnā", "ka pai tena",
+            "āe mārika", "ae marika", "ok", "okay", "mhm", "hmm", "mīharo", "miharo",
+        ],
+        around: ["ō", "o", "ah", "nē", "ne", "rā", "ra"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "taihoa", "taihoa koa", "taihoa ake", "tatari", "tatari mai", "tatari koa", "tāria", "taria",
+            "taihoa ake nei", "he wā poto", "he wa poto", "kotahi meneti", "kotahi hēkona",
+            "kotahi hekona", "okioki",
+        ],
+        around: ["kāo", "kao", "aroha mai", "koa", "tēnā koa", "tena koa", "ō"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "haere tonu", "kōrero tonu", "korero tonu", "me haere tonu", "haere tonu mai",
+            "kōrero tonu mai", "korero tonu mai", "pānui tonu", "panui tonu", "kei te whakarongo au",
+            "kei te whakarongo ahau", "kua hoki mai au", "kua hoki mai ahau",
+        ],
+        around: ["koa", "tēnā koa", "tena koa", "aroha mai", "ināianei", "inaianei"])
 }

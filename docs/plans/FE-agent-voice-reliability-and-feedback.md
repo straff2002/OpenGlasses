@@ -1,6 +1,6 @@
 # Plan FE — Agent and Voice Reliability and Feedback
 
-**Status: ✅ Shipped — P0–P6 all built 2026-09-16 (P0 and P1 the day before); device and UI passes owed, named in the evidence table.** Added 2027-01-02, off by default: talking over the phone's loudspeaker (under P3); phone test owed. Fixed 2027-01-02: talking over a reply sends the whole sentence (under P3); phone test owed.
+**Status: ✅ Shipped — P0–P6 all built 2026-09-16 (P0 and P1 the day before); device and UI passes owed, named in the evidence table.** Added 2027-01-02, off by default: talking over the phone's loudspeaker (under P3); phone test owed. Fixed 2027-01-02: talking over a reply sends the whole sentence (under P3); phone test owed. Added 2027-01-02: "okay", "hold on" and "go on" over a reply, and the model told how much of a cut reply was heard (under P3); phone test owed.
 
 Deliver truthful agent results, questions and replies, listener recovery, configurable speech
 timing, delivery acknowledgements and speech-reactive visuals.
@@ -356,6 +356,33 @@ as the question. In one Korean report that was six questions; the rule is the sa
 
 **Owed, on a phone with glasses:** interrupt with a long sentence and with a short one, in English and in
 Korean, and check that the last words of the reply are not taken for the start of the sentence.
+
+### "Okay", "hold on" and "go on" over a reply (2027-01-02)
+
+Any two words used to end the reply, so "okay, got it" cut it off and was sent as a question, and there was
+no way to make it wait. What is heard is now read first (`ReplyInterjection`), and only when it is everything
+that was said:
+
+- **"Yeah", "okay, got it"** change nothing; the reply goes on. While the reply is asking something they are
+  the answer, and go to the model as before.
+- **"Hold on"** pauses the voice where it is. One word is enough. Then "go on" or "okay" picks it up again
+  0.7 s later, "stop" ends it, and more words ("hold on, which one was that?") make it an ordinary
+  interruption. Left alone for 30 seconds, the reply is given up.
+- **The words** are in the phrase sheets, in every language, with English beside each. No native speaker has
+  read them.
+- They follow the switch for talking over replies, and do nothing on a loudspeaker the mic can hear.
+- They are off while an approval, a card read aloud, the teleprompter, a task on the lens, a playbook or a
+  procedure is waiting for the same words.
+
+**A reply cut off is marked, not shortened** (`CutReplyNote`). The model used to go on as if all of it had been
+heard. The rest stays, since it is what the wearer may ask for next, with a note after it saying how far they
+got. A reply cut while it was still being written keeps its question and the part that was heard; both used to
+be lost. The place is right to within a word or two. The note is not saved with the conversation, and live
+conversations and Apple's on-device model do not get it.
+
+**Owed, on a phone with glasses:** each of the three over a cloud voice and over the iPhone's own; "hold on"
+between two sentences; whether the pause comes at the right moment; asking "what was the second one?" after a
+cut; and the same in Korean.
 
 ### Talking over the phone's loudspeaker (2027-01-02, off by default)
 

@@ -125,14 +125,32 @@ struct AnthropicModelContract: Equatable, Sendable {
     /// build has never heard of, and gets `strictest`. Anything a models listing puts in front of
     /// the name (`anthropic.claude-…`) is ignored.
     static func contract(for model: String) -> AnthropicModelContract {
-        var id = model.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        if let name = id.range(of: "claude-") { id = String(id[name.lowerBound...]) }
-
+        let id = familyName(model)
         for row in rows where isFamilyMember(id, of: row.prefix) { return row.contract }
         for prefix in olderFamilies where isFamilyMember(id, of: prefix) { return older }
         // Every third-generation id is settled: nothing newer will be named `claude-3-…`.
         if id.hasPrefix("claude-3-") { return older }
         return strictest
+    }
+
+    /// The models that take a `system` message among the messages, after the user's. Any other answers
+    /// 400, Claude Sonnet 5 among them, so a model not named here is never sent one. Apart from `rows`:
+    /// a newer model can be known to take this while the rest of its contract is not in the table.
+    private static let systemMessageFamilies = [
+        "claude-fable-5-2", "claude-mythos-5-2", "claude-fable-5-1", "claude-mythos-5-1",
+        "claude-fable-5", "claude-mythos-5", "claude-opus-5-6", "claude-opus-5-5", "claude-opus-5",
+        "claude-opus-4-8", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-haiku-5-5",
+    ]
+
+    static func takesSystemMessages(_ model: String) -> Bool {
+        let id = familyName(model)
+        return systemMessageFamilies.contains { isFamilyMember(id, of: $0) }
+    }
+
+    /// The id without what a models listing puts in front of it.
+    private static func familyName(_ model: String) -> String {
+        let id = model.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        return id.range(of: "claude-").map { String(id[$0.lowerBound...]) } ?? id
     }
 
     /// Whether `id` is `prefix` itself or a snapshot of it. What follows the prefix must start at

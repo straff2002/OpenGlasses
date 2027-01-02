@@ -308,13 +308,24 @@ final class AnthropicRequestContractTests: XCTestCase {
                     XCTAssertEqual(body["max_tokens"] as? Int, 1_024, model)
                 }
 
-                // The cache breakpoint stays on the stable head; the tail follows uncached.
+                // The cache breakpoint stays on the stable head; the tail follows uncached, after the
+                // question where the model takes it there.
                 let system = try XCTUnwrap(body["system"] as? [[String: Any]])
-                XCTAssertEqual(system.count, 2, model)
                 XCTAssertEqual(system[0]["text"] as? String, "stable head", model)
                 XCTAssertNotNil(system[0]["cache_control"], model)
-                XCTAssertEqual(system[1]["text"] as? String, "volatile tail", model)
-                XCTAssertNil(system[1]["cache_control"], model)
+                let messages = try XCTUnwrap(body["messages"] as? [[String: Any]])
+                if AnthropicModelContract.takesSystemMessages(model) {
+                    XCTAssertEqual(system.count, 1, model)
+                    XCTAssertEqual(messages.compactMap { $0["role"] as? String }, ["user", "system"], model)
+                    XCTAssertEqual(messages.last?["content"] as? String, "volatile tail", model)
+                    let question = try XCTUnwrap(messages.first?["content"] as? [[String: Any]])
+                    XCTAssertNotNil(question.last?["cache_control"], model)
+                } else {
+                    XCTAssertEqual(system.count, 2, model)
+                    XCTAssertEqual(system[1]["text"] as? String, "volatile tail", model)
+                    XCTAssertNil(system[1]["cache_control"], model)
+                    XCTAssertEqual(messages.count, 1, model)
+                }
             }
         }
     }
