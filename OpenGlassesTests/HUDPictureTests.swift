@@ -75,10 +75,10 @@ final class HUDPictureTests: XCTestCase {
     func testTheEvenBackendNeverGetsAPicture() async throws {
         let withPicture = EvenSessionBench(remembered: true)
         let withoutPicture = EvenSessionBench(remembered: true)
-        let even = EvenDisplayBackend(session: withPicture.session, isInForeground: { true })
+        let even = EvenDisplayBackend(session: withPicture.session)
         XCTAssertFalse(even.drawsPictures)
         try await even.send(screen: screen(picture("a")))
-        try await EvenDisplayBackend(session: withoutPicture.session, isInForeground: { true })
+        try await EvenDisplayBackend(session: withoutPicture.session)
             .send(screen: screen(nil))
         XCTAssertFalse(withPicture.glasses.packets.isEmpty)
         XCTAssertEqual(withPicture.glasses.packets, withoutPicture.glasses.packets, "the same text frame, byte for byte")
