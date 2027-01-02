@@ -67,7 +67,7 @@ final class ExperimentalFeatureTests: XCTestCase {
         func read() -> [Bool] {
             [Config.mediaTriggerEnabled, Config.standbyClaimMode == .pauseThenResume, Config.wakeSpeechGateEnabled,
              Config.acousticEndOfTurnEnabled, Config.dictationVoiceProcessingEnabled,
-             Config.geminiLiveStartSensitivity == .low, Config.manualQueryVariantsEnabled,
+             Config.talkOverLoudspeakerEnabled, Config.geminiLiveStartSensitivity == .low, Config.manualQueryVariantsEnabled,
              Config.manualQueryRewriteEnabled, Config.ownCharacterEnabled,
              GPTLiveConnection.isOffered, Config.watchRouteSwitches.isOn(.openAIRealtimeAsk),
              Config.watchRouteSwitches.isOn(.geminiProactiveVideo), Config.agentAddressesEnabled]

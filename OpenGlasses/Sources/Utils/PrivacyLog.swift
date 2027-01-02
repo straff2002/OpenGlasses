@@ -1720,6 +1720,9 @@ enum PrivacyLog {
         // The listener would have re-tuned or restarted under a line being spoken, and waited for
         // the line to end instead; which of the two asked (`configure`, `deviceReturned`).
         case sessionLeftToSpokenLine
+        // Cancelling the loudspeaker's echo in the phone's mic: what iOS made of it as a reply began
+        // (`EchoCancelledInputPolicy.Outcome`), and a request it turned down.
+        case echoCancelledInput, echoCancelledInputRefused
     }
 
     @discardableResult

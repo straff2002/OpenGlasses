@@ -156,18 +156,39 @@ final class AudioSessionCoordinator: @unchecked Sendable {
     /// their own live session (wake word pause/resume/configure) and must not have the session torn
     /// down or their hand-tuned options silently swapped to `.default`. A transient failure surfaces
     /// to the caller. Ownership is unchanged — the caller already owns (or self-owns) the session.
+    ///
+    /// `echoCancelledInput` asks iOS to keep the loudspeaker out of the built-in microphone
+    /// (`EchoCancelledInputPolicy`). It lasts until the next change of session that does not ask, which
+    /// puts it back. Never asked for, the session is not touched, and a refusal never fails the switch.
     func reconfigure(
         category: AVAudioSession.Category,
         mode: AVAudioSession.Mode,
         options: AVAudioSession.CategoryOptions,
         activeOptions: AVAudioSession.SetActiveOptions = [],
+        echoCancelledInput: Bool = false,
         configure: @escaping (AudioSessionConforming) -> Void = { _ in }
     ) async throws {
         try await runOnSessionIO {
+            // Before the category: the next one may be a mode the option is not valid in.
+            if !echoCancelledInput, self.session.prefersEchoCancelledInput {
+                try? self.session.setPrefersEchoCancelledInput(false)
+            }
             try self.session.setCategory(category, mode: mode, options: options)
+            // After it: availability is answered for the category and mode the session now has.
+            if echoCancelledInput, self.session.isEchoCancelledInputAvailable {
+                do { try self.session.setPrefersEchoCancelledInput(true) } catch {
+                    PrivacyLog.audio(.coordinator, .echoCancelledInputRefused, error: SafeErrorSummary(error))
+                }
+            }
             configure(self.session)
             try self.session.setActive(true, options: activeOptions)
         }
+    }
+
+    /// Whether iOS is cancelling the loudspeaker's echo now. Read each time: a route change can end it.
+    var echoCancelledInputOutcome: EchoCancelledInputPolicy.Outcome {
+        EchoCancelledInputPolicy.outcome(available: session.isEchoCancelledInputAvailable,
+                                         enabled: session.isEchoCancelledInputEnabled)
     }
 
     /// Ensure the shared session is active, on `sessionIOQueue`, without changing its category or

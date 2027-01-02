@@ -1933,7 +1933,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kérdezze meg a Avenkin-t"
+            "value" : "Kérdezze meg az Avenkint"
           }
         },
         "id" : {
@@ -1957,7 +1957,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin에게 물어보세요"
+            "value" : "Avenkin에게 묻기"
           }
         },
         "mi" : {
@@ -3246,7 +3246,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "달력"
+            "value" : "캘린더"
           }
         },
         "mi" : {
@@ -3614,7 +3614,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연결하다"
+            "value" : "연결"
           }
         },
         "mi" : {
@@ -5523,7 +5523,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перейти"
+            "value" : "Іти"
           }
         },
         "ur" : {
@@ -7565,13 +7565,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启“仅限本地医疗”时地图不可用。"
+            "value" : "开启“医疗仅限本地”时地图不可用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟「僅限本地醫療」時地圖無法使用。"
+            "value" : "開啟「醫療僅限本機」時地圖無法使用。"
           }
         }
       }
@@ -8742,13 +8742,13 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing"
+            "value" : "À l’écoute"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מתנגן כעת"
+            "value" : "מופעל כעת"
           }
         },
         "hi" : {
@@ -8772,25 +8772,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing"
+            "value" : "In riproduzione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing"
+            "value" : "再生中"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing"
+            "value" : "지금 재생 중"
           }
         },
         "mi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E tangi ana ināianei"
+            "value" : "Now Playing"
           }
         },
         "ms" : {
@@ -8820,7 +8820,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing"
+            "value" : "Reproduzindo"
           }
         },
         "pt-PT" : {
@@ -8844,7 +8844,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังเล่น"
+            "value" : "กำลังเล่นอยู่"
           }
         },
         "uk" : {
@@ -8902,7 +8902,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora suena, calendario, clima"
+            "value" : "Ahora suena, calendario, tiempo"
           }
         },
         "es-MX" : {
@@ -8926,13 +8926,13 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing, calendrier, météo"
+            "value" : "À l’écoute, calendrier, météo"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מתנגן כעת, לוח שנה, מזג אוויר"
+            "value" : "מופעל כעת, לוח שנה, מזג אוויר"
           }
         },
         "hi" : {
@@ -8956,25 +8956,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing, calendario, meteo"
+            "value" : "In riproduzione, calendario, meteo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing、カレンダー、天気"
+            "value" : "再生中、カレンダー、天気"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing, 캘린더, 날씨"
+            "value" : "지금 재생 중, 캘린더, 날씨"
           }
         },
         "mi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiata o nāianei, maramataka, huarere"
+            "value" : "Now Playing, maramataka, huarere"
           }
         },
         "ms" : {
@@ -9004,7 +9004,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Now Playing, calendário, clima"
+            "value" : "Reproduzindo, calendário, clima"
           }
         },
         "pt-PT" : {
@@ -9028,7 +9028,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังเล่น ปฏิทิน สภาพอากาศ"
+            "value" : "กำลังเล่นอยู่ ปฏิทิน สภาพอากาศ"
           }
         },
         "uk" : {
@@ -10477,7 +10477,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausado. Toque em Continuar para prosseguir."
+            "value" : "Pausado. Toque em Retomar para prosseguir."
           }
         },
         "pt-PT" : {
@@ -10583,7 +10583,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personnages"
+            "value" : "Personas"
           }
         },
         "he" : {
@@ -14168,7 +14168,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuar"
+            "value" : "Retomar"
           }
         },
         "pt-PT" : {
@@ -14589,12 +14589,13 @@
         }
       }
     },
-    "Sleep" : {
+    "Sleep (the assistant)" : {
+      "comment" : "A Watch button: puts the assistant to sleep. Not a night's sleep. The English is only the word Sleep.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "السكون"
+            "value" : "تنويم"
           }
         },
         "cs" : {
@@ -14606,73 +14607,79 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvale"
+            "value" : "Gå i dvale"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlafen"
+            "value" : "Schlafen legen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suspender"
+            "value" : "Dormir"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suspender"
+            "value" : "Dormir"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lepotilaan"
+            "value" : "Lepotila"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sommeil"
+            "value" : "Mettre en veille"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sommeil"
+            "value" : "Mettre en veille"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שינה"
+            "value" : "כניסה לשינה"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नींद"
+            "value" : "सुलाएँ"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alvás"
+            "value" : "Elaltatás"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidur"
+            "value" : "Tidurkan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sospensione"
+            "value" : "Metti a dormire"
           }
         },
         "ja" : {
@@ -14684,31 +14691,31 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "절전"
+            "value" : "잠자기"
           }
         },
         "mi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moe"
+            "value" : "Whakamoe"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidur"
+            "value" : "Mod Tidur"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dvale"
+            "value" : "Gå i dvale"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slaap"
+            "value" : "Laten slapen"
           }
         },
         "pl" : {
@@ -14720,7 +14727,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repouso"
+            "value" : "Dormir"
           }
         },
         "pt-PT" : {
@@ -14732,7 +14739,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сон"
+            "value" : "Усыпить"
           }
         },
         "sv" : {
@@ -14750,19 +14757,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сон"
+            "value" : "Приспати"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نیند"
+            "value" : "سلائیں"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠"
+            "value" : "休眠"
           }
         },
         "zh-Hant" : {
@@ -18485,7 +18492,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clima"
+            "value" : "Tiempo"
           }
         },
         "es-MX" : {
@@ -18669,7 +18676,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las fuentes de datos del clima aparecen ahí y en Mi día, en Avenkin en tu iPhone."
+            "value" : "Las fuentes de datos del tiempo aparecen ahí y en Mi día, en Avenkin en tu iPhone."
           }
         },
         "es-MX" : {
@@ -18853,7 +18860,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El clima está desactivado en Mi día en tu iPhone."
+            "value" : "El tiempo está desactivado en Mi día en tu iPhone."
           }
         },
         "es-MX" : {
@@ -19037,7 +19044,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El clima está desactivado mientras Solo local médico está activado."
+            "value" : "El tiempo está desactivado mientras Solo local médico está activado."
           }
         },
         "es-MX" : {
@@ -19181,13 +19188,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启“仅限本地医疗”时天气不可用。"
+            "value" : "开启“医疗仅限本地”时天气不可用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟「僅限本地醫療」時天氣無法使用。"
+            "value" : "開啟「醫療僅限本機」時天氣無法使用。"
           }
         }
       }
@@ -19221,7 +19228,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El clima no está disponible en este momento."
+            "value" : "El tiempo no está disponible en este momento."
           }
         },
         "es-MX" : {
@@ -19405,7 +19412,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El clima necesita tu ubicación en tu iPhone."
+            "value" : "El tiempo necesita tu ubicación en tu iPhone."
           }
         },
         "es-MX" : {

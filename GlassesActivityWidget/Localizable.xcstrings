@@ -495,7 +495,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een snelle Luisteren-schakelaar, plus de verbinding en batterij van je bril als je die gebruikt."
+            "value" : "Een snelle Luisteren-schakelaar, plus de verbinding en batterij van uw bril als u die gebruikt."
           }
         },
         "pl" : {
@@ -815,7 +815,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kérdezz"
+            "value" : "Kérdés"
           }
         },
         "id" : {
@@ -1001,7 +1001,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kérdezze meg a Avenkin-t"
+            "value" : "Kérdezze meg az Avenkint"
           }
         },
         "id" : {
@@ -1025,7 +1025,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin에게 물어보세요"
+            "value" : "Avenkin에게 묻기"
           }
         },
         "mi" : {
@@ -1762,7 +1762,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연결하다"
+            "value" : "연결"
           }
         },
         "mi" : {
@@ -5607,7 +5607,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nyissa meg a Avenkin-t, és azonnal kezdje el hallgatni az ébresztőszó nélkül."
+            "value" : "Nyissa meg az Avenkint, és azonnal kezdje el hallgatni az ébresztőszó nélkül."
           }
         },
         "id" : {
@@ -6467,13 +6467,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přehrání"
+            "value" : "Zpětný záznam"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genafspil"
+            "value" : "Genafspilning"
           }
         },
         "de" : {
@@ -6533,7 +6533,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Putar ulang"
+            "value" : "Tayangan Ulang"
           }
         },
         "it" : {

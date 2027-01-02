@@ -25,6 +25,8 @@ enum AudioSessionActivator {
     ) throws {
         // Clear any stale active route first so a pending route change doesn't block activation.
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        // A conversation's own preference, and not valid in the modes acquired here.
+        if session.prefersEchoCancelledInput { try? session.setPrefersEchoCancelledInput(false) }
 
         do {
             try session.setCategory(category, mode: mode, options: options)

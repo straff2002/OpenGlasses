@@ -27,6 +27,67 @@ final class DiagnosticsRedactorTests: XCTestCase {
         XCTAssertFalse(masked.hits.isEmpty)
     }
 
+    /// The forms a server's answer or a request header puts a credential in. Each value is built at
+    /// run time, so a secret scanner doesn't find one in the source.
+    func testCredentialsAreMaskedInEveryFormTheyTravelIn() {
+        let body = ["Zq8Rk2Lm9X", "v4Tn7Bw1Yc"].joined()
+        let forms: [String] = [
+            "id_token=" + body,
+            "session_token=" + body + "&state=1",
+            "sessionToken: " + body,
+            "callback?id_token%3D" + body,
+            #"{"access_token":""# + body + #"","expires_in":3600}"#,
+            #"{"refresh_token": ""# + body + #""}"#,
+            #"{"api_key":""# + body + #""}"#,
+            #"{"password":"two words "# + body + #""}"#,
+            #"{\"access_token\":\""# + body + #"\"}"#,
+            "{'client_secret': '" + body + "'}",
+            #"{"access_token":"ab\/cd+"# + body + #"=="}"#,
+            "Authorization: Bearer AbCdEfGhIjKlMnOpQr+" + body + "/x==",
+            "Authorization: Bearer Ab/" + body,
+            #"Authorization: Bearer Ab\/"# + body,
+            "Bearer%20" + body,
+            "Authorization: Basic " + body,
+            "Authorization: token " + body,
+            "using github_pat_" + body + "_" + body,
+        ]
+        for line in forms {
+            let once = DiagnosticsRedactor.redact(line)
+            XCTAssertFalse(once.redacted.contains(body), "leaked in \(once.redacted)")
+            XCTAssertFalse(once.hits.isEmpty, line)
+            XCTAssertEqual(DiagnosticsRedactor.redact(once.redacted).redacted, once.redacted, "masked twice: \(line)")
+        }
+    }
+
+    func testMaskingAFieldKeepsItsNameAndEverythingAfterIt() {
+        let body = ["Zq8Rk2Lm9X", "v4Tn7Bw1Yc"].joined()
+        let masked = DiagnosticsRedactor.redact(#"{"access_token":""# + body + #"","expires_in":3600}"#).redacted
+        XCTAssertEqual(masked, #"{"access_token":"‹redacted›","expires_in":3600}"#)
+    }
+
+    func testTextThatOnlyMentionsACredentialSurvives() {
+        for line in [
+            "maxTokens: 128000, promptTokens: 4096",
+            #"{"max_tokens":4096,"token_type":"Bearer","key":"wifi_status"}"#,
+            "sessionToken: missing",
+            "refresh failed: no id_token in the answer",
+            "swapped the bearer plates/brackets on the north side",
+            "Authorization: none",
+        ] {
+            let masked = DiagnosticsRedactor.redact(line)
+            XCTAssertEqual(masked.redacted, line)
+        }
+    }
+
+    /// A day's log goes through this on the phone, so a long run with no credential in it must not
+    /// make a pattern start over at every character.
+    func testALongRunIsMaskedInLinearTime() {
+        let run = String(repeating: "a_b-c", count: 20_000)
+        let started = Date()
+        XCTAssertEqual(DiagnosticsRedactor.redact(run).redacted, run)
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+    }
+
     func testConfiguredSecretsAreScrubbedByLiteralMatch() {
         // A key with no recognisable shape — only the caller knows it is a secret.
         let key = "zq7-plain-looking-value"

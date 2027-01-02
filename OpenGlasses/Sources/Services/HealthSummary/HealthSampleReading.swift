@@ -85,7 +85,7 @@ enum HealthSummaryReadType: String, CaseIterable, Sendable {
         switch self {
         case .heartRate: return String(localized: "Heart rate")
         case .restingHeartRate: return String(localized: "Resting heart rate")
-        case .sleepAnalysis: return String(localized: "Sleep")
+        case .sleepAnalysis: return String(localized: "Sleep", comment: "A night's sleep, in the list of health readings.")
         case .stepCount: return String(localized: "Steps")
         }
     }

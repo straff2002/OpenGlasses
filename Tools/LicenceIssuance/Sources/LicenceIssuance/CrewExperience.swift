@@ -1255,12 +1255,12 @@ public enum CrewExperienceRedaction {
     /// Name and expression, in the order they run: the phone's patterns, then `phone`.
     public static let patterns: [(name: String, expression: String)] = [
         ("openai_key", #"sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}"#),
-        ("github_token", #"gh[pousr]_[A-Za-z0-9]{20,}"#),
+        ("github_token", #"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"#),
         ("slack_token", #"xox[baprs]-[A-Za-z0-9-]{10,}"#),
         ("google_api_key", #"AIza[0-9A-Za-z_-]{35}"#),
         ("aws_access_key_id", #"\bAKIA[0-9A-Z]{16}\b"#),
         ("jwt", #"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"#),
-        ("bearer_token", #"(?i)bearer\s+[A-Za-z0-9._-]{16,}"#),
+        ("bearer_token", #"(?i)bearer(?:\s|%20|\+){1,4}(?:[A-Za-z0-9._-]{16}|(?=[A-Za-z._~+/%\\-]{0,200}[0-9])(?:[A-Za-z0-9._~+/%-]|\\/){16})(?:[A-Za-z0-9._~+/%-]|\\/)*={0,2}"#),
         ("private_key_block", #"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"#),
         ("email", #"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"#),
         ("nz_ird", #"\b\d{2,3}-\d{3}-\d{3}\b"#),
