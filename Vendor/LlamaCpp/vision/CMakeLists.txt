@@ -4,7 +4,7 @@
 # (Scripts/build-llamacpp-framework.sh passes LLAMA_SOURCE_DIR).
 #
 # Why a list here rather than upstream's `mtmd` target (`LLAMA_BUILD_MTMD=ON`): that target also
-# carries audio input, speech generation, video, a file decoder (stb), an audio decoder (miniaudio)
+# carries audio input, speech generation, video, a file decoder (Wuffs), an audio decoder (miniaudio)
 # and a process launcher (sheredom), none of which a photo needs. Upstream has no switch that leaves
 # audio out, so it is left out here, in two steps that change none of upstream's files:
 #
@@ -15,7 +15,7 @@
 #     throws, and nothing should: the wrapper reads the projector type first and refuses any that is
 #     not compiled here.
 #
-# mtmd-helper.cpp is not compiled either: it is where stb, miniaudio and sheredom come in. The app
+# mtmd-helper.cpp is not compiled either: it is where Wuffs, miniaudio and sheredom come in. The app
 # decodes the photo itself and hands over RGB bytes; the decode loop is in LlamaCppVision.mm.
 #
 # To add a family: add its model source here, take its line out of left-out.cpp, and add its

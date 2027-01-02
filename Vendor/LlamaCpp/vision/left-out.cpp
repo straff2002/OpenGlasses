@@ -79,9 +79,32 @@ OG_LEFT_OUT_ENCODER(mtmd_graph_parakeet)
 OG_LEFT_OUT_ENCODER(mtmd_graph_exaone4_5)
 OG_LEFT_OUT_ENCODER(mtmd_graph_granite4_vision)
 OG_LEFT_OUT_ENCODER(mtmd_graph_muse_glimmer)
+OG_LEFT_OUT_ENCODER(mtmd_graph_granite_docling_v2)
+OG_LEFT_OUT_ENCODER(mtmd_graph_hy_v4)
+OG_LEFT_OUT_ENCODER(mtmd_graph_inkling2v)
+OG_LEFT_OUT_ENCODER(mtmd_graph_vibevoice_asr)
+OG_LEFT_OUT_ENCODER(mtmd_graph_fish_rt_a)
+OG_LEFT_OUT_ENCODER(mtmd_graph_fish_s2_spkenc)
+OG_LEFT_OUT_ENCODER(mtmd_graph_fish_s2_gen)
+OG_LEFT_OUT_ENCODER(mtmd_graph_zonos3_spkenc)
+OG_LEFT_OUT_ENCODER(mtmd_graph_zonos3_gen)
+OG_LEFT_OUT_ENCODER(mtmd_graph_yue2_gen)
+OG_LEFT_OUT_ENCODER(mtmd_graph_voxcpm2_spkenc)
+OG_LEFT_OUT_ENCODER(mtmd_graph_voxcpm2_gen)
+OG_LEFT_OUT_ENCODER(mtmd_graph_reverb_spkenc)
+OG_LEFT_OUT_ENCODER(mtmd_graph_reverb_gen)
+OG_LEFT_OUT_ENCODER(mtmd_graph_music3_gen)
+OG_LEFT_OUT_ENCODER(mtmd_graph_moshi)
+OG_LEFT_OUT_ENCODER(mtmd_graph_moshi_gen)
+OG_LEFT_OUT_ENCODER(mtmd_graph_kokoro)
+OG_LEFT_OUT_ENCODER(mtmd_graph_tiny_voca)
+OG_LEFT_OUT_ENCODER(mtmd_graph_cohere_asr_v2)
 
 ggml_tensor * mtmd_graph_mimovl::build_mm(ggml_tensor *, ggml_tensor *) const { left_out("mimovl"); }
 ggml_tensor * mtmd_graph_gemma4a::build_mm(ggml_tensor *, ggml_tensor *) const { left_out("gemma4a"); }
+ggml_tensor * mtmd_graph_pixtral::build_mm(ggml_tensor *, ggml_tensor *) const { left_out("pixtral"); }
+ggml_tensor * mtmd_graph_muse_glimmer::build_mm(ggml_tensor *, ggml_tensor *) const { left_out("muse_glimmer"); }
+ggml_tensor * mtmd_graph_reverb_spkenc::build_mm(ggml_tensor *, ggml_tensor *) const { left_out("reverb_spkenc"); }
 
 bool mtmd_graph_nemotron_transcribe::encode_windows(mtmd_subcontext *, const mtmd_model &, mtmd_subctx_encode_params *) {
     left_out("nemotron_transcribe");
@@ -89,6 +112,21 @@ bool mtmd_graph_nemotron_transcribe::encode_windows(mtmd_subcontext *, const mtm
 void mtmd_graph_soprano::decode_spectrum(const mtmd_model &, const std::vector<float> &, std::vector<float> &) {
     left_out("soprano");
 }
+int mtmd_graph_kokoro::prosody(const mtmd_model &, const float *, int, const float *, int, const float *, float,
+                               std::vector<float> &, std::vector<float> &) {
+    left_out("kokoro");
+}
+int mtmd_graph_kokoro::har_source(const mtmd_model &, const std::vector<float> &, std::mt19937 &, std::vector<float> &) {
+    left_out("kokoro");
+}
+int mtmd_graph_kokoro::n_har_of(int) { left_out("kokoro"); }
+void mtmd_graph_kokoro::istft(const std::vector<float> &, std::vector<float> &) { left_out("kokoro"); }
+void mtmd_graph_tiny_voca::synth(const std::vector<float> &, const std::vector<float> &, std::mt19937 &, std::vector<float> &) {
+    left_out("tiny_voca");
+}
+std::string mtmd_graph_tiny_voca::g2p(const mtmd_tiny_voca &, const std::string &) { left_out("tiny_voca"); }
+int64_t mtmd_graph_music3_gen::latent_frames(int64_t) { left_out("music3"); }
+std::vector<float> mtmd_graph_voxcpm2_gen::time_embd(int, int) { left_out("voxcpm2"); }
 
 #define OG_LEFT_OUT_STATE(name) \
     std::vector<c2w_state_slot> name(const mtmd_hparams &, const mtmd_model &) { left_out(#name); }
@@ -99,6 +137,11 @@ OG_LEFT_OUT_STATE(list_pockettts_state_slots)
 OG_LEFT_OUT_STATE(list_lfm3a_gen_state_slots)
 OG_LEFT_OUT_STATE(list_lfm3a_state_slots)
 OG_LEFT_OUT_STATE(list_gemma4a_state_slots)
+OG_LEFT_OUT_STATE(list_moshi_state_slots)
+OG_LEFT_OUT_STATE(list_zonos3_gen_state_slots)
+OG_LEFT_OUT_STATE(list_voxcpm2_state_slots)
+OG_LEFT_OUT_STATE(list_fish_rt_a_state_slots)
+OG_LEFT_OUT_STATE(list_vibevoice_asr_state_slots)
 
 //
 // audio
@@ -137,6 +180,13 @@ OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_chatterbox_ref)
 OG_LEFT_OUT_AUDIO_SETUP(mtmd_audio_preprocessor_parakeet)
 OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_parakeet)
 OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_nemotron_transcribe)
+OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_fish_rt)
+OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_spk_ref)
+OG_LEFT_OUT_AUDIO_SETUP(mtmd_audio_preprocessor_zonos3_spk)
+OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_zonos3_spk)
+OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_higgs_audio)
+OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_cohere_asr_v2)
+OG_LEFT_OUT_AUDIO(mtmd_audio_preprocessor_vibevoice_asr)
 
 mtmd_audio_preproc_out mtmd_audio_preprocessor::preprocess(const float *, size_t) const { left_out("audio input"); }
 bool mtmd_audio_preprocessor::compute(mtmd_audio_preproc_out &) const { left_out("audio input"); }
@@ -150,3 +200,12 @@ mtmd_audio_streaming_istft::mtmd_audio_streaming_istft(int, int) { left_out("spe
 void mtmd_audio_streaming_istft::reset() { left_out("speech generation"); }
 std::vector<float> mtmd_audio_streaming_istft::process_frame(const float *) { left_out("speech generation"); }
 std::vector<float> mtmd_audio_streaming_istft::flush() { left_out("speech generation"); }
+
+void mtmd_audio_embd_pad_rows(std::vector<float> &, size_t, size_t, size_t) { left_out("audio input"); }
+double mtmd_audio_vibevoice_gain(double, int64_t, double) { left_out("audio input"); }
+
+mtmd_audio_zonos3_synth::mtmd_audio_zonos3_synth(const std::vector<float> &, const std::vector<float> &, int, int, int, int, int) {
+    left_out("speech generation");
+}
+void mtmd_audio_zonos3_synth::push(const float *, int64_t, std::vector<float> &) { left_out("speech generation"); }
+void mtmd_audio_zonos3_synth::flush(std::vector<float> &) { left_out("speech generation"); }

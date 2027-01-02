@@ -5,7 +5,7 @@ import XCTest
 ///
 /// These run the real `common/chat` with no model: a template from source renders and parses fixed
 /// strings. The templates in `Fixtures/ChatTemplates` are the copies llama.cpp's own
-/// tests use, taken from the pinned checkout (`models/templates/`, identical at v0.3.0 and v1.0.0): Gemma 4 (31B — the
+/// tests use, taken from the pinned checkout (`models/templates/`, identical at v0.3.0, v1.0.0 and v1.3.0): Gemma 4 (31B — the
 /// family's template; the E-series carry the same call syntax), Qwen 3.5 4B and Qwen 3 0.6B.
 ///
 /// Not claimed here: that a real GGUF model calls a tool well. That is the phone run's.

@@ -8,12 +8,13 @@
 # that commit was, and the build script verifies the two still agree upstream before building,
 # so a re-pointed tag fails loudly instead of silently building different sources.
 #
-# Why v1.0.0: it is the newest non-prerelease release of ggml-org/llama.cpp (published
-# 2026-11-13; the tag peels to b12359), moved to from v0.3.0 for Qwen 3.5's gated delta-net fixes
-# and the newer `common/chat` (Plan MQ). Every `bNNNNN` tag upstream publishes is marked
+# Why v1.3.0: it is the newest non-prerelease release of ggml-org/llama.cpp (published
+# 2026-12-31; the commit is also b13865), moved to from v1.0.0 for long prompts committed to the
+# GPU in chunks (iPhone GPU timeouts), the checks on malformed model files, and Qwen 3.5's recurrent
+# state read in place (Plan MQ). Every `bNNNNN` tag upstream publishes is marked
 # prerelease — those are the nightly build tags — so pinning one would be pinning a nightly.
 # Never pin a branch.
 
 repository=https://github.com/ggml-org/llama.cpp.git
-tag=v1.0.0
-commit=b1b770d90d94cad9e9ea5b993bdbc383a522fb28
+tag=v1.3.0
+commit=f1abd29bce8675f9c57a8d970e8a520b37f87b2a
