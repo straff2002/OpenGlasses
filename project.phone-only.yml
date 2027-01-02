@@ -44,6 +44,7 @@ targets:
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SeatLearning.swift
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/CompanySignIn.swift
       # The office transport's licence notices and modified source (project.office-transport.yml),
       # restated because this list replaces the target's.
       - path: Transport/vendor/syncthing/LICENSE.txt

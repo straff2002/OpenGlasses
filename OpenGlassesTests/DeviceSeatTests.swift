@@ -55,6 +55,30 @@ actor StubSeatService: DeviceSeatServer {
     var whileOut: (@Sendable () async -> Void)?
     /// Answer the next request with this reply instead (a replayed or forged answer).
     var replayOnce: DeviceSeatLease.Reply?
+    /// Plan QB: the company's directory, and the people whose tokens pass.
+    var directory: CompanyDirectory?
+    var people: [String: SignedInPerson] = [:]
+    var joinReply: ((Data) -> OpenGlasses.CompanyJoinReply)?
+    var joins: [Data] = []
+
+    func set(directory: CompanyDirectory?, people: [String: SignedInPerson]) { self.directory = directory; self.people = people }
+    func set(joinReply: @escaping @Sendable (Data) -> OpenGlasses.CompanyJoinReply) { self.joinReply = joinReply }
+
+    private func signIn(_ token: String?) -> SeatSignIn {
+        guard let token else { return .none }
+        return people[token].map(SeatSignIn.checked) ?? .refused
+    }
+
+    func sendJoin(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> OpenGlasses.CompanyJoinReply {
+        guard reachable else { throw URLError(.notConnectedToInternet) }
+        guard nonces.remove(envelope.nonce) != nil else { return OpenGlasses.CompanyJoinReply(refusal: .badNonce) }
+        let wire = SeatEnvelope(nonce: envelope.nonce, request: envelope.request, signature: envelope.signature)
+        guard let body = Data(base64Encoded: envelope.request), (try? SeatWire.openJoin(wire)) != nil else {
+            return OpenGlasses.CompanyJoinReply(refusal: .badRequest)
+        }
+        joins.append(body)
+        return joinReply?(body) ?? OpenGlasses.CompanyJoinReply(refusal: .notConnected)
+    }
 
     init(licence: SeatLicence, profileId: String, now: Date) {
         self.licence = licence
@@ -112,15 +136,20 @@ actor StubSeatService: DeviceSeatServer {
             guard let claim = try? decoder.decode(SeatClaimRequest.self, from: body),
                   let key = try? SeatWire.devicePublicKey(of: claim),
                   (try? SeatWire.openEnvelope(wire, action: .claim, publicKeyX963: key)) != nil else { return reply(.refuse(.badRequest)) }
-            return record(SeatPolicy.claim(claim, deviceKeyHash: SeatWire.deviceKeyHash(publicKeyX963: key),
-                                           licence: licence, seats: seats, now: now))
+            let claimed = SeatPolicy.claim(claim, signIn: signIn(claim.signIn), directory: directory,
+                                           deviceKeyHash: SeatWire.deviceKeyHash(publicKeyX963: key),
+                                           licence: licence, seats: seats, now: now)
+            for hash in claimed.frees {
+                for index in seats.indices where seats[index].deviceKeyHash == hash && seats[index].freedAt == nil { seats[index].freedAt = now }
+            }
+            return record(claimed.outcome)
         case .renew:
             guard let renew = try? decoder.decode(SeatRenewRequest.self, from: body),
                   let lease = try? SeatWire.openLease(renew.lease, publicKeys: [leaseKey.publicKey]) else { return reply(.refuse(.badRequest)) }
             guard let seat = seats.last(where: { $0.deviceKeyHash == lease.deviceKeyHash }),
                   let key = Data(base64Encoded: seat.devicePublicKey),
                   (try? SeatWire.openEnvelope(wire, action: .renew, publicKeyX963: key)) != nil else { return reply(.refuse(.freed)) }
-            return record(SeatPolicy.renew(lease, build: renew.build, profileId: profileId, licence: licence, seats: seats, now: now,
+            return record(SeatPolicy.renew(lease, signIn: signIn(renew.signIn), directory: directory, build: renew.build, profileId: profileId, licence: licence, seats: seats, now: now,
                                            vaults: renew.vaults, profileGeneration: renew.profileGeneration))
         case .release:
             guard let release = try? decoder.decode(SeatReleaseRequest.self, from: body),
@@ -226,8 +255,8 @@ actor StubSeatService: DeviceSeatServer {
         switch outcome {
         case .grant(_, let payload):
             return DeviceSeatLease.Reply(lease: try? SeatWire.lease(payload, signer: leaseKey.signature(for:)), refusal: nil, seats: nil)
-        case .refuse(let code, let seats):
-            return DeviceSeatLease.Reply(lease: nil, refusal: DeviceSeatLease.Refusal(rawValue: code.rawValue), seats: seats)
+        case .refuse(let code, let seats, let yours):
+            return DeviceSeatLease.Reply(lease: nil, refusal: DeviceSeatLease.Refusal(rawValue: code.rawValue), seats: seats, yours: yours)
         }
     }
 }
@@ -239,6 +268,12 @@ final class SeatWorld: @unchecked Sendable {
     private var storedNow: Date
     private var storedCode: String?
     private var storedEnrolmentId: String?
+    private var storedSignIn = CompanySignInService.SeatToken.none
+    /// Plan QB: what a check-in is told about the signed-in person.
+    var signIn: CompanySignInService.SeatToken {
+        get { lock.withLock { storedSignIn } }
+        set { lock.withLock { storedSignIn = newValue } }
+    }
     init(now: Date) { storedNow = now }
     /// The organisation enrolment in force, as the gate reads it; nil falls back to the record's.
     var enrolmentId: String? {
@@ -306,6 +341,8 @@ final class DeviceSeatTests: XCTestCase {
         seams.entitlementChanged = {}
         seams.installedCompanyVaults = { [] }
         seams.appliedProfileGeneration = { nil }
+        seams.signInToken = { world.signIn }
+        seams.forgetSignIn = { world.signIn = .none }
         return seams
     }
 
@@ -786,6 +823,12 @@ final class DeviceSeatTests: XCTestCase {
         let app = DeviceSeatLease.ClaimRequest(build: "660", devicePublicKey: "k", enrolmentId: "e", profileId: "p")
         let core = SeatClaimRequest(build: "660", devicePublicKey: "k", enrolmentId: "e", profileId: "p")
         XCTAssertEqual(try DeviceSeatLease.encode(app), try SeatWire.encoder().encode(core))
+        let signedApp = DeviceSeatLease.ClaimRequest(build: "660", devicePublicKey: "k", enrolmentId: "e", profileId: "p", signIn: "a.b.c", replaceMine: true)
+        let signedCore = SeatClaimRequest(build: "660", devicePublicKey: "k", enrolmentId: "e", profileId: "p", signIn: "a.b.c", replaceMine: true)
+        XCTAssertEqual(try DeviceSeatLease.encode(signedApp), try SeatWire.encoder().encode(signedCore))
+        XCTAssertEqual(try DeviceSeatLease.encode(DeviceSeatLease.renewRequest(build: "660", lease: "l", vaults: [], signIn: "a.b.c")),
+                       try SeatWire.encoder().encode(SeatRenewRequest(build: "660", lease: "l", signIn: "a.b.c")))
+        XCTAssertEqual(DeviceSeatLease.signedInLease, TimeInterval(SeatWire.signedInLeaseDays * 86_400))
         let key = Curve25519.Signing.PrivateKey()
         let payload = SeatLeasePayload(deviceKeyHash: "d", enrolmentId: "e", issued: t0, licenseIDHash: "l", notAfter: t0)
         let lease = try SeatWire.lease(payload, signer: key.signature(for:))
@@ -794,7 +837,8 @@ final class DeviceSeatTests: XCTestCase {
         XCTAssertEqual(opened.deviceKeyHash, payload.deviceKeyHash)
         XCTAssertEqual(DeviceSeatLease.deviceKeyHash(publicKeyX963: Data([1, 2, 3])), SeatWire.deviceKeyHash(publicKeyX963: Data([1, 2, 3])))
         XCTAssertEqual(LiveFieldAssistEntitlementProvider.licenseIDHash(for: "abc"), SeatWire.licenseIDHash(code: "abc"))
-        for refusal in ["full", "freed", "licenceLapsed", "notSeatChecked", "unknownProfile", "badNonce", "badRequest"] {
+        for refusal in ["full", "freed", "licenceLapsed", "notSeatChecked", "unknownProfile", "badNonce", "badRequest",
+                        "signInRequired", "signInRefused"] {
             XCTAssertNotNil(DeviceSeatLease.Refusal(rawValue: refusal))
             XCTAssertNotNil(SeatRefusalCode(rawValue: refusal))
         }
@@ -824,6 +868,117 @@ final class DeviceSeatTests: XCTestCase {
         let check = FieldAssistCapabilityCheck.resolve(.ownVaults, capabilities: [], decision: decision())
         XCTAssertEqual(CustomVaultGateState.resolve(check), .seatUnavailable(hold))
         XCTAssertEqual(CustomVaultGateState.resolve(check).explanation, hold.message)
+    }
+
+    // MARK: - Signed in with a work account (Plan QB)
+
+    private static let directoryId = "11111111-2222-3333-4444-555555555555"
+    private func person(_ letter: String = "a") -> SignedInPerson {
+        SignedInPerson(directoryId: Self.directoryId, objectId: String(repeating: letter, count: 8) + "-bbbb-cccc-dddd-eeeeeeeeeeee",
+                       isGuest: false, name: "Sam Field", workEmail: "sam@fixture.invalid")
+    }
+    private func connect(_ mode: CompanySignInMode = .allowed, people: [String: SignedInPerson]) async {
+        await server.set(directory: CompanyDirectory(directoryId: Self.directoryId, connectedAt: t0, connectedBy: "fixture", mode: mode, allowsGuests: false),
+                         people: people)
+    }
+
+    func testASignedInPhoneHoldsAShorterLeaseAndRenewsItWithAFreshToken() async throws {
+        await connect(people: ["one": person(), "two": person()])
+        world.signIn = .token("one")
+        let seats = service()
+        await seats.checkIn(enrolment, force: true)
+        XCTAssertTrue(decision().isGranted)
+        XCTAssertTrue(seats.holdsSeatInPersonsName)
+        let first = try XCTUnwrap(world.record?.lease.flatMap { DeviceSeatLease.open($0, keys: leaseKeys) })
+        XCTAssertEqual(first.notAfter, t0.addingTimeInterval(7 * 86_400))
+        await advance(days: 1)
+        world.signIn = .token("two")
+        await seats.checkIn(enrolment)
+        let received = await server.received
+        let renewal = try XCTUnwrap(received.last)
+        XCTAssertEqual(renewal.0, .renew)
+        XCTAssertEqual((try JSONSerialization.jsonObject(with: renewal.1) as? [String: Any])?["signIn"] as? String, "two")
+        XCTAssertEqual(world.record?.lease.flatMap { DeviceSeatLease.open($0, keys: leaseKeys) }?.notAfter, t0.addingTimeInterval(8 * 86_400))
+    }
+
+    func testSomeoneWhoseAccountIsClosedKeepsWorkingUntilTheLeaseEndsThenIsAskedToSignIn() async {
+        await connect(people: ["one": person()])
+        world.signIn = .token("one")
+        let seats = service()
+        await seats.checkIn(enrolment, force: true)
+        await advance(days: 2)
+        world.signIn = .none
+        await seats.checkIn(enrolment)
+        XCTAssertTrue(decision().isGranted)
+        XCTAssertEqual(seats.personalAction, .signIn(until: t0.addingTimeInterval(21 * 86_400)))
+        await advance(days: 19)
+        guard case .seatUnavailable(let hold)? = decision().denial else { return XCTFail("expected a seat hold") }
+        XCTAssertEqual(hold.kind, .signIn)
+        XCTAssertEqual(seats.personalAction, .signIn(until: nil))
+    }
+
+    func testWhenMicrosoftCannotBeAskedNothingIsSentAndNothingIsSaid() async {
+        await connect(people: ["one": person()])
+        world.signIn = .token("one")
+        let seats = service()
+        await seats.checkIn(enrolment, force: true)
+        let sent = await server.received.count
+        await advance(days: 2)
+        world.signIn = .unavailable
+        await seats.checkIn(enrolment)
+        let after = await server.received.count
+        XCTAssertEqual(after, sent)
+        XCTAssertNil(world.record?.refusal)
+        XCTAssertNil(seats.personalAction)
+    }
+
+    func testAPersonMovesTheirSeatFromTheirOtherPhoneOnlyWhenTheyAsk() async throws {
+        await connect(people: ["one": person()])
+        world.signIn = .token("one")
+        await service().checkIn(enrolment, force: true)
+        await server.occupy(1)
+        // Their new phone.
+        world.record = nil
+        keys.remove()
+        let seats = service()
+        await seats.checkIn(enrolment, force: true)
+        guard case .seatUnavailable(let hold)? = decision().denial else { return XCTFail("expected a seat hold") }
+        XCTAssertTrue(hold.canMoveSeat)
+        XCTAssertTrue(hold.message.contains("your other phone"))
+        XCTAssertEqual(seats.personalAction, .moveSeat)
+        await seats.checkIn(enrolment, force: true, replaceMine: true)
+        XCTAssertTrue(decision().isGranted)
+        XCTAssertNil(seats.personalAction)
+    }
+
+    func testLeavingForgetsTheSignIn() async {
+        world.signIn = .token("one")
+        await service().checkIn(enrolment, force: true)
+        await service().release()?.value
+        XCTAssertEqual(world.signIn, .none)
+    }
+
+    func testJoiningOpensOnlyWhatWasSealedToThisRequest() async throws {
+        let secret = Data(repeating: 7, count: 32).base64EncodedString()
+        await server.set(joinReply: { body in
+            guard let request = try? OpenGlasses.CompanyJoinWire.decoder().decode(OpenGlasses.CompanyJoinRequest.self, from: body),
+                  let key = Data(base64Encoded: request.sealingKey) else { return OpenGlasses.CompanyJoinReply(refusal: .badRequest) }
+            let grant = OpenGlasses.CompanyJoinGrant(licenceCode: "code-" + request.signIn, companySecret: secret)
+            return OpenGlasses.CompanyJoinReply(sealed: try? OpenGlasses.CompanyJoinWire.seal(grant, to: key))
+        })
+        await server.set(staleNonceOnce: true)
+        let origin = try XCTUnwrap(URL(string: "https://licence.example.test"))
+        let joined = await service().join(token: "one", company: nil, origin: origin)
+        XCTAssertEqual(joined, .joined(OpenGlasses.CompanyJoinGrant(licenceCode: "code-one", companySecret: secret)))
+        XCTAssertNil(world.record, "joining takes no seat")
+        let stranger = try OpenGlasses.CompanyJoinWire.seal(OpenGlasses.CompanyJoinGrant(licenceCode: "x", companySecret: nil),
+                                                            to: Curve25519.KeyAgreement.PrivateKey().publicKey.rawRepresentation)
+        await server.set(joinReply: { _ in OpenGlasses.CompanyJoinReply(sealed: stranger) })
+        let other = await service().join(token: "one", company: nil, origin: origin)
+        XCTAssertEqual(other, .unreachable)
+        await server.set(joinReply: { _ in OpenGlasses.CompanyJoinReply(refusal: .notConnected) })
+        let refused = await service().join(token: "one", company: nil, origin: origin)
+        XCTAssertEqual(refused, .refused(.notConnected))
     }
 
     // MARK: - Team learnings over the seat (Plan NG)
@@ -902,12 +1057,16 @@ final class DeviceSeatTests: XCTestCase {
         XCTAssertEqual(NetworkRoute.teamLearningPortal.endpointClass, .firstPartyCloud)
         XCTAssertTrue(NetworkRoute.teamLearningPortal.medicalPolicy.blocksLocalOnly)
         XCTAssertTrue(NetworkRouteRegistry.requiredPrivacyManifestTypes.contains("NSPrivacyCollectedDataTypeOtherUserContent"))
-        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses, [.deviceIdentifier],
-                       "the seat check itself still sends only its identifiers")
+        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses,
+                       [.deviceIdentifier, .credential, .workName, .workEmail, .workAccountID],
+                       "the seat check itself still sends only its identifiers, and who signed in (Plan QB)")
     }
 
-    func testTheNetworkRouteDisclosesOnlyADeviceIdentifier() {
-        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses, [.deviceIdentifier])
+    /// A device identifier, and for a person who joined with their work account (Plan QB) the token
+    /// that names them. Nothing else.
+    func testTheNetworkRouteDisclosesTheDeviceIdentifierAndTheSignedInPerson() {
+        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses,
+                       [.deviceIdentifier, .credential, .workName, .workEmail, .workAccountID])
         XCTAssertEqual(NetworkRoute.licenceSeatLease.owningTypes, ["DeviceSeatHTTPClient"])
         XCTAssertTrue(NetworkRouteRegistry.requiredPrivacyManifestTypes.contains("NSPrivacyCollectedDataTypeDeviceID"))
     }

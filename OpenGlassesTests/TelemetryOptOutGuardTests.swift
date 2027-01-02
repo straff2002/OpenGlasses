@@ -178,7 +178,15 @@ final class TelemetryOptOutGuardTests: XCTestCase {
         XCTAssertEqual(privacyCopy.components(separatedBy: mdm).count - 1, 2,
                        "both Privacy footers disclose what the app tells the company's MDM")
 
-        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses, [.deviceIdentifier])
+        // Plan QB: a person who joined by signing in with their work account is named in those calls.
+        let named = "The exception: if you joined your organisation by signing in with your work account, this phone's seat checks also send Avenkin's licence service your name, work email address and Microsoft ids, so your organisation can see who holds each phone."
+        XCTAssertEqual(privacyCopy.components(separatedBy: named).count - 1, 1,
+                       "the Privacy footer discloses what a signed-in person's seat checks add, in both builds")
+        for type in ["Name", "EmailAddress", "UserID"] {
+            XCTAssertTrue(manifest.contains("<string>NSPrivacyCollectedDataType\(type)</string>"), type)
+        }
+        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses,
+                       [.deviceIdentifier, .credential, .workName, .workEmail, .workAccountID])
         XCTAssertTrue(NetworkRouteRegistry.requiredPrivacyManifestTypes.contains("NSPrivacyCollectedDataTypeDeviceID"))
     }
 

@@ -73,6 +73,13 @@ final class OrgEnrolmentService: ObservableObject {
     /// Kept (`OrgCredentialSync.keep`) only when the enrolment that code starts is applied.
     private var resolvedSecret: (licenceCode: String, secret: Data)?
     private let credentials: OrgCredentialSync
+    /// Plan QB: joining by signing in with a work account.
+    private let companySignIn: CompanySignInService
+    private let join: @MainActor (_ token: String, _ company: String?) async -> DeviceSeatService.JoinOutcome
+    private let checkSeat: @MainActor (_ enrolment: DeviceSeatEnrolment?, _ replaceMine: Bool) async -> Void
+    /// The sign-in under way, and the licence it was joined with once there is one. Kept on the phone
+    /// (`CompanySignInService.keep`) only when that licence's enrolment is applied.
+    private var pendingSignIn: (licenceCode: String?, signIn: CompanySignInService.SignIn)?
     /// Tells the app the active model changed, so what it shows follows.
     private let modelDidChange: @MainActor () -> Void
 
@@ -88,8 +95,18 @@ final class OrgEnrolmentService: ObservableObject {
          now: @escaping () -> Date = Date.init,
          activationResolver: ActivationKeyResolver = ActivationKeyResolver(),
          credentials: OrgCredentialSync = .shared,
+         companySignIn: CompanySignInService = .shared,
+         join: @escaping @MainActor (String, String?) async -> DeviceSeatService.JoinOutcome = {
+             await DeviceSeatService.shared.join(token: $0, company: $1)
+         },
+         checkSeat: @escaping @MainActor (DeviceSeatEnrolment?, Bool) async -> Void = {
+             await DeviceSeatService.shared.checkIn($0, force: true, replaceMine: $1)
+         },
          modelDidChange: @escaping @MainActor () -> Void = {}) {
         self.credentials = credentials
+        self.companySignIn = companySignIn
+        self.join = join
+        self.checkSeat = checkSeat
         self.manager = manager
         self.licenceKey = licenceKey
         self.profileKeys = profileKeys
@@ -336,6 +353,71 @@ final class OrgEnrolmentService: ObservableObject {
         }
     }
 
+    // MARK: - A work account (Plan QB)
+
+    /// Whether this build can offer "Sign in with your work account".
+    var offersWorkAccount: Bool { companySignIn.isAvailable }
+
+    enum WorkAccountEntry: Equatable {
+        /// The company's licence code: it goes on exactly as one an activation key resolved to.
+        case licence(String)
+        case choose([CompanyJoinReply.Choice])
+        case cancelled
+        case refused(String)
+    }
+
+    func joinWithWorkAccount() async -> WorkAccountEntry {
+        pendingSignIn = nil
+        switch await companySignIn.signIn() {
+        case .cancelled: return .cancelled
+        case .failed(let message): return .refused(message)
+        case .signedIn(let signIn):
+            pendingSignIn = (nil, signIn)
+            return await joinCompany(nil)
+        }
+    }
+
+    /// The person chose one of the companies their directory belongs to.
+    func joinCompany(_ company: String?) async -> WorkAccountEntry {
+        guard let signIn = pendingSignIn?.signIn else { return .refused(CompanySignInService.unfinished) }
+        switch await join(signIn.credentials.accessToken, company) {
+        case .joined(let grant):
+            let code = grant.licenceCode.trimmingCharacters(in: .whitespacesAndNewlines)
+            pendingSignIn = (code, signIn)
+            resolvedSecret = grant.companySecret.flatMap { Data(base64Encoded: $0) }.map { (code, $0) }
+            return .licence(code)
+        case .choose(let choices): return .choose(choices)
+        case .refused(let refusal): return .refused(Self.joinSentence(refusal))
+        case .unreachable: return .refused(CompanySignInService.unfinished)
+        }
+    }
+
+    static func joinSentence(_ refusal: CompanyJoinRefusal) -> String {
+        switch refusal {
+        case .signInRefused: return DeviceSeatHold.accountRefused
+        case .licenceLapsed: return FieldAssistPaywallCopy.renewLicense
+        case .notConnected, .officeCompany, .notSeatChecked:
+            return String(localized: "Your company isn't set up for signing in with a work account. Use the activation key or code it gave you.")
+        case .badNonce, .badRequest: return CompanySignInService.unfinished
+        }
+    }
+
+    /// Sign in again on a phone already with the company, then check its seat. What went wrong, or nil.
+    func signInAgain() async -> String? {
+        switch await companySignIn.signIn() {
+        case .cancelled: return nil
+        case .failed(let message): return message
+        case .signedIn(let signIn):
+            guard let enrolment = manager.seatEnrolment else { return nil }
+            companySignIn.keep(signIn)
+            await checkSeat(enrolment, false)
+            return nil
+        }
+    }
+
+    /// The person asked for their seat on another phone to come to this one.
+    func moveSeatHere() async { await checkSeat(manager.seatEnrolment, true) }
+
     /// Onboarding has just finished: offer the link that arrived during it.
     func releaseHeldLink() {
         guard let held = heldURL, isPastOnboarding() else { return }
@@ -402,6 +484,10 @@ final class OrgEnrolmentService: ObservableObject {
                 manager.reconcileOrganizationModel()
             }
             resolvedSecret = nil
+            // After the apply: leaving another company forgets its sign-in, and this one's seat is
+            // claimed in a task that runs after this.
+            if let pending = pendingSignIn, pending.licenceCode == enteredLicence { companySignIn.keep(pending.signIn) }
+            pendingSignIn = nil
             if manager.needsModelSetup, let model = manager.organizationModel {
                 stage = .modelKey(model, organization: review.organizationName)
             } else {
@@ -439,6 +525,7 @@ final class OrgEnrolmentService: ObservableObject {
     func dismiss() {
         reset()
         resolvedSecret = nil
+        pendingSignIn = nil
         stage = .idle
     }
 

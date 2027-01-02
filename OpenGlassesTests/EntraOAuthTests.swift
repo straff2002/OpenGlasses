@@ -37,6 +37,16 @@ final class EntraOAuthTests: XCTestCase {
         XCTAssertTrue(spec.contains(#"AVENKIN_ENTRA_CLIENT_ID: """#), "the build setting defaults to empty")
     }
 
+    /// Plan QB: its own registration, empty until there is one.
+    func testTheBuildCarriesTheCompanySignInKeyEmpty() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let info = try XCTUnwrap(PropertyListSerialization.propertyList(
+            from: Data(contentsOf: root.appendingPathComponent("OpenGlasses/Info.plist")), options: [], format: nil) as? [String: Any])
+        XCTAssertEqual(info[CompanySignInService.bundledClientIDKey] as? String, "$(AVENKIN_COMPANY_SIGN_IN_CLIENT_ID)")
+        let spec = try String(contentsOf: root.appendingPathComponent("project.base.yml"), encoding: .utf8)
+        XCTAssertTrue(spec.contains(#"AVENKIN_COMPANY_SIGN_IN_CLIENT_ID: """#))
+    }
+
     // MARK: - The browser leg
 
     /// RFC 7636 appendix B.

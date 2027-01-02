@@ -136,6 +136,8 @@ enum FieldAssistPaywallCopy {
     static let seatsNote = String(localized: "Seats are recorded for your records; this device does not enforce them.")
     /// A seat-checked licence (Plan JS P2): what the phone does, and what it sends to do it.
     static let seatCheckedNote = String(localized: "This licence counts the phones that use it. This phone holds one of its seats and checks in with Avenkin's licence service about once a day, sending only its enrolment id, a key made for this phone, the app build and the profile id. Offline, it keeps working for up to 44 days.")
+    /// …and one taken by signing in with a work account (Plan QB).
+    static let signedInSeatNote = String(localized: "This phone holds a seat in your name. It checks in with Avenkin's licence service about once a day, sending your name, work email address and Microsoft ids with its enrolment id, a key made for this phone, the app build and the profile id. Offline, it keeps working for up to 21 days.")
 
     static func expiring(_ warning: FieldAssistEntitlementStatus.Warning) -> String {
         switch warning {

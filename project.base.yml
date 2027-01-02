@@ -208,6 +208,9 @@ targets:
       # reads exactly what the licence service signs. Foundation only; the phone verifies with the
       # profile keys it pins.
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift
+      # Plan QB: joining a company with a work account, so the phone asks and reads exactly what the
+      # licence service answers. The phone checks no Microsoft token.
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/CompanySignIn.swift
     configFiles:
       Debug: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
       Release: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
@@ -272,6 +275,10 @@ targets:
         # clinic that registered its own app can enter its client id on the phone). The Info.plist
         # carries it as AvenkinEntraClientID. A public client id is not a secret.
         AVENKIN_ENTRA_CLIENT_ID: ""
+        # Our Microsoft Entra registration for company sign-in (Plan QB), the same id the licence
+        # service holds as ENTRA_CLIENT_ID. Empty until the owner registers it; while empty the app
+        # offers no work-account sign-in. Carried as AvenkinCompanySignInClientID. Not a secret.
+        AVENKIN_COMPANY_SIGN_IN_CLIENT_ID: ""
         SWIFT_VERSION: "5.9"
         CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: "YES"
         CODE_SIGN_STYLE: Automatic

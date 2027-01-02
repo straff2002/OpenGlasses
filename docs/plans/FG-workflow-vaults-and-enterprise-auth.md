@@ -76,6 +76,9 @@ tool action or establish upstream row-level isolation. Keep entitlement and acti
 checks independent. The backend must enforce tenant/user access; shared upstream credentials
 require an explicitly scoped trust boundary. Preserve local-only egress restrictions.
 
+**Amended 2027-01-02:** Plan [QB](QB-company-sign-in-for-field-assist.md) adds one exception for team licences: a
+sign-in the licence service has checked, from a directory the company connected, may take a seat it bought.
+
 ## P3 — Controlled rollout and validation
 
 Start with synthetic records and read-only tool discovery/retrieval. Verify successful login,

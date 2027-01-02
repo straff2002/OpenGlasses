@@ -63,6 +63,8 @@ struct Config {
         values.append(contentsOf: StockSystemConnectionStore.knownKeys())
         // The clinic workbook's sign-in (Plan NK P1).
         values.append(contentsOf: ClinicWorkbookConnectionStore.knownTokens())
+        // The work account this phone joined its company with (Plan QB).
+        values.append(contentsOf: CompanySignInService.knownTokens())
         // Sign-ins to MCP servers (Plan OY P2), one Keychain item per server.
         values.append(contentsOf: MCPTokenStore.shared.knownTokens())
         // A licence is a bearer credential too; support files carry only its fingerprint.
