@@ -627,7 +627,9 @@ struct WatchMainView: View {
                 runCommand(connectivity.isConnected ? "sleep" : "connect")
             } label: {
                 if connectivity.isConnected {
-                    moreLabel("Sleep", icon: "moon.fill")
+                    moreLabel(Text(verbatim: String(localized: "Sleep (the assistant)", defaultValue: "Sleep",
+                                                    comment: "A Watch button: puts the assistant to sleep. Not a night's sleep. The English is only the word Sleep.")),
+                              icon: "moon.fill")
                 } else {
                     Label {
                         Text("Connect")
@@ -660,8 +662,12 @@ struct WatchMainView: View {
     }
 
     private func moreLabel(_ title: LocalizedStringKey, icon: String) -> some View {
+        moreLabel(Text(title), icon: icon)
+    }
+
+    private func moreLabel(_ title: Text, icon: String) -> some View {
         Label {
-            Text(title)
+            title
                 .frame(maxWidth: .infinity, alignment: .leading)
         } icon: {
             Image(systemName: icon)

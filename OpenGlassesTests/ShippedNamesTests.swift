@@ -194,7 +194,8 @@ final class ShippedNamesTests: XCTestCase {
     func testAWordWithTwoMeaningsNeverShowsItsKey() throws {
         let words = ["Type (on the keyboard)", "Open (not locked)", "Stop (on a tour)", "Plan (of care)",
                      "Branches (of a supplier)", "Scheduled (jobs)", "Home (smart home)",
-                     "off (a day without work)", "Off (a day without work)"]
+                     "off (a day without work)", "Off (a day without work)",
+                     "Sleep (the assistant)", "Time (of day)"]
         for language in Bundle.main.localizations where language != "Base" {
             let bundle = try strings(language)
             for word in words {
