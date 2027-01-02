@@ -118,10 +118,10 @@ final class MedicalSystemRequestGuardTests: XCTestCase {
     func testEmergencyNumbersComeFromThePhonesRegionAndSaySo() {
         XCTAssertEqual(EmergencyInfoTool.phoneRegionLine("NZ"),
                        "Emergency number (from the phone's region, NZ): 111 (police, ambulance, and fire). "
-                       + "If you are in another country, try 112")
+                       + "If you are in another country, \(EmergencyInfoTool.lastResort)")
         XCTAssertEqual(EmergencyInfoTool.phoneRegionLine("JP"),
                        "Emergency numbers (from the phone's region, JP): Police 110, Ambulance 119, Fire 119. "
-                       + "If you are in another country, try 112")
+                       + "If you are in another country, \(EmergencyInfoTool.lastResort)")
         XCTAssertNil(EmergencyInfoTool.phoneRegionLine("XX"))
         XCTAssertNil(EmergencyInfoTool.phoneRegionLine(nil))
     }

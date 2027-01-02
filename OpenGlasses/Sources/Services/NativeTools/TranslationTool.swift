@@ -99,10 +99,18 @@ final class AskLocalPhraseTool: NativeTool, @unchecked Sendable {
         "required": ["intent"]
     ]
 
-    private let locationService: LocationService
+    /// The ISO code of the country they are in, a seam so a test needs no location.
+    private let countryCode: () async -> String?
 
-    init(locationService: LocationService) {
-        self.locationService = locationService
+    init(countryCode: @escaping () async -> String?) {
+        self.countryCode = countryCode
+    }
+
+    convenience init(locationService: LocationService) {
+        self.init(countryCode: {
+            guard let location = await locationService.fixForRequest() else { return nil }
+            return await GeocodingHelper.countryCode(for: location)
+        })
     }
 
     func execute(args: [String: Any]) async throws -> String {
@@ -118,7 +126,7 @@ final class AskLocalPhraseTool: NativeTool, @unchecked Sendable {
         let resolvedLanguage: String
         if let explicitLanguage, !explicitLanguage.isEmpty {
             resolvedLanguage = explicitLanguage
-        } else if let countryCode = await currentCountryCode(),
+        } else if let countryCode = await self.countryCode(),
                   let inferred = Self.languageByCountry[countryCode] {
             resolvedLanguage = inferred
         } else {
@@ -130,11 +138,6 @@ final class AskLocalPhraseTool: NativeTool, @unchecked Sendable {
         }
 
         return "Convert this traveler intent into polite natural \(resolvedLanguage). Intent: \"\(intent)\". Return: 1) local phrase, 2) pronunciation, 3) concise English meaning, 4) shorter backup phrase."
-    }
-
-    private func currentCountryCode() async -> String? {
-        guard let location = await locationService.fixForRequest() else { return nil }
-        return await GeocodingHelper.countryCode(for: location)
     }
 
     private static let languageByCountry: [String: String] = [
