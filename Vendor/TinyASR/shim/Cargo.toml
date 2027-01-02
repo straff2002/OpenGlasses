@@ -22,4 +22,6 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "unwind"
-strip = "symbols"
+# Not "symbols": a strip after linking leaves the string table off its 8-byte boundary, and Xcode 27's
+# linker refuses the file. The build script has the linker leave the symbols out instead.
+strip = "none"

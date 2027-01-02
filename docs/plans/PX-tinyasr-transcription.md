@@ -33,6 +33,9 @@ model that has none of the eight languages, and once it was there it wrote the r
 ## What P0 changed
 
 - `Vendor/TinyASR`: the engine as a committed framework (under 1 MB on the phone), its pin, and the script that builds it.
+  Rebuilt 2027-01-02: Xcode 27.3 would not link the first one into an app, because stripping it after linking had left
+  its string table off an 8-byte boundary. The linker now leaves the symbols out, and the script checks that an app links
+  against both slices.
 - `TinyASRModelBundle` (the six models, their languages and digests) and `TinyASRTranscriber` (the words, and the
   lines they make: a line ends with a sentence, at a pause, or after 20 seconds).
 - `RecordingTranscriber`: the order above, and a reason that fits the language when nothing is ready.

@@ -34,10 +34,10 @@ git -C "$work/engine" checkout -q FETCH_HEAD
 
 cp -R "$vendor/shim" "$work/shim"
 export IPHONEOS_DEPLOYMENT_TARGET=17.0
-export RUSTFLAGS="-C link-arg=-Wl,-install_name,@rpath/TinyASR.framework/TinyASR --remap-path-prefix=$work=/build --remap-path-prefix=$HOME=/home"
+export RUSTFLAGS="-C link-arg=-Wl,-install_name,@rpath/TinyASR.framework/TinyASR -C link-arg=-Wl,-S,-x --remap-path-prefix=$work=/build --remap-path-prefix=$HOME=/home"
 (cd "$work/shim" && cargo test -q --offline --lib --target "$(rustc -vV | sed -n 's/^host: //p')")
 
-slice() {   # slice <rust target> <platform name in Info.plist> <folder>
+slice() {   # slice <rust target> <platform name in Info.plist> <folder> <clang target>
   (cd "$work/shim" && cargo build -q --release --offline --target "$1")
   local framework="$work/$3/TinyASR.framework"
   mkdir -p "$framework/Headers" "$framework/Modules"
@@ -58,9 +58,13 @@ slice() {   # slice <rust target> <platform name in Info.plist> <folder>
   ! grep -qE '_(socket|connect|getaddrinfo|nw_|CFNetwork|CFHTTP)' <<< "$symbols" || die "can use the network"
   ! strings -a "$library" | grep -qF "$HOME" || die "names this computer's folders"
   codesign --force --sign - --timestamp=none "$framework"
+  # An app has to link against it. CI builds for the simulator alone, so it can't be left to find out.
+  echo 'int main(void) { return 0; }' > "$work/link.c"
+  xcrun --sdk "$(echo "$2" | tr 'A-Z' 'a-z')" clang -target "$4" -F"$work/$3" -framework TinyASR \
+    "$work/link.c" -o "$work/link-$3" || die "an app can't link against the $2 slice"
 }
-slice aarch64-apple-ios iPhoneOS ios
-slice aarch64-apple-ios-sim iPhoneSimulator sim
+slice aarch64-apple-ios iPhoneOS ios arm64-apple-ios17.0
+slice aarch64-apple-ios-sim iPhoneSimulator sim arm64-apple-ios17.0-simulator
 
 target="$vendor/Frameworks/TinyASR.xcframework"
 rm -rf "$target"; mkdir -p "$vendor/Frameworks"
