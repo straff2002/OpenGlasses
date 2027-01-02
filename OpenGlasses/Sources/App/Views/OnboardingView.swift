@@ -1893,8 +1893,11 @@ struct OnboardingView: View {
         if SetupMetaAI.isRegistered(stateRaw: stateRaw, reachability: service.reachability) {
             await reportMetaRegistered()
         } else {
+            let configStatus = MWDATConfigCheck.validate(
+                Bundle.main.object(forInfoDictionaryKey: "MWDAT") as? [String: Any])
             registrationStatus = SetupMetaAI.failureLine(reachability: service.reachability,
-                                                         status: service.connectionStatus)
+                                                         status: service.connectionStatus,
+                                                         configStatus: configStatus)
             SessionAnnouncer.say(registrationStatus, interrupts: true)
         }
         isRegistering = false
