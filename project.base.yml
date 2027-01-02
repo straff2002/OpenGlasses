@@ -276,9 +276,9 @@ targets:
         # carries it as AvenkinEntraClientID. A public client id is not a secret.
         AVENKIN_ENTRA_CLIENT_ID: ""
         # Our Microsoft Entra registration for company sign-in (Plan QB), the same id the licence
-        # service holds as ENTRA_CLIENT_ID. Empty until the owner registers it; while empty the app
-        # offers no work-account sign-in. Carried as AvenkinCompanySignInClientID. Not a secret.
-        AVENKIN_COMPANY_SIGN_IN_CLIENT_ID: ""
+        # service holds as ENTRA_CLIENT_ID. Registered 2027-01-02. An empty value hides the
+        # work-account sign-in. Carried as AvenkinCompanySignInClientID. Not a secret.
+        AVENKIN_COMPANY_SIGN_IN_CLIENT_ID: "6402cfb5-3263-467d-9624-6bcd863e47e0"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: "YES"
         CODE_SIGN_STYLE: Automatic

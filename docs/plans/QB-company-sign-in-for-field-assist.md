@@ -2,9 +2,11 @@
 
 **Status:** 🚧 Drafted 2027-01-02; P0 (the shared rules), P1 (the licence service) and P2 (the phone) built the same day. The owner set the direction:
 when a company uses Entra sign-on, match it to the company's licence, using the licence and Office servers we already
-run; then said to build it. What is built follows the recommendation on each decision below; each can still be changed. Nobody can
-use it yet: the app's registration with Microsoft is owed, and until the build carries its client id
-(`AVENKIN_COMPANY_SIGN_IN_CLIENT_ID`) no screen offers the sign-in. No real directory has been tried.
+run; then said to build it. What is built follows the recommendation on each decision below; each can still be changed. The
+app was registered with Microsoft on 2027-01-02, and the build carries its client id (`AVENKIN_COMPANY_SIGN_IN_CLIENT_ID`), so
+the phone offers the sign-in. It works once the licence service holds the same id (`ENTRA_CLIENT_ID`) and is deployed. Still
+owed: a try with a real directory, and Microsoft's publisher verification. Until that is done, a company's Microsoft
+administrator has to approve Avenkin before its staff can sign in.
 **Track:** Field Assist for companies.
 **Builds on:**
 - Plan [JS](JS-licence-sales-and-device-seats.md): the licence service, its customers, seats and signed leases.
