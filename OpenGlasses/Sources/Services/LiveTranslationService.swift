@@ -49,10 +49,21 @@ final class LiveTranslationService: ObservableObject {
     private var lastTranslatedText: String = ""
     private var silenceTimer: Task<Void, Never>?
 
+    /// Why the last start didn't listen, when Local LLM Only stopped it.
+    private(set) var startRefusal: SystemRequestRefusal?
+    /// Whether the open recogniser may be heard on Apple's servers.
+    private var recognizerMayUseServer = false
+
+    private func recognition() -> MedicalSystemRequestGuard.Recognition {
+        MedicalSystemRequestGuard.recognition(
+            localeSupportsOnDevice: speechRecognizer?.supportsOnDeviceRecognition ?? false)
+    }
+
     // MARK: - Start/Stop
 
     func start(from source: String = "auto", to target: String = "en") async {
         guard !isActive else { return }
+        startRefusal = nil
         sourceLanguage = source
         targetLanguage = target
 
@@ -71,6 +82,11 @@ final class LiveTranslationService: ObservableObject {
         }
 
         speechRecognizer = recognizer
+        guard recognition() != .refused else {
+            startRefusal = SystemRequestRefusal(request: .speechRecognition)
+            NoticeCenter.shared.post(SystemRequestRefusal.speechMessage, severity: .warning, source: .app)
+            return
+        }
         isActive = true
         translationCount = 0
         lastTranslatedText = ""
@@ -122,6 +138,13 @@ final class LiveTranslationService: ObservableObject {
     // MARK: - Speech Recognition
 
     private func startListening() async {
+        // Asked at every restart too: the mode can change while a translation runs.
+        let recognition = recognition()
+        guard recognition != .refused else {
+            stop()
+            NoticeCenter.shared.post(SystemRequestRefusal.speechMessage, severity: .warning, source: .app)
+            return
+        }
         // Configure audio session based on mic source preference
         do {
             let usePhoneMic = Config.usePhoneMicForTranslation
@@ -146,6 +169,8 @@ final class LiveTranslationService: ObservableObject {
         defer { if audioEngine !== engine { AudioEngineRetirement.retire(engine) } }
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
+        request.requiresOnDeviceRecognition = recognition == .onDevice
+        recognizerMayUseServer = recognition == .serverAllowed
 
         let inputNode = engine.inputNode
         let recordingFormat = inputNode.outputFormat(forBus: 0)
@@ -294,5 +319,13 @@ final class LiveTranslationService: ObservableObject {
 
     private func detectLanguage(_ text: String) -> String {
         MaoriText.dominantLanguageCode(of: text) ?? "unknown"  // e.g. "en", "es", "ja", "fr"
+    }
+}
+
+extension LiveTranslationService: MedicalSpeechListener {
+    /// The restart asks the guard again: it goes on on the phone, or ends.
+    func medicalLocalOnlyChanged(enforcing: Bool) {
+        guard enforcing, isActive, recognizerMayUseServer else { return }
+        restartListening()
     }
 }

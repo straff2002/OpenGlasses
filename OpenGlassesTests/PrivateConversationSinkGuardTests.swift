@@ -142,7 +142,8 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
         ("WatchConnectivityManager.swift", "private func statusContext(", "PrivateConversationGate.placeholder(for: .watchLastResponse)"),
         ("HermesAgentAPIClient.swift", "func ask(", "PrivateConversationGate.skips(.hermesResponseStore)"),
         ("TranscriptionService.swift", "private func chooseEngine(", "PrivateRecognitionPolicy.allowsCloudVendor"),
-        ("TranscriptionService.swift", "private func setupAndStartRecording(", "PrivateConversationGate.skips(.serverSpeechRecognition)"),
+        ("TranscriptionService.swift", "private func appleRecognition(", "PrivateConversationGate.skips(.serverSpeechRecognition)"),
+        ("TranscriptionService.swift", "private func setupAndStartRecording(", "let recognition = appleRecognition()"),
         ("NativeToolRouter.swift", "private func authorizeAndDispatch(", "privateConversationRefusal(call"),
         ("LLMService.swift", "private static func buildSystemPrompt(", "SystemPromptBuilder.privateConversationLine"),
         // Plan MH P1: "Report this reply" is a support report, whose private row is `.skip`.

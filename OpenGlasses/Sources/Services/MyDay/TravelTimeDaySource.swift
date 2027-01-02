@@ -222,6 +222,12 @@ final class MapKitTravelTimeDaySource: TravelTimeDaySource {
             cache = nil
             return .init(value: nil, state: .available(.travel))
         }
+        guard MedicalSystemRequestGuard.allows(.directions) else {
+            cache = nil
+            return .init(value: nil, state: .unavailable(.travel, message: String(
+                localized: "Travel times are off while Local LLM Only is on.",
+                comment: "My Day. Local LLM Only is a Medical Compliance setting.")))
+        }
 
         let currentSettings = settings()
         let originResult = await resolveOrigin(settings: currentSettings)
@@ -410,6 +416,7 @@ final class MapKitTravelTimeDaySource: TravelTimeDaySource {
                 longitudinalMeters: 50_000
             )
         }
+        try MedicalSystemRequestGuard.check(.placeSearch)
         let response = try await MKLocalSearch(request: request).start()
         guard let item = response.mapItems.first else { throw TravelError.noPlace }
         return item
@@ -428,6 +435,7 @@ final class MapKitTravelTimeDaySource: TravelTimeDaySource {
         request.destination = destination
         request.transportType = mode.mapKitType
         request.requestsAlternateRoutes = false
+        try MedicalSystemRequestGuard.check(.directions)
         let response = try await MKDirections(request: request).calculate()
         guard let route = response.routes.first else { throw TravelError.noRoute }
         return route.expectedTravelTime

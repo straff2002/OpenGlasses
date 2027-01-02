@@ -136,7 +136,7 @@ enum CloudServiceFactsProvider {
     }
 
     static func routes() -> [CloudServiceRoute] {
-        guard !Config.hipaaLocalOnly else { return [] }
+        guard !MedicalEgressGuard.currentMode().isEnforcing else { return [] }
         let facts = ProcessingFactsProvider.current()
         var routes = Config.savedModels.compactMap(modelRoute)
         if let voice = CloudServiceCatalog.voiceRoute(for: facts.voiceEngine) { routes.append(voice) }
@@ -154,7 +154,7 @@ enum CloudServiceFactsProvider {
     /// Where a tapped suggestion's words would go, or nil when they stay on the phone. A picture
     /// goes to the Vision model first when one is chosen (`LLMService.cascadeStartOrder`).
     static func suggestionService(takesPicture: Bool) -> CloudService? {
-        guard !Config.hipaaLocalOnly else { return nil }
+        guard !MedicalEgressGuard.currentMode().isEnforcing else { return nil }
         let vision = takesPicture ? Config.visionRoleModelId : nil
         let model = vision.flatMap { id in Config.savedModels.first { $0.id == id } } ?? Config.activeModel
         guard let route = model.flatMap(modelRoute) else { return nil }

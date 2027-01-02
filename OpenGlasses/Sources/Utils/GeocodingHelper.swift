@@ -3,6 +3,7 @@ import CoreLocation
 import MapKit
 
 /// Centralizes geocoding using the iOS 26 MKGeocodingRequest / MKReverseGeocodingRequest APIs.
+/// Every look-up goes to Apple, so each returns nil while Medical Compliance is in Local LLM Only.
 enum GeocodingHelper {
 
     /// Result type for reverse geocoding.
@@ -48,6 +49,7 @@ enum GeocodingHelper {
 
     /// Reverse geocode a location to place info.
     static func reverseGeocode(_ location: CLLocation) async -> PlaceInfo? {
+        guard MedicalSystemRequestGuard.allows(.addressLookup) else { return nil }
         guard let request = MKReverseGeocodingRequest(location: location) else { return nil }
         do {
             let items = try await request.mapItems
@@ -89,6 +91,7 @@ enum GeocodingHelper {
 
     /// Forward geocode an address string to a location.
     static func geocodeAddress(_ address: String) async -> CLLocation? {
+        guard MedicalSystemRequestGuard.allows(.addressLookup) else { return nil }
         guard let request = MKGeocodingRequest(addressString: address) else { return nil }
         do {
             let items = try await request.mapItems
@@ -109,6 +112,7 @@ enum GeocodingHelper {
 
     /// Get just the country code for a location.
     static func countryCode(for location: CLLocation) async -> String? {
+        guard MedicalSystemRequestGuard.allows(.addressLookup) else { return nil }
         guard let request = MKReverseGeocodingRequest(location: location) else { return nil }
         do {
             let items = try await request.mapItems

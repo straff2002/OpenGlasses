@@ -188,11 +188,7 @@ final class PrivateConversationEndTests: XCTestCase {
 
     // MARK: - Recognition (decision 4)
 
-    func testAPrivateQuestionStaysOnThePhoneWhereTheLocaleCan() {
-        XCTAssertTrue(PrivateRecognitionPolicy.requiresOnDevice(isPrivate: true, localeSupportsOnDevice: true))
-        XCTAssertFalse(PrivateRecognitionPolicy.requiresOnDevice(isPrivate: true, localeSupportsOnDevice: false),
-                       "where it can't, server recognition is used")
-        XCTAssertFalse(PrivateRecognitionPolicy.requiresOnDevice(isPrivate: false, localeSupportsOnDevice: true))
+    func testAPrivateQuestionNeverGoesToACloudVendor() {
         XCTAssertFalse(PrivateRecognitionPolicy.allowsCloudVendor(isPrivate: true))
         XCTAssertTrue(PrivateRecognitionPolicy.allowsCloudVendor(isPrivate: false))
     }

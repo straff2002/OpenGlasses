@@ -413,7 +413,10 @@ struct HIPAASettingsView: View {
                     Text("Data Routing")
                 } footer: {
                     if localOnly {
-                        Text("All AI queries are processed on-device. No clinical data is sent to an AI provider; it leaves the phone only to your own record system.")
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("All AI queries are processed on-device. No clinical data is sent to an AI provider; it leaves the phone only to your own record system.")
+                            Text("Speech is recognized on this iPhone only. Place search, travel times, directions, addresses and maps are off.")
+                        }
                     } else {
                         Label {
                             Text("Cloud LLM providers may process clinical data. Ensure you have a signed agreement (BAA, DPA, or equivalent) with your provider, and with any other service that holds clinical data for you.")

@@ -154,6 +154,9 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
             latitude = lat
             longitude = lng
         } else if let address = args["address"] as? String, !address.isEmpty {
+            guard MedicalSystemRequestGuard.allows(.addressLookup) else {
+                return "I haven't set that reminder. \(MedicalEgressRefusal.userMessage)"
+            }
             // Geocode the address
             guard let location = await GeocodingHelper.geocodeAddress(address) else {
                 return "Couldn't find coordinates for '\(address)'. Try providing latitude and longitude directly."

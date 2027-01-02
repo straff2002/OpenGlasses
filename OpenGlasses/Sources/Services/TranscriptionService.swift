@@ -14,6 +14,11 @@ class TranscriptionService: ObservableObject {
     var onTranscriptionComplete: ((String) -> Void)?
     /// Called when recording times out with no speech detected at all
     var onSilenceTimeout: (() -> Void)?
+    /// Called when a turn was not opened because only Apple's servers could hear it and Medical
+    /// Compliance is in Local LLM Only. Nothing was recorded.
+    var onRecognitionRefused: ((SystemRequestRefusal) -> Void)?
+    /// Whether the open Apple turn may be heard on Apple's servers.
+    private var turnMayUseServer = false
 
     private var speechRecognizer: SFSpeechRecognizer?
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
@@ -312,6 +317,7 @@ class TranscriptionService: ObservableObject {
                 PrivacyLog.speech(.dictation, .engineFailed, error: SafeErrorSummary(error))
                 errorMessage = error.localizedDescription
                 isRecording = false
+                if let refusal = error as? SystemRequestRefusal { onRecognitionRefused?(refusal) }
             }
         }
     }
@@ -338,6 +344,11 @@ class TranscriptionService: ObservableObject {
         let chain = ASREngineSelector.chain(preference: preference, availability: availability, hipaa: hipaa)
         activeEngine = chain.first ?? .appleSpeech
         fallbackEngine = chain.dropFirst().first
+        // Local LLM Only: where Apple needs its servers for this language, the downloaded
+        // recogniser takes the turn whatever was preferred.
+        if activeEngine == .appleSpeech, onDeviceEngine.isReady, appleRecognition() == .refused {
+            activeEngine = .onDevice
+        }
         turnVocabulary = activeEngine.isCloud ? vocabularyProvider() : []
 
         // A chosen cloud engine that did not take the turn says why, as a token — never silently.
@@ -349,6 +360,15 @@ class TranscriptionService: ObservableObject {
             else { reason = "offline" }
             PrivacyLog.speech(.dictation, .cloudFallback, detail: PrivacyToken(reason))
         }
+    }
+
+    /// How Apple Speech may hear this turn. Plan LU decision 4: a private conversation's question
+    /// stays on the phone where the locale can; where it can't, Apple's servers are used, as for
+    /// every question. Under Local LLM Only they never are.
+    private func appleRecognition() -> MedicalSystemRequestGuard.Recognition {
+        MedicalSystemRequestGuard.recognition(
+            wantsOnDevice: PrivateConversationGate.skips(.serverSpeechRecognition) || ProcedureVoiceGate.listensOnDevice(),
+            localeSupportsOnDevice: speechRecognizer?.supportsOnDeviceRecognition ?? false)
     }
 
     /// The wearer pressed stop (the Tap to stop button, the watch): let the word they were finishing
@@ -501,6 +521,10 @@ class TranscriptionService: ObservableObject {
             break
         }
 
+        let recognition = appleRecognition()
+        guard recognition != .refused else { throw SystemRequestRefusal(request: .speechRecognition) }
+        turnMayUseServer = recognition == .serverAllowed
+
         recognitionTask?.cancel()
         recognitionTask = nil
         appleTurnGeneration += 1
@@ -512,11 +536,7 @@ class TranscriptionService: ObservableObject {
             throw TranscriptionError.setupFailed(String(localized: "Could not create recognition request"))
         }
         recognitionRequest.shouldReportPartialResults = true
-        // Plan LU decision 4: a private conversation's question stays on the phone where the
-        // locale can; where it can't, Apple's server recognition is used, as for every question.
-        recognitionRequest.requiresOnDeviceRecognition = PrivateRecognitionPolicy.requiresOnDevice(
-            isPrivate: PrivateConversationGate.skips(.serverSpeechRecognition) || ProcedureVoiceGate.listensOnDevice(),
-            localeSupportsOnDevice: speechRecognizer?.supportsOnDeviceRecognition ?? false)
+        recognitionRequest.requiresOnDeviceRecognition = recognition == .onDevice
         // Plan JM P0: tell the recogniser which words are likely. The count is logged, never a word.
         let vocabulary = vocabularyProvider()
         if !vocabulary.isEmpty {
@@ -1032,6 +1052,15 @@ class TranscriptionService: ObservableObject {
             acousticSpeechEndedAt = at
         }
         evaluateEndOfTurn()
+    }
+}
+
+extension TranscriptionService: MedicalSpeechListener {
+    /// A question going to Apple's servers ends here with the words it has: nothing more is sent.
+    func medicalLocalOnlyChanged(enforcing: Bool) {
+        guard enforcing, isRecording, activeEngine == .appleSpeech, turnMayUseServer else { return }
+        stopRecording()
+        settleStoppedAppleTurn(timedOut: true)
     }
 }
 

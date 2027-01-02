@@ -138,7 +138,7 @@ final class RecognizerComparisonRunner: ObservableObject {
     static func token(for error: Error) -> String {
         if let comparison = error as? RecognizerComparisonError { return comparison.token }
         if let openAI = error as? OpenAIDictationError { return openAI.token }
-        if error is MedicalEgressRefusal { return "medicalLocalOnly" }
+        if error is MedicalEgressRefusal || error is SystemRequestRefusal { return "medicalLocalOnly" }
         if error is ASRError { return "onDeviceFailed" }
         if error is CancellationError { return "cancelled" }
         return "failed"
@@ -152,7 +152,7 @@ final class RecognizerComparisonRunner: ObservableObject {
                      gate: @escaping () -> CloudDictationGate = { .live }) -> RecognizerComparisonRunner {
         let slots: [Slot] = [
             Slot(engine: .appleSpeech,
-                 availability: { .ready },
+                 availability: { MedicalSystemRequestGuard.allows(.speechRecognition) ? .ready : .hidden },
                  transcribe: { utterance, vocabulary in
                      try await appleSpeech(utterance, vocabulary: vocabulary, onDevice: false)
                  }),
@@ -225,6 +225,7 @@ final class RecognizerComparisonRunner: ObservableObject {
     /// final result. Server-capable as dictation uses it, or forced on-device.
     static func appleSpeech(_ utterance: KeptUtterance, vocabulary: [String], onDevice: Bool,
                             timeout: TimeInterval = 60) async throws -> String {
+        if !onDevice { try MedicalSystemRequestGuard.check(.speechRecognition) }
         guard let recognizer = SFSpeechRecognizer(locale: SpeechLocaleResolver.current),
               recognizer.isAvailable else {
             throw RecognizerComparisonError.recognizerUnavailable

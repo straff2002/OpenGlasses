@@ -245,6 +245,11 @@ class LocationService: NSObject, ObservableObject {
     /// can't map raw coordinates to a city, so the USER LOCATION prompt line needs a place name;
     /// coordinates remain the fallback while geocoding is pending or offline.
     private func reverseGeocode(_ location: CLLocation) {
+        // No look-up is allowed, so a name from before would stay while the wearer moves on.
+        guard MedicalSystemRequestGuard.allows(.addressLookup) else {
+            geocodedPlace = nil
+            return
+        }
         Task { @MainActor [weak self] in
             guard let place = await GeocodingHelper.reverseGeocode(location) else { return }
             self?.geocodedPlace = place.cityState ?? place.fullAddress

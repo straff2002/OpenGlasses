@@ -49,7 +49,8 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
         /// What to say without one, given the usual line.
         var missingLine: (String) async -> String = { $0 }
         var search: (MKLocalSearch.Request) async throws -> [MKMapItem] = { request in
-            try await MKLocalSearch(request: request).start().mapItems
+            try MedicalSystemRequestGuard.check(.placeSearch)
+            return try await MKLocalSearch(request: request).start().mapItems
         }
         var publishSurface: @MainActor (GlanceSurface, Bool) -> Void = { surface, asked in
             AppStateProvider.shared?.glanceSurfaces.publish(surface, asked: asked)
@@ -77,6 +78,7 @@ final class LocationSearchTool: NativeTool, @unchecked Sendable {
         guard let query = args["query"] as? String, !query.isEmpty else {
             return "No search query provided."
         }
+        guard MedicalSystemRequestGuard.allows(.placeSearch) else { return MedicalEgressRefusal.userMessage }
 
         let limit = (args["limit"] as? Int) ?? 5
         let nearest = args["nearest"] as? Bool ?? false

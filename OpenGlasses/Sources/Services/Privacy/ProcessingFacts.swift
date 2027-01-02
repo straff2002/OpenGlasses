@@ -1,4 +1,5 @@
 import Foundation
+import Speech
 
 /// Everything `ProcessingSummary.compose(facts:)` is allowed to look at.
 ///
@@ -187,7 +188,8 @@ enum ProcessingFactsProvider {
                                                          onDeviceReady: onDeviceASRReady,
                                                          online: true,
                                                          deepgramReady: dictationGate.isConfigured(provider: .deepgram),
-                                                         openAIReady: dictationGate.isConfigured(provider: .openAI)),
+                                                         openAIReady: dictationGate.isConfigured(provider: .openAI),
+                                                         elevenLabsReady: dictationGate.isConfigured(provider: .elevenLabs)),
             hipaa: Config.hipaaMode)
         facts.speechRecognitionOnDevice = (chosenASR == .onDevice)
         // Plan JM P2: a cloud recogniser the wearer chose, and may use, is where the question goes.
@@ -197,6 +199,18 @@ enum ProcessingFactsProvider {
         }
         facts.speechRecognitionAssetName = ASRModelBundle.active.displayName
         facts.speechRecognitionAssetPresent = onDeviceASRReady
+        // Local LLM Only keeps Apple's recogniser on the phone, or hands the question to the
+        // downloaded one where the language needs Apple's servers.
+        let medicalMode = MedicalEgressGuard.currentMode()
+        if medicalMode.isEnforcing, chosenASR == .appleSpeech {
+            let locale = SFSpeechRecognizer(locale: SpeechLocaleResolver.current)
+            if locale?.supportsOnDeviceRecognition == true {
+                facts.speechRecognitionOnDevice = true
+                facts.speechRecognitionAssetPresent = true
+            } else {
+                facts.speechRecognitionOnDevice = onDeviceASRReady
+            }
+        }
         // `isDiarizationConfigured` rather than the raw switch: opted in, keyed, and not suppressed
         // by medical mode. A switch that is on but cannot run is not an egress.
         facts.diarizationEnabled = Config.isDiarizationConfigured
@@ -230,7 +244,7 @@ enum ProcessingFactsProvider {
         facts.remoteToolProviderName = String(localized: "the agent gateway")
         facts.remoteToolHost = facts.remoteToolsEnabled ? gatewayHost() : nil
 
-        facts.medicalLocalOnly = Config.hipaaLocalOnly
+        facts.medicalLocalOnly = medicalMode.isEnforcing
         return facts
     }
 

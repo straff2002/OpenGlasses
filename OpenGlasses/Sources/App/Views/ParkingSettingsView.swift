@@ -43,7 +43,7 @@ struct ParkingSettingsView: View {
     private var currentSpotSection: some View {
         Section {
             if let spot = store.active {
-                if let coordinate = spot.coordinate {
+                if let coordinate = spot.coordinate, MedicalSystemRequestGuard.allows(.mapTiles) {
                     Map(initialPosition: .region(MKCoordinateRegion(
                         center: coordinate, latitudinalMeters: 300, longitudinalMeters: 300))) {
                         Marker("Your car", systemImage: "car.fill", coordinate: coordinate)

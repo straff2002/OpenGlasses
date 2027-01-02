@@ -420,15 +420,21 @@ class AmbientCaptionService: ObservableObject {
 
     /// The plain path on `SFSpeechRecognizer`: restarts itself after each final result and error.
     private func startSpeechRecognizerSession() {
+        let recognition = MedicalSystemRequestGuard.recognition(
+            wantsOnDevice: sessionRequiresOnDeviceRecognition,
+            localeSupportsOnDevice: recognizer?.supportsOnDeviceRecognition ?? false)
+        guard recognition != .refused else {
+            NoticeCenter.shared.post(SystemRequestRefusal.speechMessage, severity: .warning, source: .app)
+            stop()
+            return
+        }
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         request.addsPunctuation = true
         if !sessionContextualStrings.isEmpty {
             request.contextualStrings = sessionContextualStrings
         }
-        if sessionRequiresOnDeviceRecognition, recognizer?.supportsOnDeviceRecognition == true {
-            request.requiresOnDeviceRecognition = true
-        }
+        request.requiresOnDeviceRecognition = recognition == .onDevice
         self.recognitionRequest = request
 
         // Hook into the shared audio engine's buffer stream (named consumer)
@@ -954,5 +960,14 @@ enum CaptionCheckpointPolicy {
         guard keepsSessions else { return state.onDisk ? .clear : .none }
         guard turns > 0, turns != state.turns else { return .none }
         return .write(turns: turns)
+    }
+}
+
+extension AmbientCaptionService: MedicalSpeechListener {
+    /// Only the Apple recogniser's own request can be on a server here, and it is the one that is
+    /// open; the analyzer and the translators keep their sessions.
+    func medicalLocalOnlyChanged(enforcing: Bool) {
+        guard enforcing, recognitionRequest?.requiresOnDeviceRecognition == false else { return }
+        reconfigureForModeChange()
     }
 }

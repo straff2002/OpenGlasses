@@ -65,6 +65,7 @@ struct LiveTranslationTool: NativeTool {
                 return "Live translation is already running. Say 'stop translating' to end it."
             }
             await service.start(from: source, to: target)
+            if let refusal = service.startRefusal { return refusal.localizedDescription }
             if service.isActive { ActivityToolReporting.title("Started live translation") }
             let sourceName = languageName(source)
             let targetName = languageName(target)
@@ -98,6 +99,7 @@ struct LiveTranslationTool: NativeTool {
             if await MainActor.run(body: { service.isActive }) {
                 await MainActor.run { service.stop() }
                 await service.start(from: source, to: target)
+                if let refusal = service.startRefusal { return refusal.localizedDescription }
                 ActivityToolReporting.title(service.isActive ? "Changed the languages of live translation" : "Stopped live translation")
                 return "Switched to \(languageName(source)) → \(languageName(target))."
             }
