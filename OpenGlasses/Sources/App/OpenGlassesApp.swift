@@ -6258,10 +6258,14 @@ class AppState: ObservableObject, AppStateProtocol {
         wakeWordService.assistantSpeechContext = { [weak self] in
             guard let self, self.speechService.isSpeaking else { return .silent }
             let route = AVAudioSession.sharedInstance().currentRoute
+            // Believed only with the switch on and iOS saying so at this moment.
+            let echoCancelled = Config.talkOverLoudspeakerEnabled
+                && AudioSessionCoordinator.shared.echoCancelledInputOutcome == .on
             return .speaking(text: self.speechService.lastSpokenText,
                              openSpeaker: MicRoutePolicy.hasNoEchoPath(
                                 inputs: route.inputs.map(\.portType),
-                                outputs: route.outputs.map(\.portType)))
+                                outputs: route.outputs.map(\.portType),
+                                echoCancelledInput: echoCancelled))
         }
 
         // Voice-activity barge-in: user starts speaking during TTS → stop and process new query
@@ -11903,6 +11907,22 @@ class AppState: ObservableObject, AppStateProtocol {
             } catch {
                 PrivacyLog.wakeWord(.listenAttemptFailed, error: SafeErrorSummary(error))
             }
+            noteLoudspeakerEcho()
+        }
+    }
+
+    /// With "Talk over the iPhone speaker" on, one line per reply on that speaker: whether iOS is
+    /// cancelling its echo. Without it, a reply that can't be talked over looks the same as one iOS
+    /// never helped with.
+    private func noteLoudspeakerEcho() {
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portType)
+        guard Config.talkOverLoudspeakerEnabled, MicRoutePolicy.isOpenSpeaker(outputs) else { return }
+        let outcome = AudioSessionCoordinator.shared.echoCancelledInputOutcome
+        PrivacyLog.audio(.session, .echoCancelledInput, detail: PrivacyToken(outcome.rawValue))
+        switch outcome {
+        case .on: addDebugEvent("Speaker echo cancelling: on")
+        case .unavailable: addDebugEvent("Speaker echo cancelling: this iPhone doesn't offer it here")
+        case .notHonoured: addDebugEvent("Speaker echo cancelling: asked for, not turned on")
         }
     }
 

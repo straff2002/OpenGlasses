@@ -133,7 +133,14 @@ enum MicRoutePolicy {
     /// the loudspeaker (`isOpenSpeaker`) **or** the built-in mic with any output that is not close
     /// to the ear — Bluetooth A2DP or LE, AirPlay, CarPlay, USB, HDMI, line out. With no inputs
     /// reported only the loudspeaker can be judged, as before.
-    static func hasNoEchoPath(inputs: [AVAudioSession.Port], outputs: [AVAudioSession.Port]) -> Bool {
+    ///
+    /// `echoCancelledInput` is iOS saying it takes the loudspeaker out of the built-in mic
+    /// (`EchoCancelledInputPolicy`); it counts for that pair alone.
+    static func hasNoEchoPath(inputs: [AVAudioSession.Port], outputs: [AVAudioSession.Port],
+                              echoCancelledInput: Bool = false) -> Bool {
+        if EchoCancelledInputPolicy.covers(enabled: echoCancelledInput, inputs: inputs, outputs: outputs) {
+            return false
+        }
         if isOpenSpeaker(outputs) { return true }
         guard inputs.contains(.builtInMic) else { return false }
         return outputs.contains { !closeToEarOutputs.contains($0) }
