@@ -610,6 +610,14 @@ struct Config {
         set { ExperimentalFeaturePolicy.setOn(.dictationVoiceProcessing, newValue) }
     }
 
+    /// Ask iOS to take the phone's own loudspeaker out of what the phone's mic hears during a
+    /// conversation, so a reply playing there can be talked over (`EchoCancelledInputPolicy`). Off
+    /// until measured on a phone. The switch is in Voice & Triggers › Experimental.
+    static var talkOverLoudspeakerEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.talkOverLoudspeaker) }
+        set { ExperimentalFeaturePolicy.setOn(.talkOverLoudspeaker, newValue) }
+    }
+
     /// Keep the last question's audio in memory for the recogniser comparison (Plan JM P3). Off by
     /// default. Memory only, until the next question, the switch going off or the app leaving the
     /// screen — see `UtteranceRetention`. Comparing sends that audio to any cloud recogniser the

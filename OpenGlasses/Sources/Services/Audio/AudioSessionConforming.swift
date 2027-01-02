@@ -21,6 +21,19 @@ protocol AudioSessionConforming: AnyObject {
     func setPreferredIOBufferDuration(_ duration: TimeInterval) throws
     /// Input + output port types of the current route (the subset `AudioRoutePolicy` needs).
     var currentRoutePortTypes: [AVAudioSession.Port] { get }
+    /// Taking the phone's own loudspeaker out of what its microphone hears (`EchoCancelledInputPolicy`).
+    func setPrefersEchoCancelledInput(_ value: Bool) throws
+    var prefersEchoCancelledInput: Bool { get }
+    var isEchoCancelledInputAvailable: Bool { get }
+    var isEchoCancelledInputEnabled: Bool { get }
+}
+
+/// A session without the option, which is most iPhones and every fake that does not say otherwise.
+extension AudioSessionConforming {
+    func setPrefersEchoCancelledInput(_ value: Bool) throws {}
+    var prefersEchoCancelledInput: Bool { false }
+    var isEchoCancelledInputAvailable: Bool { false }
+    var isEchoCancelledInputEnabled: Bool { false }
 }
 
 extension AVAudioSession: AudioSessionConforming {
