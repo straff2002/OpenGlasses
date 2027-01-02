@@ -713,6 +713,8 @@ The GGUF engine moves from v1.0.0 to **v1.3.0** (commit `f1abd29b`, build b13865
   link check looks for both.
 - **API.** The wrapper compiles unchanged. `llama_batch_init`, `llama_batch_free` and `llama_decode`
   are marked deprecated and still work; they are kept so this change moves the engine alone.
+- **Size.** Device slice 22,970,320 → 27,047,232 bytes, recorded on the CI runner; linked and stripped
+  with the wrapper, 2.30 MB more in the app (1.18 MB of it Metal kernel source).
 - **What can move.** v1.3.0 has its own engine for splitting text into tokens before the vocabulary
   is applied (#35021) and reworked tool-call parsers (#35332), so the earlier phone results do not
   carry over.
