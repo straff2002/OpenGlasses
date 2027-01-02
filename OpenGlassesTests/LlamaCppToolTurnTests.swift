@@ -324,7 +324,7 @@ final class LlamaCppToolTurnTests: XCTestCase {
         let request = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(second.utf8)) as? [String: Any])
         let roles = (request["messages"] as? [[String: Any]])?.compactMap { $0["role"] as? String }
         XCTAssertEqual(roles, ["system", "user", "assistant", "tool"])
-        XCTAssertGreaterThan(engine.grammarSet, 0, "the family's lazy grammar went on the sampler")
+        XCTAssertGreaterThan(engine.grammarSet, 0, "the family's grammar went on the sampler")
     }
 
     func testTheGenerationReportsItsFitAndItsStats() async throws {

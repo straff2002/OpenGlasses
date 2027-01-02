@@ -68,6 +68,7 @@ targets:
       - ../../OpenGlasses/Sources/Services/Flow/PhraseMatcher.swift
       - ../../OpenGlasses/Sources/Services/Flow/PhraseGap.swift
       - ../../OpenGlasses/Sources/Services/Flow/Phrases
+      - ../../OpenGlasses/Sources/Services/Flow/ApprovalAnswers.swift
       - ../../OpenGlasses/Sources/Utils/SpeechLocaleResolver.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalToolFit.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalNativeToolPolicy.swift

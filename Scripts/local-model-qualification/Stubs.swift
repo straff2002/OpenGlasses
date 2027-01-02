@@ -48,8 +48,19 @@ enum Config {
     static var ggufModelsEnabled: Bool { true }
     /// Fixed, so a run reads the fixture's English the same on any phone.
     static var speechRecognitionLocale: String { "en-US" }
+    static var preferredLanguageCode: String { "en" }
+    static var asrEnginePreference: ASREnginePreference { .automatic }
     /// Set from the fixture at launch.
     nonisolated(unsafe) static var assistantName = "Avenkin"
+}
+
+/// The locale resolver asks whether questions are heard in Māori, which needs ElevenLabs. Never here.
+enum ASREnginePreference { case automatic, elevenLabs }
+enum MaoriText { static let languageCode = "mi" }
+
+/// What an approval's "always" covers, as the phrase table names it. No scenario here asks for one.
+enum RemoteActionVoiceConsent {
+    enum Always: Equatable { case thisOne, wholeHome }
 }
 
 /// The phrase table names it for "new topic", which no scenario here says. Only the step words are read.

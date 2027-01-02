@@ -338,8 +338,8 @@ void og_llama_sampler_accept(OGLlamaSampler *sampler, OGLlamaToken token);
 #pragma mark - Chat templates, tool calls and their grammar (Plan MQ P2)
 
 // llama.cpp's `common/chat`, behind JSON text. It recognises the model family from its chat
-// template, renders a conversation with its tools in that family's own format, builds the lazy
-// grammar that constrains a call once the family's call opener appears, and parses a completion
+// template, renders a conversation with its tools in that family's own format, builds the grammar
+// that constrains a call once the family's call opener appears, and parses a completion
 // back into content and calls. Implemented in LlamaCppChat.mm. Strings these calls hand back are
 // heap copies the caller releases with `og_llama_string_free`; on failure nothing is handed back,
 // and no status carries a message, so no prompt or reply text can leak through an error.
@@ -386,7 +386,8 @@ OGLlamaStatus og_llama_chat_render(const OGLlamaChatTemplates *templates,
 
 /// A parser for the completions of one request: `request_json` is the request that was rendered
 /// (the same JSON `og_llama_chat_render` took). It is rendered again here, because llama.cpp
-/// v1.0.0 keeps the family's parser only in memory.
+/// v1.0.0 keeps the family's parser only in memory. Templates made from a model give a parser that
+/// reads the family's markers by token id; free it before the model.
 OGLlamaStatus og_llama_chat_parser_create(const OGLlamaChatTemplates *templates,
                                           const char *request_json,
                                           OGLlamaChatParser **out_parser);
@@ -401,9 +402,9 @@ OGLlamaStatus og_llama_chat_parse(const OGLlamaChatParser *parser,
                                   bool partial,
                                   char **out_json);
 
-/// Puts a render's lazy grammar on the sampler: from then on a token that would break a call the
-/// model has started is redrawn under the grammar. A render with no grammar, or a grammar over the
-/// whole reply rather than a lazy one, clears it. `og_llama_sampler_reset` rewinds it with the chain.
+/// Puts a render's grammar on the sampler: from then on a token that would break a call the model
+/// has started is redrawn under the grammar. A render with no grammar clears it.
+/// `og_llama_sampler_reset` rewinds it, with the chain, to the start of the reply.
 OGLlamaStatus og_llama_sampler_set_chat_grammar(OGLlamaSampler *sampler,
                                                 const OGLlamaModel *model,
                                                 const char *render_json);

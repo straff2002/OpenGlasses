@@ -199,6 +199,8 @@ COMMON_HEADERS=(
   "common/json-schema.h"
   "common/log.h"
   "common/peg-parser.h"
+  "common/trie.h"
+  "common/unicode.h"
   "common/jinja/caps.h"
   "common/jinja/lexer.h"
   "common/jinja/parser.h"
@@ -504,7 +506,7 @@ assert_vision_links() { # name sysroot target-triple
     -framework Foundation -framework Metal -framework Accelerate \
     || die "the picture library does not link for $name: add what is undefined to Vendor/LlamaCpp/vision"
   hits="$(xcrun nm "$out" | awk '{print $NF}' \
-          | grep -E '^_(ma_(decoder|device|engine)_|stbi_|mtmd_helper_|subprocess_)' | sort -u || true)"
+          | grep -E '^_(ma_(decoder|device|engine)_|stbi_|wuffs_|mtmd_helper_|subprocess_)' | sort -u || true)"
   rm -f "$out"
   [ -z "$hits" ] || die "the picture library carries audio, video or file-decoding code:
 $hits"

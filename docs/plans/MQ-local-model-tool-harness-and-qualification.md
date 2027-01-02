@@ -1,6 +1,6 @@
 # Plan MQ — Local Model Tool Harness and Device Qualification
 
-**Status:** 🚧 P0 built 2026-11-21 (headless core) · P1 built 2026-11-22 behind `Config.localNativeToolCallsEnabled`, off by default, Gemma 4 E2B only (see [P1 as built](#p1-as-built-2026-11-22)) · P3 part 1 built 2026-11-22: per-model sampling, the kill-limit memory budget, the run gate, the grader additions and the device qualification app (see [P3 part 1 as built](#p3-part-1-as-built-2026-11-22)); first phone run 2026-11-22 found every tool turn overflowing (`promptTooLong`, 4,317–4,326 of 3,456): the runtime now fits the definitions (compact, then drop, then none) before trimming history, the native selection's estimate is calibrated on the phone, and a native turn on Gemma 4 E2B gets 6,144 tokens on phones with 8 GB and the memory (see [Found on the phone](#found-on-the-phone-2026-11-22)); phone runs 2026-11-22 to 23 (see [Phone runs](#phone-runs-2026-11-22-to-2026-11-23)): the tool cases went from 6 of 94 to 303 of 326 through the fixes below and `LocalTurnRouter`, which runs error-code, model-number and procedure-step calls before the model; two-step 7–9 of 12, restraint and clean output 100%; P3 part 2 (2026-11-24): the full corpus on main 582/618 with every hard floor clear, and job commands, evidence choices, reading follow-ups and a reading logged in one breath routed too: tool cases 323/326 · **P2 built 2026-11-24** behind the same flag (and `Config.ggufModelsEnabled`): GGUF models call tools through llama.cpp's own `common/chat` at the kept v0.3.0 pin (Gemma 4 and Qwen 3.x handlers, lazy call grammars), feeding the same `LocalToolLoop`; the KV cache keeps its shared prefix and GGUF history is trimmed in batches; Gemma 4 E2B, Gemma 4 E4B and Qwen 3.5 4B added as GGUF catalog entries (text only, no badge) and allowlisted; device app `--gguf`; nothing run on a phone (see [P2 as built](#p2-as-built-2026-11-24)) · 2026-11-25: llama.cpp v1.0.0, Qwen 3.5 4B's card sampling, a prefix state snapshot for hybrid caches and a screen for model calls the turn did not ask for; phone tool cases 326/326 on Qwen 3.5 4B GGUF, Gemma 4 E2B GGUF and Gemma 4 E2B MLX (see [Calls the turn did not ask for](#calls-the-turn-did-not-ask-for-and-the-phone-runs-2026-11-25)); a **GGUF models** switch in Developer › Downloaded Models (2026-11-25): `Config.ggufModelsEnabled` had no switch anywhere, so the GGUF catalog, these three included, never showed in Local Models on a normal install · 2026-12-01: GGUF models are on by default with no switch; **Native tool calls** moved from the Developer panel to Local Models and is on by default for the models that passed every tool case on a phone (owner) · 2026-12-01: fixes from two field reports, not yet checked on a phone (see [Field reports](#field-reports-2026-12-01)) · the rest of P3 not built · P4 device pass owed · all 8 decisions taken 2026-11-21; owner 2026-11-22: phone results first, the Mac screener is a compile check · mlx-swift-lm moved to `4c21c84` (mlx-swift 0.33.0) in P1
+**Status:** 🚧 P0 built 2026-11-21 (headless core) · P1 built 2026-11-22 behind `Config.localNativeToolCallsEnabled`, off by default, Gemma 4 E2B only (see [P1 as built](#p1-as-built-2026-11-22)) · P3 part 1 built 2026-11-22: per-model sampling, the kill-limit memory budget, the run gate, the grader additions and the device qualification app (see [P3 part 1 as built](#p3-part-1-as-built-2026-11-22)); first phone run 2026-11-22 found every tool turn overflowing (`promptTooLong`, 4,317–4,326 of 3,456): the runtime now fits the definitions (compact, then drop, then none) before trimming history, the native selection's estimate is calibrated on the phone, and a native turn on Gemma 4 E2B gets 6,144 tokens on phones with 8 GB and the memory (see [Found on the phone](#found-on-the-phone-2026-11-22)); phone runs 2026-11-22 to 23 (see [Phone runs](#phone-runs-2026-11-22-to-2026-11-23)): the tool cases went from 6 of 94 to 303 of 326 through the fixes below and `LocalTurnRouter`, which runs error-code, model-number and procedure-step calls before the model; two-step 7–9 of 12, restraint and clean output 100%; P3 part 2 (2026-11-24): the full corpus on main 582/618 with every hard floor clear, and job commands, evidence choices, reading follow-ups and a reading logged in one breath routed too: tool cases 323/326 · **P2 built 2026-11-24** behind the same flag (and `Config.ggufModelsEnabled`): GGUF models call tools through llama.cpp's own `common/chat` at the kept v0.3.0 pin (Gemma 4 and Qwen 3.x handlers, lazy call grammars), feeding the same `LocalToolLoop`; the KV cache keeps its shared prefix and GGUF history is trimmed in batches; Gemma 4 E2B, Gemma 4 E4B and Qwen 3.5 4B added as GGUF catalog entries (text only, no badge) and allowlisted; device app `--gguf`; nothing run on a phone (see [P2 as built](#p2-as-built-2026-11-24)) · 2026-11-25: llama.cpp v1.0.0, Qwen 3.5 4B's card sampling, a prefix state snapshot for hybrid caches and a screen for model calls the turn did not ask for; phone tool cases 326/326 on Qwen 3.5 4B GGUF, Gemma 4 E2B GGUF and Gemma 4 E2B MLX (see [Calls the turn did not ask for](#calls-the-turn-did-not-ask-for-and-the-phone-runs-2026-11-25)); a **GGUF models** switch in Developer › Downloaded Models (2026-11-25): `Config.ggufModelsEnabled` had no switch anywhere, so the GGUF catalog, these three included, never showed in Local Models on a normal install · 2026-12-01: GGUF models are on by default with no switch; **Native tool calls** moved from the Developer panel to Local Models and is on by default for the models that passed every tool case on a phone (owner) · 2026-12-01: fixes from two field reports, not yet checked on a phone (see [Field reports](#field-reports-2026-12-01)) · 2027-01-02: llama.cpp v1.3.0, phone run owed before it merges (see [llama.cpp v1.3.0](#llamacpp-v130-2027-01-02)) · the rest of P3 not built · P4 device pass owed · all 8 decisions taken 2026-11-21; owner 2026-11-22: phone results first, the Mac screener is a compile check · mlx-swift-lm moved to `4c21c84` (mlx-swift 0.33.0) in P1
 
 Offline Field Assist depends on the downloaded models (MLX and GGUF) when Apple Intelligence is
 missing or can't hold the turn. The research of 2026-11-20
@@ -695,6 +695,55 @@ Server-side context checkpoints are in `tools/server`, which is not linked.
 - **Verified** headless: the GGUF suites (LlamaCppToolTurnTests, LlamaToolChatTests,
   LlamaCppRuntimeTests, LlamaCppBackendTests, LlamaRuntimePackageTests) 102 tests, 0 failures,
   2 skipped (the Qwen 3 bridge tests, as before). Not run on a phone.
+
+## llama.cpp v1.3.0 (2027-01-02)
+
+The GGUF engine moves from v1.0.0 to **v1.3.0** (commit `f1abd29b`, build b13865, published
+2026-12-31, 1,506 commits on). **Partly run on a phone; not to be merged before the rest is.**
+
+- **Why.** Long prompts go to the GPU in chunks of one command buffer (#32947), which came out of GPU
+  timeouts on an iPhone. Malformed model files are refused or fail cleanly in more places, among them
+  an overflow when an abnormally long token is turned back into text (#33802); people can import any
+  public GGUF file. Qwen 3.5's recurrent state is read in place instead of copied (#30139), and its
+  last layer does less work while a prompt is read (#34046).
+- **Build.** No source is added to the chat list; `trie.h` and `unicode.h` now ship with the chat
+  headers, because `peg-parser.h` includes them. `vision/left-out.cpp` gains stand-ins for the
+  encoders, speech generators and audio front ends upstream added; none is compiled. Upstream's
+  picture-file decoder is now Wuffs instead of stb, in the helper this build leaves out, and the
+  link check looks for both.
+- **API.** `llama_batch_init`, `llama_batch_free` and `llama_decode` are deprecated in v1.3.0, so
+  `og_llama_decode` now fills a `llama_batch_ext` and calls `llama_process`, as the photo path
+  already did. Checked against the old calls on a tiny random model (CPU, simulator): 11 decodes,
+  every score identical, and the same errors for a bad token and a full context.
+- **Tool calls: two changes in how v1.3.0 works, both handled in the bridge.** (1) Gemma 4 and
+  Qwen 3.5 come with a grammar over the whole reply that looks for the call opener itself, where it
+  used to be a lazy one woken by a trigger. The bridge took only the lazy kind, so calls went
+  unconstrained; it now takes both, and feeds the grammar the opening of the reply the template
+  already wrote, again after every sampler reset. (2) With a loaded model the parser looks for the
+  family's markers by token id. The bridge passed text alone, so every tool turn on those two
+  families would have failed to parse, replies in words included. Templates from source have no
+  vocabulary, so only (1) failed in CI. `LlamaToolCallVocabularyTests` now loads a tiny model with a
+  real vocabulary and fixed scores: it passes on v1.0.0, and on v1.3.0 only with the fix.
+- **Size.** Device slice 22,970,320 → 27,047,232 bytes, recorded on the CI runner; linked and stripped
+  with the wrapper, 2.30 MB more in the app (1.18 MB of it Metal kernel source).
+- **What can move.** v1.3.0 has its own engine for splitting text into tokens before the vocabulary
+  is applied (#35021) and reworked tool-call parsers (#35332), so the earlier phone results do not
+  carry over.
+- **On an iPhone Air, 2027-01-02** (the 326 tool cases, one repeat):
+  - Gemma 4 E2B: 326 of 326, as on v1.0.0. 33.5 tok/s (was 34.1), median first token 0.28 s (was
+    0.20 s), peak memory 333 MB (was 302 MB). The first load after installing took 16 s; the next two
+    took 2.2 s and 0.4 s.
+  - Qwen 3.5 4B: 324 of 326 (326 on v1.0.0), no reply unreadable or cut. Hot, as most of the run was,
+    it wrote 7.7 tok/s against 7.3 on 2026-12-17 and 9.4 on 2026-11-25. Peak memory 709 MB (was 669).
+    Both misses are restraint cases (41 of 43): the model made a well-formed call where none was
+    wanted, then answered. Both had passed in each of the seven earlier runs that included them.
+    **Cause not settled:** the offered tools' descriptions have grown since those runs as well (about
+    37 tokens with `reading` offered; prompts whose tools did not change are the same length), and a
+    reply is sampled at temperature 0.7. Running the restraint cases on both engines from one commit
+    would tell.
+- **Still owed on a phone before the merge:** that comparison, the photo turns (Plan
+  [PG](PG-smaller-offline-photo-models.md)) on the listed vision models, and a long prompt on
+  Bonsai 2 4B.
 
 ## Qwen 3.5 sampling (2026-11-25)
 

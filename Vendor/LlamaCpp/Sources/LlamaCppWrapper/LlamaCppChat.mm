@@ -22,6 +22,7 @@
 #include "llama-common/log.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
@@ -35,10 +36,14 @@
 
 struct OGLlamaChatTemplates {
     common_chat_templates_ptr templates;
+    /// The model's vocabulary, or null for templates from source. Owned by the model, which
+    /// outlives its templates and their parsers.
+    const llama_vocab *vocab = nullptr;
 };
 
 struct OGLlamaChatParser {
     common_chat_parser_params params;
+    const llama_vocab *vocab = nullptr;
 };
 
 namespace {
@@ -49,6 +54,13 @@ void og_llama_sampler_attach_grammar(OGLlamaSampler *sampler, llama_sampler *gra
         llama_sampler_free(sampler->grammar);
     }
     sampler->grammar = grammar;
+    sampler->grammar_opening.clear();
+}
+
+/// Text as the parser reads it. Since llama.cpp v1.3.0 a parser made with a vocabulary looks for
+/// the family's markers by token id, so text with no ids in it has no calls in it either.
+common_chat_input chat_input(const llama_vocab *vocab, const std::string &text) {
+    return vocab != nullptr ? common_chat_input_tokenize(vocab, text) : common_chat_input(text);
 }
 
 std::once_flag g_common_log_once;
@@ -153,6 +165,7 @@ OGLlamaStatus og_llama_chat_templates_from_model(const OGLlamaModel *model,
     try {
         auto *handle = new OGLlamaChatTemplates();
         handle->templates = common_chat_templates_init(native, "");
+        handle->vocab = llama_model_get_vocab(native);
         if (!handle->templates) {
             delete handle;
             return OGLlamaStatusTemplateFailed;
@@ -259,7 +272,8 @@ OGLlamaStatus og_llama_chat_parser_create(const OGLlamaChatTemplates *templates,
                                                                 inputs_from_request(request));
         auto *handle = new OGLlamaChatParser();
         handle->params.format = params.format;
-        handle->params.generation_prompt = common_chat_input(params.generation_prompt);
+        handle->vocab = templates->vocab;
+        handle->params.generation_prompt = chat_input(templates->vocab, params.generation_prompt);
         handle->params.parser = std::move(params.parser);
         *out_parser = handle;
         return OGLlamaStatusOK;
@@ -283,7 +297,8 @@ OGLlamaStatus og_llama_chat_parse(const OGLlamaChatParser *parser,
     }
     *out_json = nullptr;
     try {
-        const common_chat_input input(std::string(text != nullptr ? text : "", static_cast<size_t>(length)));
+        const common_chat_input input = chat_input(
+            parser->vocab, std::string(text != nullptr ? text : "", static_cast<size_t>(length)));
         const common_chat_msg msg = common_chat_parse(input, partial, parser->params);
         return hand_over(message_json(msg).dump(), out_json);
     } catch (const std::bad_alloc &) {
@@ -311,13 +326,32 @@ OGLlamaStatus og_llama_sampler_set_chat_grammar(OGLlamaSampler *sampler,
     try {
         const common_json render = common_json::parse(render_json);
         const std::string grammar = render.value("grammar", std::string());
-        // Only a lazy grammar: it waits for the family's own call opener and constrains only the
-        // call. A grammar over the whole reply (tool_choice "required") is not what a voice turn
-        // wants, and would need the generation prompt fed through it first.
-        if (grammar.empty() || !render.value("grammar_lazy", false)) {
+        if (grammar.empty()) {
             og_llama_sampler_attach_grammar(sampler, nullptr);
             return OGLlamaStatusOK;
         }
+        // Since v1.3.0 Gemma 4 and Qwen 3.5 come with a grammar over the whole reply: it takes any
+        // prose and looks for the call opener itself. It starts at the opening of the reply, which
+        // is already in the prompt, so it reads that first, as llama.cpp's common sampler does.
+        if (!render.value("grammar_lazy", false)) {
+            llama_sampler *whole = llama_sampler_init_grammar(vocab, grammar.c_str(), "root");
+            og_llama_sampler_attach_grammar(sampler, whole);
+            if (whole == nullptr) {
+                return OGLlamaStatusGrammarFailed;
+            }
+            const std::string opening = render.value("generation_prompt", std::string());
+            sampler->grammar_opening = common_tokenize(vocab, opening, false, true);
+            if (!sampler->grammar_opening.empty() && !std::isspace(static_cast<unsigned char>(opening[0]))) {
+                // Some tokenizers put a space before the first special token.
+                const std::string first = common_token_to_piece(vocab, sampler->grammar_opening[0], true);
+                if (!first.empty() && std::isspace(static_cast<unsigned char>(first[0]))) {
+                    sampler->grammar_opening.erase(sampler->grammar_opening.begin());
+                }
+            }
+            og_llama_sampler_read_opening(sampler);
+            return OGLlamaStatusOK;
+        }
+        // A lazy one (the families read by the automatic parser) waits for its triggers.
 
         std::vector<llama_token> preserved;
         if (render.contains("preserved_tokens")) {

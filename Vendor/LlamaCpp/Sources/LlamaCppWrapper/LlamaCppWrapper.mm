@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstring>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <new>
 #include <string>
@@ -671,21 +672,26 @@ OGLlamaStatus og_llama_decode(OGLlamaContext *context,
         return OGLlamaStatusInvalidArgument;
     }
 
-    llama_batch batch = llama_batch_init(token_count, /*embd=*/0, /*n_seq_max=*/1);
-    if (batch.token == nullptr) {
+    int32_t result = 0;
+    try {
+        const std::unique_ptr<llama_batch_ext, decltype(&llama_batch_ext_free)> batch(
+            llama_batch_ext_init(context->context), &llama_batch_ext_free);
+        for (int32_t i = 0; i < token_count; ++i) {
+            const int32_t entry = llama_batch_ext_add_token(batch.get(), /*seq_id=*/0, tokens[i]);
+            const llama_pos place = position + i;
+            if (entry < 0 || !llama_batch_ext_set_pos(batch.get(), entry, &place)) {
+                return OGLlamaStatusInvalidArgument;  // a token outside the vocabulary
+            }
+            if (want_logits_for_last && i == token_count - 1) {
+                llama_batch_ext_set_output_logits(batch.get(), entry, true);
+            }
+        }
+        result = llama_process(context->context, LLAMA_PROCESS_TYPE_DECODE, batch.get());
+    } catch (const std::bad_alloc &) {
         return OGLlamaStatusAllocationFailed;
+    } catch (...) {
+        return OGLlamaStatusDecodeFailed;
     }
-    batch.n_tokens = token_count;
-    for (int32_t i = 0; i < token_count; ++i) {
-        batch.token[i] = tokens[i];
-        batch.pos[i] = position + i;
-        batch.n_seq_id[i] = 1;
-        batch.seq_id[i][0] = 0;
-        batch.logits[i] = (want_logits_for_last && i == token_count - 1) ? 1 : 0;
-    }
-
-    const int32_t result = llama_decode(context->context, batch);
-    llama_batch_free(batch);
 
     if (result == 0) {
         return OGLlamaStatusOK;
@@ -797,6 +803,15 @@ void og_llama_sampler_reset(OGLlamaSampler *sampler) {
     llama_sampler_reset(sampler->chain);
     if (sampler->grammar != nullptr) {
         llama_sampler_reset(sampler->grammar);
+        try {
+            og_llama_sampler_read_opening(sampler);
+        } catch (...) {
+            // It read the same opening when it was set, so this is not expected. Without it the
+            // grammar would refuse the reply's first token: leave the turn unconstrained instead.
+            llama_sampler_free(sampler->grammar);
+            sampler->grammar = nullptr;
+            sampler->grammar_opening.clear();
+        }
     }
 }
 
@@ -816,10 +831,10 @@ OGLlamaStatus og_llama_sampler_sample(OGLlamaSampler *sampler, OGLlamaContext *c
         return OGLlamaStatusOK;
     }
 
-    // Plan MQ P2: a tool turn's lazy grammar, applied as llama.cpp's common sampler applies it.
-    // The chain picks a token; only if the grammar rejects that token is the draw repeated with
-    // the grammar applied first. Until the family's call opener appears the lazy grammar rejects
-    // nothing, so ordinary prose costs one extra single-token check.
+    // Plan MQ P2: a tool turn's grammar, applied as llama.cpp's common sampler applies it. The
+    // chain picks a token; only if the grammar rejects that token is the draw repeated with the
+    // grammar applied first. Before the family's call opener the grammar takes any prose, so
+    // ordinary prose costs one extra single-token check.
     const float *logits = llama_get_logits_ith(context->context, logit_index);
     const llama_model *model = llama_get_model(context->context);
     if (logits == nullptr || model == nullptr) {
@@ -856,9 +871,19 @@ OGLlamaStatus og_llama_sampler_sample(OGLlamaSampler *sampler, OGLlamaContext *c
         if (array.selected < 0 || static_cast<size_t>(array.selected) >= array.size) {
             return OGLlamaStatusDecodeFailed;
         }
-        token = array.data[array.selected].id;
+        const llama_token_data &redrawn = array.data[array.selected];
+        if (std::isinf(redrawn.logit) && redrawn.logit < 0) {
+            // The grammar allows nothing in this vocabulary. Accepting the token anyway would
+            // throw, or abort the process when it is an end-of-generation one.
+            return OGLlamaStatusDecodeFailed;
+        }
+        token = redrawn.id;
     }
-    llama_sampler_accept(sampler->grammar, token);
+    try {
+        llama_sampler_accept(sampler->grammar, token);
+    } catch (...) {
+        return OGLlamaStatusDecodeFailed;
+    }
     llama_sampler_accept(sampler->chain, token);
     *out_token = token;
     return OGLlamaStatusOK;

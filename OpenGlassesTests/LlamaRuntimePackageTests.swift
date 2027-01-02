@@ -258,7 +258,7 @@ final class LlamaRuntimePackageTests: XCTestCase {
         let list = try packageText("vision/CMakeLists.txt").split(separator: "\n")
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }.joined(separator: "\n")
         XCTAssertTrue(list.contains("mtmd.cpp"))
-        for leftOut in ["mtmd-audio", "mtmd-helper", "mtmd-tts", "miniaudio", "stb_image", "sheredom"] {
+        for leftOut in ["mtmd-audio", "mtmd-helper", "mtmd-tts", "miniaudio", "stb_image", "wuffs", "sheredom"] {
             XCTAssertFalse(list.contains(leftOut), "\(leftOut) is not needed for a photo")
         }
         XCTAssertTrue(try packageText("NOTICES.md").contains("### The picture library"))
