@@ -79,6 +79,11 @@ because ahead of the shaped patterns it eats `Bearer` out of `Authorization: Bea
 the token in the clear. Tests plant lookalikes of each kind and assert none survives into either the
 body or the URL.
 
+**Widened 2027-01-02.** The labelled sweep now also reads quoted JSON fields (`"access_token": "…"`,
+escaped or not), longer names (`id_token=`, `sessionToken:`) and `Authorization: Basic`, and the shared
+patterns take a whole base64 bearer value, `Bearer%20…` and `github_pat_…`. Before this a token that
+wasn't one of the configured values could pass in any of those forms.
+
 **A URL cannot hold a log, so two paths exist.** The prefilled issue URL is capped at 7.5 KB; the
 log tail is trimmed from the oldest end until it fits, and the report says how many lines it dropped
 and where to get them. Copy and Share carry the complete text. A truncated report beats no report,

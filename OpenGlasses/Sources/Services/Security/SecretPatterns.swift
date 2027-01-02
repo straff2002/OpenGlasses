@@ -32,12 +32,16 @@ enum SecretPatterns {
     static let all: [Pattern] = [
         // MARK: Secrets
         pattern("openai_key", .secret, #"sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}"#),
-        pattern("github_token", .secret, #"gh[pousr]_[A-Za-z0-9]{20,}"#),
+        pattern("github_token", .secret, #"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"#),
         pattern("slack_token", .secret, #"xox[baprs]-[A-Za-z0-9-]{10,}"#),
         pattern("google_api_key", .secret, #"AIza[0-9A-Za-z_-]{35}"#),
         pattern("aws_access_key_id", .secret, #"\bAKIA[0-9A-Z]{16}\b"#),
         pattern("jwt", .secret, #"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"#),
-        pattern("bearer_token", .secret, #"(?i)bearer\s+[A-Za-z0-9._-]{16,}"#),
+        // The whole value goes, including the `+`, `/` and `=` of a base64 one (`\/` once it has
+        // been through JSON) and a space written `%20`: stopping at the first of them left the rest
+        // of the token in the text. A value with one of those in its first 16 characters must also
+        // hold a digit, so "bearer plates/brackets" in a job note isn't a token.
+        pattern("bearer_token", .secret, #"(?i)bearer(?:\s|%20|\+){1,4}(?:[A-Za-z0-9._-]{16}|(?=[A-Za-z._~+/%\\-]{0,200}[0-9])(?:[A-Za-z0-9._~+/%-]|\\/){16})(?:[A-Za-z0-9._~+/%-]|\\/)*={0,2}"#),
         pattern("private_key_block", .secret, #"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"#),
 
         // MARK: PII / PHI
