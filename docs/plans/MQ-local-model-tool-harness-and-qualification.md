@@ -711,8 +711,10 @@ The GGUF engine moves from v1.0.0 to **v1.3.0** (commit `f1abd29b`, build b13865
   encoders, speech generators and audio front ends upstream added; none is compiled. Upstream's
   picture-file decoder is now Wuffs instead of stb, in the helper this build leaves out, and the
   link check looks for both.
-- **API.** The wrapper compiles unchanged. `llama_batch_init`, `llama_batch_free` and `llama_decode`
-  are marked deprecated and still work; they are kept so this change moves the engine alone.
+- **API.** `llama_batch_init`, `llama_batch_free` and `llama_decode` are deprecated in v1.3.0, so
+  `og_llama_decode` now fills a `llama_batch_ext` and calls `llama_process`, as the photo path
+  already did. Checked against the old calls on a tiny random model (CPU, simulator): 11 decodes,
+  every score identical, and the same errors for a bad token and a full context.
 - **Size.** Device slice 22,970,320 → 27,047,232 bytes, recorded on the CI runner; linked and stripped
   with the wrapper, 2.30 MB more in the app (1.18 MB of it Metal kernel source).
 - **What can move.** v1.3.0 has its own engine for splitting text into tokens before the vocabulary
