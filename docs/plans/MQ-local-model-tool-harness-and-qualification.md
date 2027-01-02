@@ -699,7 +699,7 @@ Server-side context checkpoints are in `tools/server`, which is not linked.
 ## llama.cpp v1.3.0 (2027-01-02)
 
 The GGUF engine moves from v1.0.0 to **v1.3.0** (commit `f1abd29b`, build b13865, published
-2026-12-31, 1,506 commits on). **Not run on a phone, and not to be merged before it is.**
+2026-12-31, 1,506 commits on). **Partly run on a phone; not to be merged before the rest is.**
 
 - **Why.** Long prompts go to the GPU in chunks of one command buffer (#32947), which came out of GPU
   timeouts on an iPhone. Malformed model files are refused or fail cleanly in more places, among them
@@ -729,9 +729,21 @@ The GGUF engine moves from v1.0.0 to **v1.3.0** (commit `f1abd29b`, build b13865
 - **What can move.** v1.3.0 has its own engine for splitting text into tokens before the vocabulary
   is applied (#35021) and reworked tool-call parsers (#35332), so the earlier phone results do not
   carry over.
-- **Owed on a phone before the merge:** the 326 tool cases on Qwen 3.5 4B and Gemma 4 E2B GGUF, the
-  photo turns (Plan [PG](PG-smaller-offline-photo-models.md)) on the listed vision models, a long
-  prompt on Bonsai 2 4B, and first-token time and memory against the 2026-11-25 and 2026-12-29 runs.
+- **On an iPhone Air, 2027-01-02** (the 326 tool cases, one repeat):
+  - Gemma 4 E2B: 326 of 326, as on v1.0.0. 33.5 tok/s (was 34.1), median first token 0.28 s (was
+    0.20 s), peak memory 333 MB (was 302 MB). The first load after installing took 16 s; the next two
+    took 2.2 s and 0.4 s.
+  - Qwen 3.5 4B: 324 of 326 (326 on v1.0.0), no reply unreadable or cut. Hot, as most of the run was,
+    it wrote 7.7 tok/s against 7.3 on 2026-12-17 and 9.4 on 2026-11-25. Peak memory 709 MB (was 669).
+    Both misses are restraint cases (41 of 43): the model made a well-formed call where none was
+    wanted, then answered. Both had passed in each of the seven earlier runs that included them.
+    **Cause not settled:** the offered tools' descriptions have grown since those runs as well (about
+    37 tokens with `reading` offered; prompts whose tools did not change are the same length), and a
+    reply is sampled at temperature 0.7. Running the restraint cases on both engines from one commit
+    would tell.
+- **Still owed on a phone before the merge:** that comparison, the photo turns (Plan
+  [PG](PG-smaller-offline-photo-models.md)) on the listed vision models, and a long prompt on
+  Bonsai 2 4B.
 
 ## Qwen 3.5 sampling (2026-11-25)
 
