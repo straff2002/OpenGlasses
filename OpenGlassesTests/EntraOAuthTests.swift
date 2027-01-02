@@ -37,14 +37,22 @@ final class EntraOAuthTests: XCTestCase {
         XCTAssertTrue(spec.contains(#"AVENKIN_ENTRA_CLIENT_ID: """#), "the build setting defaults to empty")
     }
 
-    /// Plan QB: its own registration, empty until there is one.
-    func testTheBuildCarriesTheCompanySignInKeyEmpty() throws {
+    /// Plan QB: its own registration, never the clinic workbook's, which asks for file access.
+    func testTheBuildCarriesTheCompanySignInClientID() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let info = try XCTUnwrap(PropertyListSerialization.propertyList(
             from: Data(contentsOf: root.appendingPathComponent("OpenGlasses/Info.plist")), options: [], format: nil) as? [String: Any])
         XCTAssertEqual(info[CompanySignInService.bundledClientIDKey] as? String, "$(AVENKIN_COMPANY_SIGN_IN_CLIENT_ID)")
         let spec = try String(contentsOf: root.appendingPathComponent("project.base.yml"), encoding: .utf8)
-        XCTAssertTrue(spec.contains(#"AVENKIN_COMPANY_SIGN_IN_CLIENT_ID: """#))
+        func ids(_ setting: String) -> [String] {
+            spec.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { $0.hasPrefix(setting + ": ") }
+                .map { $0.dropFirst(setting.count + 2).trimmingCharacters(in: CharacterSet(charactersIn: "\"")) }
+        }
+        let company = ids("AVENKIN_COMPANY_SIGN_IN_CLIENT_ID")
+        XCTAssertEqual(company.count, 1)
+        XCTAssertTrue(EntraOAuth.isClientID(try XCTUnwrap(company.first)))
+        XCTAssertNotEqual(company, ids("AVENKIN_ENTRA_CLIENT_ID"))
     }
 
     // MARK: - The browser leg

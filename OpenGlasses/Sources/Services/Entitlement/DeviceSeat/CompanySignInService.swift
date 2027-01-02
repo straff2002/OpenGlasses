@@ -61,8 +61,8 @@ final class CompanySignInService: NSObject, ObservableObject {
 
     /// Storage identifier: never rename.
     nonisolated static let keychainAccount = "companySignIn"
-    /// The Info.plist key for our registration with Microsoft. Empty until there is one, and while it
-    /// is, no screen offers the sign-in. Separate from the clinic workbook's, so a company's
+    /// The Info.plist key for our registration with Microsoft. While it is empty, no screen offers the
+    /// sign-in. Separate from the clinic workbook's, so a company's
     /// administrator is never asked to approve file access in order to use a seat.
     nonisolated static let bundledClientIDKey = "AvenkinCompanySignInClientID"
 
