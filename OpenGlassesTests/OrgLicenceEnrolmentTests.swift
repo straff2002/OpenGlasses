@@ -57,6 +57,52 @@ final class OrgLicenceEnrolmentTests: XCTestCase {
                             isPastOnboarding: { false }, licenceKey: publicKeyBase64)
     }
 
+    // MARK: - A work account (Plan QB)
+
+    private final class Answering: CompanySignInTransport, @unchecked Sendable {
+        func send(_ request: GraphRequest) async throws -> (status: Int, body: Data) {
+            (200, Data(#"{"access_token":"access","refresh_token":"refresh","expires_in":3600}"#.utf8))
+        }
+    }
+
+    func testAWorkAccountJoinsAsAKeyDoesAndIsKeptOnlyOnceApplied() async throws {
+        let code = try licence()
+        fetchResult = .success(Data(try profileDocument().utf8))
+        var kept: Data?
+        var seams = CompanySignInService.Seams()
+        seams.bundledClientID = { "77777777-0000-0000-0000-000000000001" }
+        seams.transport = Answering()
+        seams.browser = { url in
+            let state = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value ?? ""
+            return URL(string: "avenkin-entra://company?code=c&state=\(state)")!
+        }
+        seams.read = { kept }
+        seams.write = { kept = $0 }
+        seams.erase = { kept = nil }
+        let choices = [OpenGlasses.CompanyJoinReply.Choice(company: "p-1", name: "Northbridge Mechanical"), .init(company: "p-2", name: "Southbridge")]
+        var asked: [String?] = []
+        let service = OrgEnrolmentService(
+            manager: makeManager(), fetch: { [unowned self] _ in try self.fetchResult.get() }, isPastOnboarding: { false },
+            licenceKey: publicKeyBase64, companySignIn: CompanySignInService(seams: seams),
+            join: { _, company in
+                asked.append(company)
+                return company == nil ? .choose(choices) : .joined(OpenGlasses.CompanyJoinGrant(licenceCode: code, companySecret: nil))
+            }, checkSeat: { _, _ in })
+        XCTAssertTrue(service.offersWorkAccount)
+        let first = await service.joinWithWorkAccount()
+        XCTAssertEqual(first, .choose(choices))
+        let second = await service.joinCompany("p-1")
+        XCTAssertEqual(second, .licence(code))
+        XCTAssertEqual(asked, [nil, "p-1"])
+        XCTAssertNil(kept)
+        XCTAssertEqual(service.openLicence(code), .enrolling(licensee: "Northbridge Mechanical"))
+        let review = await waitForReview(service)
+        XCTAssertNotNil(review)
+        XCTAssertNil(kept)
+        service.confirm()
+        XCTAssertNotNil(kept)
+    }
+
     private func licence(licensee: String = "Northbridge Mechanical", issued: Date? = nil,
                          profile: String? = "https://config.northbridge.example/profile.txt",
                          organizationID: String? = nil, profileID: String? = nil) throws -> String {

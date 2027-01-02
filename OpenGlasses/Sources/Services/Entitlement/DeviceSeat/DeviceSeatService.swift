@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import CryptoKit
 
 /// The seat service, as the phone sees it: a nonce, then one signed request (Plan JS P2).
 /// Injected, so tests run the whole claim → renew → release path against a stub.
@@ -11,11 +12,18 @@ protocol DeviceSeatServer: Sendable {
     func sendLearning(_ action: SeatLearningWire.Action, envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data
     /// Plan NS: `/seats/supplier-token`. The reply's raw JSON, at most 8 KiB.
     func sendSupplierToken(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data
+    /// Plan QB: `/seats/join`, for a phone whose person signed in with their work account.
+    func sendJoin(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> CompanyJoinReply
 }
 
 extension DeviceSeatServer {
     /// A seat service that predates the team-learning actions answers none of them.
     func sendLearning(_ action: SeatLearningWire.Action, envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data {
+        throw URLError(.unsupportedURL)
+    }
+
+    /// A seat service that predates company sign-in answers none.
+    func sendJoin(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> CompanyJoinReply {
         throw URLError(.unsupportedURL)
     }
 
@@ -69,7 +77,14 @@ struct DeviceSeatHTTPClient: DeviceSeatServer {
                               body: try DeviceSeatLease.encode(envelope))
     }
 
-    private func post(_ url: URL, body: Data) async throws -> Data {
+    /// Plan QB: the same session and guard. The sealed licence code makes the reply larger.
+    func sendJoin(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> CompanyJoinReply {
+        let data = try await post(origin.appendingPathComponent(String(CompanyJoinWire.path.dropFirst())),
+                                  body: try DeviceSeatLease.encode(envelope), limit: 32 * 1024)
+        return try CompanyJoinWire.decoder().decode(CompanyJoinReply.self, from: data)
+    }
+
+    private func post(_ url: URL, body: Data, limit: Int = maximumReplyBytes) async throws -> Data {
         guard url.scheme == "https" else { throw URLError(.unsupportedURL) }
         try MedicalEgressGuard.check(.licenceSeatLease)
         var request = URLRequest(url: url)
@@ -78,7 +93,7 @@ struct DeviceSeatHTTPClient: DeviceSeatServer {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await Self.session.data(for: request)
-        guard let http = response as? HTTPURLResponse, data.count <= Self.maximumReplyBytes else {
+        guard let http = response as? HTTPURLResponse, data.count <= limit else {
             throw URLError(.badServerResponse)
         }
         // Refusals come back as JSON with a 4xx status; anything else is a failed attempt.
@@ -121,6 +136,9 @@ final class DeviceSeatService: ObservableObject {
         var appliedProfileGeneration: @MainActor () -> Int? = {
             OrgProfileManager.shared.record?.profileGenerationHighWater
         }
+        /// Plan QB: the signed-in person's token, and forgetting them when the phone leaves.
+        var signInToken: @MainActor () async -> CompanySignInService.SeatToken = { await CompanySignInService.shared.seatToken() }
+        var forgetSignIn: @MainActor () -> Void = { CompanySignInService.shared.forget() }
     }
 
     static let shared = DeviceSeatService()
@@ -136,7 +154,8 @@ final class DeviceSeatService: ObservableObject {
     private var seams: Seams
     private var inFlight = false
     /// A check-in asked for while one was out: run next, so a forced claim (a move) is never dropped.
-    private var pending: (enrolment: DeviceSeatEnrolment, force: Bool)?
+    private var pending: Run?
+    private struct Run { let enrolment: DeviceSeatEnrolment; let force: Bool; let replaceMine: Bool }
     /// Bumped by every release, so an answer that arrives after it is thrown away.
     private var generation = 0
     /// The release still on its way; a claim waits for it, so a move into a full licence on the same
@@ -158,23 +177,28 @@ final class DeviceSeatService: ObservableObject {
     /// Claim or renew this phone's seat when one is due. Called on enrolment (forced), and after
     /// each profile renewal attempt at launch and on foreground. Does nothing for a licence that
     /// does not count seats, so no other phone ever makes this call.
-    func checkIn(_ enrolment: DeviceSeatEnrolment?, force: Bool = false) async {
+    ///
+    /// `replaceMine` (Plan QB) brings the signed-in person's seat over from another phone if the
+    /// licence is full. Only ever because they asked.
+    func checkIn(_ enrolment: DeviceSeatEnrolment?, force: Bool = false, replaceMine: Bool = false) async {
         guard let enrolment else { return }
         if inFlight {
-            pending = (enrolment, force || (pending?.force ?? false))
+            pending = Run(enrolment: enrolment, force: force || (pending?.force ?? false),
+                          replaceMine: replaceMine || (pending?.replaceMine ?? false))
             return
         }
         inFlight = true
-        var next: (enrolment: DeviceSeatEnrolment, force: Bool)? = (enrolment, force)
+        var next: Run? = Run(enrolment: enrolment, force: force, replaceMine: replaceMine)
         while let run = next {
             pending = nil
-            await checkInOnce(run.enrolment, force: run.force)
+            await checkInOnce(run)
             next = pending
         }
         inFlight = false
     }
 
-    private func checkInOnce(_ enrolment: DeviceSeatEnrolment, force: Bool) async {
+    private func checkInOnce(_ run: Run) async {
+        let (enrolment, force) = (run.enrolment, run.force)
         guard let (code, payload) = seatCheckedLicence(),
               let origin = DeviceSeatLease.seatOrigin(profileAddress: payload.profile) else { return }
         let startedIn = generation
@@ -214,6 +238,14 @@ final class DeviceSeatService: ObservableObject {
         do { key = try seams.keys.existing() ?? seams.keys.create() } catch { return }
         if let releasing = releaseTask { await releasing.value }
         guard generation == startedIn else { return }
+        let token: String?
+        switch await seams.signInToken() {
+        case .none: token = nil
+        case .token(let value): token = value
+        case .unavailable: return
+        }
+        guard generation == startedIn else { return }
+        let claim = claimRequest(enrolment, key: key, signIn: token, replaceMine: run.replaceMine)
         // A stored lease that names this phone's key is renewed (the service finds the seat by
         // it, whichever licence it named); anything else claims.
         let ownLease = current.lease.flatMap { DeviceSeatLease.open($0, keys: seams.leaseKeys) }
@@ -221,14 +253,15 @@ final class DeviceSeatService: ObservableObject {
         var reply = ownLease
             ? await exchange(.renew, DeviceSeatLease.renewRequest(build: seams.build(), lease: current.lease ?? "",
                                                                  vaults: seams.installedCompanyVaults(),
-                                                                 profileGeneration: seams.appliedProfileGeneration()),
+                                                                 profileGeneration: seams.appliedProfileGeneration(),
+                                                                 signIn: token),
                        key: key, origin: origin)
-            : await exchange(.claim, claimRequest(enrolment, key: key), key: key, origin: origin)
+            : await exchange(.claim, claim, key: key, origin: origin)
         // The seat was freed: ask for one again, which there may or may not be room for — unless
         // the phone itself let the seat go (a release) while the renewal was out, which a claim
         // now would undo on the service.
         if ownLease, reply?.refusal == .freed, generation == startedIn {
-            reply = await exchange(.claim, claimRequest(enrolment, key: key), key: key, origin: origin)
+            reply = await exchange(.claim, claim, key: key, origin: origin)
         }
 
         // The phone may have left (a release) or re-enrolled while the request was out: then the
@@ -262,12 +295,14 @@ final class DeviceSeatService: ObservableObject {
                     current.lastRenewed = wholeSeconds(seams.now())
                     current.refusal = nil
                     current.refusedSeats = nil
+                    current.refusedYours = nil
                     // The new lease names the code in force: the bridge for the replaced one ends.
                     current.previousLicenseIDHash = nil
                 }
             } else if let refusal = reply.refusal, refusal != .badNonce, refusal != .badRequest {
                 current.refusal = refusal
                 current.refusedSeats = reply.seats
+                current.refusedYours = reply.yours
             }
         }
         let after = DeviceSeatLease.verdict(lease: current.lease, keys: seams.leaseKeys,
@@ -311,6 +346,7 @@ final class DeviceSeatService: ObservableObject {
         let origin = record?.origin.flatMap { DeviceSeatLease.seatOrigin(profileAddress: $0) }
         seams.saveRecord(nil)
         seams.keys.remove()
+        seams.forgetSignIn()
         if verdict != nil || record != nil {
             verdict = nil
             seams.entitlementChanged()
@@ -323,6 +359,67 @@ final class DeviceSeatService: ObservableObject {
         }
         releaseTask = task
         return task
+    }
+
+    // MARK: - Company sign-in (Plan QB)
+
+    /// What joining with a work account came to.
+    enum JoinOutcome: Equatable, Sendable {
+        /// What the company's activation key would have given.
+        case joined(CompanyJoinGrant)
+        /// The directory belongs to several companies here: the person says which.
+        case choose([CompanyJoinReply.Choice])
+        case refused(CompanyJoinRefusal)
+        case unreachable
+    }
+
+    /// Ask the licence service which company `token` belongs to. Takes no seat and changes nothing on
+    /// the phone beyond making its seat key, which the claim that follows uses.
+    func join(token: String, company: String?, origin: URL = LicenceHost.baseURL) async -> JoinOutcome {
+        let sealing = Curve25519.KeyAgreement.PrivateKey()
+        guard let key = try? seams.keys.existing() ?? seams.keys.create(),
+              let body = try? CompanyJoinWire.encoder().encode(CompanyJoinRequest(
+                build: seams.build(), devicePublicKey: key.publicKeyX963.base64EncodedString(),
+                sealingKey: sealing.publicKey.rawRepresentation.base64EncodedString(), signIn: token, company: company))
+        else { return .unreachable }
+        let server = seams.server
+        for _ in 0..<2 {
+            guard let nonce = try? await server.nonce(origin: origin),
+                  let signature = try? key.sign(CompanyJoinWire.signedBytes(nonce: nonce, request: body)),
+                  let reply = try? await server.sendJoin(envelope: DeviceSeatLease.Envelope(
+                    nonce: nonce, request: body.base64EncodedString(), signature: signature.base64EncodedString()), origin: origin)
+            else { return .unreachable }
+            if reply.refusal == .badNonce { continue }
+            if let refusal = reply.refusal { return .refused(refusal) }
+            if let choices = reply.choices, !choices.isEmpty { return .choose(choices) }
+            guard let grant = reply.sealed.flatMap({ try? CompanyJoinWire.open($0, with: sealing) }) else { return .unreachable }
+            return .joined(grant)
+        }
+        return .unreachable
+    }
+
+    /// Whether the seat this phone holds was taken by signing in: the service signs those for a week.
+    var holdsSeatInPersonsName: Bool {
+        guard let lease = seams.loadRecord()?.lease.flatMap({ DeviceSeatLease.open($0, keys: seams.leaseKeys) }) else { return false }
+        return lease.notAfter.timeIntervalSince(lease.issued) <= DeviceSeatLease.signedInLease
+    }
+
+    /// What the person holding this phone can do about their seat themselves.
+    enum PersonalAction: Equatable {
+        /// Sign in. `until`: how long the phone keeps working without it, while it still does.
+        case signIn(until: Date?)
+        case moveSeat
+    }
+
+    var personalAction: PersonalAction? {
+        guard seatCheckedLicence() != nil, let record = seams.loadRecord() else { return nil }
+        let liveUntil = record.lease.flatMap { DeviceSeatLease.open($0, keys: seams.leaseKeys) }?.liveUntil
+        let until = liveUntil.flatMap { $0 > seams.now() ? $0 : nil }
+        switch record.refusal {
+        case .signInRequired, .signInRefused: return .signIn(until: until)
+        case .full where until == nil && (record.refusedYours ?? 0) > 0: return .moveSeat
+        default: return nil
+        }
     }
 
     // MARK: - Team learnings (Plan NG)
@@ -415,9 +512,11 @@ final class DeviceSeatService: ObservableObject {
 
     // MARK: - One exchange
 
-    private func claimRequest(_ enrolment: DeviceSeatEnrolment, key: DeviceSeatKey) -> DeviceSeatLease.ClaimRequest {
+    private func claimRequest(_ enrolment: DeviceSeatEnrolment, key: DeviceSeatKey, signIn: String?,
+                              replaceMine: Bool) -> DeviceSeatLease.ClaimRequest {
         DeviceSeatLease.ClaimRequest(build: seams.build(), devicePublicKey: key.publicKeyX963.base64EncodedString(),
-                                     enrolmentId: enrolment.enrolmentId, profileId: enrolment.profileId)
+                                     enrolmentId: enrolment.enrolmentId, profileId: enrolment.profileId,
+                                     signIn: signIn, replaceMine: signIn != nil && replaceMine ? true : nil)
     }
 
     /// Nonce, sign, send. A stale nonce is asked for once more. Nil when nothing usable came back.

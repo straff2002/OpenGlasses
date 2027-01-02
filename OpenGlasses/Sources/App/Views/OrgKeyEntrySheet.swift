@@ -27,17 +27,48 @@ struct OrgKeyEntrySheet: View {
     @State private var isLookingUp = false
     @State private var scanning = false
     @State private var scannedCode: String?
+    @State private var isSigningIn = false
+    @State private var companies: [CompanyJoinReply.Choice] = []
 
     var body: some View {
         NavigationStack {
             List {
+                if service.offersWorkAccount {
+                    Section {
+                        Button {
+                            signIn { await service.joinWithWorkAccount() }
+                        } label: {
+                            if isSigningIn {
+                                ProgressView("Signing in…")
+                            } else {
+                                Label("Sign in with your work account", systemImage: "person.badge.key")
+                            }
+                        }
+                        .disabled(isBusy)
+                        ForEach(companies, id: \.company) { choice in
+                            Button {
+                                signIn { await service.joinCompany(choice.company) }
+                            } label: {
+                                Text(verbatim: choice.name)
+                            }
+                            .disabled(isBusy)
+                        }
+                    } footer: {
+                        if companies.isEmpty {
+                            Text("For a company that uses Microsoft 365. Your name and work email address go to Avenkin's licence service, so your company can see who holds each phone.")
+                        } else {
+                            Text("Choose the company this phone is for.")
+                        }
+                    }
+                }
+
                 Section {
                     Button {
                         scanning = true
                     } label: {
                         Label("Scan the code on the office screen", systemImage: "qrcode.viewfinder")
                     }
-                    .disabled(isLookingUp)
+                    .disabled(isBusy)
                 } footer: {
                     Text("Avenkin Office shows a code when it adds this phone. A code your organisation sent you scans the same way.")
                 }
@@ -75,7 +106,7 @@ struct OrgKeyEntrySheet: View {
                             Text("Continue")
                         }
                     }
-                    .disabled(isLookingUp || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(isBusy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             .ogFormStyle()
@@ -95,7 +126,29 @@ struct OrgKeyEntrySheet: View {
                 OrgCodeScannerView { code in scannedCode = code }
             }
         }
-        .interactiveDismissDisabled(isLookingUp)
+        .interactiveDismissDisabled(isBusy)
+    }
+
+    private var isBusy: Bool { isLookingUp || isSigningIn }
+
+    /// One step of joining with a work account: it ends in a licence code, as a looked-up key does.
+    private func signIn(_ step: @escaping @MainActor () async -> OrgEnrolmentService.WorkAccountEntry) {
+        isSigningIn = true
+        problem = nil
+        Task { @MainActor in
+            let entry = await step()
+            isSigningIn = false
+            switch entry {
+            case .licence(let code):
+                finish(.licence(code))
+                dismiss()
+            case .choose(let choices): companies = choices
+            case .cancelled: break
+            case .refused(let message):
+                companies = []
+                problem = message
+            }
+        }
     }
 
     private func submit(_ entered: String) {

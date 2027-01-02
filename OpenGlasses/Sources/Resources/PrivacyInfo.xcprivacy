@@ -30,7 +30,12 @@
   on a renewal, the ids and versions of the organisation's own vaults installed
   on this phone and the version of the organisation's settings it has applied,
   and nothing else; only a phone holding such a licence makes the
-  call (DeviceID below). The same service hosts an organisation's own vaults and
+  call (DeviceID below). When a person joined their company by signing in with
+  their Microsoft work account (Plan QB), those calls and the one that joins also
+  carry the Microsoft token that names them: their name, work email address
+  and Microsoft ids, which the service keeps with the seat so that the company's
+  administrator sees who holds each phone (Name, EmailAddress and UserID below).
+  The same service hosts an organisation's own vaults and
   manuals: the phone downloads them, and sends nothing but the requests for them.
   In a company whose vaults come from the licence portal, a team learning the
   technician files is sent to the company's administrator for review through the
@@ -230,6 +235,45 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeContacts</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Only for a person who joined their company by signing in with their Microsoft work
+		     account: what the token names them by, kept with their seat on the licence service
+		     until the seat is freed or the company turns sign-in off -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeName</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>

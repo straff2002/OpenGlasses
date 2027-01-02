@@ -26,6 +26,8 @@ enum DeviceSeatLease {
     /// stops within the two. The phone renews about once a day whenever it can.
     nonisolated static let graceDays = 14
     nonisolated static let grace: TimeInterval = TimeInterval(graceDays) * 86_400
+    /// Plan QB: a seat taken by signing in with a work account runs 7 days, with the same grace.
+    nonisolated static let signedInLease: TimeInterval = 7 * 86_400
     /// How far the device clock may sit behind the latest time seen before it counts as wound
     /// back — the profile lease's day (`ProfileLease.clockSlack`).
     nonisolated static let clockSlack: TimeInterval = 86_400
@@ -134,7 +136,7 @@ enum DeviceSeatLease {
     }
     nonisolated static let noncePath = "/seats/nonce"
 
-    /// The four fields the claim discloses — and no other. The privacy manifest, the in-app copy and
+    /// The four fields the claim discloses — and no other, unless the person signed in (Plan QB). The privacy manifest, the in-app copy and
     /// `DeviceSeatTests` name exactly these. (A team learning sent over the seat, Plan NG, is its own
     /// route, `teamLearningPortal`, disclosed on its own.)
     struct ClaimRequest: Codable, Equatable, Sendable {
@@ -142,6 +144,11 @@ enum DeviceSeatLease {
         let devicePublicKey: String
         let enrolmentId: String
         let profileId: String
+        /// Plan QB: the Microsoft token of a person who signed in with their work account, which
+        /// names them to the licence service. Nil, and so absent, for everyone else.
+        var signIn: String? = nil
+        /// Free the same person's seat on another phone if that is what it takes. Asked by them.
+        var replaceMine: Bool? = nil
     }
 
     /// Plan LR P2: a renewal also carries the company's vaults installed on this phone, by id and
@@ -157,6 +164,8 @@ enum DeviceSeatLease {
         let lease: String
         var vaults: [InstalledVault]? = nil
         var profileGeneration: Int? = nil
+        /// Plan QB: as on the claim.
+        var signIn: String? = nil
     }
 
     /// One company vault as a renewal reports it (`SeatInstalledVault` in the licence core).
@@ -174,14 +183,17 @@ enum DeviceSeatLease {
     /// without them otherwise, so reporting a version can never make a renewal one the service
     /// refuses.
     nonisolated static func renewRequest(build: String, lease: String, vaults: [InstalledVault],
-                                         profileGeneration: Int? = nil) -> RenewRequest {
+                                         profileGeneration: Int? = nil, signIn: String? = nil) -> RenewRequest {
         let generation = profileGeneration.flatMap { $0 >= 0 ? $0 : nil }
         let listed = Array(vaults.sorted { $0.vaultId < $1.vaultId }.prefix(maximumVaultsPerRenewal))
-        let bare = RenewRequest(build: build, lease: lease, profileGeneration: generation)
+        let bare = RenewRequest(build: build, lease: lease, profileGeneration: generation, signIn: signIn)
         guard !listed.isEmpty else { return bare }
         let request = RenewRequest(build: build, lease: lease, vaults: listed, profileGeneration: generation)
+        // Weighed without the sign-in, which the service allows for separately.
         guard let bytes = try? encode(request), bytes.count <= maximumRequestBytes else { return bare }
-        return request
+        var signed = request
+        signed.signIn = signIn
+        return signed
     }
 
     struct ReleaseRequest: Codable, Equatable, Sendable {
@@ -201,12 +213,16 @@ enum DeviceSeatLease {
 
     enum Refusal: String, Codable, Equatable, Sendable {
         case full, freed, licenceLapsed, notSeatChecked, unknownProfile, badNonce, badRequest
+        /// Plan QB: this seat needs a sign-in, or the one sent did not pass.
+        case signInRequired, signInRefused
     }
 
     struct Reply: Codable, Equatable, Sendable {
         let lease: String?
         let refusal: Refusal?
         let seats: Int?
+        /// Plan QB: with `full`, how many of those seats this same person holds on other phones.
+        var yours: Int? = nil
     }
 
     /// What the phone signs: domain, action, nonce, then the request's JSON exactly as sent.
@@ -228,21 +244,38 @@ struct DeviceSeatHold: Equatable, Sendable {
         /// No live lease and no answer saying why: the phone has not checked in (never, or not for
         /// longer than the lease and its grace).
         case checkIn
+        /// Plan QB: the company needs its people signed in, and nobody is, or Microsoft ended it.
+        case signIn
+        /// Plan QB: somebody is, and that account may not use the licence.
+        case signInRefused
+    }
+
+    /// Said on joining too, so the two never differ.
+    static var accountRefused: String {
+        String(localized: "That account can't use your company's licence. Sign in with your work account, or ask your administrator.")
     }
 
     let kind: Kind
     let licensee: String
     /// The licence's own signed expiry. A licence that has run out reads as expired, not as a seat.
     let licenceExpires: Date?
+    /// Plan QB: with `full`, one of the seats is this person's other phone, and can be moved here.
+    var canMoveSeat = false
 
     var message: String {
         switch kind {
+        case .full(let seats?) where canMoveSeat:
+            return String(localized: "All \(seats) seats for \(licensee) are in use. One of them is on your other phone: move it here, or ask your administrator to free one.")
         case .full(let seats?):
             return String(localized: "All \(seats) seats for \(licensee) are in use. Ask your administrator to free one.")
         case .full(nil):
             return String(localized: "All the seats for \(licensee) are in use. Ask your administrator to free one.")
         case .checkIn:
             return String(localized: "This phone needs to check its seat on \(licensee)'s licence. Connect to the internet and open the app; nothing on the phone has been removed.")
+        case .signIn:
+            return String(localized: "Sign in with your work account to use \(licensee)'s licence on this phone. Nothing on the phone has been removed.")
+        case .signInRefused:
+            return Self.accountRefused
         }
     }
 }
@@ -263,6 +296,8 @@ struct DeviceSeatRecord: Codable, Equatable, Sendable {
     /// The service's last refusal, kept only to word the lock when there is no live lease.
     var refusal: DeviceSeatLease.Refusal?
     var refusedSeats: Int?
+    /// Plan QB: how many of them this person holds on other phones.
+    var refusedYours: Int?
     var clockHighWater: Date?
     /// The licence code the stored lease was issued for, once a renewal of the same enrolment's
     /// profile replaced that code (`DeviceSeatService.noteLicenceReplaced`). The gate honours the
@@ -315,7 +350,14 @@ enum DeviceSeatGate {
             previousLicenseIDHash: record.previousLicenseIDHash,
             clockHighWater: record.clockHighWater, now: now)
         if verdict.isLive { return nil }
-        if record.refusal == .full { return hold(.full(seats: payload.seats ?? record.refusedSeats)) }
-        return hold(.checkIn)
+        switch record.refusal {
+        case .full:
+            var full = hold(.full(seats: payload.seats ?? record.refusedSeats))
+            full.canMoveSeat = (record.refusedYours ?? 0) > 0
+            return full
+        case .signInRequired: return hold(.signIn)
+        case .signInRefused: return hold(.signInRefused)
+        default: return hold(.checkIn)
+        }
     }
 }

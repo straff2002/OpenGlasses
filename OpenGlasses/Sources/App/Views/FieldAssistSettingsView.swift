@@ -1360,6 +1360,7 @@ struct FieldAssistSettingsView: View {
                     Text(hold.message)
                         .font(.caption)
                         .foregroundStyle(OGTheme.errorLabel)
+                    SeatSignInRows(service: appState.orgEnrolment)
                 case .unverifiableLicense:
                     Text(FieldAssistPaywallCopy.unverifiable)
                         .font(.caption)
@@ -1544,12 +1545,13 @@ struct FieldAssistSettingsView: View {
                     Text("Remove Licence")
                 }
             }
+            SeatSignInRows(service: appState.orgEnrolment)
         } header: {
             // The licence page names the tier as it is sold (Plan FY P2).
             Text(FieldAssistPaywallCopy.poweredBy)
         } footer: {
             if license.activeLicense?.isSeatChecked == true {
-                Text(FieldAssistPaywallCopy.seatCheckedNote)
+                Text(DeviceSeatService.shared.holdsSeatInPersonsName ? FieldAssistPaywallCopy.signedInSeatNote : FieldAssistPaywallCopy.seatCheckedNote)
             } else if license.activeLicense?.seats != nil {
                 Text(FieldAssistPaywallCopy.seatsNote)
             }

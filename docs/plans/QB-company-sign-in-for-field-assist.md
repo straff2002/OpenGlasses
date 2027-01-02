@@ -1,9 +1,10 @@
 # Plan QB — Company Sign-In for Field Assist (a company on Microsoft Entra is matched to its licence, and its staff join by signing in with their work account)
 
-**Status:** 🚧 Drafted 2027-01-02, and P0 (the shared rules, headless) built the same day. The owner set the direction:
+**Status:** 🚧 Drafted 2027-01-02; P0 (the shared rules), P1 (the licence service) and P2 (the phone) built the same day. The owner set the direction:
 when a company uses Entra sign-on, match it to the company's licence, using the licence and Office servers we already
-run; then said to build it. P0 follows the recommendation on each decision below; each can still be changed. Nobody can
-use it yet: the licence service, the phone and the app's registration with Microsoft are owed.
+run; then said to build it. What is built follows the recommendation on each decision below; each can still be changed. Nobody can
+use it yet: the app's registration with Microsoft is owed, and until the build carries its client id
+(`AVENKIN_COMPANY_SIGN_IN_CLIENT_ID`) no screen offers the sign-in. No real directory has been tried.
 **Track:** Field Assist for companies.
 **Builds on:**
 - Plan [JS](JS-licence-sales-and-device-seats.md): the licence service, its customers, seats and signed leases.
@@ -113,7 +114,7 @@ already on the phone is never erased by this; finished jobs can still be sent.
 
 `SeatRecord` has held no person until now, and the claim is disclosed as exactly four fields. A seat taken by sign-in
 adds the directory id and the person's id in it, and (decision 4) their name and work email so an administrator can
-tell whose phone to free. The privacy manifest, the in-app copy and `SeatRequestShapeTests` change in the same pull
+tell whose phone to free. The privacy manifest, the in-app copy, the privacy page and the guards on them change in the same pull
 request. Nothing is added for a company that doesn't turn this on.
 
 ## Companies with an Avenkin Office
@@ -133,11 +134,13 @@ Their phones get the profile from the Office, not from the licence service, so t
 - **P0 — The contract, headless. Built 2027-01-02.** [`Contracts/company-sign-in.md`](../../Contracts/company-sign-in.md). In `Tools/LicenceIssuance`: the directory connection, the join request and reply, the
   optional sign-in on a claim and a renewal, the new refusals, and
   the rules as pure functions. A claim without a sign-in keeps today's bytes. Fixtures both repositories test against.
-- **P1 — The licence service.** Connect, disconnect and the three settings in the portal; the token check; join; the
+- **P1 — The licence service. Built 2027-01-02, in the licence repository; not deployed.** Connect, disconnect and the three settings in the portal; the token check; join; the
   sign-in on claim and renew. Tested with our own signing key standing in for Microsoft's.
-- **P2 — The phone.** "Sign in with your work account" beside "Set up with my company"; `EntraOAuth` generalised with
+- **P2 — The phone. Built 2027-01-02.** "Sign in with your work account" beside "Set up with my company"; `EntraOAuth` generalised with
   NR P2 (the clinic workbook keeps its exact requests); the silent renewal; the wording for each refusal; the privacy
-  changes; every language.
+  changes; every language. `CompanySignInService` holds the sign-in, `DeviceSeatService` sends it, and
+  `OrgEnrolmentService` joins with it. When Microsoft can't be reached nothing is sent, so no signal is never read as
+  having left; when Microsoft says the sign-in is over, the check goes without one and the service decides.
 - **P3 — A real directory.** Our own test directory, then the first customer's: consent by a separate administrator,
   assignment on and off, a closed account, a guest, a device-compliance policy, and a phone out of signal.
 - **P4 — The Office**, as above.

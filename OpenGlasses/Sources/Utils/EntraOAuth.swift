@@ -27,6 +27,20 @@ enum EntraOAuth {
     /// The Info.plist key the bundled client id is read from.
     static let bundledClientIDKey = "AvenkinEntraClientID"
 
+    /// What a sign-in is for: the permissions it asks for and the address Microsoft returns to. The
+    /// clinic workbook's (Plan NK) is the default, so its requests are what they always were.
+    struct Purpose: Equatable, Sendable {
+        let scopes: String
+        let redirectHost: String
+        var redirectURI: String { EntraOAuth.callbackScheme + "://" + redirectHost }
+
+        static let clinicWorkbook = Purpose(scopes: EntraOAuth.scopes, redirectHost: "auth")
+        /// Plan QB: one permission on our own licence service, and nothing of Microsoft's.
+        static func companySeat(clientID: String) -> Purpose {
+            Purpose(scopes: "openid profile offline_access api://\(clientID)/Seat.Use", redirectHost: "company")
+        }
+    }
+
     static var authorizePath: String { "/\(authority)/oauth2/v2.0/authorize" }
     static var tokenPath: String { "/\(authority)/oauth2/v2.0/token" }
 
@@ -69,7 +83,7 @@ enum EntraOAuth {
 
     // MARK: - The browser leg
 
-    static func authorizeURL(clientID: String, verifier: String, state: String) -> URL? {
+    static func authorizeURL(clientID: String, verifier: String, state: String, purpose: Purpose = .clinicWorkbook) -> URL? {
         guard isClientID(clientID) else { return nil }
         var components = URLComponents()
         components.scheme = "https"
@@ -78,9 +92,9 @@ enum EntraOAuth {
         components.queryItems = [
             URLQueryItem(name: "client_id", value: clientID),
             URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "redirect_uri", value: redirectURI),
+            URLQueryItem(name: "redirect_uri", value: purpose.redirectURI),
             URLQueryItem(name: "response_mode", value: "query"),
-            URLQueryItem(name: "scope", value: scopes),
+            URLQueryItem(name: "scope", value: purpose.scopes),
             URLQueryItem(name: "code_challenge", value: PKCE.challenge(for: verifier)),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
             URLQueryItem(name: "state", value: state),
@@ -99,8 +113,8 @@ enum EntraOAuth {
         case invalid
     }
 
-    static func parseCallback(_ url: URL, expectedState: String) -> Callback {
-        guard url.scheme?.lowercased() == callbackScheme, url.host == "auth",
+    static func parseCallback(_ url: URL, expectedState: String, purpose: Purpose = .clinicWorkbook) -> Callback {
+        guard url.scheme?.lowercased() == callbackScheme, url.host == purpose.redirectHost,
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return .invalid }
         func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
         guard value("state") == expectedState else { return .invalid }
@@ -129,14 +143,14 @@ enum EntraOAuth {
 
     // MARK: - Token requests (form-encoded)
 
-    static func tokenRequest(clientID: String, code: String, verifier: String) -> GraphRequest {
+    static func tokenRequest(clientID: String, code: String, verifier: String, purpose: Purpose = .clinicWorkbook) -> GraphRequest {
         form([("client_id", clientID), ("grant_type", "authorization_code"), ("code", code),
-              ("redirect_uri", redirectURI), ("code_verifier", verifier), ("scope", scopes)])
+              ("redirect_uri", purpose.redirectURI), ("code_verifier", verifier), ("scope", purpose.scopes)])
     }
 
-    static func refreshRequest(clientID: String, refreshToken: String) -> GraphRequest {
+    static func refreshRequest(clientID: String, refreshToken: String, purpose: Purpose = .clinicWorkbook) -> GraphRequest {
         form([("client_id", clientID), ("grant_type", "refresh_token"), ("refresh_token", refreshToken),
-              ("scope", scopes)])
+              ("scope", purpose.scopes)])
     }
 
     /// Whether `request` is one of the two token requests above: the only thing ever sent to the

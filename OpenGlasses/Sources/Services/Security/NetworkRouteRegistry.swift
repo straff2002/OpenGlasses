@@ -31,6 +31,11 @@ enum NetworkDataClass: String, CaseIterable, Sendable {
     case inventoryRows
     /// Proof of a subscription (Plan OB P2): the store's signed transaction, or a team's licence code.
     case subscriptionProof
+    /// Plan QB: who a person is at work, inside the Microsoft token that proves it: a name, a work
+    /// address, and Microsoft's ids for them and their company's directory.
+    case workName
+    case workEmail
+    case workAccountID
 }
 
 extension NetworkDataClass {
@@ -61,6 +66,9 @@ extension NetworkDataClass {
             // `agentRelay` is the only route that sends it, to our own relay
             // (`Config.agentRelayDefaultHost`).
             return "NSPrivacyCollectedDataTypePurchaseHistory"
+        case .workName: return "NSPrivacyCollectedDataTypeName"
+        case .workEmail: return "NSPrivacyCollectedDataTypeEmailAddress"
+        case .workAccountID: return "NSPrivacyCollectedDataTypeUserID"
         case .inventoryRows:
             // The clinic's vials, written to the clinic's own Microsoft 365 with the clinic user's
             // own sign-in. Nothing about the user, and nothing the developer or a partner of ours
@@ -267,6 +275,9 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// Plan JS P2: a seat-checked organisation licence claims, renews and releases this phone's
     /// seat with the vendor's licence service.
     case licenceSeatLease
+    /// Plan QB: the person's sign-in with Microsoft, for a company that uses it. The code for a token,
+    /// and the token's renewals. The token itself goes to the licence service on `licenceSeatLease`.
+    case companySignInToken
     /// Plan NG: a team learning a technician filed, sent to the company's administrator in the
     /// portal over the seat channel, and the administrator's decisions fetched back. Rides the seat
     /// client's transport (`licenceSeatLease`) under its own medical guard call.
@@ -355,7 +366,8 @@ extension NetworkRoute {
         case .expertSignaling: return "Exchange WebRTC signaling so an expert can see the wearer's camera."
         case .webRTCBrowserStreaming: return "Relay camera frames to a browser viewer through the signaling server."
         case .teamLearningPortal: return "Send a team learning the technician filed, in a company whose vaults come from the licence portal, to the company's administrator through the vendor's licence service, signed by this phone's seat: the job number, a key for the job made from its id, the machine, the technician's name as their team sees it, what they found, the symptom and fix, and the pages and citations by name with photos and readings by count, never a photo, reading, customer or site; and fetch the administrator's decisions back."
-        case .licenceSeatLease: return "Claim, renew or release this phone's seat on a seat-checked organisation licence with the vendor's licence service, about once a day: the enrolment id, a public key made for this phone, the app build and the profile id, and on a renewal the ids and versions of the organisation's own vaults installed here, and nothing else."
+        case .licenceSeatLease: return "Claim, renew or release this phone's seat on a seat-checked organisation licence with the vendor's licence service, about once a day: the enrolment id, a public key made for this phone, the app build and the profile id, and on a renewal the ids and versions of the organisation's own vaults installed here, and nothing else. When the person joined by signing in with their work account, each of these, and the request that joins the phone to the company, also carries the Microsoft token that names them: their name, work email address and Microsoft ids."
+        case .companySignInToken: return "Exchange or renew the Microsoft sign-in of a person who joined their company with a work account, for a token that only the vendor's licence service accepts. It reads nothing from Microsoft."
         case .workizAPI: return "Read assigned jobs and write a confirmed work report to the technician’s Workiz account."
         case .squareStockAPI: return "Read stock, items and locations from the business's own Square account, and write the parts-used adjustments a person confirmed, with the key pasted on this phone."
         case .supplierSheetLink: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares by link: the sheet's address is sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
@@ -462,7 +474,8 @@ extension NetworkRoute {
         case .supplierSheetToken: return [.deviceIdentifier]
         // The card's id, printed in the supplier's store: nothing about the person or the phone.
         case .supplierCard: return [.telemetryFree]
-        case .licenceSeatLease: return [.deviceIdentifier]
+        case .licenceSeatLease: return [.deviceIdentifier, .credential, .workName, .workEmail, .workAccountID]
+        case .companySignInToken: return [.credential]
         // The technician's own words about a machine, and the seat that signs them.
         case .teamLearningPortal: return [.transcript, .deviceIdentifier]
         case .pairedComputer: return [.frame, .promptText, .credential]
@@ -509,7 +522,7 @@ extension NetworkRoute {
         case .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken,
              .localModelRepositoryMetadata, .localModelDownload, .ttsVoiceModelDownload,
              .asrModelDownload, .fingerspellingModelDownload, .searchModelDownload, .localizationCatalogDownload,
-             .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal,
+             .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .companySignInToken, .teamLearningPortal,
              .supplierSheetToken, .supplierCard, .agentRelay, .computerPush:
             return .firstPartyCloud
         case .webSearch, .newsHeadlines, .podcastDirectory, .currencyRates,
@@ -650,6 +663,7 @@ extension NetworkRoute {
         case .supplierSheetToken: return []
         case .supplierCard: return []
         case .licenceSeatLease: return ["DeviceSeatHTTPClient"]
+        case .companySignInToken: return ["URLSessionCompanySignInTransport"]
         case .teamLearningPortal: return []
         case .pairedComputer: return ["HTTPComputerClient", "CertificatePin"]
         case .computerPush: return ["HTTPComputerPushClient"]

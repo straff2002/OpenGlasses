@@ -221,6 +221,8 @@ enum SensitiveStore: String, CaseIterable {
     case checkInDismissals
     case licence
     case licenceSeat
+    /// The work account a person joined their company with (Plan QB).
+    case companySignIn
     /// Which smart ring is paired and how far it has synced (Plan MZ P2). No readings.
     case ringPairing
 
@@ -1964,6 +1966,17 @@ enum SensitiveStore: String, CaseIterable {
                                        "OpenGlasses/Sources/Services/Entitlement/DeviceSeat/DeviceSeatLease.swift",
                                        "OpenGlasses/Sources/Services/Entitlement/DeviceSeat/DeviceSeatKey.swift"],
                           location: "preferences key `licenceSeat`; Keychain item `licenceSeatDeviceKey`")
+
+        case .companySignIn:
+            // Plan QB: Microsoft's refresh token for the licence service, and the client id it belongs
+            // to. The access token is never written. Removing the organisation forgets both.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true, retention: .none,
+                          deleteAll: .api("CompanySignInService.forget()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "CompanySignInService",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Entitlement/DeviceSeat/CompanySignInService.swift"],
+                          location: "Keychain item `companySignIn`")
 
         case .keychainProviderKeys:
             return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
