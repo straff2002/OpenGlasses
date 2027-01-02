@@ -45,7 +45,7 @@ struct OrgKeyEntrySheet: View {
                             }
                         }
                         .disabled(isBusy)
-                        ForEach(companies, id: \.company) { choice in
+                        ForEach(Array(companies.enumerated()), id: \.offset) { _, choice in
                             Button {
                                 signIn { await service.joinCompany(choice.company) }
                             } label: {

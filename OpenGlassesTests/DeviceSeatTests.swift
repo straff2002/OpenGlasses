@@ -1057,12 +1057,16 @@ final class DeviceSeatTests: XCTestCase {
         XCTAssertEqual(NetworkRoute.teamLearningPortal.endpointClass, .firstPartyCloud)
         XCTAssertTrue(NetworkRoute.teamLearningPortal.medicalPolicy.blocksLocalOnly)
         XCTAssertTrue(NetworkRouteRegistry.requiredPrivacyManifestTypes.contains("NSPrivacyCollectedDataTypeOtherUserContent"))
-        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses, [.deviceIdentifier],
-                       "the seat check itself still sends only its identifiers")
+        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses,
+                       [.deviceIdentifier, .credential, .workName, .workEmail, .workAccountID],
+                       "the seat check itself still sends only its identifiers, and who signed in (Plan QB)")
     }
 
-    func testTheNetworkRouteDisclosesOnlyADeviceIdentifier() {
-        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses, [.deviceIdentifier])
+    /// A device identifier, and for a person who joined with their work account (Plan QB) the token
+    /// that names them. Nothing else.
+    func testTheNetworkRouteDisclosesTheDeviceIdentifierAndTheSignedInPerson() {
+        XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses,
+                       [.deviceIdentifier, .credential, .workName, .workEmail, .workAccountID])
         XCTAssertEqual(NetworkRoute.licenceSeatLease.owningTypes, ["DeviceSeatHTTPClient"])
         XCTAssertTrue(NetworkRouteRegistry.requiredPrivacyManifestTypes.contains("NSPrivacyCollectedDataTypeDeviceID"))
     }
