@@ -185,7 +185,9 @@ struct StockCountSheet: View {
                         Text(verbatim: Calendar.current.weekdaySymbols[day - 1]).tag(day)
                     }
                 }
-                DatePicker("Time", selection: Binding(get: { reminderTime }, set: { time in
+                DatePicker(String(localized: "Time (of day)", defaultValue: "Time",
+                                  comment: "When in the day a reminder comes. Not an amount of time. The English is only the word Time."),
+                           selection: Binding(get: { reminderTime }, set: { time in
                     let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
                     reminder.minute = (parts.hour ?? 9) * 60 + (parts.minute ?? 0)
                     applyReminder()

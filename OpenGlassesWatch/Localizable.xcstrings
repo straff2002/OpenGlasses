@@ -14589,30 +14589,37 @@
         }
       }
     },
-    "Sleep" : {
+    "Sleep (the assistant)" : {
+      "comment" : "A Watch button: puts the assistant to sleep. Not a night's sleep. The English is only the word Sleep.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النوم"
+            "value" : "تنويم"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spánek"
+            "value" : "Uspat"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Søvn"
+            "value" : "Gå i dvale"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlafen"
+            "value" : "Schlafen legen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep"
           }
         },
         "es" : {
@@ -14630,49 +14637,49 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uni"
+            "value" : "Lepotila"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sommeil"
+            "value" : "Mettre en veille"
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sommeil"
+            "value" : "Mettre en veille"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שינה"
+            "value" : "כניסה לשינה"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "नींद"
+            "value" : "सुलाएँ"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alvás"
+            "value" : "Elaltatás"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidur"
+            "value" : "Tidurkan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonno"
+            "value" : "Metti a dormire"
           }
         },
         "ja" : {
@@ -14684,37 +14691,37 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "절전"
+            "value" : "잠자기"
           }
         },
         "mi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moe"
+            "value" : "Whakamoe"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidur"
+            "value" : "Mod Tidur"
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Søvn"
+            "value" : "Gå i dvale"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slaap"
+            "value" : "Laten slapen"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sen"
+            "value" : "Uśpij"
           }
         },
         "pt-BR" : {
@@ -14726,49 +14733,49 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dormir"
+            "value" : "Repouso"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сон"
+            "value" : "Усыпить"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sömn"
+            "value" : "Viloläge"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "นอนหลับ"
+            "value" : "พักการทำงาน"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сон"
+            "value" : "Приспати"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نیند"
+            "value" : "سلائیں"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠"
+            "value" : "休眠"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "睡眠"
+            "value" : "休眠"
           }
         }
       }

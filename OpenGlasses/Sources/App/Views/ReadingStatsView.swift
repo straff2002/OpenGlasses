@@ -80,7 +80,7 @@ struct ReadingBookDetailView: View {
                     }
                     LabeledContent("Pages read", value: "\(stats.pageCount)")
                     LabeledContent("Sittings", value: "\(stats.sessionCount)")
-                    LabeledContent("Time", value: String(localized: "\(Int(stats.totalMinutes.rounded())) min"))
+                    LabeledContent(String(localized: "Time", comment: "How long has been spent reading a book. Not a time of day."), value: String(localized: "\(Int(stats.totalMinutes.rounded())) min"))
                     if stats.pagesPerMinute > 0, stats.pageCount >= 3 {
                         LabeledContent("Pace", value: String(format: "%.1f min/page", 1 / stats.pagesPerMinute))
                     }
