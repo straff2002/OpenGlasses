@@ -5,7 +5,6 @@ enum EyevueTransportEvent: Equatable {
     case bluetooth(EyevueBluetoothState)
     /// How many of these glasses iOS already held a link to when the scan started.
     case heldByOthers(Int)
-    case leftForeground
     case returnedToForeground
     case connecting
     case connected

@@ -350,7 +350,8 @@ final class EvenSessionTests: XCTestCase {
         let bench = EvenSessionBench(remembered: true)
         bench.session.connectRemembered()
         await Show(bench.session, "Hello").ended()
-        XCTAssertEqual(bench.timers.running, [EvenHubCommands.heartbeatInterval])
+        XCTAssertEqual(bench.timers.running.sorted(),
+                       [EvenHubCommands.heartbeatInterval, EvenSessionMachine.keepAliveInterval])
         bench.session.disconnect()
         XCTAssertEqual(bench.session.reading, EvenLinkReading(hasChosenGlasses: true, phase: .disconnected))
         XCTAssertNil(bench.session.failure, "the wearer's own wish is not a failure")

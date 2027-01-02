@@ -242,6 +242,15 @@ final class EyevueSessionTests: XCTestCase {
         XCTAssertEqual(session.reportRecord(cameraIsTheseGlasses: true).lastConnect, .disconnectedByWearer)
     }
 
+    func testComingBackToTheAppTriesAtOnce() {
+        open()
+        transport.onEvent?(.disconnected(reason: "link lost: 6"))
+        transport.onEvent?(.returnedToForeground)
+        XCTAssertEqual(transport.connects.count, 2)
+        timers[0].action()
+        XCTAssertEqual(transport.connects.count, 2, "the try it was waiting for has been made")
+    }
+
     func testAConnectThatNeverFinishesIsGivenUp() {
         session.remember(glasses, name: "E09-12AB")
         session.connect(to: glasses)

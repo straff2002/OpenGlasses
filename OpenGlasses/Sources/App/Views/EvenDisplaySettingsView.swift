@@ -38,6 +38,7 @@ struct EvenDisplaySettingsView: View {
             if choice == .evenG2 {
                 Section {
                     EvenConnectionRows()
+                    EvenTextBrightnessRow()
                     NavigationLink {
                         EvenDiagnosticsView()
                     } label: {

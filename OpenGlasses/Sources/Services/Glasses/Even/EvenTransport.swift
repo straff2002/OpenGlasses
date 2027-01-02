@@ -39,7 +39,6 @@ enum EvenTransportEvent: Equatable, Sendable {
     /// How many temples iOS already held a link to when the scan started, this app's own not counted.
     /// They don't advertise, so the scan can't find them.
     case heldByOthers(Int)
-    case leftForeground
     case returnedToForeground
     /// What a temple's writes will use. Comes before its `serviceFound`.
     case writeType(EvenSide, EvenWriteType)

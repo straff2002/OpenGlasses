@@ -8,7 +8,8 @@ still be reversed. P2–P4 not started. The 89 new strings are in the catalog in
 (2026-12-24), not yet read by native speakers. Owed: a first pass on a real pair
 ([checklist](../even-g2-hardware-validation.md)). **Link made more tolerant 2026-12-25** (unanswered
 commands, a page the glasses closed, clearing the lens, a bounded reconnect; see "The link, made more
-tolerant" below): unit tests only, still not run on glasses.
+tolerant" below): unit tests only, still not run on glasses. **Since 2027-01-02** it also reconnects with the
+phone locked, and both temples' links are kept in use ("With the phone locked" below): the same.
 **Owner decision, 2026-12-24:** consumer pairs only. The vendor's enterprise programme (a signed
 licence for each serial number) is not pursued.
 **Track:** Glasses. Every glasses build, the App Store version included; the phone-only build has none of it.
@@ -201,8 +202,8 @@ backend's existing `onItemSelected`. This closes Plan AH's Phase 2.
 **P3 — the glasses' microphones.** LC3 audio from `…6402` into the app's microphone seam, with the
 privacy copy and the manifest in the same PR.
 
-**P4 — fidelity.** Measured text fit (Plan DS P4), image containers for cards, and a look at keeping
-the link in the background.
+**P4 — fidelity.** Measured text fit (Plan DS P4) and image containers for cards. (Keeping the link in the
+background was built on 2027-01-02.)
 
 ## As built (P0 and P1, 2026-12-24)
 
@@ -253,13 +254,14 @@ added, and none of it has run on glasses. The numbers are our choice.
   minute blank, or when the display is shut down. The next page waits at least 0.3 s after that. No
   empty text or empty row between two others is sent; each is a space.
 - **A lost link is tried again** after 2, 5, 15, 30 and 60 s, then waits for a press (`EvenReconnect`).
-  Only while Even is the display in use, the app is open and Bluetooth is on. Never after Disconnect or
+  Only while Even is the display in use and Bluetooth is on. Never after Disconnect or
   Forget, after a refused sign-in, after an answer that trying again won't change (no such service,
   subscribing refused, the role refused), or for a pair that has never connected, which the pairing
   screen handles. Coming back to the app, or Bluetooth coming back, makes one try at once.
 - **The same gesture from both temples within 0.1 s is one gesture.**
 - **The report counts temples another app holds**, which the scan can't see, and the app's own
   reconnects apart from presses.
+- **With the phone locked too (2027-01-02).** See below; until then nothing was tried in the background.
 - **Packet size is unchanged:** it already followed the vendor's published rule.
 
 Still assumed: that the glasses draw in both lenses from the right temple's commands, that they close a
@@ -267,11 +269,40 @@ page whose heartbeat stops, and that a refused text means the page is gone. Not 
 glasses' own screens can be reached while our blank page is up. Acknowledgements are still handled on
 the main queue.
 
+### With the phone locked (2027-01-02)
+
+The link was written as foreground only, in the belief that the app had no Bluetooth background mode. Every
+glasses build declares `bluetooth-central`, and the ring already relies on it. So, unit tests only, not run on
+glasses:
+
+- **A lost link is tried again whether or not the app is on screen**, by the same five tries. The first text
+  may connect the remembered pair from the background too. HeyCyan and EYEVUE follow the same rule.
+- **Each temple is sent a heartbeat every 10 s** once the pair is ready, the right one only while it has no page
+  ([Plan DS](DS-even-g2-link-hardening.md) decision 1). iOS is reported to close a background link that has
+  carried nothing for about 50 s, and before this the left temple was sent nothing after sign-in. Nothing waits
+  for the answer. The command is the vendor's own; sending it to the left temple, or with no page up, is not in
+  the vendor's material (owner's go-ahead, 2027-01-02, beside rule 4).
+- **Limits.** The timers run only while iOS keeps the app running, which it does while the app listens or
+  plays audio. Asleep, the app hears of the loss and may get one try in. After the five tries the link waits for
+  a press or for the app to be opened. A link doesn't outlive the app: there is no state restoration.
+
+**Not taken: the panel's brightness, the dashboard and the glasses' own wake word.** Looked for on 2027-01-02
+in what the vendor publishes: its SDK leaves the dashboard out by name, and commands for the other two do not
+appear. Under rules 1 and 2 none of the three is sent. Two published things come close and are free to use: a
+text container's own brightness (below) and a menu on the page (up to 10 items), which is not built.
+
+### Text brightness (2027-01-02)
+
+A slider with five steps, beside the connection on both screens that show it, sets how bright the text is: the
+vendor's published `textColor`. It starts at the brightest, which is the glasses' own standard, and nothing is sent
+about it until it is changed. A change shows at once on what is up. Glasses that refuse it still get the text, and
+the report says so. Unit tests only, not run on glasses; whether the lowest step can be read is for a tester.
+
 ## What a tester's first pass must show
 
 In order, each one in the checklist: both temples are found and matched; each signs in; the test card
 draws in both lenses; a temple tap arrives; an answer pages; the link survives five minutes in the
-foreground; the vendor's app reconnects normally afterwards; and whether the glasses' own wake word
+foreground and five with the phone locked; the vendor's app reconnects normally afterwards; and whether the glasses' own wake word
 answers alongside ours.
 
 ## Not in this plan

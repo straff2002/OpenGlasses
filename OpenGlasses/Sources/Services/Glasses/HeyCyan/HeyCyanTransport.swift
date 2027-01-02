@@ -35,7 +35,6 @@ enum HeyCyanTransportEvent: Equatable {
     /// How many of these glasses iOS already held a link to when the scan started, this app's own not
     /// counted. They may not advertise, so the scan alone could miss them.
     case heldByOthers(Int)
-    case leftForeground
     case returnedToForeground
     case connecting
     case connected

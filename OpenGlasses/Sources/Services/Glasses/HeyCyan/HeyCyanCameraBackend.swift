@@ -1,7 +1,6 @@
 #if !AVENKIN_PHONE_ONLY
 import Combine
 import Foundation
-import UIKit
 
 /// HeyCyan-family glasses behind `GlassesCameraBackend` (Plan IG P4).
 ///
@@ -160,8 +159,7 @@ extension HeyCyanGlassesSession {
     /// diagnostics screen, so a test photo and an app capture can never run on two links at once.
     static let shared = HeyCyanGlassesSession(
         transport: HeyCyanBLETransport(),
-        isInUse: { GlassesFamily.chosen == .heyCyan && Config.heyCyanPeripheralID == $0.uuidString },
-        isInForeground: { UIApplication.shared.applicationState != .background })
+        isInUse: { GlassesFamily.chosen == .heyCyan && Config.heyCyanPeripheralID == $0.uuidString })
 
     var bleTransport: HeyCyanBLETransport? { transportForDiagnostics as? HeyCyanBLETransport }
 }

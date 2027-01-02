@@ -1,7 +1,6 @@
 #if !AVENKIN_PHONE_ONLY
 import Combine
 import Foundation
-import UIKit
 
 /// One connection to EYEVUE glasses: the transport, the frame assemblers and the pure state machines, wired
 /// together (Plan OZ). The decisions are in the machines, and trying a lost link again is `HeyCyanReconnect`'s,
@@ -32,7 +31,6 @@ final class EyevueGlassesSession: ObservableObject {
     private let clock: () -> TimeInterval
     private let autoTick: Bool
     private let isInUse: @MainActor (UUID) -> Bool
-    private let isInForeground: @MainActor () -> Bool
     private let schedule: HeyCyanGlassesSession.Scheduler
 
     private var commandFrames = EyevueFrameAssembler(.command)
@@ -71,13 +69,11 @@ final class EyevueGlassesSession: ObservableObject {
          clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          autoTick: Bool = true,
          isInUse: @escaping @MainActor (UUID) -> Bool = { _ in false },
-         isInForeground: @escaping @MainActor () -> Bool = { true },
          schedule: @escaping HeyCyanGlassesSession.Scheduler = HeyCyanGlassesSession.wallClock) {
         self.transport = transport
         self.clock = clock
         self.autoTick = autoTick
         self.isInUse = isInUse
-        self.isInForeground = isInForeground
         self.schedule = schedule
         transport.onEvent = { [weak self] event in self?.handle(event) }
         transport.onNotify = { [weak self] channel, bytes in self?.receive(bytes, on: channel) }
@@ -87,8 +83,7 @@ final class EyevueGlassesSession: ObservableObject {
     /// capture can never run on two links at once.
     static let shared = EyevueGlassesSession(
         transport: EyevueBLETransport(),
-        isInUse: { GlassesFamily.chosen == .eyevue && Config.eyevuePeripheralID == $0.uuidString },
-        isInForeground: { UIApplication.shared.applicationState != .background })
+        isInUse: { GlassesFamily.chosen == .eyevue && Config.eyevuePeripheralID == $0.uuidString })
 
     /// The transport, for the screens' scan list.
     var bleTransport: EyevueBLETransport? { transport as? EyevueBLETransport }
@@ -183,7 +178,7 @@ final class EyevueGlassesSession: ObservableObject {
     private func follow(_ event: HeyCyanReconnect.Event) {
         let conditions = HeyCyanReconnect.Conditions(
             isInUse: connectTarget.map { $0 != newlyPicked && isInUse($0) } ?? false,
-            isInForeground: isInForeground(), bluetooth: bluetooth)
+            bluetooth: bluetooth)
         switch reconnect.handle(event, in: conditions) {
         case .nothing:
             break
@@ -314,8 +309,6 @@ final class EyevueGlassesSession: ObservableObject {
             follow(.bluetoothChanged)
         case .heldByOthers(let count):
             heldByOthers = count
-        case .leftForeground:
-            follow(.leftForeground)
         case .returnedToForeground:
             follow(.returnedToForeground)
         case .connecting:

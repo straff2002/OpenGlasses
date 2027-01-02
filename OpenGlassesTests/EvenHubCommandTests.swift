@@ -38,6 +38,23 @@ final class EvenHubCommandTests: XCTestCase {
         XCTAssertEqual(body.bytes(5), .value(Array("Café".utf8)))
     }
 
+    /// The vendor's `textColor`: field 14 of a container, 6 of an update, the darkest written out as 0.
+    func testABrightnessIsNamedOnlyWhenOneIsGiven() throws {
+        func container(_ brightness: Int?) -> EvenWire.Message? {
+            EvenWire.Message(EvenHubCommands.createPage(page, text: "Hi", brightness: brightness, magic: 1))?
+                .message(3)?.message(3)
+        }
+        func update(_ brightness: Int?) -> EvenWire.Message? {
+            EvenWire.Message(EvenHubCommands.updateText(page, text: "Hi", brightness: brightness, magic: 1))?.message(9)
+        }
+        XCTAssertEqual(container(nil)?.number(14), .absent)
+        XCTAssertEqual(update(nil)?.number(6), .absent)
+        for (given, sent) in [(0, 0), (2, 2), (4, 4), (-1, 0), (9, 4)] as [(Int, UInt64)] {
+            XCTAssertEqual(container(given)?.number(14), .value(sent), "\(given)")
+            XCTAssertEqual(update(given)?.number(6), .value(sent), "\(given)")
+        }
+    }
+
     func testARebuildKeepsThePage() throws {
         let root = try XCTUnwrap(EvenWire.Message(EvenHubCommands.rebuildPage(page, text: "Hi", magic: 9)))
         XCTAssertEqual(root.number(1), .value(7))

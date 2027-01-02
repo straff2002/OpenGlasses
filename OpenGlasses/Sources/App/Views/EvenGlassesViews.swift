@@ -13,6 +13,7 @@ struct EvenGlassesSection: View {
     var body: some View {
         Section {
             EvenConnectionRows()
+            EvenTextBrightnessRow()
             NavigationLink {
                 EvenDiagnosticsView()
             } label: {
@@ -83,6 +84,38 @@ struct EvenConnectionRows: View {
             Button("Forget glasses", role: .destructive) {
                 session.forget()
                 SessionAnnouncer.say(String(localized: "Glasses forgotten."))
+            }
+        }
+    }
+}
+
+/// How bright the text on the lens is, where the lens can be seen changing with it. Shared with the
+/// display settings.
+struct EvenTextBrightnessRow: View {
+    @State private var level = Double(Config.evenTextBrightness)
+
+    private static let levels = EvenTextBrightness.levels
+    private var spoken: String { String(localized: "\(Int(level) + 1) of \(Self.levels.count)") }
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            HStack {
+                Text("Text brightness", comment: "How bright the text on the glasses' lens is. The name of a slider.")
+                Spacer()
+                Text(spoken).foregroundStyle(.secondary)
+            }
+            .accessibilityHidden(true)
+            Slider(value: $level, in: Double(Self.levels.lowerBound)...Double(Self.levels.upperBound), step: 1) {
+                Text("Text brightness")
+            } minimumValueLabel: {
+                Image(systemName: "sun.min").accessibilityHidden(true)
+            } maximumValueLabel: {
+                Image(systemName: "sun.max").accessibilityHidden(true)
+            }
+            .accessibilityValue(spoken)
+            .onChange(of: level) { _, level in
+                Config.evenTextBrightness = Int(level)
+                EvenSession.shared.setTextBrightness(Int(level))
             }
         }
     }

@@ -93,7 +93,6 @@ final class EvenSession: ObservableObject {
     private var waiter: (text: String, continuation: CheckedContinuation<Void, Error>)?
     private var readyWaiters: [CheckedContinuation<Void, Error>] = []
     private let isDisplayInUse: @MainActor () -> Bool
-    private let isInForeground: @MainActor () -> Bool
     private var reconnect = EvenReconnect()
     private var reconnectTimer: (() -> Void)?
     /// Attempts the app made by itself, for the report.
@@ -104,17 +103,16 @@ final class EvenSession: ObservableObject {
 
     /// - Parameters:
     ///   - isDisplayInUse: these glasses are where the app draws. Only then is a lost link tried again.
-    ///   - isInForeground: the app is on screen, which its Bluetooth needs.
+    ///   - textBrightness: the level the wearer chose (`EvenTextBrightness`).
     init(transport: EvenTransport, store: EvenPairStore,
          isDisplayInUse: @escaping @MainActor () -> Bool = { false },
-         isInForeground: @escaping @MainActor () -> Bool = { true },
+         textBrightness: Int = EvenTextBrightness.standard,
          schedule: @escaping EvenScheduler = EvenSession.wallClock,
          now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          machine: EvenSessionMachine = EvenSessionMachine()) {
         self.transport = transport
         self.store = store
         self.isDisplayInUse = isDisplayInUse
-        self.isInForeground = isInForeground
         self.schedule = schedule
         self.now = now
         self.machine = machine
@@ -122,6 +120,7 @@ final class EvenSession: ObservableObject {
         remembered = pair
         reading = EvenLinkReading(hasChosenGlasses: pair != nil, phase: machine.phase)
         transport.onEvent = { [weak self] event in self?.handle(event) }
+        setTextBrightness(textBrightness)
     }
 
     /// The app's own timers.
@@ -241,6 +240,9 @@ final class EvenSession: ObservableObject {
         }
     }
 
+    /// How bright the text is (`EvenTextBrightness`). What is on the lens changes at once.
+    func setTextBrightness(_ level: Int) { feed(.setBrightness(level)) }
+
     /// Take the page down now: this app is done with the lens, for as long as it knows.
     func takePageDown() {
         endWait()
@@ -259,7 +261,7 @@ final class EvenSession: ObservableObject {
     private var reconnectConditions: EvenReconnect.Conditions {
         // A pair this phone has yet to connect to for the first time is the pairing screen's business.
         EvenReconnect.Conditions(isInUse: remembered != nil && !isNewPair && isDisplayInUse(),
-                                 isInForeground: isInForeground(), bluetooth: bluetooth)
+                                 bluetooth: bluetooth)
     }
 
     private func follow(_ event: EvenReconnect.Event) {
@@ -337,8 +339,6 @@ final class EvenSession: ObservableObject {
             isScanning = false
         case .heldByOthers(let count):
             heldByOthers = count
-        case .leftForeground:
-            follow(.leftForeground)
         case .returnedToForeground:
             follow(.returnedToForeground)
         case .writeType(let side, let type):

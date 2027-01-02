@@ -8,9 +8,12 @@ import Foundation
 /// press. A link that becomes ready starts the count again. Coming back to the foreground, or
 /// Bluetooth coming back, is worth one try at once.
 ///
+/// A locked phone or another app on screen changes nothing: the app's `bluetooth-central` background mode
+/// lets it connect from there, for as long as iOS keeps it running.
+///
 /// It never tries after the wearer disconnected or forgot the glasses, after a device turned out not to
-/// be this family, while Bluetooth is off or not allowed, in the background, or for glasses that aren't
-/// the chosen ones or have yet to connect for the first time.
+/// be this family, while Bluetooth is off or not allowed, or for glasses that aren't the chosen ones or
+/// have yet to connect for the first time.
 struct HeyCyanReconnect: Equatable, Sendable {
 
     static let delays = LinkReconnectDelays.seconds
@@ -25,7 +28,6 @@ struct HeyCyanReconnect: Equatable, Sendable {
         /// An attempt failed, or the link went.
         case lost(mayRetry: Bool)
         case timerFired(token: Int)
-        case leftForeground
         case returnedToForeground
         case bluetoothChanged
     }
@@ -34,10 +36,9 @@ struct HeyCyanReconnect: Equatable, Sendable {
     struct Conditions: Equatable, Sendable {
         /// These are the chosen glasses, and they have connected to this phone before.
         var isInUse: Bool
-        var isInForeground: Bool
         var bluetooth: HeyCyanBluetoothState
 
-        fileprivate var allowTrying: Bool { isInUse && isInForeground && !bluetooth.isBlocked }
+        fileprivate var allowTrying: Bool { isInUse && !bluetooth.isBlocked }
     }
 
     enum Action: Equatable, Sendable {
@@ -82,8 +83,6 @@ struct HeyCyanReconnect: Equatable, Sendable {
             guard isOwed, conditions.allowTrying else { return .nothing }
             tries += 1
             return attempt()
-        case .leftForeground:
-            return stopWaiting()
         case .returnedToForeground:
             guard isOwed, conditions.allowTrying else { return .nothing }
             return attempt()

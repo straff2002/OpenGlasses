@@ -100,17 +100,39 @@ reached in the first minute.
 **Send back:** whether anything showed (a frame, a cursor), whether the glasses' own screens could be opened
 in the first minute and in the second, and whether the next text appeared after each.
 
-## 6. Five minutes in the foreground
+## 6. Five minutes, then the phone locked
 
 Leave something on the lens and the app open on the phone, with the phone awake, for five minutes.
 
-**Expected:** the text stays up and the status still says **Connected**. Then lock the phone for a minute:
-we expect the connection to end, because the app only connects while it is open.
+**Expected:** the text stays up and the status still says **Connected**.
 
-**Send back:** whether the text blinked or went, the status at five minutes, what happened after the lock
-and how long it took, and a report.
+Then, with the app listening for its wake word, lock the phone and leave it for five minutes: once with
+something on the lens, and once with the lens blank for the whole time. Unlock it and look at the status.
 
-## 7. The Even app takes the glasses back
+**Expected:** still **Connected**, with nothing on the lens blinking, and **Reconnects tried by the app** in
+the report unchanged.
+
+With the phone still locked and in a pocket, walk out of range until the lens goes blank and come back within
+a minute.
+
+**Expected:** the connection returns without touching the phone. If the app isn't listening, iOS may put it to
+sleep and the connection then waits until the app is opened.
+
+**Send back:** whether the text blinked or went, the status after each five minutes, whether the link came back
+with the phone locked and how long it took, whether the app was listening, and a report.
+
+## 7. Text brightness
+
+Show the test card from **Glasses check**, go back to Devices & Privacy › Glasses and move **Text brightness** slowly from one end to
+the other and back. Leave it at 2, then ask for something new to be shown.
+
+**Expected:** the card changes at each step without going away, and the new text comes up at the same brightness.
+We don't know whether the lowest step can still be read.
+
+**Send back:** how many different levels you can tell apart, whether the lowest can be read indoors and out,
+whether anything blinked or went, and a report.
+
+## 8. The Even app takes the glasses back
 
 With the test card up, tap **Disconnect** and time how long the card stays on the lens. Then open the Even
 app.
@@ -121,7 +143,7 @@ close it fully and tap **Connect** here: both temples come back.
 **Send back:** how long the card stayed, whether the Even app needed anything, whether **Connect** worked, and what **Connect** does
 while the Even app is still open.
 
-## 8. Whose wake word answers
+## 9. Whose wake word answers
 
 With the glasses connected here, say the glasses' own wake word, then this app's.
 
@@ -130,7 +152,7 @@ With the glasses connected here, say the glasses' own wake word, then this app's
 **Send back:** which assistant answered each, whether the glasses' own assistant replaced what was on the
 lens, and whether switching its wake word off in the Even app stopped it.
 
-## 9. Losing one side
+## 10. Losing one side
 
 With both temples connected and the test card up, put one temple out of range or let it go flat, if you
 can do it safely.
@@ -149,7 +171,7 @@ Do it once more and stay away for five minutes.
 **Send back:** what the status said each time, how long each return took, whether what was on the lens came
 back, whether **Connect** worked, and a report.
 
-## 10. As a display beside other glasses
+## 11. As a display beside other glasses
 
 Only if you also have camera glasses: choose them under Which glasses, then choose EVEN G2 as the display
 in the display settings.
@@ -158,7 +180,7 @@ in the display settings.
 
 **Send back:** whether both worked at once, and a report.
 
-## 11. The glasses' clock
+## 12. The glasses' clock
 
 While connected here, look at the time on the glasses' own screen, if it can be reached. Compare it with the
 phone's.

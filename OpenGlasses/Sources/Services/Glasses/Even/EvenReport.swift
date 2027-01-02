@@ -47,6 +47,9 @@ struct EvenReportRecord: Equatable, Sendable {
     var ownAttempts = 0
     var lastConnect: EvenConnectOutcome
     var isPageUp: Bool
+    /// The chosen level, and whether the glasses refused to be given one.
+    var textBrightness = EvenTextBrightness.standard
+    var brightnessRefused = false
     /// The latest commands after sign-in, oldest first.
     var commands: [EvenCommandRecord]
     var frameLog: [EvenFrameLog.Entry]
@@ -72,6 +75,8 @@ extension EvenReportRecord {
         self.init(phase: machine.phase, left: temple(.left), right: temple(.right), attempts: machine.attempt,
                   lastConnect: outcome, isPageUp: machine.isPageUp, commands: machine.records,
                   frameLog: frameLog.entries)
+        textBrightness = machine.brightness
+        brightnessRefused = machine.brightnessRefused
     }
 }
 
@@ -92,6 +97,8 @@ enum EvenReport {
         lines.append(line("Left", record.left))
         lines.append(line("Right", record.right))
         lines.append("Page up: " + (record.isPageUp ? "yes" : "no"))
+        lines.append("Text brightness: \(record.textBrightness + 1) of \(EvenTextBrightness.levels.count)"
+            + (record.brightnessRefused ? "; refused by the glasses" : ""))
         lines.append("Commands (last \(record.commands.count)):")
         for command in record.commands {
             lines.append("- \(command.kind.name): \(command.outcome.name), " + String(format: "%.2f s", command.seconds))

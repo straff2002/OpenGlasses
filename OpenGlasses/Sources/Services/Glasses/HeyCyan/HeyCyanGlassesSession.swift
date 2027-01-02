@@ -92,7 +92,6 @@ final class HeyCyanGlassesSession: ObservableObject {
     private var ticker: Task<Void, Never>?
     private let autoTick: Bool
     private let isInUse: @MainActor (UUID) -> Bool
-    private let isInForeground: @MainActor () -> Bool
     private let schedule: Scheduler
     private var reconnect = HeyCyanReconnect()
     private var reconnectTimer: (() -> Void)?
@@ -124,18 +123,15 @@ final class HeyCyanGlassesSession: ObservableObject {
     ///   - autoTick: run a 100 ms timer while connected. Tests pass false and call ``tick()``.
     ///   - isInUse: these are the chosen glasses, of the chosen family. Only then is a lost link tried
     ///     again.
-    ///   - isInForeground: the app is on screen, which its Bluetooth needs.
     init(transport: HeyCyanTransport,
          clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          autoTick: Bool = true,
          isInUse: @escaping @MainActor (UUID) -> Bool = { _ in false },
-         isInForeground: @escaping @MainActor () -> Bool = { true },
          schedule: @escaping Scheduler = HeyCyanGlassesSession.wallClock) {
         self.transport = transport
         self.clock = clock
         self.autoTick = autoTick
         self.isInUse = isInUse
-        self.isInForeground = isInForeground
         self.schedule = schedule
         transport.onEvent = { [weak self] event in self?.handle(event) }
         transport.onNotify = { [weak self] bytes in self?.receive(bytes) }
@@ -217,7 +213,7 @@ final class HeyCyanGlassesSession: ObservableObject {
     private var reconnectConditions: HeyCyanReconnect.Conditions {
         HeyCyanReconnect.Conditions(
             isInUse: connectTarget.map { $0 != newlyPicked && isInUse($0) } ?? false,
-            isInForeground: isInForeground(), bluetooth: bluetooth)
+            bluetooth: bluetooth)
     }
 
     private func follow(_ event: HeyCyanReconnect.Event) {
@@ -340,8 +336,6 @@ final class HeyCyanGlassesSession: ObservableObject {
             follow(.bluetoothChanged)
         case .heldByOthers(let count):
             heldByOthers = count
-        case .leftForeground:
-            follow(.leftForeground)
         case .returnedToForeground:
             follow(.returnedToForeground)
         case .writeFailed(let code):

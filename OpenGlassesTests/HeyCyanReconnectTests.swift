@@ -7,7 +7,7 @@ final class HeyCyanReconnectTests: XCTestCase {
 
     private typealias Conditions = HeyCyanReconnect.Conditions
 
-    private let fine = Conditions(isInUse: true, isInForeground: true, bluetooth: .on)
+    private let fine = Conditions(isInUse: true, bluetooth: .on)
 
     private func lost(_ reconnect: inout HeyCyanReconnect) -> HeyCyanReconnect.Action {
         reconnect.handle(.lost(mayRetry: true), in: fine)
@@ -98,14 +98,11 @@ final class HeyCyanReconnectTests: XCTestCase {
     }
 
     func testComingBackToTheForegroundIsWorthOneTry() {
-        var away = fine
-        away.isInForeground = false
         var reconnect = HeyCyanReconnect()
-        _ = lost(&reconnect)
-        XCTAssertEqual(reconnect.handle(.leftForeground, in: away), .cancelTimer)
-        XCTAssertEqual(reconnect.handle(.lost(mayRetry: true), in: away), .nothing)
-        XCTAssertEqual(reconnect.handle(.returnedToForeground, in: fine), .connect)
+        let waiting = lost(&reconnect)
+        XCTAssertEqual(reconnect.handle(.returnedToForeground, in: fine), .connect, "without waiting for the timer")
         XCTAssertEqual(reconnect.handle(.returnedToForeground, in: fine), .nothing)
+        XCTAssertEqual(fire(waiting, &reconnect), .nothing, "and the timer it replaced does nothing")
     }
 }
 
@@ -117,7 +114,6 @@ final class HeyCyanSessionReconnectTests: XCTestCase {
     private let glasses = UUID()
     private var now: TimeInterval = 0
     private var isInUse = true
-    private var isInForeground = true
     private var transport: RecordingHeyCyanTransport!
     private var timers: EvenManualTimers!
     private var session: HeyCyanGlassesSession!
@@ -127,12 +123,11 @@ final class HeyCyanSessionReconnectTests: XCTestCase {
         savedID = Config.heyCyanPeripheralID
         now = 0
         isInUse = true
-        isInForeground = true
         transport = RecordingHeyCyanTransport()
         timers = EvenManualTimers()
         session = HeyCyanGlassesSession(
             transport: transport, clock: { [unowned self] in now }, autoTick: false,
-            isInUse: { [unowned self] _ in isInUse }, isInForeground: { [unowned self] in isInForeground },
+            isInUse: { [unowned self] _ in isInUse },
             schedule: timers.scheduler)
     }
 
@@ -215,7 +210,6 @@ final class HeyCyanSessionReconnectTests: XCTestCase {
             drop()
             end(session)()
             XCTAssertTrue(timers.running.isEmpty)
-            transport.onEvent?(.leftForeground)
             transport.onEvent?(.returnedToForeground)
             transport.onEvent?(.bluetooth(.off))
             transport.onEvent?(.bluetooth(.on))
@@ -303,17 +297,14 @@ final class HeyCyanSessionReconnectTests: XCTestCase {
         comeUp()
     }
 
-    func testAwayFromTheAppNothingIsTriedUntilItIsBack() {
+    func testComingBackToTheAppTriesAtOnce() {
         connected()
         drop()
-        isInForeground = false
-        transport.onEvent?(.leftForeground)
-        XCTAssertTrue(timers.running.isEmpty)
-        isInForeground = true
+        XCTAssertEqual(timers.running, [2])
         transport.onEvent?(.returnedToForeground)
         XCTAssertEqual(transport.connects.count, 2)
+        XCTAssertTrue(timers.running.isEmpty)
         comeUp()
-        transport.onEvent?(.leftForeground)
         transport.onEvent?(.returnedToForeground)
         XCTAssertEqual(transport.connects.count, 2, "nothing is lost, so nothing is tried")
     }

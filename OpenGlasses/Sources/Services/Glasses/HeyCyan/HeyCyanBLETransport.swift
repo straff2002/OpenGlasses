@@ -5,8 +5,9 @@ import UIKit
 
 /// The CoreBluetooth edge for HeyCyan-family glasses (Plan IG P2). Our own code; no vendor binary.
 ///
-/// Decisions, all foreground-only like the Even transport: no `bluetooth-central` background mode,
-/// no state restoration, no background scanning (a scan stops when the app leaves the foreground).
+/// Decisions, like the Even transport's: a link stays up, and can be made again, with the phone locked
+/// (the app has the `bluetooth-central` background mode); no state restoration; no background scanning
+/// (a scan stops when the app leaves the foreground).
 /// It is passive: it connects and disconnects when the session tells it to. Trying again after a loss is
 /// `HeyCyanReconnect`'s decision, and giving up on a connect is `HeyCyanSessionMachine`'s.
 ///
@@ -85,7 +86,6 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
     private func leftTheForeground() {
         isAway = true
         stopScan()
-        onEvent?(.leftForeground)
     }
 
     /// Becoming active after a banner or a phone call is not coming back.
@@ -166,7 +166,7 @@ final class HeyCyanBLETransport: NSObject, ObservableObject, HeyCyanTransport {
 
     private func ensureCentral() {
         guard central == nil else { return }
-        // No restore identifier: no state restoration (foreground-only decision).
+        // No restore identifier: no state restoration.
         central = CBCentralManager(delegate: self, queue: .main)
     }
 
