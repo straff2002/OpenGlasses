@@ -46,6 +46,9 @@ enum GermanPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["der", "die", "das", "den", "dem"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -887,4 +890,33 @@ enum GermanPhrases {
             "sag es nochmal", "sag es noch einmal", "sag's noch mal", "sag's nochmal", "noch mal sagen",
             "noch einmal sagen", "wiederhol das", "wiederhole das",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ja", "jaja", "jo", "genau", "okay", "ok", "mhm", "hm", "hmm", "mm", "gut", "alles klar",
+            "klar", "verstehe", "ich verstehe", "verstanden", "aha", "ach so", "achso", "stimmt",
+            "richtig", "natürlich", "super", "toll", "schön", "interessant", "in ordnung", "passt",
+            "sicher", "eben",
+        ],
+        around: ["oh", "ah", "äh", "ähm", "na", "also", "sehr"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "warte", "warten sie", "warte mal", "warten sie mal", "wart mal", "wart", "warte kurz",
+            "warten sie kurz", "warte einen moment", "warten sie einen moment", "moment", "moment mal",
+            "einen moment", "ein moment", "einen augenblick", "augenblick", "eine sekunde", "sekunde",
+            "eine minute", "kleinen moment", "kurze pause", "pause",
+        ],
+        around: [
+            "nein", "oh", "äh", "ähm", "entschuldigung", "sorry", "bitte", "kurz", "mal", "noch",
+        ])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "weiter", "mach weiter", "machen sie weiter", "red weiter", "rede weiter", "reden sie weiter",
+            "sprich weiter", "sprechen sie weiter", "erzähl weiter", "erzählen sie weiter", "fahr fort",
+            "fahren sie fort", "geht weiter", "du kannst weitermachen", "sie können weitermachen",
+            "ich höre", "ich höre zu", "ich bin wieder da",
+        ],
+        around: ["bitte", "jetzt", "entschuldigung", "sorry", "ruhig", "nur"])
 }

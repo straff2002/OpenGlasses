@@ -32,9 +32,11 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// Plan GB P4 — the system-voice utterance being watched, and when it last showed signs of life.
     private struct SystemUtteranceWatch {
         let utterance: ObjectIdentifier
-        let speakAt: Date
+        var speakAt: Date
         var didStartAt: Date?
         var lastBoundaryAt: Date?
+        /// How far into the spoken form the voice is, 0…1.
+        var fraction: Double = 0
         let characters: Int
         let rate: Float
     }
@@ -605,6 +607,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         synthesizer.stopSpeaking(at: .immediate)
         speechContinuation?.resume()
         speechContinuation = nil
+        releaseHold()
         stopThinkingSound()
         stopPlaybackActivity()
 
@@ -623,6 +626,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         }
 
         isSpeaking = true
+        speakingSource = source
         await beginPause(takingConversationRoute: takesConversationRoute, forUnpromptedLine: source.isUnprompted)
 
         // Wrap the actual speech work in a trackable task
@@ -1035,6 +1039,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         audioPlayer?.stop()
         audioPlayer = nil
         synthesizer.stopSpeaking(at: .immediate)
+        releaseHold()
         isSpeaking = false
         stopPlaybackActivity()
         // BJ PR2: the immediate teardown above stays synchronous (barge-in must stop *now*); the
@@ -1042,6 +1047,85 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         Task { await endPause() }
         speechContinuation?.resume()
         speechContinuation = nil
+    }
+
+    // MARK: - Waiting for the wearer
+
+    /// What the line being spoken is, while one is.
+    private(set) var speakingSource: SpeechSource?
+    /// The voice is paused because the wearer said "hold on". Still `isSpeaking`: the reply has the
+    /// floor and the turn is not over.
+    private(set) var isHeld = false
+    private var heldAt: Date?
+    private var holdWaiters: [CheckedContinuation<Void, Never>] = []
+
+    /// Pause what is being said, where it is. Anything about to start waits as well.
+    func holdSpeech() {
+        // Between two sentences of a streamed reply nothing is playing, and the next one waits.
+        guard isSpeaking || activeStreamedReply != nil, !isHeld else { return }
+        isHeld = true
+        heldAt = Date()
+        if let audioPlayer {
+            audioPlayer.pause()
+        } else if systemWatch != nil {
+            synthesizer.pauseSpeaking(at: .word)
+        }
+    }
+
+    /// Carry on from where `holdSpeech()` stopped.
+    func goOnSpeaking() {
+        guard isHeld else { return }
+        let waited = heldAt.map { Date().timeIntervalSince($0) } ?? 0
+        releaseHold()
+        if let audioPlayer {
+            guard !audioPlayer.play() else { return }
+            // Nothing will report the end of a player that did not start again.
+            record(.playbackDidNotStart)
+            endPlaybackActivity(player: audioPlayer)
+            self.audioPlayer = nil
+            speechContinuation?.resume()
+            speechContinuation = nil
+        } else if let watch = systemWatch {
+            // The watchdog measures the voice, not the wait.
+            systemWatch?.didStartAt = watch.didStartAt?.addingTimeInterval(waited)
+            systemWatch?.speakAt = watch.speakAt.addingTimeInterval(waited)
+            systemWatch?.lastBoundaryAt = watch.lastBoundaryAt?.addingTimeInterval(waited)
+            synthesizer.continueSpeaking()
+        }
+    }
+
+    private func releaseHold() {
+        isHeld = false
+        heldAt = nil
+        let waiting = holdWaiters
+        holdWaiters.removeAll()
+        waiting.forEach { $0.resume() }
+    }
+
+    private func waitOutHold() async {
+        guard isHeld else { return }
+        await withCheckedContinuation { holdWaiters.append($0) }
+    }
+
+    /// A model's reply has the floor, a gap between two of its sentences included.
+    var isSayingReply: Bool {
+        activeStreamedReply?.source == .reply || isSpeaking && speakingSource == .reply
+    }
+
+    /// How much of the reply being spoken has been heard, or nil when what is being said is not one.
+    func heardOfReply() -> ReplyHeard? {
+        guard isSayingReply else { return nil }
+        var fraction = systemWatch?.fraction ?? 0
+        if let audioPlayer, audioPlayer.duration > 0 {
+            fraction = audioPlayer.currentTime / audioPlayer.duration
+        }
+        guard let queue = activeStreamedReply, queue.source == .reply else {
+            return lastSpokenText.map { ReplyHeard($0, fraction: fraction) }
+        }
+        let unheard = queue.record.unheardSentences
+        return ReplyHeard(before: queue.heardSentences(from: 0).joined(separator: " "),
+                          playing: unheard.first ?? "", fraction: fraction,
+                          after: unheard.dropFirst().joined(separator: " "))
     }
 
     /// Soft bing — photo captured silently (e.g. during a meeting recording).
@@ -1871,6 +1955,12 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             return
         }
 
+        await waitOutHold()
+        guard !Task.isCancelled else {
+            record(.cancelledMidChain)
+            return
+        }
+
         let player = try AVAudioPlayer(data: data)
         self.audioPlayer = player
         player.prepareToPlay()
@@ -1893,6 +1983,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
                 TurnRecorder.markPlaybackStart(at: Date())
                 // Plan FE P5: the player path has a real meter, so this is measured level.
                 self.beginPlaybackActivity(player: player, utterance: nil)
+                if self.isHeld { player.pause() }
             }
             PrivacyLog.tts(.playing, engine: PrivacyToken("elevenLabs"),
                            seconds: player.duration, success: started)
@@ -1912,6 +2003,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     // MARK: - iOS Fallback TTS
 
     private func speakWithiOS(text: String) async {
+        await waitOutHold()
+        guard !Task.isCancelled else { return }
         // Plan GB P4: one retry on a fresh synthesizer when the engine never started or stalled.
         for attempt in 1...2 {
             let verdict = await speakOnceWithiOS(text: text)
@@ -1960,6 +2053,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: UInt64(timing.pollInterval * 1_000_000_000))
                 guard let self, let watch = self.systemWatch, watch.utterance == id else { return }
+                guard !self.isHeld else { continue }
                 let verdict = SynthesizerHealthPolicy.assess(
                     speakAt: watch.speakAt, didStartAt: watch.didStartAt, lastBoundaryAt: watch.lastBoundaryAt,
                     characters: watch.characters, rate: watch.rate, now: Date(), timing: timing)
@@ -2106,6 +2200,8 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
             if self.systemWatch?.utterance == id { self.systemWatch?.didStartAt = startedAt }
             PrivacyLog.tts(.started, engine: PrivacyToken("system"))
             self.isSpeaking = true
+            // Asked to wait between `speak` and its first word, when there was nothing to pause.
+            if self.isHeld { self.synthesizer.pauseSpeaking(at: .immediate) }
             TurnRecorder.markPlaybackStart(at: startedAt)
             // Plan FE P5: the system voice exposes no audio to meter, so its animation is the
             // approximate word pulse — started here, at the engine's own "I have begun".
@@ -2117,18 +2213,24 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// Word boundaries — the *only* signal the system voice offers about what it is doing
     /// (Plan FE P5).
     ///
-    /// Deliberately timing-only: the character range is not read, because a word's *length* is not
-    /// its loudness either and using it would dress the guess up as more of a measurement than it
-    /// is. Each callback moves the pulse origin; the single cadence samples the envelope. Nothing
-    /// is scheduled here, so a fast talker cannot accumulate tasks.
+    /// Deliberately timing-only for the pulse: a word's *length* is not its loudness either, and
+    /// using it would dress the guess up as more of a measurement than it is. The range says only
+    /// how far the voice has got (`heardOfReply`). Each callback moves the pulse origin; the single
+    /// cadence samples the envelope. Nothing is scheduled here, so a fast talker cannot accumulate
+    /// tasks.
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer,
                                        willSpeakRangeOfSpeechString characterRange: NSRange,
                                        utterance: AVSpeechUtterance) {
         let at = Date()
         let id = ObjectIdentifier(utterance)
+        // Up to the word it is about to say, which has not been heard yet.
+        let fraction = Double(characterRange.location) / Double(max(utterance.speechString.utf16.count, 1))
         Task { @MainActor in
             // Plan GB P4: a word boundary is the watchdog's proof of life.
-            if self.systemWatch?.utterance == id { self.systemWatch?.lastBoundaryAt = at }
+            if self.systemWatch?.utterance == id {
+                self.systemWatch?.lastBoundaryAt = at
+                self.systemWatch?.fraction = fraction
+            }
             guard utterance === self.activityUtterance,
                   let generation = self.activityGeneration else { return }
             self.playbackActivity.wordBoundary(generation: generation)
@@ -2371,6 +2473,7 @@ extension TextToSpeechService: StreamedSpeechBackend, StreamedReplySpeaking {
         let gen = speechGeneration
         deliveryLedger.beginUtterance(generation: gen)
         isSpeaking = true
+        speakingSource = source
         TurnRecorder.noteSpeechEngine(engine)
         PrivacyLog.tts(.speaking, engine: PrivacyToken(engine.rawValue), characters: text.count,
                        source: source.token, detail: PrivacyToken("streamed"))

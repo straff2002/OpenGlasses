@@ -115,7 +115,11 @@ final class ProviderSearchWiringTests: XCTestCase {
         XCTAssertEqual(server.first?["max_uses"] as? Int, 3)
         XCTAssertFalse(ProviderSearchPolicy.declaresOurTool(sent), "our web_search is withheld")
         let system = try XCTUnwrap(body(0)["system"] as? [[String: Any]])
-        XCTAssertTrue(system.compactMap { $0["text"] as? String }.joined().contains("WEB SEARCH:"))
+        // With what changes from turn to turn, which goes after the question on this model.
+        let context = try XCTUnwrap(body(0)["messages"] as? [[String: Any]]).filter { $0["role"] as? String == "system" }
+        XCTAssertEqual(context.count, 1)
+        XCTAssertTrue((context.first?["content"] as? String)?.contains("WEB SEARCH:") == true)
+        XCTAssertFalse(system.compactMap { $0["text"] as? String }.joined().contains("WEB SEARCH:"))
 
         XCTAssertEqual(svc.replyWebSources.map(\.url), ["https://airport.example/shops"])
         XCTAssertTrue(exposure.readWeb, "the turn read the web")

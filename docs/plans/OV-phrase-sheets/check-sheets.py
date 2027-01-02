@@ -48,6 +48,9 @@ ONLY_MATCHED = ["captionsStart", "captionsStop", "hintsStart", "hintsStop", "hin
 # A command only as everything that was said, and only while a procedure runs or just after a quiet turn,
 # so they share words with the lens on purpose.
 ONLY_THEN = ["stepNext", "stepRepeat", "whatWasThat"]
+# Said over a reply, as everything that was said. They share words with the steps and the lens, which are
+# not listened for then, and with an approval, which is asked first.
+OVER_A_REPLY = ["replyNod", "replyWait", "replyGoOn"]
 # One request, for whatever was said last: the answer on the lens, the step, or the reply not spoken.
 SAY_AGAIN = {"readSayAgain", "stepRepeat", "whatWasThat"}
 # Each of its phrases has one gap, written "…", for what the wearer names. No other group's has.
@@ -198,6 +201,29 @@ def check_approval(sheet, english, errors):
                         errors.append(f"approval.{key}: {phrase!r} is also {other} ({source['language']})")
 
 
+def check_over_a_reply(sheet, english, errors):
+    """A nod, a wait and a go-on are three different things, and none of them is a stop or a no."""
+    unspaced = bool(sheet.get("isUnspaced"))
+
+    def said(source, group, field="phrases"):
+        return [tuple(units(phrase, unspaced)) for phrase in source["groups"].get(group, {}).get(field, [])]
+
+    for source in [sheet] if sheet.get("language") == "en" else [sheet, english]:
+        stops = said(source, "stop") + said(source, "interrupt")
+        alone = said(source, "stop", "whole") + said(source, "interrupt", "whole")
+        refusals = [tuple(units(phrase, unspaced)) for phrase in source["approval"]["no"]]
+        for group in OVER_A_REPLY:
+            for phrase in sheet["groups"].get(group, {}).get("phrases", []):
+                parts = tuple(units(phrase, unspaced))
+                if parts in alone or any(parts[at:at + len(stop)] == stop for stop in stops for at in range(len(parts))):
+                    errors.append(f"{group}: {phrase!r} holds a stop ({source['language']})")
+                if group != "replyWait" and parts in refusals:
+                    errors.append(f"{group}: {phrase!r} is also a no ({source['language']})")
+                for other in OVER_A_REPLY:
+                    if other != group and parts in said(source, other):
+                        errors.append(f"{group} and {other}: the same phrase {phrase!r} ({source['language']})")
+
+
 def check(sheet, english, name):
     errors, warnings = [], []
     unspaced = bool(sheet.get("isUnspaced"))
@@ -213,6 +239,7 @@ def check(sheet, english, name):
     groups = sheet.get("groups", {})
     check_lens(sheet, english, errors)
     check_approval(sheet, english, errors)
+    check_over_a_reply(sheet, english, errors)
 
     for key in ("language", "serves", "questionLeadIns", "wordsBefore", "wordsAfter", "groups", "notes", "uncertain"):
         if key not in sheet:
@@ -361,7 +388,7 @@ def check(sheet, english, name):
                     errors.append(f"{group} {phrase!r} is also a stop phrase")
 
     # Narration is read first, anywhere in what was said, so it would take a feature's command.
-    for group in ONLY_MATCHED + ONLY_THEN + list(VIEW):
+    for group in ONLY_MATCHED + ONLY_THEN + OVER_A_REPLY + list(VIEW):
         for phrase, text in joined(group):
             for other_group in NARRATION_STOPS + NARRATION_STARTS:
                 for other, other_text in joined(other_group):

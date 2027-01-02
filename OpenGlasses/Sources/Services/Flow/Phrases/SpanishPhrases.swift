@@ -45,6 +45,9 @@ enum SpanishPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["el", "la", "los", "las"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -490,4 +493,30 @@ enum SpanishPhrases {
             "repítelo", "dilo otra vez", "dilo de nuevo", "dímelo otra vez", "vuelve a decirlo",
             "repite eso",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "sí", "si", "ajá", "aja", "mhm", "hmm", "mm", "vale", "ok", "okay", "okey", "claro",
+            "claro que sí", "ya veo", "entiendo", "entendido", "lo entiendo", "de acuerdo", "bien",
+            "muy bien", "exacto", "perfecto", "genial", "qué bien", "interesante", "ya", "cierto",
+            "por supuesto",
+        ],
+        around: ["ah", "oh", "eh", "bueno", "pues"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "espera", "espere", "espera un momento", "espere un momento", "espera un segundo",
+            "espera un poco", "espérame", "espérate", "un momento", "un momentito", "un segundo",
+            "un segundito", "un minuto", "un minutito", "dame un momento", "dame un segundo",
+            "dame un minuto", "deme un momento", "aguarda", "aguarde", "pausa",
+        ],
+        around: ["no", "perdón", "perdona", "eh", "oh", "ah", "por favor", "oye"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "sigue", "siga", "sigue hablando", "sigue por favor", "continúa", "continúe", "continua",
+            "continue", "puedes seguir", "puede seguir", "puedes continuar", "puede continuar", "adelante",
+            "dale", "seguí", "ya volví", "te escucho", "le escucho",
+        ],
+        around: ["por favor", "perdón", "ahora"])
 }

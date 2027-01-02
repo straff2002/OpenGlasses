@@ -50,6 +50,9 @@ enum IndonesianPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["di", "yang", "sebelah", "bagian", "ke"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -586,4 +589,28 @@ enum IndonesianPhrases {
             "katakan", "bacakan jawabannya", "sebutkan", "ulangi", "ulangi lagi", "katakan lagi",
             "bilang lagi",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ya", "iya", "yap", "mhm", "hmm", "mm", "oke", "ok", "okay", "baik", "baiklah", "paham",
+            "saya paham", "aku paham", "mengerti", "saya mengerti", "aku mengerti", "benar", "betul",
+            "tentu", "tentu saja", "bagus", "keren", "menarik", "sip", "siap", "begitu", "masuk akal",
+        ],
+        around: ["oh", "ah", "nah", "ya"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "tunggu", "tunggu dulu", "tunggu sebentar", "tunggu bentar", "sebentar", "bentar",
+            "sebentar ya", "sebentar lagi", "satu menit", "satu detik", "semenit", "sedetik",
+            "beri saya waktu sebentar", "kasih saya waktu sebentar", "jeda",
+        ],
+        around: ["tidak", "nggak", "eh", "oh", "maaf", "tolong", "ya", "dulu"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "lanjut", "lanjutkan", "lanjut saja", "lanjutkan saja", "teruskan", "terus", "terus saja",
+            "silakan lanjut", "silakan lanjutkan", "silakan teruskan", "kamu bisa lanjut", "saya dengar",
+            "saya mendengarkan", "aku dengar", "saya sudah kembali", "aku sudah kembali",
+        ],
+        around: ["tolong", "maaf", "ya", "sekarang", "silakan"])
 }

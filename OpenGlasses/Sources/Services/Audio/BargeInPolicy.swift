@@ -139,12 +139,16 @@ enum BargeInPolicy {
     ///   - matchedWakePhrase: the wake phrase the caller matched, if any.
     ///   - generalBargeInEnabled: the wearer's setting. `false` means *only* the two explicit
     ///     signals above may interrupt.
+    ///   - isInterjection: whether the caller reads the words as "hold on", or as "go on" to a reply
+    ///     that is waiting (`ReplyInterjection`). One word is enough then, and the words have already
+    ///     been told from the reply's own (`withoutLeadingEcho`).
     ///   - assistantSpeech: what the app is playing as this transcript arrives. Defaults to
     ///     `.silent`, which is the right answer for every caller outside the playback window.
     static func decide(transcript: String,
                        isStopPhrase: Bool,
                        matchedWakePhrase: String?,
                        generalBargeInEnabled: Bool,
+                       isInterjection: Bool = false,
                        assistantSpeech: AssistantSpeech = .silent) -> Decision {
         let trimmed = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .ignore }
@@ -156,6 +160,10 @@ enum BargeInPolicy {
         if let matchedWakePhrase { return .newConversation(phrase: matchedWakePhrase) }
 
         guard generalBargeInEnabled else { return .ignore }
+        if isInterjection {
+            if case .speaking(_, openSpeaker: true) = assistantSpeech { return .ignore }
+            return .interrupt(text: trimmed)
+        }
         guard clearsNoiseFloor(trimmed) else { return .ignore }
         if case .speaking(let spoken, let openSpeaker) = assistantSpeech {
             // The loudspeaker (or any speaker the mic hears uncancelled) is in the microphone's
@@ -166,6 +174,21 @@ enum BargeInPolicy {
             guard let spoken, readsAsWearer(trimmed, spoken: spoken) else { return .ignore }
         }
         return .interrupt(text: trimmed)
+    }
+
+    /// `transcript` from the first word that is not the reply's. A microphone that hears the speaker
+    /// writes the reply down first and the wearer after it: "the second option is hold on". Nil while
+    /// there is no telling the two apart, and when every word is the reply's.
+    static func withoutLeadingEcho(_ transcript: String, assistantSpeech: AssistantSpeech) -> String? {
+        guard case .speaking(let spoken, _) = assistantSpeech else { return transcript }
+        guard let spoken else { return nil }
+        let said = spokenVocabulary(spoken), run = PhraseMatcher.tokenize(spoken).joined()
+        let heard = transcript.split(whereSeparator: \.isWhitespace)
+        // A script without spaces is one long word of the reply, so its characters are looked for too.
+        guard let first = heard.firstIndex(where: { word in
+            PhraseMatcher.tokenize(String(word)).contains { !isEcho($0, of: said) && !run.contains($0) }
+        }) else { return nil }
+        return heard[first...].joined(separator: " ")
     }
 
     /// Words heard over playback that are not in the reply, before they count as the wearer

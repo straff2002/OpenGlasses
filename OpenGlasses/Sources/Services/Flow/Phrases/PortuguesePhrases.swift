@@ -47,6 +47,9 @@ enum PortuguesePhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["o", "a", "os", "as"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -512,4 +515,30 @@ enum PortuguesePhrases {
             "repete isso", "repita isso", "fala de novo", "fale de novo", "diz de novo", "diga de novo",
             "fala isso de novo",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "sim", "aham", "uhum", "mhm", "hmm", "mm", "ok", "okay", "tá", "tá bom", "está bem",
+            "tudo bem", "certo", "claro", "entendi", "percebi", "percebo", "entendo", "beleza", "exato",
+            "exatamente", "isso", "perfeito", "ótimo", "legal", "fixe", "interessante", "com certeza",
+            "pois", "pois é",
+        ],
+        around: ["ah", "oh", "eh", "é", "bom", "então"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "espera", "espere", "espera aí", "espere aí", "peraí", "espera um pouco", "espere um pouco",
+            "espera um momento", "espere um momento", "um momento", "um momentinho", "só um momento",
+            "só um momentinho", "um segundo", "só um segundo", "um minuto", "só um minuto", "um minutinho",
+            "só um minutinho", "um instante", "aguarda", "aguarde", "aguenta aí", "pausa",
+        ],
+        around: ["não", "desculpa", "desculpe", "eh", "ah", "oh", "por favor"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "continua", "continue", "pode continuar", "podes continuar", "segue", "siga", "prossiga",
+            "prossegue", "vai em frente", "vá em frente", "pode falar", "pode seguir", "continua a falar",
+            "continue falando", "voltei", "já voltei", "estou ouvindo", "estou a ouvir",
+        ],
+        around: ["por favor", "desculpa", "desculpe", "agora"])
 }

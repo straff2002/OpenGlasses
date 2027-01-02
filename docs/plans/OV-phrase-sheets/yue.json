@@ -256,6 +256,18 @@
     "你做咗咩", "你頭先做咗咩", "你头先做咗咩", "發生咩事", "发生咩事", "剛才是什麼", "刚才是什么", "講出嚟", "讲出嚟", "再講一次", "再讲一次", "再講多次", "再讲多次", "講多次", "讲多次",
     "再講一遍", "再讲一遍", "重複一次", "重复一次", "重複多次", "重复多次"
    ]
+  },
+  "replyNod": {
+   "phrases": ["嗯", "係", "系", "係呀", "系呀", "係啊", "系啊", "好", "好呀", "好啊", "好嘅", "得", "明白", "明白晒", "知道", "知道喇", "知道啦", "我知", "冇錯", "冇错", "啱", "啱呀", "梗係", "梗系", "原來係咁", "原来系咁", "係咁呀", "ok"],
+   "around": ["哦", "噢", "啊", "呀", "嘩", "哗", "咁"]
+  },
+  "replyWait": {
+   "phrases": ["等等", "等陣", "等阵", "等一陣", "等一阵", "等一等", "等一下", "等我一陣", "等我一阵", "等我一下", "等多陣", "等多阵", "等我一分鐘", "等我一分钟", "一分鐘", "一分钟", "暫停", "暂停", "請等等", "请等等", "唔該等等", "唔该等等", "唔該等陣", "唔该等阵"],
+   "around": ["唔係", "唔系", "啊", "喂", "唔好意思", "唔該", "唔该", "先"]
+  },
+  "replyGoOn": {
+   "phrases": ["繼續", "继续", "繼續講", "继续讲", "講落去", "讲落去", "繼續啦", "继续啦", "你繼續", "你继续", "請繼續", "请继续", "講啦", "讲啦", "我返嚟喇", "我返嚟啦", "我聽緊", "我听紧"],
+   "around": ["啦", "喇", "唔該", "唔该", "唔好意思", "而家"]
   }
  },
  "approval": {
@@ -292,6 +304,7 @@
   "silent": ["靜默", "静默"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "photoSave", "note": "2027-01-01: added. A photo command made only of the photo phrases, these and the words in `around` is saved and not described. Anything else in it, such as a question, and the photo is described as well. Written by a machine; no native speaker has read them."},
   {"group": "photoLandscape", "note": "2026-12-29: added in the words of the glasses' new landscape photo. A photo command that also holds one of these is a landscape photo. They are never a command alone, and the word for scenery is left out by itself, so that a photo of the landscape stays an ordinary photo."},
   {

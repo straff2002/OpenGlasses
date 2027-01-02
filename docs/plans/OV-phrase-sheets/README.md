@@ -17,7 +17,8 @@ summed up in the first note of each file. The captions, live hints and talk-thro
 words around them and the lens's words were added on 2026-12-27. The live conversation phrases and the
 names of the live modes (Plan OU) were added on 2026-12-28. "…and save it" (`photoSave`) was added on
 2027-01-01. "What am I looking at?" was added to the camera questions of Korean, Japanese, Arabic, Malay
-and te reo Māori on 2027-01-02; until then none of the five heard the app's own translation of it.
+and te reo Māori on 2027-01-02; until then none of the five heard the app's own translation of it. What is said over a reply, "okay",
+"hold on" and "go on" (`replyNod`, `replyWait`, `replyGoOn`), was added in every language the same day.
 
 ## From a sheet to the app
 
@@ -53,6 +54,7 @@ row and its sheet differ, and English, which is written by hand in `CommandPhras
 | `groups.liveStartMode` | "Start …", the gap taking the name of a live mode. The same rule, and nothing happens for a name that isn't one. |
 | `groups.stepNext`, `groups.stepRepeat` | A running procedure's next step, and the step said again. "Back" is the lens's word. "Done" is left out: it can be an answer. |
 | `groups.whatWasThat` | Asks for the reply a quiet turn did not say, in the half minute after it. |
+| `groups.replyNod`, `replyWait`, `replyGoOn` | Said while the assistant talks: "okay, got it", which leaves it talking; "hold on", which pauses it; "go on", which picks it up again. Only as everything that was said, with the words in `around`. Leave out a word that can be an answer on its own ("no"), and anything in `stop`. |
 | `lens` | What is said to the lens, each word once (below). |
 | `approval` | How an approval is answered: `yes`, `no`, `always`, `afterYes`, which means always only after a yes ("yes, don't ask again"), and `wholeHome`, which is said with an `always`. Leave out "stop asking": it can be a no. An answer has to be everything that was said, bar the words in `around`. Leave out a yes that sounds like a no. `en.json` is a copy of `RemoteActionVoiceConsent`. |
 | `modes` | What starts a shipped mode ("modo museu"), by the mode's id. Chinese keeps its own table in the app, which Cantonese hears too. |
@@ -97,40 +99,41 @@ that opens another command's phrase, a narration stop inside a narration start, 
 a command, a `whole` word that is another command's, a short camera form over its own limit, a narration
 phrase inside a feature's or the lens's phrase, a lens word missing, a phrase shared by two lens commands
 that are listened for at once, a gap missing or out of place, a phrase that starts two modes, and
-a live mode with no name or two modes with the same one, an answer to an approval that could be read as
+a live mode with no name or two modes with the same one, a word said over a reply that means two of the
+three or is a stop, an answer to an approval that could be read as
 another, and text not written the way a recogniser
 writes it. All twenty-eight files pass. Its warnings (short phrases matched inside a sentence)
 are for the reader and fail nothing.
 
 | File | Phrases | Flagged uncertain |
 |---|---|---|
-| `nl` Dutch, with Flemish forms | 726 | 26 |
-| `es` Spanish, Spain and Latin America | 866 | 29 |
-| `pt` Portuguese, Brazilian first | 951 | 31 |
-| `fr` French, Canadian first | 774 | 28 |
-| `it` Italian | 743 | 26 |
-| `de` German, with Austrian and Swiss forms | 1740 | 43 |
-| `pl` Polish | 1206 | 47 |
-| `hu` Hungarian | 710 | 32 |
-| `cs` Czech | 916 | 41 |
-| `ru` Russian | 804 | 27 |
-| `uk` Ukrainian | 822 | 30 |
-| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 902 | 47 |
-| `ur` Urdu | 752 | 44 |
-| `hi` Hindi, familiar and polite forms, in Devanagari | 975 | 48 |
-| `he` Hebrew, masculine and feminine forms | 924 | 48 |
-| `ko` Korean | 1055 | 28 |
-| `ja` Japanese | 823 | 35 |
-| `zh` Chinese, both scripts, mainland and Taiwan | 1158 | 29 |
-| `yue` Cantonese, both scripts | 1477 | 32 |
-| `sv` Swedish | 996 | 26 |
-| `da` Danish | 998 | 26 |
-| `nb` Norwegian Bokmål | 782 | 16 |
-| `fi` Finnish | 907 | 18 |
-| `th` Thai | 764 | 24 |
-| `id` Indonesian | 999 | 25 |
-| `ms` Malay | 873 | 22 |
-| `mi` Te reo Māori, with macrons and without | 994 | 54 |
+| `nl` Dutch, with Flemish forms | 807 | 27 |
+| `es` Spanish, Spain and Latin America | 953 | 29 |
+| `pt` Portuguese, Brazilian first | 1072 | 32 |
+| `fr` French, Canadian first | 858 | 29 |
+| `it` Italian | 817 | 26 |
+| `de` German, with Austrian and Swiss forms | 1834 | 43 |
+| `pl` Polish | 1286 | 48 |
+| `hu` Hungarian | 782 | 33 |
+| `cs` Czech | 992 | 42 |
+| `ru` Russian | 885 | 28 |
+| `uk` Ukrainian | 897 | 31 |
+| `ar` Arabic, standard with Gulf, Egyptian and Levantine forms | 972 | 47 |
+| `ur` Urdu | 827 | 44 |
+| `hi` Hindi, familiar and polite forms, in Devanagari | 1060 | 49 |
+| `he` Hebrew, masculine and feminine forms | 1014 | 48 |
+| `ko` Korean | 1117 | 28 |
+| `ja` Japanese | 879 | 35 |
+| `zh` Chinese, both scripts, mainland and Taiwan | 1272 | 30 |
+| `yue` Cantonese, both scripts | 1577 | 33 |
+| `sv` Swedish | 1050 | 26 |
+| `da` Danish | 1055 | 26 |
+| `nb` Norwegian Bokmål | 838 | 16 |
+| `fi` Finnish | 964 | 18 |
+| `th` Thai | 816 | 24 |
+| `id` Indonesian | 1058 | 25 |
+| `ms` Malay | 927 | 22 |
+| `mi` Te reo Māori, with macrons and without | 1046 | 54 |
 
 ## What the sheets ask of the matching code
 

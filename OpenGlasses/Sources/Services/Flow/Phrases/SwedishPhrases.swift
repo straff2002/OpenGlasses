@@ -50,6 +50,9 @@ enum SwedishPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["den", "det", "de", "en", "ett"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -564,4 +567,27 @@ enum SwedishPhrases {
             "vad gjorde du nyss", "vad hände", "säg det", "säg det igen", "upprepa det", "vad sa du nyss",
             "ta det igen",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ja", "jaha", "japp", "mhm", "hmm", "mm", "okej", "ok", "okey", "visst", "javisst", "bra",
+            "jag förstår", "förstår", "förstått", "uppfattat", "precis", "just det", "exakt", "klart",
+            "såklart", "självklart", "toppen", "kul", "intressant", "det stämmer",
+        ],
+        around: ["oh", "åh", "ah", "nå", "så", "eh"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "vänta", "vänta lite", "vänta en stund", "vänta ett ögonblick", "vänta en sekund",
+            "vänta en minut", "vänta nu", "ett ögonblick", "ett tag", "en sekund", "en minut",
+            "ett litet ögonblick", "håll an", "ge mig en sekund", "ge mig en minut", "pausa", "paus",
+        ],
+        around: ["nej", "oj", "åh", "förlåt", "ursäkta", "snälla", "lite", "eh"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "fortsätt", "fortsätt du", "du kan fortsätta", "fortsätt prata", "fortsätt läsa", "gå vidare",
+            "vidare", "kör på", "jag lyssnar", "jag är tillbaka", "återuppta",
+        ],
+        around: ["tack", "snälla", "förlåt", "ursäkta", "nu", "bara", "då"])
 }

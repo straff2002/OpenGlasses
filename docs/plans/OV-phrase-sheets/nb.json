@@ -1364,6 +1364,18 @@
     "hva skjedde",
     "gjenta det"
    ]
+  },
+  "replyNod": {
+   "phrases": ["ja", "jo", "jada", "jepp", "mhm", "hmm", "mm", "ok", "okei", "oki", "greit", "fint", "bra", "jeg forstår", "forstått", "skjønner", "jeg skjønner", "selvfølgelig", "klart", "akkurat", "nettopp", "nemlig", "riktig", "supert", "kult", "interessant", "det stemmer"],
+   "around": ["åh", "ah", "nå", "så", "eh"]
+  },
+  "replyWait": {
+   "phrases": ["vent", "vent litt", "vent et øyeblikk", "vent et sekund", "vent et minutt", "vent nå", "et øyeblikk", "øyeblikk", "bare et øyeblikk", "et sekund", "bare et sekund", "et minutt", "bare et minutt", "gi meg et øyeblikk", "gi meg et sekund", "gi meg et minutt", "pause"],
+   "around": ["nei", "oi", "åh", "unnskyld", "beklager", "vær så snill", "litt", "eh"]
+  },
+  "replyGoOn": {
+   "phrases": ["fortsett", "bare fortsett", "du kan fortsette", "snakk videre", "les videre", "videre", "gå videre", "kjør på", "jeg lytter", "jeg hører", "jeg er tilbake", "gjenoppta"],
+   "around": ["takk", "vær så snill", "unnskyld", "beklager", "nå", "bare", "da"]
   }
  },
  "approval": {
@@ -1545,6 +1557,7 @@
   ]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {
    "group": "all",
    "note": "Written by a machine on 2027-01-01. No native speaker has read it."

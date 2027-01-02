@@ -44,6 +44,9 @@ enum UrduPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: []))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -391,4 +394,28 @@ enum UrduPhrases {
             "آپ نے کیا کیا", "کیا ہوا", "بتاؤ", "بتائیں", "دوبارہ کہو", "دوبارہ کہیں", "پھر سے کہو",
             "یہ دوبارہ کہو", "پھر سے بولو",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ہاں", "جی", "جی ہاں", "ہوں", "اچھا", "ٹھیک", "ٹھیک ہے", "اوکے", "سمجھ گیا", "سمجھ گئی",
+            "میں سمجھ گیا", "میں سمجھ گئی", "بالکل", "صحیح", "درست", "ضرور", "زبردست", "بہت خوب",
+            "بہت اچھا", "واہ",
+        ],
+        around: ["اوہ", "آہ", "تو"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "ایک منٹ", "ایک سیکنڈ", "ایک لمحہ", "ذرا ٹھہرو", "ٹھہرو", "ٹھہریں", "ٹھہریے", "ٹھہر جاؤ",
+            "ٹھہر جائیں", "ذرا ٹھہریں", "ایک منٹ ٹھہرو", "ایک منٹ ٹھہریں", "انتظار کرو", "انتظار کریں",
+            "ایک منٹ دو", "ایک منٹ دیں", "ذرا انتظار کریں",
+        ],
+        around: ["نہیں", "معاف کرنا", "سوری", "پلیز", "براہ کرم", "ذرا", "بس", "ارے"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "جاری رکھو", "جاری رکھیں", "جاری رکھیے", "بولتے رہو", "بولتے رہیں", "بولو", "بولیں", "بولیے",
+            "آگے بولو", "آگے بولیں", "آگے بتاؤ", "آگے بتائیں", "آگے", "میں سن رہا ہوں", "میں سن رہی ہوں",
+            "میں واپس آ گیا", "میں واپس آ گئی",
+        ],
+        around: ["پلیز", "براہ کرم", "اب", "سوری", "معاف کرنا"])
 }

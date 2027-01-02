@@ -93,6 +93,14 @@ protocol SpeechSynthesizing: AnyObject {
     var delegate: (any AVSpeechSynthesizerDelegate)? { get set }
     func speak(_ utterance: AVSpeechUtterance)
     @discardableResult func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool
+    @discardableResult func pauseSpeaking(at boundary: AVSpeechBoundary) -> Bool
+    @discardableResult func continueSpeaking() -> Bool
+}
+
+/// A synthesizer that cannot pause says so; only a test's has reason to.
+extension SpeechSynthesizing {
+    func pauseSpeaking(at boundary: AVSpeechBoundary) -> Bool { false }
+    func continueSpeaking() -> Bool { false }
 }
 
 extension AVSpeechSynthesizer: SpeechSynthesizing {}

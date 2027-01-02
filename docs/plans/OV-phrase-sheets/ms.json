@@ -382,6 +382,18 @@
     "apa awak baru buat", "apa jadi", "apa yang berlaku", "cakaplah", "sebutkan", "ulang balik",
     "cakap sekali lagi", "cakap lagi sekali", "sebut semula", "apa dia"
    ]
+  },
+  "replyNod": {
+   "phrases": ["ya", "ye", "yup", "mhm", "hmm", "mm", "ok", "okey", "okay", "baik", "baiklah", "faham", "saya faham", "saya mengerti", "betul", "benar", "tentu", "sudah tentu", "bagus", "hebat", "menarik", "begitu", "begitu rupanya", "masuk akal"],
+   "around": ["oh", "ah", "lah", "ya"]
+  },
+  "replyWait": {
+   "phrases": ["tunggu", "tunggu dulu", "tunggu sekejap", "tunggu sebentar", "nanti dulu", "sekejap", "kejap", "sebentar", "nanti sekejap", "satu minit", "seminit", "satu saat", "sesaat", "beri saya sekejap", "bagi saya sekejap", "bagi saya seminit", "jeda"],
+   "around": ["tidak", "tak", "eh", "oh", "maaf", "tolong", "ya", "dulu"]
+  },
+  "replyGoOn": {
+   "phrases": ["teruskan", "terus", "sambung", "sambunglah", "teruskan saja", "sila teruskan", "sila sambung", "boleh teruskan", "awak boleh teruskan", "saya dengar", "saya mendengar", "saya sudah kembali", "saya dah balik"],
+   "around": ["tolong", "maaf", "ya", "sekarang", "lah"]
   }
  },
  "approval": {
@@ -434,6 +446,7 @@
   "mode-feynman": ["mod penyelidikan", "mod penyelidik"]
  },
  "notes": [
+  {"group": "replyNod", "note": "2027-01-02: added with replyWait and replyGoOn. What people say while the assistant is talking, as everything that was said: a nod leaves it talking, a wait pauses it, and a go-on picks it up again. A stop word, and a word that refuses, stay out of all three. Written by a machine; no native speaker has read them."},
   {"group": "all", "note": "Written by a machine on 2027-01-01. No native speaker has read it."},
   {
    "group": "all",

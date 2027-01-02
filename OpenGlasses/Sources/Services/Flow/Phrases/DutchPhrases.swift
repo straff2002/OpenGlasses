@@ -43,6 +43,9 @@ enum DutchPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["de", "het"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -444,4 +447,29 @@ enum DutchPhrases {
             "herhaal dat", "zeg dat nog eens", "zeg dat opnieuw", "zeg het nog eens", "zeg het opnieuw",
             "nog eens zeggen",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "ja", "jaja", "jep", "mhm", "hmm", "mm", "oké", "ok", "oke", "okay", "goed", "prima",
+            "precies", "klopt", "juist", "ik snap het", "snap ik", "begrepen", "ik begrijp het",
+            "duidelijk", "natuurlijk", "inderdaad", "leuk", "mooi", "interessant",
+        ],
+        around: ["oh", "o", "ah", "nou", "eh", "uh", "is", "heel"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "wacht", "wacht even", "wacht eens", "wacht eens even", "even wachten", "momentje",
+            "een moment", "één moment", "moment", "een momentje", "ogenblikje", "een seconde",
+            "één seconde", "seconde", "een minuut", "één minuut", "een minuutje", "pauze", "pauzeer",
+        ],
+        around: [
+            "nee", "oh", "sorry", "eh", "uh", "alsjeblieft", "alstublieft", "even", "hé",
+        ])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "ga door", "ga maar door", "ga verder", "ga maar verder", "praat verder", "praat maar door",
+            "verder", "vertel verder", "ik ben er weer", "ik luister", "je kunt verder", "hervat",
+        ],
+        around: ["sorry", "alsjeblieft", "alstublieft", "maar", "nu"])
 }

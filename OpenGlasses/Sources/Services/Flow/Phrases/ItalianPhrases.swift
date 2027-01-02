@@ -46,6 +46,9 @@ enum ItalianPhrases {
             .stepNext: stepNext,
             .stepRepeat: stepRepeat,
             .whatWasThat: whatWasThat,
+            .replyNod: replyNod,
+            .replyWait: replyWait,
+            .replyGoOn: replyGoOn,
         ]).adding(CommandPhrases.lens(lens, articles: ["il", "lo", "la", "i", "le"]))
 
     /// The lens's words. `CommandPhrases.lensRecipe` says which commands each is part of.
@@ -464,4 +467,30 @@ enum ItalianPhrases {
             "cos'è successo", "che è successo", "dillo", "dimmelo", "ripetilo", "dillo di nuovo",
             "dillo ancora", "dimmelo di nuovo", "ripeti quello che hai detto",
         ])
+
+    private static let replyNod = PhraseSet(
+        phrases: [
+            "sì", "si", "mhm", "hmm", "mm", "ok", "okay", "va bene", "bene", "certo", "capito",
+            "ho capito", "capisco", "d'accordo", "esatto", "esattamente", "giusto", "perfetto", "ottimo",
+            "bello", "interessante", "chiaro", "vero", "già",
+        ],
+        around: ["ah", "oh", "eh", "beh", "allora"])
+
+    private static let replyWait = PhraseSet(
+        phrases: [
+            "aspetta", "aspetti", "aspetta un attimo", "aspetti un attimo", "aspetta un momento",
+            "aspetti un momento", "aspetta un secondo", "aspetti un secondo", "aspetta un minuto",
+            "aspetti un minuto", "un attimo", "un attimino", "un momento", "un secondo", "un minuto",
+            "un minutino", "dammi un attimo", "dammi un secondo", "dammi un minuto", "mi dia un attimo",
+            "pausa",
+        ],
+        around: ["no", "scusa", "scusi", "eh", "oh", "ah", "per favore", "solo"])
+
+    private static let replyGoOn = PhraseSet(
+        phrases: [
+            "continua", "continui", "vai avanti", "vada avanti", "prosegui", "prosegua", "puoi continuare",
+            "può continuare", "vai pure", "riprendi", "riprenda", "ti ascolto", "la ascolto",
+            "sono tornato", "sono tornata",
+        ],
+        around: ["per favore", "scusa", "scusi", "ora", "adesso", "pure"])
 }
