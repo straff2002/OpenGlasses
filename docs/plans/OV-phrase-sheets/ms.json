@@ -259,7 +259,9 @@
     "hidangan apa", "masakan apa", "berapa kalori", "apa bahan", "bahan apa", "berapa harga", "harga berapa",
     "harganya berapa", "imbas ini", "imbas ni", "imbas kod", "imbas kod bar", "imbas kod qr", "scan ni",
     "terjemah ini", "terjemahkan ini", "terjemah ni", "terjemahkan papan tanda", "terjemahkan menu", "bahasa apa",
-    "duit apa", "berapa duit ni", "wang kertas apa", "ubat apa"
+    "duit apa", "berapa duit ni", "wang kertas apa", "ubat apa",
+    "apa yang saya sedang tengok", "apa yang sedang saya tengok", "apa yang saya tengah tengok", "apa yang saya tengok", "apa saya sedang tengok", "apa saya tengah tengok", "apa yang saya sedang lihat", "apa yang sedang saya lihat",
+    "apa yang saya lihat", "apa yang saya nampak", "apa yang saya sedang pandang"
    ]
   },
   "cameraPointing": {
@@ -540,6 +542,7 @@
    "group": "liveModes.golf",
    "phrase": "kadi golf",
    "why": "The app's name; most golfers say 'caddy'."
-  }
+  },
+  {"group": "cameraQuestion", "phrase": "apa yang saya lihat, apa yang saya nampak", "why": "Also past: apa yang saya lihat semalam (what I saw yesterday)."}
  ]
 }

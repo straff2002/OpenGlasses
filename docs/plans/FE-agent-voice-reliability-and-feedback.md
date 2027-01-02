@@ -1,6 +1,6 @@
 # Plan FE — Agent and Voice Reliability and Feedback
 
-**Status: ✅ Shipped — P0–P6 all built 2026-09-16 (P0 and P1 the day before); device and UI passes owed, named in the evidence table.** Added 2027-01-02, off by default: talking over the phone's loudspeaker (under P3); phone test owed.
+**Status: ✅ Shipped — P0–P6 all built 2026-09-16 (P0 and P1 the day before); device and UI passes owed, named in the evidence table.** Added 2027-01-02, off by default: talking over the phone's loudspeaker (under P3); phone test owed. Fixed 2027-01-02: talking over a reply sends the whole sentence (under P3); phone test owed.
 
 Deliver truthful agent results, questions and replies, listener recovery, configurable speech
 timing, delivery acknowledgements and speech-reactive visuals.
@@ -339,6 +339,23 @@ purpose. Full `OpenGlassesTests` 5908 green; Debug and Release simulator builds 
 me off" becomes a count rather than a feeling), and the barge-in noise floor, which is currently the
 smallest filter that works rather than a measured one. Neither can be made in a simulator: there is
 no microphone route and no real recognizer.
+
+### Talking over a reply sends the whole sentence (2027-01-02)
+
+The listener closed at the first two words that stopped the reply, and those two words went to the model
+as the question. In one Korean report that was six questions; the rule is the same in every language.
+
+- The reply still stops at the first two words. The recogniser that heard them keeps running, since
+  starting another would lose the words said meanwhile, and `InterruptedSpeech` follows the sentence until
+  the wearer's own pause (`Config.speechPauseWindow`), the recogniser's last result, or 30 seconds.
+- The reply ending no longer closes that recogniser (`WakeWordService.pauseRecognitionPublic`). Stopping,
+  hanging up, switching listening off or starting dictation does, and then nothing is sent.
+- The screen shows it is listening meanwhile, and the stop button means "that was all of it".
+- **The cost:** an interruption that really is two words is now answered after the pause, as any other
+  turn is, not at once.
+
+**Owed, on a phone with glasses:** interrupt with a long sentence and with a short one, in English and in
+Korean, and check that the last words of the reply are not taken for the start of the sentence.
 
 ### Talking over the phone's loudspeaker (2027-01-02, off by default)
 

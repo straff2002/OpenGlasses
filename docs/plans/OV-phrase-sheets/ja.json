@@ -199,7 +199,10 @@
     "これいくら", "これはいくら", "これの値段", "値段はいくら",
     "これをスキャン", "これスキャン", "それをスキャン", "コードをスキャン", "バーコード", "qrコード",
     "これを翻訳", "これ翻訳", "これを訳して", "これ訳して", "それを翻訳", "看板を翻訳", "メニューを翻訳", "何語で書", "何色ですか", "この色",
-    "スキャンして"
+    "スキャンして",
+    "見ているものは何", "見てるものは何", "見ているものはなに", "見てるものはなに", "見ているのは何", "見てるのは何", "見ているものが何", "見てるものが何",
+    "見ているものを説明", "見てるものを説明", "見ているものを教えて", "見てるものを教えて", "私は何を見て", "僕は何を見て", "俺は何を見て", "今何を見てい",
+    "今何を見てる"
    ]
   },
   "cameraPointing": {
@@ -413,6 +416,7 @@
   {"group": "liveModes.observation", "phrase": "見守り", "why": "\"見守りを始めて\" already starts the watching without a live conversation and is read first, so this mode answers only to \"見守りモードを…\" and \"見守りを起動して\"."},
   {"group": "liveStart", "phrase": "ライブ会話を始めて", "why": "ライブ also means a concert; リアルタイム may be more natural."},
   {"group": "approval.yes", "phrase": "はい", "why": "うん, ええ and いいよ are left out: ううん and いいえ sound close, and いいよ can be \"no need\"."},
-  {"group": "approval.always", "phrase": "いつも", "why": "毎回 is left out: it can ask to be asked every time."}
+  {"group": "approval.always", "phrase": "いつも", "why": "毎回 is left out: it can ask to be asked every time."},
+  {"group": "cameraQuestion", "phrase": "今何を見てる", "why": "Also asks somebody else what they are watching."}
  ]
 }

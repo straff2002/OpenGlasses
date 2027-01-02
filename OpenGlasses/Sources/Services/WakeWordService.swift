@@ -17,7 +17,8 @@ class WakeWordService: NSObject, ObservableObject {
     var onWakeWordDetected: ((String) -> Void)?
     var onStopCommand: (() -> Void)?
     /// Called when the user starts speaking during TTS (voice-activity barge-in).
-    /// Passes the partial transcript so the app can use it as the start of a new query.
+    /// Passes the first words heard, so the reply stops at once. The listener carries on, and
+    /// `wholeInterruption()` gives the finished sentence.
     var onBargeIn: ((String) -> Void)?
     /// Called when Bluetooth audio route is lost (glasses in case / powered off)
     var onBluetoothDisconnected: (() -> Void)?
@@ -1191,6 +1192,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// interruption, a handoff — puts it back, so the microphone stays off until a caller asks
     /// again. Any start still climbing is invalidated and will decline to claim a listener.
     func stopListening() {
+        cancelInterruption()
         startGeneration.recordStop()
         deliberatePause = nil
         cleanupAudioEngine()
@@ -1630,6 +1632,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// while nothing was recognising, and the wake word worked exactly once per launch (issue 427).
     /// `pauseRecognition()` already drops the flag for the same reason.
     func pauseRecognitionForSharedEngine() {
+        cancelInterruption()
         // A deliberate pause: the engine and its tap stay up for the consumer that now owns the
         // capture, intent survives, and an *automatic* restart is declined until the owner asks.
         startGeneration.recordPause()
@@ -2142,6 +2145,11 @@ class WakeWordService: NSObject, ObservableObject {
             return
         }
         lastRecognitionFailed = error != nil
+        if interruption != nil {
+            hearInterruption(result?.bestTranscription.formattedString.lowercased(),
+                             isOver: error != nil || result?.isFinal == true)
+            return
+        }
         if let error = error {
             let nsError = error as NSError
             // Code 1110 = "No speech detected" — just restart
@@ -2197,7 +2205,7 @@ class WakeWordService: NSObject, ObservableObject {
                 PrivacyLog.wakeWord(.bargeIn, trigger: .voiceActivity,
                                     count: text.split(whereSeparator: { $0.isWhitespace }).count)
                 stopFired = true
-                pauseRecognition()
+                beginInterruption(text)
                 onBargeIn?(text)
                 return
 
@@ -2334,8 +2342,133 @@ class WakeWordService: NSObject, ObservableObject {
     }
 
     /// Public version of pauseRecognition — stops recognition but keeps engine alive
+    /// The reply is over. Not while the wearer is still talking over it: the reply ends *because*
+    /// they are, and the recogniser still has the rest of their sentence to hear.
     func pauseRecognitionPublic() {
+        guard interruption == nil else { return }
         pauseRecognition()
+    }
+
+    // MARK: - The rest of an interruption
+
+    /// The interruption being listened to, until the wearer stops talking.
+    private var interruption: InterruptedSpeech?
+    /// The recogniser `interruption`'s live words come from.
+    private var interruptionGeneration = 0
+    /// Counts interruptions, so giving up on one never ends the next.
+    private var interruptionNumber = 0
+    private var interruptionTimer: Task<Void, Never>?
+    /// A finished interruption nobody has asked for yet.
+    private var finishedInterruption: String?
+    private var interruptionWaiter: CheckedContinuation<String?, Never>?
+    /// The silence that ends one. The wearer's own pause, as for any other turn.
+    var interruptionWindow: @MainActor () -> TimeInterval = { Config.speechPauseWindow }
+    /// How long the recogniser gets to settle the last word once the wearer has stopped.
+    var interruptionSettleTime: TimeInterval = StoppedTurnTranscript.finalResultTimeout
+
+    /// Whether the wearer is still being heard after talking over a reply.
+    var isHearingInterruption: Bool { interruption != nil }
+
+    /// Keep the recogniser that heard `text` running: starting another would lose the words said
+    /// while it starts. Internal, like `hearInterruption`, so tests can speak without a recogniser.
+    func beginInterruption(_ text: String) {
+        cancelInterruption()
+        interruptionNumber &+= 1
+        interruption = InterruptedSpeech(text, window: interruptionWindow())
+        interruptionGeneration = recognitionGeneration
+        armInterruptionTimer()
+    }
+
+    /// The recogniser's latest transcript, and whether it is its last.
+    func hearInterruption(_ transcript: String?, isOver: Bool = false) {
+        guard var heard = interruption else { return }
+        if interruptionGeneration != recognitionGeneration {
+            interruptionGeneration = recognitionGeneration
+            heard.recogniserRestarted()
+        }
+        if let transcript { heard.hear(transcript) }
+        interruption = heard
+        if isOver {
+            endInterruption(heard.text)
+        } else if recognitionRequest != nil || recognitionTask == nil {
+            // Not while the last word is settling: that wait has its own end.
+            armInterruptionTimer()
+        }
+    }
+
+    /// The whole of what the wearer said over the reply, once they have stopped. Nil when something
+    /// else took the microphone or the wait was cancelled: there is no turn to run.
+    func wholeInterruption() async -> String? {
+        guard interruption != nil else {
+            defer { finishedInterruption = nil }
+            return finishedInterruption
+        }
+        let number = interruptionNumber
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                guard !Task.isCancelled else {
+                    cancelInterruption()
+                    continuation.resume(returning: nil)
+                    return
+                }
+                interruptionWaiter?.resume(returning: nil)
+                interruptionWaiter = continuation
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                guard let self, self.interruptionNumber == number else { return }
+                self.cancelInterruption()
+            }
+        }
+    }
+
+    /// The wearer has stopped, or pressed stop. What has been heard is the sentence.
+    func finishInterruption() {
+        guard let heard = interruption else { return }
+        // The recogniser holds the last word back until it is told there is no more audio.
+        guard recognitionTask != nil, let request = recognitionRequest else {
+            endInterruption(heard.text)
+            return
+        }
+        recognitionRequest = nil
+        request.endAudio()
+        let settle = interruptionSettleTime
+        interruptionTimer?.cancel()
+        interruptionTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(settle * 1_000_000_000))
+            guard !Task.isCancelled, let self, let heard = self.interruption else { return }
+            self.endInterruption(heard.text)
+        }
+    }
+
+    /// Forget it and close the recogniser. Whoever is waiting gets nothing.
+    func cancelInterruption() {
+        finishedInterruption = nil
+        guard interruption != nil else { return }
+        endInterruption(nil)
+    }
+
+    private func endInterruption(_ text: String?) {
+        interruption = nil
+        interruptionTimer?.cancel()
+        interruptionTimer = nil
+        pauseRecognition()
+        if let waiter = interruptionWaiter {
+            interruptionWaiter = nil
+            waiter.resume(returning: text)
+        } else {
+            finishedInterruption = text
+        }
+    }
+
+    private func armInterruptionTimer() {
+        interruptionTimer?.cancel()
+        guard let endsAt = interruption?.endsAt else { return }
+        interruptionTimer = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(max(endsAt.timeIntervalSinceNow, 0) * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.finishInterruption()
+        }
     }
 
     /// Whether the live audio route still carries a Bluetooth mic or speaker.

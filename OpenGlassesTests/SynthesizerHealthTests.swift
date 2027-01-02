@@ -49,6 +49,37 @@ final class SynthesizerHealthTests: XCTestCase {
         XCTAssertLessThan(fast, normal)
     }
 
+    /// Each text, and how long a system voice took to say it at the default rate. Counted by the
+    /// character, the first four were given less time than they take, and were cut off.
+    func testEveryScriptIsGivenTheTimeItTakesToSay() {
+        let rate = AVSpeechUtteranceDefaultSpeechRate
+        let said: [(script: String, sample: Character, characters: Int, seconds: TimeInterval)] = [
+            ("Korean", "안", 71, 13.2), ("Japanese", "の", 81, 14.2), ("Chinese", "我", 67, 15.5), ("Thai", "ก", 136, 20),
+            ("Arabic", "م", 170, 20), ("Hindi", "क", 190, 20), ("Hebrew", "ש", 212, 20), ("English", "a", 322, 20),
+        ]
+        for (script, sample, characters, seconds) in said {
+            let length = SynthesizerHealthPolicy.spokenLength(of: String(repeating: sample, count: characters))
+            XCTAssertGreaterThanOrEqual(
+                SynthesizerHealthPolicy.expectedDuration(characters: length, rate: rate), seconds, script)
+            // Quiet since the fourth second, and still inside the time the sentence takes.
+            XCTAssertEqual(SynthesizerHealthPolicy.assess(speakAt: t0, didStartAt: t0,
+                                                          lastBoundaryAt: t0.addingTimeInterval(4),
+                                                          characters: length, rate: rate,
+                                                          now: t0.addingTimeInterval(seconds)), .healthy, script)
+            // A voice that really stopped is still found.
+            XCTAssertEqual(SynthesizerHealthPolicy.assess(speakAt: t0, didStartAt: t0,
+                                                          lastBoundaryAt: t0.addingTimeInterval(4),
+                                                          characters: length, rate: rate,
+                                                          now: t0.addingTimeInterval(seconds * 2 + 6)), .stalled, script)
+        }
+    }
+
+    func testAnEnglishSentenceIsCountedByTheLetter() {
+        XCTAssertEqual(SynthesizerHealthPolicy.spokenLength(of: "The static pressure is fine."), 28)
+        XCTAssertEqual(SynthesizerHealthPolicy.spokenLength(of: ""), 0)
+        XCTAssertEqual(SynthesizerHealthPolicy.spokenLength(of: "안녕 AI"), 9)
+    }
+
     // MARK: - The service with a synthesizer that never calls back
 
     private final class SilentSynthesizer: SpeechSynthesizing {

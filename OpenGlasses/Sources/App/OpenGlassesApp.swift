@@ -2855,6 +2855,7 @@ class AppState: ObservableObject, AppStateProtocol {
         spokenTurnGate.invalidate()
         bargeInReplacementTask?.cancel()
         bargeInReplacementTask = nil
+        wakeWordService.cancelInterruption()
         heldUtterance = nil
         currentLLMTask?.cancel()
         currentLLMTask = nil
@@ -6653,12 +6654,13 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     /// Handle voice-activity barge-in: user started speaking during TTS.
-    /// Stop the current response and process the barge-in text as a new query.
+    /// Stop the current response now, and answer what they say once they have finished saying it.
+    /// `bargeInText` is only the first words heard.
     func handleBargeIn(_ bargeInText: String) {
         PrivacyLog.app(.bargeIn, characters: bargeInText.count)
         let replacementID = spokenTurnGate.beginReplacement(interruption: bargeInText)
-        let replacementText = SpokenTurnGate.replacementText(
-            held: heldUtterance?.text, heldAt: heldUtterance?.heldAt, interruption: bargeInText)
+        let held = heldUtterance
+        let interruptedAt = Date()
         heldUtterance = nil
         // One owner for cancellation cleanup and its replacement. The previous waiter must not
         // compete with a newer interruption for the microphone or the next model request.
@@ -6681,21 +6683,27 @@ class AppState: ObservableObject, AppStateProtocol {
         speechService.stopThinkingSound()
 
         guard inConversation else {
+            wakeWordService.cancelInterruption()
             _ = spokenTurnGate.endReplacement(replacementID)
             Task { await returnToWakeWord() }
             return
         }
+        isListening = true
 
         // Let the cancelled turn finish its cleanup before starting the replacement. Otherwise its
         // finish closure can race the new turn and reset processing/listening state mid-flight.
         bargeInReplacementTask = Task { @MainActor [weak self] in
+            let whole = await self?.wakeWordService.wholeInterruption()
             await interruptedTask?.value
             guard let self, !Task.isCancelled,
                   self.spokenTurnGate.endReplacement(replacementID) else { return }
             self.bargeInReplacementTask = nil
             self.currentLLMTask = nil
+            // Nil: something else took the microphone, and has the next turn.
+            guard let whole else { return }
             guard self.inConversation, self.listeningEnabled, !self.isProcessing else { return }
-            await self.handleTranscription(replacementText)
+            await self.handleTranscription(SpokenTurnGate.replacementText(
+                held: held?.text, heldAt: held?.heldAt, interruption: whole, now: interruptedAt))
         }
     }
 
@@ -6731,6 +6739,7 @@ class AppState: ObservableObject, AppStateProtocol {
             spokenTurnGate.invalidate()
             bargeInReplacementTask?.cancel()
             bargeInReplacementTask = nil
+            wakeWordService.cancelInterruption()
             heldUtterance = nil
             currentLLMTask?.cancel()
             currentLLMTask = nil
@@ -6776,6 +6785,7 @@ class AppState: ObservableObject, AppStateProtocol {
         spokenTurnGate.invalidate()
         bargeInReplacementTask?.cancel()
         bargeInReplacementTask = nil
+        wakeWordService.cancelInterruption()
         heldUtterance = nil
         currentLLMTask?.cancel()
         currentLLMTask = nil
@@ -6805,6 +6815,7 @@ class AppState: ObservableObject, AppStateProtocol {
         spokenTurnGate.invalidate()
         bargeInReplacementTask?.cancel()
         bargeInReplacementTask = nil
+        wakeWordService.cancelInterruption()
         heldUtterance = nil
         currentLLMTask?.cancel()
         currentLLMTask = nil
@@ -9163,6 +9174,11 @@ class AppState: ObservableObject, AppStateProtocol {
     func endListeningSession() {
         // The press often lands on the last word: capture runs on for a beat so it is heard, and
         // the turn's release (its tone, the engine down) waits for that, so the tone is not in it.
+        // Pressed while talking over a reply, it means the same as for any turn: that was all of it.
+        if wakeWordService.isHearingInterruption {
+            wakeWordService.finishInterruption()
+            return
+        }
         Task {
             await transcriptionService.stopRecordingAfterTail()
             await returnToWakeWord()

@@ -345,6 +345,10 @@ enum MalayPhrases {
             "harganya berapa", "imbas ini", "imbas ni", "imbas kod", "imbas kod bar", "imbas kod qr",
             "scan ni", "terjemah ini", "terjemahkan ini", "terjemah ni", "terjemahkan papan tanda",
             "terjemahkan menu", "bahasa apa", "duit apa", "berapa duit ni", "wang kertas apa", "ubat apa",
+            "apa yang saya sedang tengok", "apa yang sedang saya tengok", "apa yang saya tengah tengok",
+            "apa yang saya tengok", "apa saya sedang tengok", "apa saya tengah tengok",
+            "apa yang saya sedang lihat", "apa yang sedang saya lihat", "apa yang saya lihat",
+            "apa yang saya nampak", "apa yang saya sedang pandang",
         ])
 
     private static let cameraPointing = PhraseSet(

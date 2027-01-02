@@ -104,6 +104,19 @@ final class SpokenPhrasesInAppTextTests: XCTestCase {
         }
     }
 
+    /// The question the app's own text suggests asking with the camera. Korean, Japanese, Arabic, Malay
+    /// and te reo Māori did not hear their own translation of it until 2027-01-02, so the assistant
+    /// answered without a picture.
+    func testEveryLanguageLooksWhenAskedWhatTheWearerIsLookingAt() throws {
+        let values = try XCTUnwrap(try catalog()["What am I looking at?"])
+        for (language, recogniser) in languages {
+            let question = try XCTUnwrap(values[language], "\(language) has no translation")
+            XCTAssertEqual(VisionIntentDetector.classify(question, language: recogniser), .vision,
+                           "\(language): \(question)")
+            XCTAssertTrue(QuickHelpTurnRecognizer.isQuickHelp(question), "\(language): \(question)")
+        }
+    }
+
     /// The Photo Shape setting names a phrase for one landscape photo, and the app hears it as one.
     func testEveryLanguageIsToldAPhraseForALandscapePhoto() throws {
         let entry = try XCTUnwrap(try catalog().first { $0.key.hasPrefix("The glasses take upright photos") })

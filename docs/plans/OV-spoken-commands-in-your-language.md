@@ -13,7 +13,10 @@ waits for [Plan NP](NP-what-avenkin-calls-you.md) P1 (below). Czech joined on 20
 fifteenth row and Hindi as the sixteenth, both with all of these, and German and Polish on 2026-12-28 as the
 eighteenth and nineteenth, after Cantonese. Swedish, Danish, Norwegian, Finnish, Thai, Indonesian and Malay
 followed on 2027-01-01 as the twentieth to twenty-sixth, with all of these, and te reo Māori as the
-twenty-seventh; no iPhone recogniser hears it, so its row is read only while ElevenLabs is the Recognizer. **No native speaker has read any of it**,
+twenty-seventh; no iPhone recogniser hears it, so its row is read only while ElevenLabs is the Recognizer.
+On 2027-01-02 a Korean report showed "what am I looking at" answered without a picture: Korean, Japanese,
+Arabic, Malay and te reo Māori did not hear it, and now do, and a test asks it in every language the app is
+translated into. **No native speaker has read any of it**,
 and it has not been tried on a phone or on glasses. P3's help copy followed on 2026-12-27: where a setting
 or a help page says what to say, all eighteen translations quote a phrase the app hears (below). Next are
 P3's spoken lines, and P4 as each reader comes. Revised 2026-12-24
