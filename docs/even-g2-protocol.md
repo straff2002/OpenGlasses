@@ -8,9 +8,9 @@ Every fact below carries one of two labels:
 
 - **Published**: published by the vendor, in its Apache-2.0 protocol contract and source.
 - **Taken from elsewhere**: taken from public permissively licensed work, not in the vendor's material.
-  Two facts about what is sent: that the consumer service accepts these commands, and the role command.
-  Three about how the glasses behave (sections 7 and 8), which are reports from pairs in use and not
-  confirmed by us.
+  Three facts about what is sent: that the consumer service accepts these commands, the role command, and
+  that a heartbeat may go to either temple with or without a page (section 9). Four about how the glasses
+  and iOS behave (sections 7 to 9), which are reports from pairs in use and not confirmed by us.
 
 Beside the facts, *our choice* marks what this app does where nothing obliges it, and *assumed* marks what
 it relies on without a source, for the first hardware run to settle. No packet capture and
@@ -118,6 +118,8 @@ All published, as are these limits:
 - 999 bytes of UTF-8 text when the page is created, 1,999 in an update. A longer first text is created
   short and finished by an update.
 - 3 s for each answer.
+- How bright the text is, 0 to 4 (`textColor`): field 14 of the container, field 6 of an update. Left out, a
+  new page is drawn at 4 and an update keeps the page's.
 - A heartbeat 5 s after the answer to the page's creation, then 5 s after each heartbeat's answer.
   Updates don't put it off.
 
@@ -136,6 +138,9 @@ All published, as are these limits:
   another after it.
 - A cleared page is kept, heartbeats and all, for 60 s, then taken down. After taking one down, the next
   is created no sooner than 300 ms later.
+- The wearer chooses the brightness, shown as 1 to 5. It is sent only when it differs from what the page has, so
+  nothing names one until it is changed. If a command that names one is refused, none does for the rest of that
+  connection, and the text goes up without it.
 - After a refused update the page is created again with the wanted text, at most once in 1.5 s and twice
   for one text. A page whose creation is refused waits for something new to show.
 - No answer in 3 s: a text, a creation and a take-down are each sent once more. A second silence means
@@ -170,14 +175,21 @@ exit and 7 an exit. Published. An event that names another container or page is 
 
 *Our choice:* connected means both temples. If one goes, the page is taken off the
 other. The first thing to show after the app starts may connect the remembered pair once. The app connects
-only while it is open: there is no Bluetooth background mode.
+with the phone locked too, for as long as iOS keeps it running (`bluetooth-central` background mode, 2027-01-02).
+There is no state restoration: a link doesn't outlive the app.
+
+*Taken from elsewhere*, reported and not confirmed by us: with the app in the background, iOS closes a link
+that has carried nothing for about 50 s, each temple's by itself. *Our choice:* once the pair is ready, each
+temple is sent a heartbeat (section 7) every 10 s, the right one only while it has no page. Nothing waits for
+the answer, and a refusal or a silence changes nothing. The vendor sends heartbeats to the right temple only;
+that the left one takes them, and the right one without a page, is *taken from elsewhere*.
 
 *Our choice:* a pair that has connected before, and is the display in use, is tried again after an
 unexpected loss: 2, 5, 15, 30 and 60 s after each failure, then only on a press. Both temples ready starts
-the count again. Coming back to the app, or Bluetooth coming back, makes one try at once. Nothing is tried
+the count again. Locking the phone changes none of it. Coming back to the app, or Bluetooth coming back, makes one try at once. Nothing is tried
 after the wearer disconnected or forgot the pair, after a refused sign-in, or with Bluetooth off.
 
 ## 10. Not used
 
-The glasses' microphones, their own wake word, notifications, dashboard, widgets, firmware updates and
+The brightness of the glasses' own panel, their microphones, their own wake word, notifications, dashboard, widgets, firmware updates and
 images on the lens.

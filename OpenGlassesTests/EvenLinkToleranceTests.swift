@@ -33,6 +33,198 @@ final class EvenLinkToleranceTests: XCTestCase {
         return bench.temple(.right, .received(EvenFixture.frame(service: EvenService.evenHub, flags: 1, payload: payload)))
     }
 
+    // MARK: - Keeping each temple's link in use
+
+    private func sides(_ effects: [Effect]) -> [EvenSide] {
+        effects.compactMap { if case .write(let write, _) = $0 { return write.side } else { return nil } }
+    }
+
+    func testBothTemplesAreKeptInUseWhileNothingIsOnTheLens() {
+        var bench = Bench()
+        bench.connectBoth()
+        bench.answer()
+        XCTAssertNil(timers(bench.last)[.keepAlive], "not before the pair is ready")
+        bench.answer()
+        XCTAssertEqual(bench.machine.phase, .ready)
+        XCTAssertEqual(timers(bench.last)[.keepAlive], 10)
+        for _ in 0..<2 {
+            bench.timer(.keepAlive)
+            XCTAssertEqual(sides(bench.last), [.left, .right])
+            XCTAssertEqual(bench.commands.suffix(2), [.hub(.heartbeat), .hub(.heartbeat)])
+            XCTAssertEqual(timers(bench.last), [.keepAlive: 10], "and no answer is waited for")
+        }
+    }
+
+    func testAPageKeepsTheRightTempleInUseByItself() {
+        var bench = Bench()
+        bench.putUpPage()
+        bench.timer(.keepAlive)
+        XCTAssertEqual(sides(bench.last), [.left])
+        XCTAssertEqual(timers(bench.last), [.keepAlive: 10], "the page's own heartbeat keeps its time")
+    }
+
+    func testAKeepAliveHoldsUpNothingAndMeansNothing() {
+        var bench = Bench()
+        bench.becomeReady()
+        let records = bench.machine.records
+        bench.timer(.keepAlive)
+        let sent = bench.writes.suffix(2)
+        bench.handle(.show("Hello"))
+        XCTAssertEqual(bench.lastCommand, .hub(.createPage), "sent at once")
+        for write in sent {
+            bench.temple(write.side, .written(id: write.id))
+            bench.temple(write.side, .writeFailed(id: write.id))
+            let sequence = write.packets.first.flatMap { EvenPacket.decode($0) }?.sequence ?? 0
+            bench.temple(write.side, .received(EvenFixture.refusal(service: EvenService.evenHub, sequence: sequence,
+                                                                   code: 2)))
+            XCTAssertTrue(bench.last.isEmpty)
+            bench.temple(write.side, .received(EvenFixture.frame(
+                service: EvenService.evenHub,
+                payload: EvenFixture.hubReplyPayload(.heartbeat, magic: Bench.magic(of: write), result: nil))))
+            XCTAssertTrue(bench.last.isEmpty)
+        }
+        XCTAssertEqual(bench.machine.phase, .ready)
+        XCTAssertEqual(bench.machine.records, records)
+        bench.answer()
+        XCTAssertEqual(bench.machine.shownText, "Hello")
+    }
+
+    func testTheKeepAliveEndsWithTheLink() {
+        var bench = Bench()
+        bench.becomeReady()
+        bench.temple(.left, .disconnected)
+        XCTAssertTrue(bench.last.contains(.cancelTimer(.keepAlive)))
+        XCTAssertTrue(bench.timer(.keepAlive).isEmpty, "a late tick")
+    }
+
+    // MARK: - Brightness
+
+    /// The brightness the last write names, or nil when it names none.
+    private func brightness(in bench: Bench) -> UInt64? {
+        guard let root = bench.writes.last.flatMap(Bench.root(of:)) else { return nil }
+        let field = root.message(9)?.number(6) ?? root.message(3)?.message(3)?.number(14)
+        if case .value(let level)? = field { return level } else { return nil }
+    }
+
+    func testTheStandardBrightnessIsNeverNamed() {
+        var bench = Bench()
+        bench.becomeReady()
+        bench.handle(.show("One"))
+        XCTAssertNil(brightness(in: bench))
+        bench.answer()
+        bench.handle(.show("Two"))
+        XCTAssertNil(brightness(in: bench))
+        bench.timer(.command)
+        XCTAssertEqual(text(of: bench.writes.last), "Two")
+        XCTAssertNil(brightness(in: bench), "nor after a silence")
+    }
+
+    func testAChangeIsSentOnceWithTheTextThatIsUp() {
+        var bench = Bench()
+        bench.putUpPage("One")
+        for level in [1, 0, 4] {
+            bench.handle(.setBrightness(level))
+            XCTAssertEqual(bench.lastCommand, .hub(.updateText))
+            XCTAssertEqual(text(of: bench.writes.last), "One")
+            XCTAssertEqual(brightness(in: bench), UInt64(level))
+            bench.answer()
+        }
+        let sent = bench.writes.count
+        bench.handle(.setBrightness(4))
+        XCTAssertEqual(bench.writes.count, sent, "no change")
+        bench.handle(.show("Two"))
+        XCTAssertNil(brightness(in: bench), "the page keeps it")
+    }
+
+    func testOnlyTheLastOfSeveralChangesIsSent() {
+        var bench = Bench()
+        bench.putUpPage("One")
+        for level in [3, 2, 1] { bench.handle(.setBrightness(level)) }
+        XCTAssertEqual(brightness(in: bench), 3)
+        bench.answer()
+        XCTAssertEqual(brightness(in: bench), 1)
+        let sent = bench.writes.count
+        bench.answer()
+        XCTAssertEqual(bench.writes.count, sent)
+    }
+
+    func testANewPageIsDrawnAtTheChosenBrightness() {
+        var bench = Bench()
+        bench.handle(.setBrightness(1))
+        bench.becomeReady()
+        bench.handle(.show("One"))
+        XCTAssertEqual(bench.lastCommand, .hub(.createPage))
+        XCTAssertEqual(brightness(in: bench), 1)
+        let sent = bench.writes.count
+        bench.answer()
+        XCTAssertEqual(bench.writes.count, sent, "and needs no update for it")
+    }
+
+    func testABlankLensIsLeftAlone() {
+        var bench = Bench()
+        bench.putUpPage("One")
+        bench.handle(.show(nil))
+        bench.answer()
+        let sent = bench.writes.count
+        bench.handle(.setBrightness(2))
+        XCTAssertEqual(bench.writes.count, sent)
+        bench.handle(.show("Two"))
+        XCTAssertEqual(brightness(in: bench), 2)
+    }
+
+    func testAChangeWithNoAnswerIsSentAgain() {
+        var bench = Bench()
+        bench.putUpPage("One")
+        bench.handle(.setBrightness(2))
+        bench.timer(.command)
+        XCTAssertEqual(text(of: bench.writes.last), "One")
+        XCTAssertEqual(brightness(in: bench), 2)
+    }
+
+    /// Glasses that won't take a brightness still show the text, at their own.
+    func testARefusedBrightnessCostsNoText() {
+        var bench = Bench()
+        bench.handle(.setBrightness(1))
+        bench.becomeReady()
+        bench.handle(.show("One"))
+        bench.answer(result: 1)
+        XCTAssertFalse(bench.last.contains(.notShown))
+        XCTAssertEqual(bench.lastCommand, .hub(.createPage))
+        XCTAssertNil(brightness(in: bench))
+        bench.answer()
+        XCTAssertEqual(bench.machine.shownText, "One")
+        XCTAssertTrue(bench.machine.brightnessRefused)
+        XCTAssertNil(bench.machine.failure)
+        let sent = bench.writes.count
+        bench.handle(.setBrightness(3))
+        XCTAssertEqual(bench.writes.count, sent, "not asked again on this link")
+        bench.handle(.disconnectRequested)
+        bench.handle(.connectRequested(firstPairing: false))
+        XCTAssertFalse(bench.machine.brightnessRefused)
+    }
+
+    func testAPageRefusedWithoutABrightnessIsStillGivenUp() {
+        var bench = Bench()
+        bench.handle(.setBrightness(1))
+        bench.becomeReady()
+        bench.handle(.show("One"))
+        bench.answer(result: 1)
+        bench.answer(result: 1)
+        XCTAssertTrue(bench.last.contains(.notShown))
+        XCTAssertEqual(count(.createPage, in: bench), 2)
+    }
+
+    func testARefusedChangePutsTheTextBackWithoutIt() {
+        var bench = Bench()
+        bench.putUpPage("One")
+        bench.handle(.setBrightness(1))
+        bench.answer(result: 1)
+        XCTAssertEqual(bench.lastCommand, .hub(.createPage))
+        XCTAssertNil(brightness(in: bench))
+        bench.answer()
+        XCTAssertEqual(bench.machine.shownText, "One")
+    }
+
     // MARK: - No answer
 
     func testARoleThatIsAnsweredTheSecondTimeCarriesOn() {

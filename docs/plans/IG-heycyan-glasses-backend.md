@@ -11,7 +11,7 @@ chosen, and the camera follows the choice at once when it is idle, else at the n
 live frames (P5) and the voice-loop wiring of the glasses microphone are not built. The protocol
 reference is `docs/heycyan-protocol.md`. **Link hardened 2026-12-25** (Bluetooth state, connect time-out, late
 goodbyes, callback order, a bounded reconnect, a fuller report; see "The link, hardened" below): unit tests
-only, still not run on glasses.
+only, still not run on glasses. **Since 2027-01-02** a lost link is also tried again with the phone locked.
 **Origin:** Drafted 2026-10-11 to see whether HeyCyan-compatible glasses can work beside Meta's,
 from what is publicly reported about how these glasses are controlled and how their media is
 retrieved, read against Avenkin's own camera and device seams. None of that reporting is verified,
@@ -69,8 +69,9 @@ None is built; all wait on the first hardware pass.
    read.
 5. The glasses' own wake word is never switched on; if their voice mode is active, a capture releases it
    first. Mode 7 is sent once (no retry loop).
-6. Foreground only, no state restoration; a lost link is tried again a few times and then waits for a press
-   (since 2026-12-25; at first there was no automatic reconnect); the chosen peripheral identifier is the
+6. No state restoration; a lost link is tried again a few times and then waits for a press (since 2026-12-25;
+   at first there was no automatic reconnect), with the phone locked too (since 2027-01-02: every glasses build
+   declares `bluetooth-central`, which this plan had missed); the chosen peripheral identifier is the
    only stored state. The check screen's test photo is shown on screen and kept nowhere.
 7. The SDK request forms are the default; the field report's short forms are a check-screen toggle.
 
@@ -85,7 +86,7 @@ command, identifier, frame layout or opening step changed. None of it has run on
   glasses, so a new link waits for the old one to finish closing.
 - *Callbacks run in arrival order*, so photo blocks and audio can't change places on the way in.
 - *A lost link is tried again* after 2, 5, 15, 30 and 60 s (`HeyCyanReconnect`), by the same rules as the Even
-  G2 link: the chosen glasses only, the app open, Bluetooth on, a pair that has connected before, and never
+  G2 link: the chosen glasses only, Bluetooth on, a pair that has connected before, and never
   after Disconnect, Forget or "not this family". Coming back to the app, or Bluetooth coming back, makes one
   try.
 - *A device without the serial service is let go at once*, and another pair is disconnected before a new

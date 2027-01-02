@@ -5,7 +5,7 @@ import UIKit
 
 /// The CoreBluetooth edge for EYEVUE glasses (Plan OZ). Our own code; none of the vendor's.
 ///
-/// Foreground only and passive, like `HeyCyanBLETransport`, whose rules for one link at a time and late
+/// Passive, like `HeyCyanBLETransport`, whose rules for the background, one link at a time and late
 /// goodbyes it shares (`HeyCyanLinkSlot`). On connect:
 /// 1. discover the services. Without `AA12` this is another device, and it is let go at once;
 /// 2. turn on notifications for `AA14`, then `AA15`, before anything is written;
@@ -64,7 +64,6 @@ final class EyevueBLETransport: NSObject, ObservableObject, EyevueTransport {
     private func leftTheForeground() {
         isAway = true
         stopScan()
-        onEvent?(.leftForeground)
     }
 
     /// Becoming active after a banner or a phone call is not coming back.
@@ -151,7 +150,7 @@ final class EyevueBLETransport: NSObject, ObservableObject, EyevueTransport {
 
     private func ensureCentral() {
         guard central == nil else { return }
-        // No restore identifier: no state restoration (foreground only).
+        // No restore identifier: no state restoration.
         central = CBCentralManager(delegate: self, queue: .main)
     }
 

@@ -133,7 +133,8 @@ works, or is delayed about a second while the app releases the voice mode.
 
 ## 10. Losing the link
 
-Keep the app open and the phone awake for all of these, with HeyCyan chosen as your glasses.
+Keep the app open and the phone awake for these, except where it says otherwise, with HeyCyan chosen as your
+glasses.
 
 **Out of range and back.** Start a test photo and, while it transfers, walk out of range or switch the
 glasses off.
@@ -144,6 +145,12 @@ link returns without a press, and a new test photo works.
 
 Do it once more and stay away for five minutes. The app has stopped trying, and **Connect** brings the link
 back. Then tap **Disconnect** and wait a minute: the link must not come back by itself.
+
+**With the phone locked.** With the app listening for its wake word, lock the phone, walk out of range and come
+back within a minute. Then ask for a photo without touching the phone.
+
+**Expected:** the link returns and the photo works. If the app isn't listening, iOS may put it to sleep, and the
+link then waits until the app is opened.
 
 **Bluetooth off and on.** With the glasses connected, turn Bluetooth off in the iPhone's Settings (Control
 Center only disconnects some accessories), look at the glasses screen, then turn it on again.

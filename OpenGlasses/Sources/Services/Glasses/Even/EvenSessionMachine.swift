@@ -145,6 +145,8 @@ enum EvenTimer: Hashable, Sendable {
     case command
     /// The next sign of life a page needs.
     case heartbeat
+    /// The next sign of life a temple's link needs.
+    case keepAlive
     /// The lens has been blank for as long as a blank page is kept.
     case blankPage
     /// A page may be created again.
@@ -162,6 +164,9 @@ enum EvenTimer: Hashable, Sendable {
 /// right temple, one at a time. A page is created by the first text, updated by the next, and kept
 /// alive by a heartbeat 5 s after the last heartbeat's answer. Clearing the lens blanks the page and
 /// keeps it for a minute.
+///
+/// Apart from all that, each temple's Bluetooth link is kept in use (``keepAliveInterval``). That is
+/// for iOS, not for the page, and nothing waits for its answer or is decided by it.
 ///
 /// # What it puts up with
 ///
@@ -201,6 +206,11 @@ struct EvenSessionMachine: Sendable {
     /// Our choice: the same gesture from the other temple within this time is the same gesture.
     static let sameGestureWindow: TimeInterval = 0.1
 
+    /// Our choice: how often a temple that would otherwise hear nothing is sent a heartbeat. With the app in
+    /// the background, iOS is reported to close a link that has carried nothing for about 50 s, and each
+    /// temple has a link of its own.
+    static let keepAliveInterval: TimeInterval = 10
+
     /// How many of one kind in a row may go unanswered before it matters (our choice). What happens
     /// then is `timedOut`'s.
     static func unansweredLimit(_ kind: EvenCommandKind) -> Int {
@@ -235,6 +245,8 @@ struct EvenSessionMachine: Sendable {
         case disconnectRequested
         /// The text the lens should show. Nil or empty blanks the lens. The latest wins.
         case show(String?)
+        /// How bright the text is, as an `EvenTextBrightness` level. A page that is up changes at once.
+        case setBrightness(Int)
         /// This app is done with the lens: take the page down now.
         case takePageDown
         case temple(EvenSide, TempleEvent, generation: Int)
@@ -282,6 +294,8 @@ struct EvenSessionMachine: Sendable {
         let sentAt: TimeInterval
         /// What the lens shows if this is accepted.
         let text: String?
+        /// The brightness it asks for. Nil when it names none.
+        let brightness: Int?
     }
 
     private enum Setup: Equatable, Sendable { case none, role, timeSync, done }
@@ -292,6 +306,8 @@ struct EvenSessionMachine: Sendable {
         var isUp = false
         /// Nil when it isn't known: nothing yet, or an update went unanswered.
         var text: String?
+        /// Nil when it isn't known: an update that named one went unanswered.
+        var brightness: Int? = EvenTextBrightness.standard
     }
 
     /// Reads the clock when the glasses are told the time.
@@ -314,6 +330,11 @@ struct EvenSessionMachine: Sendable {
     /// What the lens should show, as it will be sent. Whatever is wanted and not yet shown is still
     /// owed; once this lets go of a text, that text is not coming.
     private(set) var wanted: String?
+    /// The level the wearer chose.
+    private(set) var brightness = EvenTextBrightness.standard
+    /// The glasses refused a command that named a brightness, so for the rest of this link none does:
+    /// text at the glasses' own level is better than none.
+    private(set) var brightnessRefused = false
     private var heartbeatDue = false
     /// The page is to come down, not be blanked.
     private var takingDown = false
@@ -371,6 +392,9 @@ struct EvenSessionMachine: Sendable {
                 if command?.kind != .hub(.shutDownPage) { takingDown = false }
             }
             advance(at: now, into: &effects)
+        case .setBrightness(let level):
+            brightness = EvenTextBrightness.clamped(level)
+            advance(at: now, into: &effects)
         case .takePageDown:
             wanted = nil
             takingDown = page != nil
@@ -394,6 +418,7 @@ struct EvenSessionMachine: Sendable {
         guard !missing.isEmpty else { return }
         attempt += 1
         failure = nil
+        brightnessRefused = false
         self.firstPairing = firstPairing
         for side in missing {
             var temple = Temple()
@@ -595,10 +620,19 @@ struct EvenSessionMachine: Sendable {
             return
         case .timeSync:
             // Refusing the clock is an answer: the link works, and a page needs no clock.
-            setup = .done
+            finishSetup(into: &effects)
         case .hub(let kind):
             guard accepted else {
                 // The link still answers, so it stays up.
+                if command.brightness != nil {
+                    brightnessRefused = true
+                    if kind == .createPage {
+                        // Once more without it, before giving the text up.
+                        dropPage(into: &effects)
+                        advance(at: now, into: &effects)
+                        return
+                    }
+                }
                 if kind == .updateText || kind == .rebuildPage {
                     pageGone(at: now, into: &effects)
                     giveUpIfRecreatedEnough(.commandRefused, into: &effects)
@@ -615,10 +649,10 @@ struct EvenSessionMachine: Sendable {
             switch kind {
             case .createPage:
                 page?.isUp = true
-                show(command.text, into: &effects)
+                show(command, into: &effects)
                 scheduleHeartbeat(into: &effects)
             case .updateText, .rebuildPage:
-                show(command.text, into: &effects)
+                show(command, into: &effects)
             case .heartbeat:
                 scheduleHeartbeat(into: &effects)
             case .shutDownPage:
@@ -682,9 +716,12 @@ struct EvenSessionMachine: Sendable {
             } else if heartbeatDue {
                 heartbeatDue = false
                 send(.hub(.heartbeat), EvenHubCommands.heartbeat(magic: magic), at: now, into: &effects)
-            } else if text != page.text {
-                send(.hub(.updateText), EvenHubCommands.updateText(page.page, text: text, magic: magic),
-                     text: text, at: now, into: &effects)
+            } else if text != page.text || (wanted != nil && level != page.brightness) {
+                // A brightness has no command of its own: it goes with the text, and only when it changes.
+                let change = level == page.brightness ? nil : level
+                send(.hub(.updateText),
+                     EvenHubCommands.updateText(page.page, text: text, brightness: change, magic: magic),
+                     text: text, brightness: change, at: now, into: &effects)
             } else if wanted == nil {
                 startBlankTimer(into: &effects)
             } else {
@@ -693,6 +730,9 @@ struct EvenSessionMachine: Sendable {
             }
         }
     }
+
+    /// The brightness to draw at.
+    private var level: Int { brightnessRefused ? EvenTextBrightness.standard : brightness }
 
     /// Creates a page with what is wanted, or sets a timer for when one may be created. Each has its
     /// own name, one sent again included, so that what the glasses say of the last is not taken for
@@ -716,8 +756,9 @@ struct EvenSessionMachine: Sendable {
         page = Page(page: next)
         // A page holds less at first than an update can: the rest follows as an update.
         let first = EvenHubText.orBlank(EvenHubText.fitted(wanted ?? "", maximumBytes: EvenHubCommands.maximumPageTextBytes))
-        send(.hub(.createPage), EvenHubCommands.createPage(next, text: first, magic: nextMagic), text: first,
-             at: now, into: &effects)
+        let change = level == EvenTextBrightness.standard ? nil : level
+        send(.hub(.createPage), EvenHubCommands.createPage(next, text: first, brightness: change, magic: nextMagic),
+             text: first, brightness: change, at: now, into: &effects)
     }
 
     private mutating func stopWaitingToCreate(into effects: inout [Effect]) {
@@ -739,7 +780,7 @@ struct EvenSessionMachine: Sendable {
     }
 
     private mutating func send(_ kind: EvenCommandKind, _ payload: [UInt8], text: String? = nil,
-                               at now: TimeInterval, into effects: inout [Effect]) {
+                               brightness: Int? = nil, at now: TimeInterval, into effects: inout [Effect]) {
         let service: UInt8, flags: UInt8, side: EvenSide
         switch kind {
         case .role: (service, flags, side) = (EvenService.deviceSettings, EvenRole.flags, EvenRole.side)
@@ -752,7 +793,8 @@ struct EvenSessionMachine: Sendable {
             end(failure: EvenFailure(reason: .writeFailed, side: side), into: &effects)
             return
         }
-        command = Command(kind: kind, magic: magic, sequence: sequence, writeID: write.id, sentAt: now, text: text)
+        command = Command(kind: kind, magic: magic, sequence: sequence, writeID: write.id, sentAt: now, text: text,
+                          brightness: brightness)
         effects.append(.write(write, generation: temple(side).generation))
         effects.append(.startTimer(.command, seconds: Self.stepTimeout, generation: attempt))
     }
@@ -770,8 +812,31 @@ struct EvenSessionMachine: Sendable {
         effects.append(.startTimer(.heartbeat, seconds: EvenHubCommands.heartbeatInterval, generation: attempt))
     }
 
-    private mutating func show(_ text: String?, into effects: inout [Effect]) {
-        guard let text else { return }
+    /// Both temples are in, and pages can be drawn.
+    private mutating func finishSetup(into effects: inout [Effect]) {
+        setup = .done
+        scheduleKeepAlive(into: &effects)
+    }
+
+    private func scheduleKeepAlive(into effects: inout [Effect]) {
+        effects.append(.startTimer(.keepAlive, seconds: Self.keepAliveInterval, generation: attempt))
+    }
+
+    /// A heartbeat to each temple that has no other traffic. It isn't a `command`: it holds nothing up, and
+    /// an answer, a refusal or a silence changes nothing.
+    private mutating func keepLinksInUse(into effects: inout [Effect]) {
+        for side in EvenSide.allCases {
+            // A page's own heartbeats, or the command in flight, keep this one in use.
+            if side == EvenHubCommands.side, page != nil || command != nil { continue }
+            guard let write = makeWrite(EvenHubCommands.heartbeat(magic: takeMagic()), service: EvenService.evenHub,
+                                        flags: EvenHubCommands.flags, sequence: takeSequence(), to: side) else { continue }
+            effects.append(.write(write, generation: temple(side).generation))
+        }
+    }
+
+    private mutating func show(_ command: Command, into effects: inout [Effect]) {
+        if let brightness = command.brightness { page?.brightness = brightness }
+        guard let text = command.text else { return }
         page?.text = text
         effects.append(.shown(text))
     }
@@ -806,6 +871,10 @@ struct EvenSessionMachine: Sendable {
             guard generation == attempt, isPageUp else { return }
             heartbeatDue = true
             advance(at: now, into: &effects)
+        case .keepAlive:
+            guard generation == attempt, setup == .done else { return }
+            keepLinksInUse(into: &effects)
+            scheduleKeepAlive(into: &effects)
         case .blankPage:
             guard generation == attempt, blankTimerRuns else { return }
             blankTimerRuns = false
@@ -831,7 +900,7 @@ struct EvenSessionMachine: Sendable {
         switch command.kind {
         case .timeSync:
             // A page needs no clock.
-            setup = .done
+            finishSetup(into: &effects)
         case .role:
             if isLast {
                 end(failure: EvenFailure(reason: .roleTimedOut, side: EvenRole.side), into: &effects)
@@ -840,6 +909,7 @@ struct EvenSessionMachine: Sendable {
         case .hub(.updateText):
             // It may have been drawn or not, so whatever is wanted now has to be sent.
             page?.text = nil
+            if command.brightness != nil { page?.brightness = nil }
             if isLast {
                 pageGone(at: now, into: &effects)
                 giveUpIfRecreatedEnough(.displayTimedOut, into: &effects)
@@ -906,6 +976,7 @@ struct EvenSessionMachine: Sendable {
     /// Everything that needs both temples stops.
     private mutating func stopPair(into effects: inout [Effect]) {
         guard setup != .none else { return }
+        if setup == .done { effects.append(.cancelTimer(.keepAlive)) }
         setup = .none
         if command != nil {
             command = nil

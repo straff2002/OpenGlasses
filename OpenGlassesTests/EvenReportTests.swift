@@ -67,6 +67,14 @@ final class EvenReportTests: XCTestCase {
         XCTAssertEqual(EvenReportRecord(machine: machine, frameLog: EvenFrameLog()).lastConnect, .disconnectedByWearer)
     }
 
+    func testTheBrightnessIsSaid() {
+        var machine = EvenSessionMachine(pageSession: 1)
+        func lines() -> [String] { EvenReport.lines(for: EvenReportRecord(machine: machine, frameLog: EvenFrameLog())) }
+        XCTAssertTrue(lines().contains("Text brightness: 5 of 5"))
+        _ = machine.handle(.setBrightness(0), at: 0)
+        XCTAssertTrue(lines().contains("Text brightness: 1 of 5"))
+    }
+
     func testOnlyTheLastEightyFramesAreSent() {
         var log = EvenFrameLog()
         for index in 0..<400 { log.note("note \(index)", at: Double(index)) }

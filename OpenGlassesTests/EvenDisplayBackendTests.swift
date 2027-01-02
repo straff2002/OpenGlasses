@@ -91,8 +91,8 @@ final class EvenDisplayBackendTests: XCTestCase {
 
     // MARK: - Backend over pretend glasses
 
-    private func backend(_ bench: EvenSessionBench, inForeground: Bool = true) -> EvenDisplayBackend {
-        EvenDisplayBackend(session: bench.session, isInForeground: { inForeground })
+    private func backend(_ bench: EvenSessionBench) -> EvenDisplayBackend {
+        EvenDisplayBackend(session: bench.session)
     }
 
     private let menu = HUDScreen(title: "Menu", items: [
@@ -127,14 +127,6 @@ final class EvenDisplayBackendTests: XCTestCase {
         XCTAssertFalse(backend.isAvailable)
         let failed = await failure { try await backend.send(screen: self.menu) }
         guard case .noDisplay? = failed else { return XCTFail("\(String(describing: failed))") }
-        XCTAssertTrue(bench.glasses.calls.isEmpty)
-    }
-
-    func testAnAppInTheBackgroundDoesNotSpendTheOneAttempt() async {
-        let bench = EvenSessionBench(remembered: true)
-        let failed = await failure { try await self.backend(bench, inForeground: false).send(screen: self.menu) }
-        guard case .sessionUnavailable? = failed else { return XCTFail("\(String(describing: failed))") }
-        XCTAssertEqual(bench.session.phase, .idle)
         XCTAssertTrue(bench.glasses.calls.isEmpty)
     }
 

@@ -5,6 +5,7 @@ small photos over Bluetooth, voice through the iPhone's Bluetooth audio, Glasses
 glasses' own microphone packets), What to try, the session card's pill and a report section. Unit tests only,
 against published example frames. **Not run on glasses by us**: we own no pair. The new strings are not in the
 translation catalog yet. Owed: a first pass on a real pair ([checklist](../eyevue-hardware-validation.md)).
+**Since 2027-01-02** a lost link is also tried again with the phone locked, by the shared HeyCyan rules.
 **Owner decision, 2026-12-26:** the plan, the voice link and small photos, as one PR. No photos over the
 glasses' Wi-Fi.
 **Track:** Glasses. Every glasses build, the App Store version included; the phone-only build has none of it.

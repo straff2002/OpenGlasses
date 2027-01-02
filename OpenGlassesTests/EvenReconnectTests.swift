@@ -6,7 +6,7 @@ final class EvenReconnectTests: XCTestCase {
 
     private typealias Conditions = EvenReconnect.Conditions
 
-    private let fine = Conditions(isInUse: true, isInForeground: true, bluetooth: .ready)
+    private let fine = Conditions(isInUse: true, bluetooth: .ready)
 
     private func lost(_ reconnect: inout EvenReconnect) -> EvenReconnect.Action {
         reconnect.handle(.lost(mayRetry: true), in: fine)
@@ -110,14 +110,11 @@ final class EvenReconnectTests: XCTestCase {
     }
 
     func testComingBackToTheForegroundIsWorthOneTry() {
-        var away = fine
-        away.isInForeground = false
         var reconnect = EvenReconnect()
-        _ = lost(&reconnect)
-        XCTAssertEqual(reconnect.handle(.leftForeground, in: away), .cancelTimer)
-        XCTAssertEqual(reconnect.handle(.lost(mayRetry: true), in: away), .nothing)
-        XCTAssertEqual(reconnect.handle(.returnedToForeground, in: fine), .connect)
+        let waiting = lost(&reconnect)
+        XCTAssertEqual(reconnect.handle(.returnedToForeground, in: fine), .connect, "without waiting for the timer")
         XCTAssertEqual(reconnect.handle(.returnedToForeground, in: fine), .nothing)
+        XCTAssertEqual(fire(waiting, &reconnect), .nothing, "and the timer it replaced does nothing")
 
         var spent = EvenReconnect()
         for _ in 0..<5 { _ = fire(lost(&spent), &spent) }
@@ -181,6 +178,17 @@ final class EvenSessionReconnectTests: XCTestCase {
         XCTAssertEqual(bench.session.phase, .ready)
     }
 
+    /// Nothing says whether the app is on screen: with the phone locked a lost link is tried all the same.
+    func testAWholePairComesBackWithoutTheApp() {
+        let bench = connected()
+        bench.glasses.drop(.left)
+        bench.glasses.drop(.right)
+        bench.timers.fire(2)
+        XCTAssertEqual(bench.session.phase, .ready)
+        bench.timers.fire(EvenSessionMachine.keepAliveInterval)
+        XCTAssertEqual(bench.glasses.writes.suffix(2), ["left heartbeat", "right heartbeat"])
+    }
+
     func testAPageThatStopsAnsweringIsConnectedAgain() async {
         let bench = connected()
         bench.glasses.silentKinds = ["createPage"]
@@ -200,7 +208,6 @@ final class EvenSessionReconnectTests: XCTestCase {
             bench.glasses.drop(.left)
             end(bench.session)()
             XCTAssertTrue(bench.timers.running.isEmpty)
-            bench.leaveForeground()
             bench.returnToForeground()
             XCTAssertEqual(bench.glasses.connects.count, 2)
         }
@@ -232,14 +239,13 @@ final class EvenSessionReconnectTests: XCTestCase {
         XCTAssertEqual(bench.glasses.connects.count, 4)
     }
 
-    func testAwayFromTheAppNothingIsTriedUntilItIsBack() {
+    func testComingBackToTheAppTriesAtOnce() {
         let bench = connected()
         bench.glasses.drop(.left)
-        bench.leaveForeground()
-        XCTAssertTrue(bench.timers.running.isEmpty)
+        XCTAssertEqual(bench.timers.running, [2])
         bench.returnToForeground()
         XCTAssertEqual(bench.session.phase, .ready)
-        bench.leaveForeground()
+        XCTAssertFalse(bench.timers.running.contains(2))
         bench.returnToForeground()
         XCTAssertEqual(bench.glasses.connects.count, 3, "nothing is lost, so nothing is tried")
     }

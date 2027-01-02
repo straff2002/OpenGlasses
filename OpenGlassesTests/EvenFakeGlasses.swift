@@ -227,7 +227,6 @@ final class EvenSessionBench {
     private(set) var saved: [EvenRememberedPair?] = []
     private var stored: EvenRememberedPair?
     var isDisplayInUse = false
-    var isInForeground = true
     private(set) lazy var session: EvenSession = {
         var machine = EvenSessionMachine(pageSession: 500)
         machine.clock = { EvenFixture.contractClock }
@@ -236,7 +235,7 @@ final class EvenSessionBench {
             saved.append(pair)
         })
         return EvenSession(transport: glasses, store: store, isDisplayInUse: { [self] in isDisplayInUse },
-                           isInForeground: { [self] in isInForeground }, schedule: timers.scheduler, now: { 100 },
+                           schedule: timers.scheduler, now: { 100 },
                            machine: machine)
     }()
 
@@ -247,13 +246,7 @@ final class EvenSessionBench {
         }
     }
 
-    func leaveForeground() {
-        isInForeground = false
-        glasses.onEvent?(.leftForeground)
-    }
-
     func returnToForeground() {
-        isInForeground = true
         glasses.onEvent?(.returnedToForeground)
     }
 

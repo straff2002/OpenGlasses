@@ -6,9 +6,10 @@ import UIKit
 /// The CoreBluetooth edge for Even G2 glasses (Plan OP). It scans, opens a link to each temple, and
 /// moves bytes; what they mean, and what to do when something fails, is `EvenSessionMachine`'s.
 ///
-/// Foreground only: no `bluetooth-central` background mode, no state restoration, and a scan stops when
-/// the app leaves the foreground. Trying again after a loss is `EvenReconnect`'s decision. The central, and with it iOS's
-/// Bluetooth question, is made by the first scan or connect and never before.
+/// A link stays up, and can be made again, with the phone locked: the app has the `bluetooth-central`
+/// background mode. There is no state restoration, so a link doesn't outlive the app, and a scan stops
+/// when the app leaves the foreground. Trying again after a loss is `EvenReconnect`'s decision. The
+/// central, and with it iOS's Bluetooth question, is made by the first scan or connect and never before.
 ///
 /// The service is recognised by holding both the write and the notify characteristic, so a pair that
 /// lists its services differently is still found. The glasses' microphone characteristic is never
@@ -81,7 +82,6 @@ final class EvenBLETransport: NSObject, EvenTransport {
             stopScan()
             onEvent?(.scanStopped)
         }
-        onEvent?(.leftForeground)
     }
 
     /// Becoming active after a banner or a phone call is not coming back.

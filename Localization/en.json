@@ -10156,6 +10156,7 @@
 "Text": {},
 "Text “%@”": {},
 "Text %@": {"comment": "My Day card button: open the draft to this person in Messages."},
+"Text brightness": {"comment": "How bright the text on the glasses' lens is. The name of a slider."},
 "Text customers from cards": {},
 "text injection": {},
 "Text only": {},

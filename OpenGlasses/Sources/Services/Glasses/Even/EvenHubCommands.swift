@@ -23,6 +23,16 @@ struct EvenHubPage: Equatable, Sendable {
     var containerName = "answer"
 }
 
+/// How brightly the lens draws the text: the vendor's published `textColor`, a level for the text
+/// container. The brightness of the panel itself is the glasses' own business.
+enum EvenTextBrightness {
+    static let levels = 0...4
+    /// What the glasses use when a new page names none.
+    static let standard = 4
+
+    static func clamped(_ level: Int) -> Int { min(max(level, levels.lowerBound), levels.upperBound) }
+}
+
 /// Requests to the Even Hub service, which draws the lens. Pure. Field numbers, limits and success
 /// codes are the vendor's published command contract.
 ///
@@ -74,24 +84,27 @@ enum EvenHubCommands {
     // MARK: - Requests
 
     /// Puts a page up. Text past ``maximumPageTextBytes`` is left off; an update can carry more.
-    static func createPage(_ page: EvenHubPage, text: String, magic: UInt8) -> [UInt8] {
-        let body = container(page, text: text) + EvenWire.number(5, EvenHubPage.widgetID)
+    /// - Parameter brightness: an `EvenTextBrightness` level. Nil leaves it to the glasses.
+    static func createPage(_ page: EvenHubPage, text: String, brightness: Int? = nil, magic: UInt8) -> [UInt8] {
+        let body = container(page, text: text, brightness: brightness) + EvenWire.number(5, EvenHubPage.widgetID)
             + EvenWire.number(7, UInt64(page.session), evenIfZero: true)
         return payload(.createPage, body, magic: magic)
     }
 
     /// Replaces the page's layout, keeping the page.
-    static func rebuildPage(_ page: EvenHubPage, text: String, magic: UInt8) -> [UInt8] {
-        payload(.rebuildPage, container(page, text: text), magic: magic)
+    static func rebuildPage(_ page: EvenHubPage, text: String, brightness: Int? = nil, magic: UInt8) -> [UInt8] {
+        payload(.rebuildPage, container(page, text: text, brightness: brightness), magic: magic)
     }
 
     /// Replaces the text. Text past ``maximumUpdateTextBytes`` is left off, and no text is sent as blank.
-    static func updateText(_ page: EvenHubPage, text: String, magic: UInt8) -> [UInt8] {
+    /// - Parameter brightness: an `EvenTextBrightness` level. Nil keeps the page's.
+    static func updateText(_ page: EvenHubPage, text: String, brightness: Int? = nil, magic: UInt8) -> [UInt8] {
         let fitted = EvenHubText.orBlank(EvenHubText.fitted(text, maximumBytes: maximumUpdateTextBytes))
         var body = EvenWire.number(1, EvenHubPage.containerID)
         body += EvenWire.text(2, page.containerName)
         body += EvenWire.number(4, UInt64(fitted.utf8.count))
         body += EvenWire.text(5, fitted)
+        if let brightness { body += EvenWire.number(6, UInt64(EvenTextBrightness.clamped(brightness)), evenIfZero: true) }
         return payload(.updateText, body, magic: magic)
     }
 
@@ -106,7 +119,7 @@ enum EvenHubCommands {
     }
 
     /// The container count, then the one text container, which also takes the temple input.
-    private static func container(_ page: EvenHubPage, text: String) -> [UInt8] {
+    private static func container(_ page: EvenHubPage, text: String, brightness: Int?) -> [UInt8] {
         var out = EvenWire.number(1, EvenHubPage.x)
         out += EvenWire.number(2, EvenHubPage.y)
         out += EvenWire.number(3, EvenHubPage.width)
@@ -116,6 +129,7 @@ enum EvenHubCommands {
         out += EvenWire.text(10, page.containerName)
         out += EvenWire.number(11, 1)
         out += EvenWire.text(12, EvenHubText.fitted(text, maximumBytes: maximumPageTextBytes))
+        if let brightness { out += EvenWire.number(14, UInt64(EvenTextBrightness.clamped(brightness)), evenIfZero: true) }
         return EvenWire.number(1, 1) + EvenWire.bytes(3, out)
     }
 

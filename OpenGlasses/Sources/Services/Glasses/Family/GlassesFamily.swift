@@ -114,8 +114,8 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
     /// permission, Meta's link. False means none of those may run on this family's behalf.
     let usesMetaSDK: Bool
     /// Whether a link that drops comes back without a press. Meta's SDK and iOS keep at it for good. The
-    /// links this app makes itself (HeyCyan, EYEVUE, Even G2) are tried five times while the app is open
-    /// (`LinkReconnectDelays`), and then wait for Connect.
+    /// links this app makes itself (HeyCyan, EYEVUE, Even G2) are tried five times while the app runs,
+    /// on screen or not (`LinkReconnectDelays`), and then wait for Connect.
     let reconnectsByItself: Bool
     /// Whether we have run this family on glasses ourselves. A record for us: the screens offer
     /// every family plainly (owner, 2026-12-20).

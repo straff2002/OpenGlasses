@@ -1,7 +1,6 @@
 import Foundation
 #if !AVENKIN_PHONE_ONLY
 import Combine
-import UIKit
 
 /// The HUD on Even G2 glasses (Plans AH, OP): a screen becomes lines of text (`EvenScreenRenderer`),
 /// and `EvenSession` puts the text on the lens. The link belongs to the session, which the glasses
@@ -15,7 +14,6 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
     var onReady: (() -> Void)?
 
     private let session: EvenSession
-    private let isInForeground: @MainActor () -> Bool
     private var observations = Set<AnyCancellable>()
     /// Sends under way. Their own errors say a lost link.
     private var sending = 0
@@ -27,10 +25,8 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
     /// `HUDScreen.pressRevision` of that screen (Plan NC §2).
     private var currentRevision: UInt64 = 0
 
-    init(session: EvenSession? = nil,
-         isInForeground: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState != .background }) {
+    init(session: EvenSession? = nil) {
         self.session = session ?? .shared
-        self.isInForeground = isInForeground
         self.session.ready.sink { [weak self] in
             guard let self, self.sending == 0 else { return }
             self.onReady?()
@@ -93,8 +89,6 @@ final class EvenDisplayBackend: GlassesDisplayBackend {
     func start() async throws {
         guard isAvailable else { throw GlassesDisplayError.noDisplay }
         if session.phase == .idle {
-            // Bluetooth answers this app only while it is open, so an attempt now would be wasted.
-            guard isInForeground() else { throw GlassesDisplayError.sessionUnavailable }
             session.connectRemembered()
         }
         do {
@@ -131,7 +125,7 @@ extension EvenSession {
     static let shared = EvenSession(
         transport: EvenBLETransport(), store: .app,
         isDisplayInUse: { Config.glassesDisplayChoice == .evenG2 },
-        isInForeground: { UIApplication.shared.applicationState != .background })
+        textBrightness: Config.evenTextBrightness)
 }
 
 extension EvenPairStore {
@@ -208,6 +202,15 @@ extension Config {
     static var evenPairSerialTail: String? {
         get { UserDefaults.standard.string(forKey: "evenPairSerialTail") }
         set { UserDefaults.standard.set(newValue, forKey: "evenPairSerialTail") }
+    }
+
+    /// How bright the text on the lens is (`EvenTextBrightness`).
+    static var evenTextBrightness: Int {
+        get {
+            (UserDefaults.standard.object(forKey: "evenTextBrightness") as? Int)
+                .map(EvenTextBrightness.clamped) ?? EvenTextBrightness.standard
+        }
+        set { UserDefaults.standard.set(EvenTextBrightness.clamped(newValue), forKey: "evenTextBrightness") }
     }
 
     static var evenPairingConfigured: Bool { evenLeftPeripheralID != nil && evenRightPeripheralID != nil }

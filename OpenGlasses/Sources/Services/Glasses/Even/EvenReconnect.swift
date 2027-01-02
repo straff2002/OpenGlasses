@@ -7,9 +7,11 @@ import Foundation
 /// press. Both temples signed in and set up starts the count again. Coming back to the foreground, or
 /// Bluetooth coming back, is worth one try at once.
 ///
+/// A locked phone or another app on screen changes nothing: the app's `bluetooth-central` background mode
+/// lets it connect from there, for as long as iOS keeps it running.
+///
 /// It never tries after the wearer disconnected or forgot the pair, after the glasses refused the
-/// sign-in, while Bluetooth is off or not allowed, in the background, or for a pair that isn't the
-/// display in use.
+/// sign-in, while Bluetooth is off or not allowed, or for a pair that isn't the display in use.
 struct EvenReconnect: Equatable, Sendable {
 
     static let delays = LinkReconnectDelays.seconds
@@ -24,7 +26,6 @@ struct EvenReconnect: Equatable, Sendable {
         /// An attempt failed, or a link went, with nothing left in progress.
         case lost(mayRetry: Bool)
         case timerFired(token: Int)
-        case leftForeground
         case returnedToForeground
         case bluetoothChanged
     }
@@ -33,10 +34,9 @@ struct EvenReconnect: Equatable, Sendable {
     struct Conditions: Equatable, Sendable {
         /// This pair is the display in use, and has connected to this phone before.
         var isInUse: Bool
-        var isInForeground: Bool
         var bluetooth: EvenBluetoothState
 
-        fileprivate var allowTrying: Bool { isInUse && isInForeground && !bluetooth.isBlocked }
+        fileprivate var allowTrying: Bool { isInUse && !bluetooth.isBlocked }
     }
 
     enum Action: Equatable, Sendable {
@@ -80,8 +80,6 @@ struct EvenReconnect: Equatable, Sendable {
             guard isOwed, conditions.allowTrying else { return .nothing }
             tries += 1
             return attempt()
-        case .leftForeground:
-            return stopWaiting()
         case .returnedToForeground:
             guard isOwed, conditions.allowTrying else { return .nothing }
             return attempt()
