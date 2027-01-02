@@ -217,12 +217,41 @@ final class SetupSaysWhatIsTrueTests: XCTestCase {
         let notInstalled = RegistrationFlow.registrationErrorMessage(.metaAINotInstalled)
         XCTAssertTrue(SetupMetaAI.failureLine(reachability: notAdded, status: notInstalled).hasPrefix(notInstalled))
 
-        for blank in ["", GlassesConnectionService.restingStatus] {
-            XCTAssertTrue(SetupMetaAI.failureLine(reachability: notAdded, status: blank)
-                .hasPrefix(RegistrationFlow.approvalTimedOutStatus()), "a status that isn't a reason is not given as one")
-        }
         XCTAssertTrue(SetupMetaAI.failureLine(reachability: notAdded, status: "No reason given")
             .hasPrefix("No reason given. To try again"), "a cause with no full stop gets one")
+    }
+
+    /// Setup told someone Meta had refused to "Approve it in the Meta AI app", which they can't.
+    func testARefusalInSetupReadsAsItDoesOnEveryOtherScreen() {
+        let published = RegistrationFlow.publishedBundleID
+        let statuses = ["", GlassesConnectionService.restingStatus, RegistrationFlow.approvalTimedOutStatus(),
+                        RegistrationFlow.registrationErrorMessage(.unauthorized, bundleID: published)]
+        for registration in [GlassesRegistration.notRegistered, .registering] {
+            let reading = GlassesReachability(registration: registration)
+            for status in statuses {
+                let line = SetupMetaAI.failureLine(reachability: reading, status: status, bundleID: published)
+                XCTAssertTrue(line.hasPrefix(RegistrationFlow.notApprovedMessage()), line)
+                XCTAssertFalse(line.contains(RegistrationFlow.approvalTimedOutStatus()), line)
+            }
+        }
+    }
+
+    /// Another build's own diagnosis, and a bad configuration, still come through.
+    func testAnotherBuildKeepsItsOwnReason() {
+        let notAdded = GlassesReachability(registration: .notRegistered)
+        let other = "com.example.fork"
+        let timedOut = RegistrationFlow.approvalTimedOutStatus()
+        XCTAssertTrue(SetupMetaAI.failureLine(reachability: notAdded, status: timedOut, bundleID: other)
+            .contains("AppLink domain"))
+
+        let placeholder = MWDATConfigCheck.Status.placeholder(key: "MetaAppID")
+        let problem = MWDATConfigCheck.message(for: placeholder) ?? "missing"
+        XCTAssertTrue(SetupMetaAI.failureLine(reachability: notAdded, status: timedOut,
+                                              configStatus: placeholder, bundleID: other).hasPrefix(problem))
+
+        let refused = RegistrationFlow.registrationErrorMessage(.unauthorized, bundleID: other)
+        XCTAssertTrue(SetupMetaAI.failureLine(reachability: notAdded, status: refused, bundleID: other)
+            .hasPrefix(refused))
     }
 
     func testTheCameraAnswerIsSaidOnceMetaAIHasApproved() {

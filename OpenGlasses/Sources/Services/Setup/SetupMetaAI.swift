@@ -39,25 +39,42 @@ enum SetupMetaAI {
     /// Said and shown when the step didn't finish: what got in the way, then the button that tries
     /// again, by the name it has on this page.
     ///
-    /// - Parameter status: `GlassesConnectionService.connectionStatus` after the attempt. While
-    ///   nothing is registered it holds `RegistrationFlow`'s reason, such as Meta AI not being
-    ///   installed, which the diagnosis alone can't tell apart from a missed approval.
-    static func failureLine(reachability: GlassesReachability, status: String) -> String {
+    /// An attempt Meta AI didn't approve gets the sentence every other screen gives for it. The
+    /// status capsule's short line used to stand here, and it told someone Meta had refused to
+    /// "approve it in the Meta AI app", which they can't.
+    ///
+    /// - Parameters:
+    ///   - status: `GlassesConnectionService.connectionStatus` after the attempt. While nothing is
+    ///     registered it holds `RegistrationFlow`'s reason, such as Meta AI not being installed,
+    ///     which the diagnosis alone can't tell apart from a refusal.
+    ///   - configStatus: as in `RegistrationFlow.connectFailureMessage`.
+    ///   - bundleID: as in `RegistrationFlow.connectFailureMessage`.
+    static func failureLine(reachability: GlassesReachability, status: String,
+                            configStatus: MWDATConfigCheck.Status = .ok,
+                            bundleID: String? = Bundle.main.bundleIdentifier) -> String {
+        let explanation = RegistrationFlow.connectFailureMessage(
+            reachability: reachability, configStatus: configStatus, bundleID: bundleID)
         let cause: String
         switch reachability.diagnosis {
         case .notAdded, .awaitingApproval:
-            cause = saysWhy(status) ? status : RegistrationFlow.approvalTimedOutStatus()
+            cause = saysWhy(status) ? status : explanation
         case .permissionNeeded, .noDeviceSeen, .linkDown, .linkComingUp, .connected:
-            cause = RegistrationFlow.connectFailureMessage(reachability: reachability)
+            cause = explanation
         }
         let ended = cause.last.map { ".!?…。！？".contains($0) } ?? true
         return cause + (ended ? " " : ". ") + String(localized: "To try again, use \(buttonLabel).")
     }
 
-    /// Whether a status is a reason, rather than what the line reads before or during an attempt.
+    /// Whether a status says more than that Meta AI didn't approve the app. What the line reads
+    /// before or during an attempt doesn't, and nor do the capsule's two short lines for a refusal,
+    /// which `RegistrationFlow.connectFailureMessage` says in full.
     private static func saysWhy(_ status: String) -> Bool {
-        let blank = ["", GlassesConnectionService.restingStatus, String(localized: "Registering…")]
-        return !blank.contains(status)
+        let saysNoMore = [
+            "", GlassesConnectionService.restingStatus, String(localized: "Registering…"),
+            RegistrationFlow.approvalTimedOutStatus(),
+            RegistrationFlow.registrationErrorMessage(.unauthorized, bundleID: RegistrationFlow.publishedBundleID),
+        ]
+        return !saysNoMore.contains(status)
     }
 }
 #endif
