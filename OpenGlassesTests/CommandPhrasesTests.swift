@@ -244,11 +244,13 @@ final class CommandPhrasesTests: XCTestCase {
                     }
                 }
             }
+            // Only a phrase with the same first word can open with it. Every pair took two minutes on CI.
+            let byFirst = Dictionary(grouping: said) { $0.units.first ?? "" }
             for one in said {
                 XCTAssertFalse(one.units.isEmpty, "\(language): \(one.phrase)")
-                for other in said where other.command != one.command && !areOnePhoto(one.command, other.command)
-                    && !areOneCarryOn(one.command, other.command)
-                    && other.units.starts(with: one.units) {
+                for other in byFirst[one.units.first ?? ""] ?? [] where other.command != one.command
+                    && other.units.starts(with: one.units) && !areOnePhoto(one.command, other.command)
+                    && !areOneCarryOn(one.command, other.command) {
                     XCTAssertNotEqual(other.units, one.units, "\(language): \(one.command) and \(other.command)")
                     XCTAssertTrue(mayOpen(one.command, other.command),
                                   "\(language): \(one.phrase) (\(one.command)) opens \(other.phrase) (\(other.command))")
