@@ -110,16 +110,15 @@ enum GeocodingHelper {
         return (loc, addr)
     }
 
-    /// Get just the country code for a location.
+    /// The ISO code of the country a location is in ("NZ"). Some territories have a code of their
+    /// own ("HK", "GU"). Nil when MapKit gives none, as at sea.
     static func countryCode(for location: CLLocation) async -> String? {
         guard MedicalSystemRequestGuard.allows(.addressLookup) else { return nil }
         guard let request = MKReverseGeocodingRequest(location: location) else { return nil }
         do {
             let items = try await request.mapItems
-            guard let item = items.first else { return nil }
-            // Extract country from the full address string as a fallback
-            // MKAddress doesn't expose country code directly
-            return item.address?.fullAddress.components(separatedBy: ", ").last
+            // Never the address text: it ends in a country's name or a postcode, not a code.
+            return items.first?.addressRepresentations?.region?.identifier
         } catch {
             return nil
         }
