@@ -141,6 +141,115 @@ final class CloudSharingReviewTests: XCTestCase {
         XCTAssertEqual(consent.scopesToAsk(open, forced: true), [.conversation])
     }
 
+    // MARK: A tapped suggestion
+
+    /// Support report, build 858: setup's own "Try it now" was refused after a Not now.
+    func testATappedSuggestionAsksAgainAfterNotNowAndAllowSendsIt() async {
+        let claude = makeService("Anthropic", "https://api.anthropic.com/v1/messages", .conversation)
+        let consent = makeConsent()
+        _ = await review(consent, [claude], answer: false)
+        let before = await refusal(consent, anthropic, .conversation)
+        XCTAssertEqual(before.map { "\($0)" }, "declined", "a spoken request is still refused without asking")
+
+        let (answer, prompt) = await tapSuggestion(consent, claude, allow: true)
+        XCTAssertEqual(prompt?.serviceName, "Anthropic")
+        XCTAssertEqual(prompt?.scopes, [.conversation])
+        XCTAssertEqual(answer, .allowed)
+        let after = await refusal(consent, anthropic, .conversation)
+        XCTAssertNil(after)
+    }
+
+    func testNotNowToATappedSuggestionSendsNothingAndStillHolds() async {
+        let claude = makeService("Anthropic", "https://api.anthropic.com/v1/messages", .conversation)
+        let consent = makeConsent()
+        _ = await review(consent, [claude], answer: false)
+        let (answer, _) = await tapSuggestion(consent, claude, allow: false)
+        XCTAssertEqual(answer, .notAllowed)
+        let after = await refusal(consent, anthropic, .conversation)
+        XCTAssertEqual(after.map { "\($0)" }, "declined")
+        XCTAssertTrue(store.records.isEmpty)
+    }
+
+    func testATappedSuggestionReopensAWithdrawal() async throws {
+        let claude = makeService("Anthropic", "https://api.anthropic.com", .conversation)
+        let consent = makeConsent()
+        _ = await review(consent, [claude])
+        consent.withdraw(try XCTUnwrap(consent.approval(claude, scope: .conversation)))
+        let (answer, prompt) = await tapSuggestion(consent, claude, allow: true)
+        XCTAssertNotNil(prompt)
+        XCTAssertEqual(answer, .allowed)
+    }
+
+    func testAnAllowedServiceIsNotAskedAboutWhenASuggestionIsTapped() async {
+        let claude = makeService("Anthropic", "https://api.anthropic.com", .conversation)
+        let consent = makeConsent()
+        _ = await review(consent, [claude])
+        let answer = await consent.askAgain(about: claude)
+        XCTAssertEqual(answer, .allowed)
+        XCTAssertNil(consent.pending)
+    }
+
+    func testLeavingTheQuestionUnansweredSendsNothing() async {
+        let claude = makeService("Anthropic", "https://api.anthropic.com", .conversation)
+        let consent = makeConsent()
+        let tapped = Task { await consent.askAgain(about: claude) }
+        while consent.pending == nil { await Task.yield() }
+        consent.cancelPending()
+        let answer = await tapped.value
+        XCTAssertEqual(answer, .notAllowed)
+    }
+
+    func testWithNobodyThereTheSuggestionIsNotDecidedHere() async {
+        let claude = makeService("Anthropic", "https://api.anthropic.com", .conversation)
+        let locked = makeConsent(foreground: false)
+        let answer = await locked.askAgain(about: claude)
+        XCTAssertEqual(answer, .cannotAsk)
+        XCTAssertNil(locked.pending)
+    }
+
+    /// Taps a suggestion and answers the question it shows.
+    private func tapSuggestion(_ consent: CloudProcessingConsent, _ service: CloudService, allow: Bool) async
+        -> (CloudProcessingConsent.AskedAgain, CloudProcessingConsent.Prompt?) {
+        let tapped = Task { await consent.askAgain(about: service) }
+        for _ in 0..<1_000 where consent.pending == nil { await Task.yield() }
+        let prompt = consent.pending
+        consent.respond(allow: allow)
+        return (await tapped.value, prompt)
+    }
+
+    // MARK: The event log
+
+    func testEachAnswerIsLoggedWithoutTheAddress() async throws {
+        let server = "https://models.private-name.test:8443"
+        let claude = makeService("Anthropic", "https://api.anthropic.com", .conversation)
+        let own = makeService("Mine", server, .conversation)
+        let consent = makeConsent()
+        let log = AnswerLog()
+        let tap = PrivacyLog.addTap { _, line in log.record(line) }
+        defer { PrivacyLog.removeTap(tap) }
+
+        _ = await review(consent, [claude], answer: false)
+        _ = await tapSuggestion(consent, claude, allow: true)
+        consent.withdraw(try XCTUnwrap(consent.approval(claude, scope: .conversation)))
+        _ = await review(consent, [own])
+
+        let lines = log.lines
+        guard lines.count == 4 else { return XCTFail("one line for each answer, not \(lines)") }
+        for (line, detail) in zip(lines, ["notNow", "allowed", "withdrawn", "allowed"]) {
+            XCTAssertTrue(line.contains("detail=\(detail)"), line)
+            XCTAssertTrue(line.contains("state=conversation"), line)
+        }
+        XCTAssertTrue(lines[0].contains("provider=anthropic"), lines[0])
+        XCTAssertFalse(lines[3].contains("provider="), "the wearer's own server is not a provider: \(lines[3])")
+        XCTAssertFalse(lines[3].contains("private-name"), lines[3])
+    }
+
+    func testAProviderIsKnownByItsOwnAddressOnly() {
+        XCTAssertEqual(CloudServiceCatalog.provider(atOrigin: "https://api.anthropic.com"), .anthropic)
+        XCTAssertEqual(CloudServiceCatalog.provider(atOrigin: "https://api.openai.com"), .openai)
+        XCTAssertNil(CloudServiceCatalog.provider(atOrigin: "https://models.example.test"))
+    }
+
     // MARK: Withdrawal
 
     func testAWithdrawnServiceIsNotAskedAboutUntilItIsPickedAgain() async throws {
@@ -312,5 +421,17 @@ final class CloudServiceCatalogTests: XCTestCase {
             let route = CloudServiceCatalog.dictationRoute(for: provider)
             XCTAssertEqual(CloudServiceCatalog.services(routes: [route]).first?.origin, try origin(request, .speechRecognition))
         }
+    }
+}
+
+/// The sharing answers logged while a test runs. A tap can be called from any thread.
+private final class AnswerLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var kept: [String] = []
+    var lines: [String] { lock.lock(); defer { lock.unlock() }; return kept }
+    func record(_ line: String) {
+        guard line.contains("event=sharingAnswered") else { return }
+        lock.lock(); defer { lock.unlock() }
+        kept.append(line)
     }
 }

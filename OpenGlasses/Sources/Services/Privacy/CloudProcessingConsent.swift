@@ -259,6 +259,8 @@ final class CloudProcessingConsent: ObservableObject {
                 declined.remove(terms)
             } else { declined.insert(terms) }
             noteAnswered(terms)
+            // An approval that couldn't be saved allows nothing, so it isn't logged as one.
+            if !allow || store.storageAvailable { Self.log(allow ? .allowed : .notNow, terms) }
         }
         revision += 1
         pending = waiting.first?.prompt
@@ -329,6 +331,28 @@ final class CloudProcessingConsent: ObservableObject {
         }
     }
 
+    /// What asking about a service the person has just reached for came to.
+    enum AskedAgain: Equatable {
+        case allowed, notAllowed
+        /// No question could be shown, so nothing was decided here.
+        case cannotAsk
+    }
+
+    /// Asks about conversation with `service` even after Not now or a withdrawal, because the
+    /// person has just tapped something on screen that would send to it. A spoken, Siri or
+    /// background request never comes through here: for those, Not now still holds.
+    ///
+    /// Support report, build 858: setup's own "Try it now" was refused a few seconds after a Not
+    /// now, and all the wearer got was the name of a settings page.
+    func askAgain(about service: CloudService) async -> AskedAgain {
+        guard store.storageAvailable else { return .cannotAsk }
+        if hasApproval(service, scope: .conversation) { return .allowed }
+        guard presenterAvailable, foreground() else { return .cannotAsk }
+        _ = await ask(about: service, scopes: [.conversation])
+        guard store.storageAvailable else { return .cannotAsk }
+        return hasApproval(service, scope: .conversation) ? .allowed : .notAllowed
+    }
+
     /// The person's own request from the service list, which also reopens a withdrawal.
     func allow(_ service: CloudService, scope: CloudProcessingScope) async throws {
         _ = try await authorize(url: service.url, scope: scope, reviewAgain: true)
@@ -358,6 +382,15 @@ final class CloudProcessingConsent: ObservableObject {
         guard !refused.contains(key) else { return }
         defaults.set(refused + [key], forKey: Self.refusedKey)
     }
+    private enum Answer: String { case allowed, notNow, withdrawn }
+    /// Which answer, for which use, and the provider when it is one the app knows. Any other
+    /// address (the wearer's own server, a gateway) appears only as a fingerprint.
+    private static func log(_ answer: Answer, _ terms: CloudProcessingTerms) {
+        PrivacyLog.app(.sharingAnswered, detail: PrivacyToken(answer.rawValue),
+                       state: PrivacyToken(terms.scope.rawValue),
+                       provider: CloudServiceCatalog.provider(atOrigin: terms.origin).map { PrivacyToken($0.rawValue) },
+                       item: PrivateIdentifier(terms.origin))
+    }
     private func noteAnswered(_ terms: CloudProcessingTerms) {
         let key = Self.ledgerKey(terms)
         defaults.set(Array(answered.union([key])).sorted(), forKey: Self.answeredKey)
@@ -366,6 +399,9 @@ final class CloudProcessingConsent: ObservableObject {
 
     func withdraw(_ record: ConsentRecord) {
         _ = store.withdraw(id: record.id)
+        if let scope = CloudProcessingScope.allCases.first(where: { $0.dataClass == record.dataClass }) {
+            Self.log(.withdrawn, CloudProcessingTerms(origin: record.recipient, scope: scope))
+        }
         for box in leases {
             if let lease = box.value, !store.storageAvailable || !outcome(lease.terms).allowsProcessing { lease.invalidate() }
         }

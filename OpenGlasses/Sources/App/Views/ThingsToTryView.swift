@@ -145,9 +145,8 @@ struct ThingsToTryView: View {
             leaveSheet(.run(entry))
             return
         }
-        store.markTried(entry.id)
         appState.requestedTab = .voice
-        Task { await HomeGridDispatcher.run(.builtIn(entry.scenario.action), on: appState) }
+        Task { await appState.runSuggestion(entry) }
     }
 }
 
