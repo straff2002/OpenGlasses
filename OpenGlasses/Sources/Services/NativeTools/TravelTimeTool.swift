@@ -29,11 +29,13 @@ struct TravelTimeTool: NativeTool {
         /// What to say without one, given the usual line.
         var missingLine: (String) async -> String = { $0 }
         var search: (MKLocalSearch.Request) async throws -> [MKMapItem] = { request in
-            try await MKLocalSearch(request: request).start().mapItems
+            try MedicalSystemRequestGuard.check(.placeSearch)
+            return try await MKLocalSearch(request: request).start().mapItems
         }
         /// An estimate rather than a route: Maps gives one for public transport too.
         var travelTime: (MKDirections.Request) async throws -> TimeInterval = { request in
-            try await MKDirections(request: request).calculateETA().expectedTravelTime
+            try MedicalSystemRequestGuard.check(.directions)
+            return try await MKDirections(request: request).calculateETA().expectedTravelTime
         }
         var settings: () -> MyDayTravelSettings = { .current }
         var now: () -> Date = Date.init
@@ -57,6 +59,7 @@ struct TravelTimeTool: NativeTool {
     func execute(args: [String: Any]) async throws -> String {
         let asked = (args["destination"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !asked.isEmpty else { return "Where to?" }
+        guard MedicalSystemRequestGuard.allows(.directions) else { return MedicalEgressRefusal.userMessage }
         let settings = seams.settings()
         let query: String
         switch asked.lowercased() {

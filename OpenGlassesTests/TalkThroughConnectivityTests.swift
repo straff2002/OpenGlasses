@@ -105,7 +105,8 @@ final class TalkThroughConnectivityTests: XCTestCase {
                                 encoding: .utf8)
         XCTAssertTrue(source.contains("wantsTranslation, !sessionRequiresOnDeviceRecognition"))
         XCTAssertTrue(source.contains("Config.isDiarizationConfigured, !sessionRequiresOnDeviceRecognition"))
-        XCTAssertTrue(source.contains("request.requiresOnDeviceRecognition = true"))
+        XCTAssertTrue(source.contains("wantsOnDevice: sessionRequiresOnDeviceRecognition"))
+        XCTAssertTrue(source.contains("request.requiresOnDeviceRecognition = recognition == .onDevice"))
     }
 
     // MARK: - No web search, either way

@@ -31,7 +31,12 @@ final class MedicalEgressCoordinator {
         weak var value: (any MedicalEgressTeardown)?
     }
 
+    private struct WeakListener {
+        weak var value: (any MedicalSpeechListener)?
+    }
+
     private var participants: [WeakParticipant] = []
+    private var speechListeners: [WeakListener] = []
     private var observer: NSObjectProtocol?
 
     /// Routes torn down by the most recent mode change, newest last. Read by tests and by the
@@ -72,6 +77,17 @@ final class MedicalEgressCoordinator {
             torn.append(contentsOf: blocked)
         }
         lastTornDownRoutes = torn
+
+        let enforcing = MedicalEgressGuard.currentMode().isEnforcing
+        speechListeners.compactMap(\.value).forEach { $0.medicalLocalOnlyChanged(enforcing: enforcing) }
+    }
+
+    /// Something that holds a speech request open. It has no route, because the connection is
+    /// Apple's, so it is told of every change and decides for itself.
+    func register(listener: any MedicalSpeechListener) {
+        prune()
+        guard !speechListeners.contains(where: { $0.value === listener }) else { return }
+        speechListeners.append(WeakListener(value: listener))
     }
 
     /// Fire-and-forget signal for the settings switch, which writes `Config` directly.
@@ -81,6 +97,7 @@ final class MedicalEgressCoordinator {
 
     private func prune() {
         participants.removeAll { $0.value == nil }
+        speechListeners.removeAll { $0.value == nil }
     }
 }
 

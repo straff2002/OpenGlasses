@@ -57,15 +57,10 @@ enum PrivateConversationGate {
 /// Which recogniser a private conversation's questions use (Plan LU decision 4). Pure.
 ///
 /// On-device where the locale supports it; where it doesn't, Apple's server recognition is used
-/// (the explainer says so once). The chosen cloud vendors (Deepgram, OpenAI) are never used for a
-/// private question: they are server recognition by a third party, and the wearer's choice of one
-/// was made for ordinary conversations.
+/// (the explainer says so once). `TranscriptionService.appleRecognition()` decides that half. The
+/// chosen cloud vendors (Deepgram, OpenAI) are never used for a private question: they are server
+/// recognition by a third party, and the wearer's choice of one was made for ordinary conversations.
 enum PrivateRecognitionPolicy {
-
-    /// Whether the Apple recognition request must stay on the device.
-    static func requiresOnDevice(isPrivate: Bool, localeSupportsOnDevice: Bool) -> Bool {
-        isPrivate && localeSupportsOnDevice
-    }
 
     /// Whether a cloud dictation vendor may take the turn.
     static func allowsCloudVendor(isPrivate: Bool) -> Bool {

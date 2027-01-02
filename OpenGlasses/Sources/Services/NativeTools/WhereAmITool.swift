@@ -45,7 +45,9 @@ final class WhereAmITool: NativeTool, @unchecked Sendable {
         publish(location: location, place: place, asked: args["show_on_watch"] as? Bool ?? false)
 
         guard let place else {
-            return LocationFreshness.labelled("GPS: \(coords). No address available.", for: location, within: LocationFreshness.here)
+            let reason = MedicalSystemRequestGuard.allows(.addressLookup)
+                ? "No address available." : "No address: \(MedicalEgressRefusal.userMessage)"
+            return LocationFreshness.labelled("GPS: \(coords). \(reason)", for: location, within: LocationFreshness.here)
         }
 
         if let address = place.fullAddress, !address.isEmpty {

@@ -33,7 +33,8 @@ final class WalkingRouteService: ObservableObject {
     /// (Plan GH). Production leaves them at their defaults.
     var originFix: (() async -> CLLocation?)?
     var localSearch: (MKLocalSearch.Request) async throws -> [MKMapItem] = { request in
-        try await MKLocalSearch(request: request).start().mapItems
+        try MedicalSystemRequestGuard.check(.placeSearch)
+        return try await MKLocalSearch(request: request).start().mapItems
     }
     var directions: ((CLLocationCoordinate2D, MKMapItem) async throws -> MKRoute)?
 
@@ -63,6 +64,7 @@ final class WalkingRouteService: ObservableObject {
     /// spoken confirmation (the tool's reply), or throws with a speakable message.
     @discardableResult
     func start(destination query: String) async throws -> String {
+        try MedicalSystemRequestGuard.check(.placeSearch)
         stop(announce: false)
         state = .resolving(query)
 
@@ -115,6 +117,7 @@ final class WalkingRouteService: ObservableObject {
     /// place to go back to next week.
     @discardableResult
     func start(to coordinate: CLLocationCoordinate2D, label: String) async throws -> String {
+        try MedicalSystemRequestGuard.check(.directions)
         stop(announce: false)
         state = .resolving(label)
 
@@ -184,6 +187,8 @@ final class WalkingRouteService: ObservableObject {
     // MARK: - Routing
 
     private func walkingRoute(from origin: CLLocationCoordinate2D, to item: MKMapItem) async throws -> MKRoute {
+        // Asked here as well as at the start: a reroute comes straight to this.
+        try MedicalSystemRequestGuard.check(.directions)
         if let directions { return try await directions(origin, item) }
         let request = MKDirections.Request()
         // A coordinate-only origin: no address to attach, which is all `MKDirections` reads.

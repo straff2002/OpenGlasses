@@ -81,14 +81,13 @@ final class EmergencyInfoTool: NativeTool, @unchecked Sendable {
         }
 
         // Determine country and emergency numbers
-        if let loc = location {
+        let mayLookUp = MedicalSystemRequestGuard.allows(.addressLookup)
+        if !mayLookUp, let line = Self.phoneRegionLine(Locale.current.region?.identifier) {
+            info.append(line)
+        } else if let loc = location {
             let countryCode = await getCountryCode(for: loc)
             if let code = countryCode, let numbers = Self.emergencyNumbers[code] {
-                if numbers.police == numbers.ambulance && numbers.ambulance == numbers.fire {
-                    info.append("Emergency number (\(code)): \(numbers.police) (police, ambulance, and fire)")
-                } else {
-                    info.append("Emergency numbers (\(code)): Police \(numbers.police), Ambulance \(numbers.ambulance), Fire \(numbers.fire)")
-                }
+                info.append(Self.numbersLine(numbers, place: code))
             } else {
                 info.append("Emergency: Try 112 (international emergency number used in most countries)")
             }
@@ -96,9 +95,27 @@ final class EmergencyInfoTool: NativeTool, @unchecked Sendable {
             info.append("Emergency: 112 is the international emergency number in most countries. In the US/Canada: 911")
         }
 
-        info.append("To find the nearest hospital, ask me to 'find nearby hospital' and I'll search for one")
+        if mayLookUp {
+            info.append("To find the nearest hospital, ask me to 'find nearby hospital' and I'll search for one")
+        }
 
         return info.joined(separator: ". ") + "."
+    }
+
+    private static func numbersLine(_ numbers: (police: String, ambulance: String, fire: String), place: String) -> String {
+        if numbers.police == numbers.ambulance && numbers.ambulance == numbers.fire {
+            return "Emergency number (\(place)): \(numbers.police) (police, ambulance, and fire)"
+        }
+        return "Emergency numbers (\(place)): Police \(numbers.police), Ambulance \(numbers.ambulance), Fire \(numbers.fire)"
+    }
+
+    /// With address look-ups off (Medical Compliance, Local LLM Only) the country can't be read from
+    /// where they are. The phone's own region nearly always is that country, and the line says which
+    /// it used, because a wrong number here is worse than none. Nil for a region not in the table.
+    static func phoneRegionLine(_ region: String?) -> String? {
+        guard let region, let numbers = emergencyNumbers[region] else { return nil }
+        return numbersLine(numbers, place: "from the phone's region, \(region)")
+            + ". If you are in another country, try 112"
     }
 
     /// Read out to a dispatcher, so an old location's age comes before its numbers.

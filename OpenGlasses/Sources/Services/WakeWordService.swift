@@ -221,6 +221,8 @@ class WakeWordService: NSObject, ObservableObject {
     var audioSessionConfigureOverride: (@MainActor () async -> Void)?
     /// Replaces `startRecognition()`. Throwing from it is how a test drives the retry path.
     var startRecognitionOverride: (@MainActor () throws -> Void)?
+    /// Whether the speech language can be recognised on the phone.
+    var onDeviceRecognitionSupportOverride: (@MainActor () -> Bool)?
     /// Replaces `cleanupAudioEngine()` for the start sequence's own rebuilds.
     var cleanupAudioEngineOverride: (@MainActor () -> Void)?
     /// Replaces the observed audio-graph snapshot.
@@ -1139,6 +1141,14 @@ class WakeWordService: NSObject, ObservableObject {
             throw WakeWordError.configurationError(String(localized: "Speech recognizer not available"))
         }
 
+        // Local LLM Only, in a language only Apple's servers can hear: no microphone is opened.
+        recognitionRefused = wakeRecognition() == .refused
+        if recognitionRefused {
+            let refusal = SystemRequestRefusal(request: .speechRecognition)
+            errorMessage = refusal.errorDescription
+            throw refusal
+        }
+
         // Ensure audio session is configured
         await configureSessionThroughSeam()
         guard startGeneration.checkpoint(token) == .proceed else { return abandonStart() }
@@ -1285,6 +1295,15 @@ class WakeWordService: NSObject, ObservableObject {
     private func recognizerIsAvailable() -> Bool {
         if let recognizerAvailabilityOverride { return recognizerAvailabilityOverride() }
         return speechRecognizer?.isAvailable == true
+    }
+
+    /// How the listener may be heard: on the phone where the locale can, unless the wearer turned
+    /// that off. Under Local LLM Only, on the phone or not at all.
+    private func wakeRecognition() -> MedicalSystemRequestGuard.Recognition {
+        MedicalSystemRequestGuard.recognition(
+            wantsOnDevice: Config.onDeviceWakeWordEnabled,
+            localeSupportsOnDevice: onDeviceRecognitionSupportOverride?()
+                ?? speechRecognizer?.supportsOnDeviceRecognition ?? false)
     }
 
     private func configureSessionThroughSeam() async {
@@ -1897,18 +1916,25 @@ class WakeWordService: NSObject, ObservableObject {
         }
     }
 
+    /// Whether the open recogniser may be heard on Apple's servers.
+    private var recognizerMayUseServer = false
+    /// The last start was refused by Local LLM Only, so turning that off brings the listener back.
+    private(set) var recognitionRefused = false
+
     /// Create the wake-word recognition request and task on the running engine.
     private func openRecognizer() throws {
+        let recognition = wakeRecognition()
+        guard recognition != .refused else { throw SystemRequestRefusal(request: .speechRecognition) }
+        recognizerMayUseServer = recognition == .serverAllowed
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         // On-device wake-word spotting (Plan BE): the always-on listener no longer streams mic
         // audio to Apple's servers 24/7 — the single largest steady battery/data drain. Short-phrase
         // spotting works well on-device (contextualStrings still apply); real queries keep server
-        // recognition in TranscriptionService. Falls back to server if the locale can't do on-device.
-        let wantsOnDevice = Config.onDeviceWakeWordEnabled
-        let canDoOnDevice = speechRecognizer?.supportsOnDeviceRecognition ?? false
-        request.requiresOnDeviceRecognition = wantsOnDevice && canDoOnDevice
-        if wantsOnDevice && !canDoOnDevice {
+        // recognition in TranscriptionService. Falls back to server if the locale can't do on-device,
+        // except under Local LLM Only (`wakeRecognition`).
+        request.requiresOnDeviceRecognition = recognition == .onDevice
+        if Config.onDeviceWakeWordEnabled, recognition == .serverAllowed {
             PrivacyLog.wakeWord(.onDeviceUnavailable)
         }
         request.taskHint = .search  // Short phrase detection
@@ -2690,6 +2716,20 @@ class WakeWordService: NSObject, ObservableObject {
             }
         }
         return speechPermission
+    }
+}
+
+extension WakeWordService: MedicalSpeechListener {
+    /// Mode on: a listener Apple's servers may be hearing comes down and starts again on the phone,
+    /// or not at all. Mode off: one that was refused starts.
+    func medicalLocalOnlyChanged(enforcing: Bool) {
+        if enforcing {
+            guard recognitionTask != nil, recognizerMayUseServer else { return }
+            pauseForAudioDisruption()
+            resumeListening()
+        } else if recognitionRefused {
+            resumeListening()
+        }
     }
 }
 

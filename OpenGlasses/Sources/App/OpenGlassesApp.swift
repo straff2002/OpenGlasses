@@ -3945,6 +3945,11 @@ class AppState: ObservableObject, AppStateProtocol {
         ] {
             egressCoordinator.register(participant)
         }
+        for listener: any MedicalSpeechListener in [
+            wakeWordService, transcriptionService, liveTranslation, teleprompterService, ambientCaptions
+        ] {
+            egressCoordinator.register(listener: listener)
+        }
         // Same teardown when translation settings change under a live session (BY P2) — the
         // backend branch is picked at session start, so a settings flip must restart it.
         NotificationCenter.default.addObserver(forName: .captionBackendChanged, object: nil,
@@ -6358,6 +6363,18 @@ class AppState: ObservableObject, AppStateProtocol {
                 // bar, and its countdown (or the wearer) runs the turn below.
                 if self.beginSendReviewIfWanted(text) { return }
                 await self.runSpokenTurn(text)
+            }
+        }
+
+        // Local LLM Only, in a language only Apple's servers can hear: say why, and stop.
+        transcriptionService.onRecognitionRefused = { [weak self] refusal in
+            Task { @MainActor in
+                guard let self else { return }
+                self.hudTurnState.end()
+                let line = refusal.localizedDescription
+                NoticeCenter.shared.post(line, severity: .warning, source: .app)
+                await self.speechService.speak(line, source: .errorLine)
+                await self.returnToWakeWord()
             }
         }
 
@@ -11942,6 +11959,11 @@ class AppState: ObservableObject, AppStateProtocol {
             try await wakeWordService.startListening()
         } catch {
             PrivacyLog.wakeWord(.listenAttemptFailed, error: SafeErrorSummary(error))
+            if let refusal = error as? SystemRequestRefusal {
+                wakeListenerFailed = true
+                errorMessage = refusal.errorDescription
+                errorMessageIsListenerFailure = true
+            }
         }
     }
 
@@ -12766,7 +12788,8 @@ class AppState: ObservableObject, AppStateProtocol {
                                 reason: PrivacyToken(appActive ? "foreground" : "background"),
                                 error: SafeErrorSummary(error))
             wakeListenerFailed = true
-            if let message = WakeListenerFailurePolicy.message(appActive: appActive) {
+            if let message = (error as? SystemRequestRefusal)?.errorDescription
+                ?? WakeListenerFailurePolicy.message(appActive: appActive) {
                 errorMessage = message
                 errorMessageIsListenerFailure = true
             }

@@ -410,13 +410,27 @@ final class TeleprompterService: ObservableObject {
 
     // MARK: - Live recognition (device-pending shell)
 
+    /// Whether the open recogniser may be heard on Apple's servers.
+    private var recognizerMayUseServer = false
+
     private func startRecognition() {
         // Only run when we have a shared audio source — keeps unit tests fully headless.
         guard let wakeWordService, let recognizer, recognizer.isAvailable else { return }
         stopRecognition()
+        let recognition = MedicalSystemRequestGuard.recognition(
+            localeSupportsOnDevice: recognizer.supportsOnDeviceRecognition)
+        guard recognition != .refused else {
+            // It can't follow the voice, so the script scrolls by itself and doesn't stand still.
+            NoticeCenter.shared.post(SystemRequestRefusal.speechMessage, severity: .warning, source: .app)
+            mode = .autoScroll
+            if !isPaused { startAutoScroll() }
+            return
+        }
 
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
+        request.requiresOnDeviceRecognition = recognition == .onDevice
+        recognizerMayUseServer = recognition == .serverAllowed
         recognitionRequest = request
         pageFollower.reset()   // a new recognition: its results start from nothing
 
@@ -516,5 +530,12 @@ final class TeleprompterService: ObservableObject {
         guard let script, !script.tokens.isEmpty else { return 0 }
         let clamped = min(max(index, 0), script.tokens.count - 1)
         return script.tokens[clamped].line
+    }
+}
+
+extension TeleprompterService: MedicalSpeechListener {
+    func medicalLocalOnlyChanged(enforcing: Bool) {
+        guard enforcing, isActive, recognitionTask != nil, recognizerMayUseServer else { return }
+        startRecognition()
     }
 }
