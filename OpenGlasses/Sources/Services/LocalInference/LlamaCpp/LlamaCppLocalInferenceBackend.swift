@@ -486,7 +486,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         let text: String
         let addSpecial: Bool
         /// The tool turn's render (Plan MQ P2): its completion is parsed by `common/chat` and its
-        /// lazy grammar goes on the sampler. Nil on the fixed-list path.
+        /// call grammar goes on the sampler. Nil on the fixed-list path.
         let chat: PreparedChat?
         /// What the runtime sent of a tool turn's tools; nil on a turn with none.
         let fit: LocalToolFit.Report?
@@ -639,7 +639,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             }
         }
 
-        // Plan MQ P2: the family's lazy call grammar for this turn, or none. A grammar that cannot
+        // Plan MQ P2: the family's call grammar for this turn, or none. A grammar that cannot
         // be built leaves the turn unconstrained — its parser still reads the call — rather than
         // failing a turn the model may well answer in words.
         var parser: LlamaChatParserHandle?

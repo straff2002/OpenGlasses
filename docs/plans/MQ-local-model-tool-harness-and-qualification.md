@@ -715,6 +715,15 @@ The GGUF engine moves from v1.0.0 to **v1.3.0** (commit `f1abd29b`, build b13865
   `og_llama_decode` now fills a `llama_batch_ext` and calls `llama_process`, as the photo path
   already did. Checked against the old calls on a tiny random model (CPU, simulator): 11 decodes,
   every score identical, and the same errors for a bad token and a full context.
+- **Tool calls: two changes in how v1.3.0 works, both handled in the bridge.** (1) Gemma 4 and
+  Qwen 3.5 come with a grammar over the whole reply that looks for the call opener itself, where it
+  used to be a lazy one woken by a trigger. The bridge took only the lazy kind, so calls went
+  unconstrained; it now takes both, and feeds the grammar the opening of the reply the template
+  already wrote, again after every sampler reset. (2) With a loaded model the parser looks for the
+  family's markers by token id. The bridge passed text alone, so every tool turn on those two
+  families would have failed to parse, replies in words included. Templates from source have no
+  vocabulary, so only (1) failed in CI. `LlamaToolCallVocabularyTests` now loads a tiny model with a
+  real vocabulary and fixed scores: it passes on v1.0.0, and on v1.3.0 only with the fix.
 - **Size.** Device slice 22,970,320 → 27,047,232 bytes, recorded on the CI runner; linked and stripped
   with the wrapper, 2.30 MB more in the app (1.18 MB of it Metal kernel source).
 - **What can move.** v1.3.0 has its own engine for splitting text into tokens before the vocabulary

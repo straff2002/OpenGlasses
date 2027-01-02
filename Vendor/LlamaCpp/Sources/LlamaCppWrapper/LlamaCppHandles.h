@@ -11,6 +11,7 @@
 #include "llama.h"
 
 #include <atomic>
+#include <vector>
 
 /// The engine's log callback: silent unless a developer turned logging on. The picture library has
 /// a logger of its own, which is given this one too.
@@ -29,11 +30,22 @@ struct OGLlamaContext {
 
 struct OGLlamaSampler {
     llama_sampler *chain = nullptr;
-    /// A tool turn's lazy grammar (Plan MQ P2), or null. Kept beside the chain rather than in it:
-    /// it is checked against the token the chain chose and applied first only when that token
-    /// breaks it, the way llama.cpp's own sampler does, so a turn pays for the grammar over the
-    /// whole vocabulary only inside a call.
+    /// A tool turn's grammar (Plan MQ P2), or null. Kept beside the chain rather than in it: it is
+    /// checked against the token the chain chose and applied first only when that token breaks it,
+    /// the way llama.cpp's own sampler does, so a turn pays for the grammar over the whole
+    /// vocabulary only when a token is redrawn.
     llama_sampler *grammar = nullptr;
+    /// What a grammar over the whole reply has to have read before the first sampled token: the
+    /// opening of the reply, which the template already put in the prompt. Empty for a lazy
+    /// grammar. Kept because resetting the grammar takes it back to before these.
+    std::vector<llama_token> grammar_opening;
 };
+
+/// Feeds `grammar_opening` to the grammar. Throws when the grammar refuses it.
+inline void og_llama_sampler_read_opening(OGLlamaSampler *sampler) {
+    for (const llama_token token : sampler->grammar_opening) {
+        llama_sampler_accept(sampler->grammar, token);
+    }
+}
 
 #endif /* LLAMA_CPP_HANDLES_H */

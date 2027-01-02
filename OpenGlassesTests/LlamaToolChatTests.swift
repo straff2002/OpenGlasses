@@ -101,8 +101,9 @@ final class LlamaToolChatTests: XCTestCase {
         XCTAssertTrue(render.prompt.hasSuffix("<|turn>model\n<|channel>thought\n<channel|>"),
                       "thinking off: the thought channel opens and closes empty")
         XCTAssertTrue(render.toolsRendered)
-        XCTAssertTrue(render.constrainsCalls, "a lazy grammar with a trigger")
-        XCTAssertEqual(render.grammarTriggers.map(\.value), ["<|tool_call>"])
+        XCTAssertTrue(render.constrainsCalls, "a grammar that looks for the call opener itself")
+        XCTAssertFalse(render.grammarLazy, "since llama.cpp v1.3.0")
+        XCTAssertTrue(render.grammar.contains("<|tool_call>"))
         XCTAssertTrue(render.preservedTokens.contains("<|tool_call>"))
         XCTAssertTrue(render.preservedTokens.contains("<tool_call|>"))
     }
@@ -116,7 +117,8 @@ final class LlamaToolChatTests: XCTestCase {
         XCTAssertTrue(render.prompt.contains("<tool_response>\nLogged 120 psi.\n</tool_response>"))
         XCTAssertTrue(render.prompt.hasSuffix("<|im_start|>assistant\n<think>\n\n</think>\n\n"), "thinking off")
         XCTAssertTrue(render.constrainsCalls)
-        XCTAssertTrue(render.grammarTriggers.map(\.value).contains("<tool_call>"))
+        XCTAssertFalse(render.grammarLazy, "since llama.cpp v1.3.0")
+        XCTAssertTrue(render.grammar.contains("<tool_call>"))
     }
 
     /// Qwen 3 has no handler of its own: `common/chat` builds its parser by probing the template,
@@ -134,7 +136,8 @@ final class LlamaToolChatTests: XCTestCase {
         let (_, render) = try render(Self.qwen3)
         XCTAssertEqual(render.formatName, "peg-native")
         XCTAssertTrue(render.prompt.contains("<tools>"))
-        XCTAssertTrue(render.prompt.contains("{\"name\": \"reading\", \"arguments\": {\"value\": 120, \"unit\": \"psi\"}}"))
+        XCTAssertTrue(render.prompt.contains("{\"name\": \"reading\", \"arguments\": {\"unit\": \"psi\", \"value\": 120}}"),
+                      "canonical arguments: sorted keys")
         XCTAssertTrue(render.constrainsCalls)
     }
 

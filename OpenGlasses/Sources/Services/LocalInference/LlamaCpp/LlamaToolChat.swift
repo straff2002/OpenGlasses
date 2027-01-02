@@ -6,7 +6,7 @@ import Foundation
 ///
 /// ### Why JSON
 /// `common/chat` takes OpenAI-style messages and tools and answers with a render (the prompt, the
-/// family's format, the lazy grammar and its triggers, the tokens it needs rendered, its parser)
+/// family's format, the grammar and any triggers, the tokens it needs rendered, its parser)
 /// and later with a parsed message. Passing those as JSON text keeps the C bridge to a handful of
 /// functions, and every key is one `common/chat` already defines.
 ///
@@ -96,8 +96,10 @@ enum LlamaToolChat {
             case toolsRendered = "tools_rendered"
         }
 
-        /// A lazy grammar with something to wake it: what the sampler applies.
-        var constrainsCalls: Bool { grammarLazy && !grammar.isEmpty && !grammarTriggers.isEmpty }
+        /// Whether there is a grammar for the sampler to apply: one that looks for the call opener
+        /// itself (Gemma 4 and Qwen 3.5 since llama.cpp v1.3.0), or a lazy one with something to
+        /// wake it.
+        var constrainsCalls: Bool { !grammar.isEmpty && (!grammarLazy || !grammarTriggers.isEmpty) }
     }
 
     static func render(_ json: String) throws -> Render {
