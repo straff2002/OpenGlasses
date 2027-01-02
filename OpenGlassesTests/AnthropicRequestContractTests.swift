@@ -342,9 +342,10 @@ final class AnthropicRequestContractTests: XCTestCase {
             bodies.append(try XCTUnwrap(RecordingQueueProtocol.requests.last?.body))
         }
         XCTAssertEqual(bodies[0], bodies[1])
-        // Sorted all the way down: the top-level keys arrive in order.
+        // Sorted all the way down: the top-level keys arrive in order. With the colon, since "system"
+        // is also the role of a message.
         let text = String(decoding: bodies[0], as: UTF8.self)
-        let positions = ["\"max_tokens\"", "\"messages\"", "\"model\"", "\"system\"", "\"tools\""]
+        let positions = ["\"max_tokens\":", "\"messages\":", "\"model\":", "\"system\":", "\"tools\":"]
             .compactMap { text.range(of: $0)?.lowerBound }
         XCTAssertEqual(positions.count, 5)
         XCTAssertEqual(positions, positions.sorted())

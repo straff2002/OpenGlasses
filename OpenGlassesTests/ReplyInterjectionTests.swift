@@ -69,6 +69,29 @@ final class ReplyInterjectionTests: XCTestCase {
     }
 
     /// A language whose words are missing would end the reply at every "okay" in it.
+    /// "Okay, goodbye" hangs up and "ya basta" stops, though each opens with a word that alone does
+    /// nothing. Only a procedure's "carry on" and "just carry on" are the same words, and the app keeps
+    /// them apart (`AppState.replyMoment`).
+    func testACommandThatOpensWithAReplyWordIsNotReadAsOne() {
+        let ours: [CommandPhrases.Group] = [.replyNod, .replyWait, .replyGoOn]
+        let table = CommandPhrases.shipped
+        var checked = 0
+        for (language, row) in table.rows {
+            func units(_ phrase: String) -> [String] { PhraseMatcher.units(phrase, unspaced: row.isUnspaced) }
+            let words = ours.compactMap { row.groups[$0] }.flatMap { $0.phrases + $0.around }
+            let openings = Set(words.compactMap { units($0).first })
+            for (group, set) in row.groups where group.view == nil
+                && !(ours + [.stepNext, .talkThroughJustGo]).contains(group) {
+                for phrase in set.phrases where units(phrase).first.map(openings.contains) == true {
+                    checked += 1
+                    let read = ReplyInterjection.reading(phrase, language: language, moment: .init())
+                    XCTAssertTrue(read == .turn || read == .unfinished, "\(language): \(phrase) (\(group.name)) is \(read)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 100)
+    }
+
     func testEveryLanguageTheAppListensInHasAllThree() {
         for language in CommandPhrases.shipped.rows.keys {
             for group in [CommandPhrases.Group.replyNod, .replyWait, .replyGoOn] {

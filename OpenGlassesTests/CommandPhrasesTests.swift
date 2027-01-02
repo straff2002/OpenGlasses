@@ -207,6 +207,9 @@ final class CommandPhrasesTests: XCTestCase {
         // them and nothing else: Spanish "guarda" is never heard in "guarda silencio"
         // (`PhotoToSaveCommandTests.testAStopThatOpensWithASaveWordStillStops`).
         if command == Group.photoSave.name { return true }
+        // What is said over a reply is everything that was said too, so "okay" opens nothing in "okay,
+        // goodbye" (`ReplyInterjectionTests.testACommandThatOpensWithAReplyWordIsNotReadAsOne`).
+        if [Group.replyNod, .replyWait, .replyGoOn].contains(where: { $0.name == command }) { return true }
         // "Look" opens nothing the app acts on: a camera question is no command and takes no turn, so
         // whatever command the words also are is still read.
         return command == Group.cameraQuestion.name
@@ -217,6 +220,12 @@ final class CommandPhrasesTests: XCTestCase {
     /// `isPhotoToSave`), so they share whole phrases on purpose.
     private func areOnePhoto(_ command: String, _ other: String) -> Bool {
         [Group.photo, .photoLandscape, .photoSave].map(\.name).filter { $0 == command || $0 == other }.count == 2
+    }
+
+    /// "Carry on" is a procedure's next step, and picks up a paused reply. The app listens for the
+    /// second only while no procedure or playbook is running (`AppState.replyMoment`).
+    private func areOneCarryOn(_ command: String, _ other: String) -> Bool {
+        Set([command, other]) == [Group.stepNext.name, Group.replyGoOn.name]
     }
 
     /// Nothing else in the table needs an exception.
@@ -238,6 +247,7 @@ final class CommandPhrasesTests: XCTestCase {
             for one in said {
                 XCTAssertFalse(one.units.isEmpty, "\(language): \(one.phrase)")
                 for other in said where other.command != one.command && !areOnePhoto(one.command, other.command)
+                    && !areOneCarryOn(one.command, other.command)
                     && other.units.starts(with: one.units) {
                     XCTAssertNotEqual(other.units, one.units, "\(language): \(one.command) and \(other.command)")
                     XCTAssertTrue(mayOpen(one.command, other.command),
