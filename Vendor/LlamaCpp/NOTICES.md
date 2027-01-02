@@ -86,6 +86,11 @@ it, 22,970,320 with it (1.35 MB more); the simulator slice goes from 43,207,560 
 dead-stripped with the wrapper, the arm64 library grows from 11,114,528 to 11,707,672 bytes stripped:
 0.59 MB more in the app.
 
+At v1.3.0, recorded on the CI runner: 27,047,232 bytes (22,970,320 at v1.0.0); the simulator slice goes
+from 45,850,232 to 54,056,944. Linked and dead-stripped with the wrapper, the arm64 library grows from
+13,143,048 to 15,444,656 bytes stripped (both linked the same way with Xcode 27.3, so not comparable with
+the figures above): 2.30 MB more in the app, 1.18 MB of it Metal kernel source.
+
 ## Telemetry posture
 
 **The engine phones nowhere, and this is checked rather than assumed.** Per the repository's
